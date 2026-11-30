@@ -16,7 +16,10 @@ import {
   getBranchAccessList,
   hasBranchPermission,
 } from "@/shared/lib/branch-access";
-import type { CardTerminal } from "@/shared/types/card-terminals";
+import type {
+  CardTerminal,
+  CardTerminalAdapter,
+} from "@/shared/types/card-terminals";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import {
   FieldGroup,
@@ -34,6 +37,9 @@ export function CardTerminalsPanel() {
   const [selected, setSelected] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [delay, setDelay] = useState("4");
+  const [adapter, setAdapter] = useState<CardTerminalAdapter>("SIMULATED");
+  const [externalId, setExternalId] = useState("");
+  const [testMode, setTestMode] = useState(true);
   const [deleting, setDeleting] = useState<CardTerminal | null>(null);
   const token = session.accessToken;
   const branches =
@@ -63,8 +69,10 @@ export function CardTerminalsPanel() {
     mutationFn: () =>
       cardTerminalsApi.create(token!, branchId, {
         name: name.trim(),
-        adapter: "SIMULATED",
-        config: { delayMs: Math.max(0, Number(delay) || 0) * 1000 },
+        adapter,
+        ...(adapter === "MERCADO_PAGO_POINT"
+          ? { externalId: externalId.trim(), config: { testMode } }
+          : { config: { delayMs: Math.max(0, Number(delay) || 0) * 1000 } }),
       }),
     onSuccess: () => {
       setName("");
@@ -206,22 +214,75 @@ export function CardTerminalsPanel() {
                 />
               </FieldGroup>
               <FieldGroup>
-                <FieldLabel htmlFor="terminal-delay">{t("delay")}</FieldLabel>
-                <TextInput
-                  id="terminal-delay"
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  value={delay}
-                  onChange={(event) => setDelay(event.target.value)}
-                />
-                <FieldHint>{t("delayHint")}</FieldHint>
+                <FieldLabel htmlFor="terminal-adapter">
+                  {t("adapterLabel")}
+                </FieldLabel>
+                <SelectInput
+                  id="terminal-adapter"
+                  value={adapter}
+                  onChange={(event) =>
+                    setAdapter(event.target.value as CardTerminalAdapter)
+                  }
+                >
+                  <option value="SIMULATED">{t("adapter.SIMULATED")}</option>
+                  <option value="MERCADO_PAGO_POINT">
+                    {t("adapter.MERCADO_PAGO_POINT")}
+                  </option>
+                </SelectInput>
               </FieldGroup>
+              {adapter === "SIMULATED" ? (
+                <FieldGroup>
+                  <FieldLabel htmlFor="terminal-delay">{t("delay")}</FieldLabel>
+                  <TextInput
+                    id="terminal-delay"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    value={delay}
+                    onChange={(event) => setDelay(event.target.value)}
+                  />
+                  <FieldHint>{t("delayHint")}</FieldHint>
+                </FieldGroup>
+              ) : (
+                <>
+                  <FieldGroup>
+                    <FieldLabel htmlFor="terminal-external">
+                      {t("externalId")}
+                    </FieldLabel>
+                    <TextInput
+                      id="terminal-external"
+                      value={externalId}
+                      maxLength={120}
+                      placeholder="NEWLAND_N950__SBX0000001"
+                      onChange={(event) => setExternalId(event.target.value)}
+                    />
+                    <FieldHint>{t("externalIdHint")}</FieldHint>
+                  </FieldGroup>
+                  <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                    <input
+                      type="checkbox"
+                      className="mt-1"
+                      checked={testMode}
+                      onChange={(event) => setTestMode(event.target.checked)}
+                    />
+                    <span>
+                      {t("testMode")}
+                      <span className="block text-xs text-muted-foreground">
+                        {t("testModeHint")}
+                      </span>
+                    </span>
+                  </label>
+                </>
+              )}
             </div>
             <Button
               type="button"
               className="h-11 rounded-full"
-              disabled={!name.trim() || createMutation.isPending}
+              disabled={
+                !name.trim() ||
+                (adapter === "MERCADO_PAGO_POINT" && !externalId.trim()) ||
+                createMutation.isPending
+              }
               onClick={() => createMutation.mutate()}
             >
               {createMutation.isPending ? <Spinner /> : <Plus />}

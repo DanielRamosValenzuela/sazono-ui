@@ -2756,7 +2756,8 @@
       "listError": "No se pudieron cargar los terminales.",
       "empty": "Aún no hay terminales registrados.",
       "adapter": {
-        "SIMULATED": "Simulado"
+        "SIMULATED": "Simulado",
+        "MERCADO_PAGO_POINT": "Mercado Pago Point"
       },
       "active": "Activo",
       "inactive": "Inactivo",
@@ -2770,8 +2771,8 @@
       "created": "Terminal creado.",
       "createError": "No se pudo crear el terminal.",
       "updateError": "No se pudo actualizar el terminal.",
-      "addTitle": "Agregar terminal simulado",
-      "addDescription": "Sirve para ensayar el cobro con tarjeta sin un terminal real.",
+      "addTitle": "Agregar terminal",
+      "addDescription": "Un terminal simulado sirve para ensayar sin hardware; Mercado Pago Point cobra con el terminal real o su dispositivo virtual de pruebas.",
       "name": "Nombre",
       "namePlaceholder": "Terminal caja 1",
       "delay": "Segundos que demora en aprobar",
@@ -2782,7 +2783,12 @@
       "simDeclined": "Si el total termina en 99, el terminal rechaza el pago.",
       "simUnreachable": "Si el total termina en 98, el terminal no responde (cobro dudoso).",
       "simNeverPaid": "Si el total termina en 97, el cliente nunca paga (se vence o se cancela).",
-      "simNotCancellable": "Si el total termina en 96, el terminal no permite cancelar."
+      "simNotCancellable": "Si el total termina en 96, el terminal no permite cancelar.",
+      "adapterLabel": "Tipo de terminal",
+      "externalId": "ID del terminal en Mercado Pago",
+      "externalIdHint": "Sale de la lista de terminales de Mercado Pago. Para pruebas sin hardware usa el dispositivo virtual NEWLAND_N950__SBX0000001.",
+      "testMode": "Modo de prueba",
+      "testModeHint": "Usa el token de prueba del servidor. Sin esto, usa la cuenta de Mercado Pago conectada del restaurante y cobra de verdad."
     }
   }
 }

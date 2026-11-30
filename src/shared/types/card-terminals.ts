@@ -1,4 +1,4 @@
-export type CardTerminalAdapter = "SIMULATED";
+export type CardTerminalAdapter = "SIMULATED" | "MERCADO_PAGO_POINT";
 
 export type CardTerminal = {
   id: string;

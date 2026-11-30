@@ -2756,7 +2756,8 @@
       "listError": "Could not load the terminals.",
       "empty": "There are no terminals yet.",
       "adapter": {
-        "SIMULATED": "Simulated"
+        "SIMULATED": "Simulated",
+        "MERCADO_PAGO_POINT": "Mercado Pago Point"
       },
       "active": "Active",
       "inactive": "Inactive",
@@ -2770,8 +2771,8 @@
       "created": "Terminal created.",
       "createError": "Could not create the terminal.",
       "updateError": "Could not update the terminal.",
-      "addTitle": "Add a simulated terminal",
-      "addDescription": "Lets you rehearse card payments without a real terminal.",
+      "addTitle": "Add terminal",
+      "addDescription": "A simulated terminal lets you rehearse without hardware; Mercado Pago Point charges on the real terminal or its virtual test device.",
       "name": "Name",
       "namePlaceholder": "Register 1 terminal",
       "delay": "Seconds it takes to approve",
@@ -2782,7 +2783,12 @@
       "simDeclined": "If the total ends in 99, the terminal declines the payment.",
       "simUnreachable": "If the total ends in 98, the terminal does not answer (doubtful charge).",
       "simNeverPaid": "If the total ends in 97, the customer never pays (it expires or is cancelled).",
-      "simNotCancellable": "If the total ends in 96, the terminal does not allow cancelling."
+      "simNotCancellable": "If the total ends in 96, the terminal does not allow cancelling.",
+      "adapterLabel": "Terminal type",
+      "externalId": "Terminal ID in Mercado Pago",
+      "externalIdHint": "Taken from the Mercado Pago terminal list. For hardware-free tests use the virtual device NEWLAND_N950__SBX0000001.",
+      "testMode": "Test mode",
+      "testModeHint": "Uses the server test token. Without it, the restaurant connected Mercado Pago account is used and the card is really charged."
     }
   }
 }
