@@ -1215,7 +1215,8 @@
     "navCashbox": "My register",
     "navCash": "Cash register",
     "navInvoicing": "Electronic invoicing",
-    "navPrinting": "Printers"
+    "navPrinting": "Printers",
+    "navTerminals": "Card terminals"
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -1380,7 +1381,9 @@
     "payMethod": "Payment method",
     "discount": "Discount",
     "discountAction": "Discount",
-    "discountTitle": "Discount ticket {ticket}"
+    "discountTitle": "Discount ticket {ticket}",
+    "payViaTerminal": "Card (terminal)",
+    "payContinueTerminal": "Continue"
   },
   "Refunds": {
     "title": "Refund payment",
@@ -2699,5 +2702,87 @@
     "optionalHint": "For example, the transfer reference",
     "reasonCounter": "{count} of {max} characters",
     "typedHint": "Type {word} to confirm"
+  },
+  "CardTerminals": {
+    "charge": {
+      "terminal": "Terminal",
+      "willCharge": "{amount} will be sent to the terminal.",
+      "back": "Back",
+      "send": "Send to terminal",
+      "startError": "Could not send the charge to the terminal.",
+      "cancelError": "Could not cancel the charge.",
+      "waiting": "Waiting for the customer at {terminal}…",
+      "timeLeft": "Time left: {seconds} s",
+      "cancel": "Cancel charge",
+      "approved": "Payment approved",
+      "credit": "Credit",
+      "debit": "Debit",
+      "manualNote": "Confirmed manually by the cashier.",
+      "done": "Done",
+      "retry": "Try again",
+      "final": {
+        "DECLINED": "The payment was declined",
+        "CANCELLED": "The charge was cancelled",
+        "EXPIRED": "The customer did not pay in time"
+      },
+      "unknownTitle": "We do not know if the card was charged",
+      "unknownBody": "The terminal did not confirm the result. Do not charge again yet: check the receipt or the terminal and tell us what happened.",
+      "resolveLegend": "Charge result",
+      "resolve": {
+        "NOT_CHARGED": "The customer was not charged",
+        "APPROVED": "The customer was charged (I have the receipt)"
+      },
+      "operation": "Receipt operation number",
+      "cardType": "Card type",
+      "last4": "Last 4 digits",
+      "resolveSubmit": "Confirm result",
+      "resolveError": "Could not save the result."
+    },
+    "errors": {
+      "TERMINAL_BUSY": "The terminal already has a charge in progress.",
+      "BILL_HAS_ACTIVE_CHARGE": "This bill already has a terminal charge in progress.",
+      "TERMINAL_CANCEL_REFUSED": "The terminal already took the charge. Cancel it on the terminal itself.",
+      "TERMINAL_UNREACHABLE": "Cannot reach the terminal. Check it before trying again.",
+      "IDEMPOTENCY_KEY_REUSED": "That charge was already sent with different data. Try again.",
+      "TERMINAL_CHARGE_NOT_UNKNOWN": "This charge no longer needs to be resolved."
+    },
+    "admin": {
+      "pageTitle": "Card terminals",
+      "pageDescription": "Register the terminals the cashier uses to charge cards. For now only the simulated terminal exists, to test the whole flow without hardware.",
+      "noBranch": "You have no branches where you can manage terminals.",
+      "branch": "Branch",
+      "listTitle": "Terminals",
+      "listDescription": "Active terminals appear as an option when charging at the register.",
+      "listError": "Could not load the terminals.",
+      "empty": "There are no terminals yet.",
+      "adapter": {
+        "SIMULATED": "Simulated"
+      },
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "deleteTitle": "Delete {name}",
+      "deleteDescription": "Only a terminal with no charges can be deleted. If it already has charges, deactivate it.",
+      "deleted": "Terminal deleted.",
+      "deleteError": "Could not delete the terminal.",
+      "created": "Terminal created.",
+      "createError": "Could not create the terminal.",
+      "updateError": "Could not update the terminal.",
+      "addTitle": "Add a simulated terminal",
+      "addDescription": "Lets you rehearse card payments without a real terminal.",
+      "name": "Name",
+      "namePlaceholder": "Register 1 terminal",
+      "delay": "Seconds it takes to approve",
+      "delayHint": "How long the customer takes to tap the card.",
+      "add": "Add terminal",
+      "simTitle": "How to test with the simulator",
+      "simApproved": "A normal amount is approved after the delay.",
+      "simDeclined": "If the total ends in 99, the terminal declines the payment.",
+      "simUnreachable": "If the total ends in 98, the terminal does not answer (doubtful charge).",
+      "simNeverPaid": "If the total ends in 97, the customer never pays (it expires or is cancelled).",
+      "simNotCancellable": "If the total ends in 96, the terminal does not allow cancelling."
+    }
   }
 }

@@ -14,8 +14,14 @@ import { cn } from "@/lib/utils";
 import { floorApi } from "@/shared/api/floor-api";
 import { ordersApi } from "@/shared/api/orders-api";
 import { formatMoney } from "@/shared/lib/format";
-import { hasBranchPermission, type BranchAccess } from "@/shared/lib/branch-access";
-import type { CounterReadiness, CounterSessionListItem } from "@/shared/types/floor";
+import {
+  hasBranchPermission,
+  type BranchAccess,
+} from "@/shared/lib/branch-access";
+import type {
+  CounterReadiness,
+  CounterSessionListItem,
+} from "@/shared/types/floor";
 import { TextInput } from "@/shared/ui/form-controls";
 import { AbandonSessionDialog } from "@/widgets/floor-console/ui/abandon-session-dialog";
 import { AddOrderSheet } from "@/widgets/floor-console/ui/add-order-sheet";
@@ -40,7 +46,10 @@ type FloorCounterToggleProps = {
   onChange: (value: ServiceView) => void;
 };
 
-export function FloorCounterToggle({ value, onChange }: FloorCounterToggleProps) {
+export function FloorCounterToggle({
+  value,
+  onChange,
+}: FloorCounterToggleProps) {
   const t = useTranslations("CounterBoard");
   const views: ServiceView[] = ["floor", "counter"];
 
@@ -60,7 +69,7 @@ export function FloorCounterToggle({ value, onChange }: FloorCounterToggleProps)
             "min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold transition",
             value === view
               ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:text-foreground"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {view === "floor" ? t("viewFloor") : t("viewCounter")}
@@ -88,7 +97,9 @@ function sortSessions(items: CounterSessionListItem[]) {
       return leftReady - rightReady;
     }
 
-    return new Date(left.openedAt).getTime() - new Date(right.openedAt).getTime();
+    return (
+      new Date(left.openedAt).getTime() - new Date(right.openedAt).getTime()
+    );
   });
 }
 
@@ -98,16 +109,28 @@ type CounterBoardProps = {
   branchAccess: BranchAccess | null;
 };
 
-export function CounterBoard({ accessToken, branchId, branchAccess }: CounterBoardProps) {
+export function CounterBoard({
+  accessToken,
+  branchId,
+  branchAccess,
+}: CounterBoardProps) {
   const t = useTranslations("CounterBoard");
   const queryClient = useQueryClient();
   const [mineOnly, setMineOnly] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-  const [addOrderSessionId, setAddOrderSessionId] = useState<{ id: string; ticket: number } | null>(null);
-  const [payTarget, setPayTarget] = useState<CounterSessionListItem | null>(null);
-  const [discountTarget, setDiscountTarget] = useState<CounterSessionListItem | null>(null);
+  const [addOrderSessionId, setAddOrderSessionId] = useState<{
+    id: string;
+    ticket: number;
+  } | null>(null);
+  const [payTarget, setPayTarget] = useState<CounterSessionListItem | null>(
+    null,
+  );
+  const [discountTarget, setDiscountTarget] =
+    useState<CounterSessionListItem | null>(null);
   const [abandonSessionId, setAbandonSessionId] = useState<string | null>(null);
-  const previousReadyRef = useRef<{ key: string; ids: Set<string> } | null>(null);
+  const previousReadyRef = useRef<{ key: string; ids: Set<string> } | null>(
+    null,
+  );
   const announceToggleRef = useRef(false);
 
   const canUse = hasBranchPermission(branchAccess, COUNTER_ROLES);
@@ -124,24 +147,36 @@ export function CounterBoard({ accessToken, branchId, branchAccess }: CounterBoa
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      const items = await floorApi.listCounterSessions(accessToken, branchId, mineOnly);
+      const items = await floorApi.listCounterSessions(
+        accessToken,
+        branchId,
+        mineOnly,
+      );
       const readyNow = new Set(
-        items.filter((item) => item.readiness === "READY").map((item) => item.tableSessionId)
+        items
+          .filter((item) => item.readiness === "READY")
+          .map((item) => item.tableSessionId),
       );
       const baselineKey = `${branchId}:${mineOnly}`;
       const previous =
-        previousReadyRef.current?.key === baselineKey ? previousReadyRef.current.ids : null;
+        previousReadyRef.current?.key === baselineKey
+          ? previousReadyRef.current.ids
+          : null;
 
       if (previous) {
         const fresh = items
-          .filter((item) => readyNow.has(item.tableSessionId) && !previous.has(item.tableSessionId))
+          .filter(
+            (item) =>
+              readyNow.has(item.tableSessionId) &&
+              !previous.has(item.tableSessionId),
+          )
           .map((item) => item.ticketNumber);
 
         if (fresh.length > 0) {
           announceToggleRef.current = !announceToggleRef.current;
           setAnnouncement(
             t("announceReady", { tickets: fresh.join(", ") }) +
-              (announceToggleRef.current ? " " : "")
+              (announceToggleRef.current ? " " : ""),
           );
         }
       }
@@ -153,15 +188,22 @@ export function CounterBoard({ accessToken, branchId, branchAccess }: CounterBoa
 
   const refreshCounter = () =>
     Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["floor", "counter-sessions"] }),
-      queryClient.invalidateQueries({ queryKey: ["orders", "branch-ready-summary"] }),
+      queryClient.invalidateQueries({
+        queryKey: ["floor", "counter-sessions"],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["orders", "branch-ready-summary"],
+      }),
       queryClient.invalidateQueries({ queryKey: ["billing", "open-bills"] }),
     ]);
 
   const openMutation = useMutation({
     mutationFn: () => floorApi.openCounterSession(accessToken, { branchId }),
     onSuccess: async (counterSession) => {
-      setAddOrderSessionId({ id: counterSession.tableSessionId, ticket: counterSession.ticketNumber });
+      setAddOrderSessionId({
+        id: counterSession.tableSessionId,
+        ticket: counterSession.ticketNumber,
+      });
       await refreshCounter();
     },
     onError: (error) => {
@@ -171,7 +213,9 @@ export function CounterBoard({ accessToken, branchId, branchAccess }: CounterBoa
 
   const renameMutation = useMutation({
     mutationFn: ({ sessionId, label }: { sessionId: string; label: string }) =>
-      floorApi.renameCounterSession(accessToken, sessionId, { customerLabel: label }),
+      floorApi.renameCounterSession(accessToken, sessionId, {
+        customerLabel: label,
+      }),
     onSuccess: () => refreshCounter(),
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : t("renameError"));
@@ -180,7 +224,9 @@ export function CounterBoard({ accessToken, branchId, branchAccess }: CounterBoa
 
   const deliverMutation = useMutation({
     mutationFn: ({ orderIds }: { sessionId: string; orderIds: string[] }) =>
-      Promise.all(orderIds.map((orderId) => ordersApi.deliverOrder(accessToken, orderId))),
+      Promise.all(
+        orderIds.map((orderId) => ordersApi.deliverOrder(accessToken, orderId)),
+      ),
     onSuccess: () => {
       toast.success(t("deliverSuccess"));
     },
@@ -196,11 +242,15 @@ export function CounterBoard({ accessToken, branchId, branchAccess }: CounterBoa
 
   const closeMutation = useMutation({
     mutationFn: (sessionId: string) =>
-      floorApi.closeTableSession(accessToken, sessionId, { closeReason: t("closeReason") }),
+      floorApi.closeTableSession(accessToken, sessionId, {
+        closeReason: t("closeReason"),
+      }),
     onSuccess: async () => {
       await Promise.all([
         refreshCounter(),
-        queryClient.invalidateQueries({ queryKey: ["billing", "current-bill"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["billing", "current-bill"],
+        }),
       ]);
       toast.success(t("closeSuccess"));
     },
@@ -215,10 +265,15 @@ export function CounterBoard({ accessToken, branchId, branchAccess }: CounterBoa
     <section className="space-y-4" aria-labelledby="counter-board-title">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <h3 id="counter-board-title" className="font-heading text-xl font-semibold">
+          <h3
+            id="counter-board-title"
+            className="font-heading text-xl font-semibold"
+          >
             {t("title")}
           </h3>
-          <p className="hidden text-sm text-muted-foreground md:block">{t("description")}</p>
+          <p className="hidden text-sm text-muted-foreground md:block">
+            {t("description")}
+          </p>
         </div>
         <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted-foreground">
           <input
@@ -244,11 +299,15 @@ export function CounterBoard({ accessToken, branchId, branchAccess }: CounterBoa
 
       {sessionsQuery.isError ? (
         <p className="text-sm text-destructive">
-          {sessionsQuery.error instanceof Error ? sessionsQuery.error.message : t("loadError")}
+          {sessionsQuery.error instanceof Error
+            ? sessionsQuery.error.message
+            : t("loadError")}
         </p>
       ) : null}
 
-      {!sessionsQuery.isPending && !sessionsQuery.isError && sessions.length === 0 ? (
+      {!sessionsQuery.isPending &&
+      !sessionsQuery.isError &&
+      sessions.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border bg-background/45 p-5 text-sm text-muted-foreground">
           {t("empty")}
         </p>
@@ -265,13 +324,22 @@ export function CounterBoard({ accessToken, branchId, branchAccess }: CounterBoa
             canAbandon={canAbandon}
             canDeliver={canDeliver}
             isDelivering={
-              deliverMutation.isPending && deliverMutation.variables?.sessionId === item.tableSessionId
+              deliverMutation.isPending &&
+              deliverMutation.variables?.sessionId === item.tableSessionId
             }
-            isClosing={closeMutation.isPending && closeMutation.variables === item.tableSessionId}
+            isClosing={
+              closeMutation.isPending &&
+              closeMutation.variables === item.tableSessionId
+            }
             onRename={(label) =>
               renameMutation.mutate({ sessionId: item.tableSessionId, label })
             }
-            onAddOrder={() => setAddOrderSessionId({ id: item.tableSessionId, ticket: item.ticketNumber })}
+            onAddOrder={() =>
+              setAddOrderSessionId({
+                id: item.tableSessionId,
+                ticket: item.ticketNumber,
+              })
+            }
             onPay={() => setPayTarget(item)}
             onDiscount={() => setDiscountTarget(item)}
             onDeliver={() =>
@@ -324,6 +392,7 @@ export function CounterBoard({ accessToken, branchId, branchAccess }: CounterBoa
       {payTarget?.billId ? (
         <CounterPayDialog
           accessToken={accessToken}
+          branchId={branchId}
           billId={payTarget.billId}
           ticketNumber={payTarget.ticketNumber}
           remainingAmount={payTarget.bill.remaining}
@@ -402,13 +471,15 @@ function CounterCard({
         "rounded-2xl border bg-card/85",
         item.readiness === "READY"
           ? "border-emerald-500/50 shadow-md shadow-emerald-500/10"
-          : "border-border/70"
+          : "border-border/70",
       )}
     >
       <CardContent className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-3xl leading-none font-bold tabular-nums">#{item.ticketNumber}</p>
+            <p className="text-3xl leading-none font-bold tabular-nums">
+              #{item.ticketNumber}
+            </p>
             {editing ? (
               <TextInput
                 autoFocus
@@ -442,15 +513,22 @@ function CounterCard({
               </button>
             )}
           </div>
-          <Badge className={cn("shrink-0 border-0", READINESS_TONE[item.readiness])}>
+          <Badge
+            className={cn("shrink-0 border-0", READINESS_TONE[item.readiness])}
+          >
             {t(`readiness_${item.readiness}`)}
           </Badge>
         </div>
 
         <div className="flex items-center justify-between gap-2 text-sm">
-          <span className="text-muted-foreground">{isSettled ? t("paid") : t("remaining")}</span>
+          <span className="text-muted-foreground">
+            {isSettled ? t("paid") : t("remaining")}
+          </span>
           <span className="font-semibold tabular-nums">
-            {formatMoney(isSettled ? item.bill.total : item.bill.remaining, "CLP")}
+            {formatMoney(
+              isSettled ? item.bill.total : item.bill.remaining,
+              "CLP",
+            )}
           </span>
         </div>
 
@@ -475,7 +553,11 @@ function CounterCard({
             {t("addOrder")}
           </Button>
           {canPay && item.billId && !isSettled ? (
-            <Button type="button" className="min-h-11 rounded-full" onClick={onPay}>
+            <Button
+              type="button"
+              className="min-h-11 rounded-full"
+              onClick={onPay}
+            >
               <Wallet className="size-4" />
               {t("charge")}
             </Button>

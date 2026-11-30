@@ -15,6 +15,7 @@ import {
   Menu,
   FileText,
   Printer,
+  Smartphone,
   Receipt,
   X,
   Store,
@@ -184,6 +185,11 @@ export function AdminShell({ children, area }: AdminShellProps) {
             href: "/admin/impresion",
             labelKey: "navPrinting",
             icon: <Printer className="size-4" />,
+          },
+          {
+            href: "/admin/terminales",
+            labelKey: "navTerminals",
+            icon: <Smartphone className="size-4" />,
           },
         ]
       : [];

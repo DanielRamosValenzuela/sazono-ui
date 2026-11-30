@@ -1,0 +1,504 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { CheckCircle2, CircleAlert, CreditCard, XCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { cardTerminalsApi } from "@/shared/api/card-terminals-api";
+import { ApiError } from "@/shared/api/http-client";
+import { formatMoney } from "@/shared/lib/format";
+import type {
+  CardTerminal,
+  TerminalCharge,
+} from "@/shared/types/card-terminals";
+import {
+  FieldGroup,
+  FieldLabel,
+  SelectInput,
+  TextInput,
+} from "@/shared/ui/form-controls";
+
+type TerminalChargePanelProps = {
+  accessToken: string;
+  branchId: string;
+  billId: string;
+  amount: number;
+  tip: number;
+  terminals: CardTerminal[];
+  onPaid: () => void;
+  onBack: () => void;
+};
+
+const POLL_MS = 1500;
+
+function newKey() {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function useErrorText() {
+  const t = useTranslations("CardTerminals.errors");
+
+  return (error: unknown, fallback: string) => {
+    const details =
+      error instanceof ApiError &&
+      error.details &&
+      typeof error.details === "object" &&
+      "code" in error.details
+        ? String((error.details as { code: unknown }).code)
+        : null;
+
+    if (
+      details &&
+      [
+        "TERMINAL_BUSY",
+        "BILL_HAS_ACTIVE_CHARGE",
+        "TERMINAL_CANCEL_REFUSED",
+        "TERMINAL_UNREACHABLE",
+        "IDEMPOTENCY_KEY_REUSED",
+        "TERMINAL_CHARGE_NOT_UNKNOWN",
+      ].includes(details)
+    ) {
+      return t(details);
+    }
+
+    return error instanceof Error && error.message ? error.message : fallback;
+  };
+}
+
+export function TerminalChargePanel({
+  accessToken,
+  branchId,
+  billId,
+  amount,
+  tip,
+  terminals,
+  onPaid,
+  onBack,
+}: TerminalChargePanelProps) {
+  const t = useTranslations("CardTerminals.charge");
+  const queryClient = useQueryClient();
+  const describe = useErrorText();
+  const [terminalId, setTerminalId] = useState(terminals[0]?.id ?? "");
+  const [chosenId, setChargeId] = useState<string | null | undefined>(
+    undefined,
+  );
+  const key = useRef(newKey());
+  const notified = useRef(false);
+
+  const resumeQuery = useQuery({
+    queryKey: ["terminal-charges", "resume", branchId, billId],
+    queryFn: () =>
+      cardTerminalsApi.activeChargeForBill(accessToken, branchId, billId),
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  const chargeId =
+    chosenId === undefined ? (resumeQuery.data?.[0]?.id ?? null) : chosenId;
+
+  const chargeQuery = useQuery({
+    queryKey: ["terminal-charges", "charge", branchId, chargeId],
+    enabled: Boolean(chargeId),
+    queryFn: () => cardTerminalsApi.getCharge(accessToken, branchId, chargeId!),
+    refetchInterval: (query) =>
+      query.state.data && !query.state.data.active ? false : POLL_MS,
+  });
+  const charge = chargeQuery.data ?? null;
+
+  const startMutation = useMutation({
+    mutationFn: () =>
+      cardTerminalsApi.startCharge(
+        accessToken,
+        branchId,
+        {
+          billId,
+          terminalId,
+          amount: String(amount),
+          ...(tip > 0 ? { tipAmount: String(tip) } : {}),
+        },
+        key.current,
+      ),
+    onSuccess: (created) => {
+      queryClient.setQueryData(
+        ["terminal-charges", "charge", branchId, created.id],
+        created,
+      );
+      setChargeId(created.id);
+    },
+    onError: (error) => toast.error(describe(error, t("startError"))),
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: () =>
+      cardTerminalsApi.cancelCharge(accessToken, branchId, chargeId!),
+    onSuccess: (next) => {
+      queryClient.setQueryData(
+        ["terminal-charges", "charge", branchId, next.id],
+        next,
+      );
+    },
+    onError: (error) => toast.error(describe(error, t("cancelError"))),
+  });
+
+  useEffect(() => {
+    if (charge?.status === "APPROVED" && !notified.current) {
+      notified.current = true;
+      void queryClient.invalidateQueries({ queryKey: ["floor"] });
+      void queryClient.invalidateQueries({ queryKey: ["billing"] });
+    }
+  }, [charge?.status, queryClient]);
+
+  const retry = () => {
+    key.current = newKey();
+    notified.current = false;
+    setChargeId(null);
+  };
+
+  if (resumeQuery.isLoading) {
+    return (
+      <div className="flex justify-center py-8">
+        <Spinner />
+      </div>
+    );
+  }
+
+  if (!charge) {
+    return (
+      <div className="space-y-4">
+        <FieldGroup>
+          <FieldLabel htmlFor="terminal-select">{t("terminal")}</FieldLabel>
+          <SelectInput
+            id="terminal-select"
+            value={terminalId}
+            onChange={(event) => setTerminalId(event.target.value)}
+          >
+            {terminals.map((terminal) => (
+              <option key={terminal.id} value={terminal.id}>
+                {terminal.name}
+              </option>
+            ))}
+          </SelectInput>
+        </FieldGroup>
+        <p className="text-sm text-muted-foreground">
+          {t("willCharge", {
+            amount: formatMoney(String(amount + tip), "CLP"),
+          })}
+        </p>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button
+            type="button"
+            variant="ghost"
+            className="rounded-full"
+            onClick={onBack}
+          >
+            {t("back")}
+          </Button>
+          <Button
+            type="button"
+            className="rounded-full"
+            disabled={!terminalId || startMutation.isPending}
+            onClick={() => startMutation.mutate()}
+          >
+            {startMutation.isPending ? <Spinner /> : <CreditCard />}
+            {t("send")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <ChargeStatus
+      charge={charge}
+      cancelling={cancelMutation.isPending}
+      onCancel={() => cancelMutation.mutate()}
+      onRetry={retry}
+      onDone={onPaid}
+      onBack={onBack}
+      accessToken={accessToken}
+      branchId={branchId}
+      describe={describe}
+    />
+  );
+}
+
+type ChargeStatusProps = {
+  charge: TerminalCharge;
+  cancelling: boolean;
+  onCancel: () => void;
+  onRetry: () => void;
+  onDone: () => void;
+  onBack: () => void;
+  accessToken: string;
+  branchId: string;
+  describe: (error: unknown, fallback: string) => string;
+};
+
+function useSecondsLeft(expiresAt: string | null) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return expiresAt
+    ? Math.max(0, Math.round((new Date(expiresAt).getTime() - now) / 1000))
+    : null;
+}
+
+function ChargeStatus({
+  charge,
+  cancelling,
+  onCancel,
+  onRetry,
+  onDone,
+  onBack,
+  accessToken,
+  branchId,
+  describe,
+}: ChargeStatusProps) {
+  const t = useTranslations("CardTerminals.charge");
+  const secondsLeft = useSecondsLeft(charge.expiresAt);
+  const total = formatMoney(charge.totalAmount, "CLP");
+
+  if (charge.status === "PENDING" || charge.status === "SENT") {
+    return (
+      <div className="space-y-4 text-center" role="status" aria-live="polite">
+        <Spinner className="mx-auto size-8" />
+        <p className="font-medium">
+          {t("waiting", { terminal: charge.terminalName ?? "" })}
+        </p>
+        <p className="text-2xl font-bold">{total}</p>
+        {secondsLeft !== null ? (
+          <p className="text-xs text-muted-foreground">
+            {t("timeLeft", { seconds: secondsLeft })}
+          </p>
+        ) : null}
+        <Button
+          type="button"
+          variant="outline"
+          className="rounded-full"
+          disabled={cancelling}
+          onClick={onCancel}
+        >
+          {cancelling ? <Spinner /> : null}
+          {t("cancel")}
+        </Button>
+      </div>
+    );
+  }
+
+  if (charge.status === "APPROVED") {
+    const method =
+      charge.paymentMethod === "DEBIT_CARD" ? t("debit") : t("credit");
+
+    return (
+      <div className="space-y-4 text-center" role="status">
+        <CheckCircle2 className="mx-auto size-10 text-emerald-600" />
+        <p className="font-medium">{t("approved")}</p>
+        <p className="text-2xl font-bold">{total}</p>
+        <p className="text-sm text-muted-foreground">
+          {[
+            charge.cardBrand,
+            charge.cardLast4 ? `•••• ${charge.cardLast4}` : null,
+            method,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        {charge.manualResolution ? (
+          <p className="text-xs text-muted-foreground">{t("manualNote")}</p>
+        ) : null}
+        <Button type="button" className="rounded-full" onClick={onDone}>
+          {t("done")}
+        </Button>
+      </div>
+    );
+  }
+
+  if (charge.status === "UNKNOWN") {
+    return (
+      <UnknownResolver
+        charge={charge}
+        accessToken={accessToken}
+        branchId={branchId}
+        describe={describe}
+        onApproved={onDone}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-4 text-center" role="alert">
+      <XCircle className="mx-auto size-10 text-destructive" />
+      <p className="font-medium">{t(`final.${charge.status}`)}</p>
+      {charge.failureReason ? (
+        <p className="text-sm text-muted-foreground">{charge.failureReason}</p>
+      ) : null}
+      <div className="flex flex-col-reverse justify-center gap-2 sm:flex-row">
+        <Button
+          type="button"
+          variant="ghost"
+          className="rounded-full"
+          onClick={onBack}
+        >
+          {t("back")}
+        </Button>
+        <Button type="button" className="rounded-full" onClick={onRetry}>
+          {t("retry")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+type UnknownResolverProps = {
+  charge: TerminalCharge;
+  accessToken: string;
+  branchId: string;
+  describe: (error: unknown, fallback: string) => string;
+  onApproved: () => void;
+};
+
+function UnknownResolver({
+  charge,
+  accessToken,
+  branchId,
+  describe,
+}: UnknownResolverProps) {
+  const t = useTranslations("CardTerminals.charge");
+  const queryClient = useQueryClient();
+  const [choice, setChoice] = useState<"APPROVED" | "NOT_CHARGED">(
+    "NOT_CHARGED",
+  );
+  const [operation, setOperation] = useState("");
+  const [method, setMethod] = useState<"CREDIT_CARD" | "DEBIT_CARD">(
+    "CREDIT_CARD",
+  );
+  const [last4, setLast4] = useState("");
+
+  const resolveMutation = useMutation({
+    mutationFn: () =>
+      cardTerminalsApi.resolveCharge(
+        accessToken,
+        branchId,
+        charge.id,
+        choice === "NOT_CHARGED"
+          ? { resolution: "NOT_CHARGED" }
+          : {
+              resolution: "APPROVED",
+              operationNumber: operation.trim(),
+              paymentMethod: method,
+              ...(last4.length === 4 ? { cardLast4: last4 } : {}),
+            },
+      ),
+    onSuccess: (next) => {
+      queryClient.setQueryData(
+        ["terminal-charges", "charge", branchId, next.id],
+        next,
+      );
+      void queryClient.invalidateQueries({ queryKey: ["floor"] });
+      void queryClient.invalidateQueries({ queryKey: ["billing"] });
+    },
+    onError: (error) => toast.error(describe(error, t("resolveError"))),
+  });
+
+  const canSubmit =
+    choice === "NOT_CHARGED" ||
+    (operation.trim().length >= 4 && (last4 === "" || last4.length === 4));
+
+  return (
+    <div className="space-y-4" role="alert">
+      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3">
+        <CircleAlert className="mt-0.5 size-5 shrink-0 text-amber-600" />
+        <div className="space-y-1 text-sm">
+          <p className="font-medium">{t("unknownTitle")}</p>
+          <p className="text-muted-foreground">{t("unknownBody")}</p>
+          {charge.failureReason ? (
+            <p className="text-xs text-muted-foreground">
+              {charge.failureReason}
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      <fieldset className="space-y-2">
+        <legend className="sr-only">{t("resolveLegend")}</legend>
+        {(["NOT_CHARGED", "APPROVED"] as const).map((value) => (
+          <label
+            key={value}
+            className="flex cursor-pointer items-center gap-2 rounded-xl border border-border/70 p-3 text-sm"
+          >
+            <input
+              type="radio"
+              name="terminal-resolution"
+              checked={choice === value}
+              onChange={() => setChoice(value)}
+            />
+            {t(`resolve.${value}`)}
+          </label>
+        ))}
+      </fieldset>
+
+      {choice === "APPROVED" ? (
+        <div className="space-y-3">
+          <FieldGroup>
+            <FieldLabel htmlFor="terminal-operation">
+              {t("operation")}
+            </FieldLabel>
+            <TextInput
+              id="terminal-operation"
+              value={operation}
+              maxLength={40}
+              onChange={(event) => setOperation(event.target.value)}
+            />
+          </FieldGroup>
+          <div className="grid grid-cols-2 gap-3">
+            <FieldGroup>
+              <FieldLabel htmlFor="terminal-method">{t("cardType")}</FieldLabel>
+              <SelectInput
+                id="terminal-method"
+                value={method}
+                onChange={(event) =>
+                  setMethod(event.target.value as "CREDIT_CARD" | "DEBIT_CARD")
+                }
+              >
+                <option value="CREDIT_CARD">{t("credit")}</option>
+                <option value="DEBIT_CARD">{t("debit")}</option>
+              </SelectInput>
+            </FieldGroup>
+            <FieldGroup>
+              <FieldLabel htmlFor="terminal-last4">{t("last4")}</FieldLabel>
+              <TextInput
+                id="terminal-last4"
+                inputMode="numeric"
+                maxLength={4}
+                value={last4}
+                onChange={(event) =>
+                  setLast4(event.target.value.replace(/\D/g, ""))
+                }
+              />
+            </FieldGroup>
+          </div>
+        </div>
+      ) : null}
+
+      <Button
+        type="button"
+        className="w-full rounded-full"
+        disabled={!canSubmit || resolveMutation.isPending}
+        onClick={() => resolveMutation.mutate()}
+      >
+        {resolveMutation.isPending ? <Spinner /> : null}
+        {t("resolveSubmit")}
+      </Button>
+    </div>
+  );
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,13 +14,25 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { TerminalChargePanel } from "@/features/terminal-charge/ui/terminal-charge-panel";
+import { cardTerminalsApi } from "@/shared/api/card-terminals-api";
 import { paymentsApi } from "@/shared/api/payments-api";
 import { formatMoney } from "@/shared/lib/format";
-import { MANUAL_PAYMENT_METHODS, type ManualPaymentMethod } from "@/shared/types/reports";
-import { FieldGroup, FieldHint, FieldLabel, SelectInput, TextInput } from "@/shared/ui/form-controls";
+import {
+  MANUAL_PAYMENT_METHODS,
+  type ManualPaymentMethod,
+} from "@/shared/types/reports";
+import {
+  FieldGroup,
+  FieldHint,
+  FieldLabel,
+  SelectInput,
+  TextInput,
+} from "@/shared/ui/form-controls";
 
 type CounterPayDialogProps = {
   accessToken: string;
+  branchId: string;
   billId: string;
   ticketNumber: number;
   remainingAmount: string;
@@ -29,6 +41,7 @@ type CounterPayDialogProps = {
 
 export function CounterPayDialog({
   accessToken,
+  branchId,
   billId,
   ticketNumber,
   remainingAmount,
@@ -40,7 +53,17 @@ export function CounterPayDialog({
   const remaining = Math.round(Number(remainingAmount));
   const [amount, setAmount] = useState(String(remaining));
   const [tip, setTip] = useState("");
-  const [method, setMethod] = useState<ManualPaymentMethod>("CASH");
+  const [method, setMethod] = useState<ManualPaymentMethod | "TERMINAL">(
+    "CASH",
+  );
+  const [terminalStage, setTerminalStage] = useState(false);
+  const terminalsQuery = useQuery({
+    queryKey: ["card-terminals", "active", branchId],
+    queryFn: () => cardTerminalsApi.list(accessToken, branchId, true),
+    staleTime: 60_000,
+  });
+  const terminals = terminalsQuery.data ?? [];
+  const viaTerminal = method === "TERMINAL";
 
   const amountNumber = Number(amount);
   const tipNumber = Number(tip || 0);
@@ -55,12 +78,14 @@ export function CounterPayDialog({
     mutationFn: () =>
       paymentsApi.payBill(accessToken, billId, {
         amount: String(amountNumber),
-        paymentMethod: method,
+        paymentMethod: method as ManualPaymentMethod,
         ...(tipNumber > 0 ? { tipAmount: String(tipNumber) } : {}),
       }),
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["floor", "counter-sessions"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["floor", "counter-sessions"],
+        }),
         queryClient.invalidateQueries({ queryKey: ["billing"] }),
       ]);
       toast.success(t("paySuccess"));
@@ -79,74 +104,116 @@ export function CounterPayDialog({
           <DialogDescription>{t("payDescription")}</DialogDescription>
         </DialogHeader>
 
-        <FieldGroup>
-          <FieldLabel htmlFor="counter-pay-amount">{t("payAmount")}</FieldLabel>
-          <TextInput
-            id="counter-pay-amount"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={remaining}
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
+        {terminalStage ? (
+          <TerminalChargePanel
+            accessToken={accessToken}
+            branchId={branchId}
+            billId={billId}
+            amount={amountNumber}
+            tip={tipNumber}
+            terminals={terminals}
+            onBack={() => setTerminalStage(false)}
+            onPaid={() => {
+              toast.success(t("paySuccess"));
+              onClose();
+            }}
           />
-          <FieldHint>
-            {t("payRemainingHint", { amount: formatMoney(remainingAmount, "CLP") })}
-          </FieldHint>
-          {amount !== String(remaining) ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="rounded-full"
-              onClick={() => setAmount(String(remaining))}
-            >
-              {t("payFull")}
-            </Button>
-          ) : null}
-        </FieldGroup>
+        ) : (
+          <>
+            <FieldGroup>
+              <FieldLabel htmlFor="counter-pay-amount">
+                {t("payAmount")}
+              </FieldLabel>
+              <TextInput
+                id="counter-pay-amount"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={remaining}
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+              />
+              <FieldHint>
+                {t("payRemainingHint", {
+                  amount: formatMoney(remainingAmount, "CLP"),
+                })}
+              </FieldHint>
+              {amount !== String(remaining) ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full"
+                  onClick={() => setAmount(String(remaining))}
+                >
+                  {t("payFull")}
+                </Button>
+              ) : null}
+            </FieldGroup>
 
-        <FieldGroup>
-          <FieldLabel htmlFor="counter-pay-method">{t("payMethod")}</FieldLabel>
-          <SelectInput
-            id="counter-pay-method"
-            value={method}
-            onChange={(event) => setMethod(event.target.value as ManualPaymentMethod)}
-          >
-            {MANUAL_PAYMENT_METHODS.map((key) => (
-              <option key={key} value={key}>
-                {tMethods(key)}
-              </option>
-            ))}
-          </SelectInput>
-        </FieldGroup>
+            <FieldGroup>
+              <FieldLabel htmlFor="counter-pay-method">
+                {t("payMethod")}
+              </FieldLabel>
+              <SelectInput
+                id="counter-pay-method"
+                value={method}
+                onChange={(event) =>
+                  setMethod(
+                    event.target.value as ManualPaymentMethod | "TERMINAL",
+                  )
+                }
+              >
+                {MANUAL_PAYMENT_METHODS.map((key) => (
+                  <option key={key} value={key}>
+                    {tMethods(key)}
+                  </option>
+                ))}
+                {terminals.length > 0 ? (
+                  <option value="TERMINAL">{t("payViaTerminal")}</option>
+                ) : null}
+              </SelectInput>
+            </FieldGroup>
 
-        <FieldGroup>
-          <FieldLabel htmlFor="counter-pay-tip">{t("payTip")}</FieldLabel>
-          <TextInput
-            id="counter-pay-tip"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            value={tip}
-            onChange={(event) => setTip(event.target.value)}
-          />
-        </FieldGroup>
+            <FieldGroup>
+              <FieldLabel htmlFor="counter-pay-tip">{t("payTip")}</FieldLabel>
+              <TextInput
+                id="counter-pay-tip"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                value={tip}
+                onChange={(event) => setTip(event.target.value)}
+              />
+            </FieldGroup>
 
-        <DialogFooter>
-          <Button type="button" variant="ghost" className="rounded-full" onClick={onClose}>
-            {t("payCancel")}
-          </Button>
-          <Button
-            type="button"
-            className="rounded-full"
-            disabled={!canSubmit || payMutation.isPending}
-            onClick={() => payMutation.mutate()}
-          >
-            {payMutation.isPending ? <Spinner /> : null}
-            {payMutation.isPending ? t("paySubmitting") : t("paySubmit")}
-          </Button>
-        </DialogFooter>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="ghost"
+                className="rounded-full"
+                onClick={onClose}
+              >
+                {t("payCancel")}
+              </Button>
+              <Button
+                type="button"
+                className="rounded-full"
+                disabled={!canSubmit || payMutation.isPending}
+                onClick={() =>
+                  viaTerminal ? setTerminalStage(true) : payMutation.mutate()
+                }
+              >
+                {payMutation.isPending ? <Spinner /> : null}
+                {payMutation.isPending
+                  ? t("paySubmitting")
+                  : viaTerminal
+                    ? t("payContinueTerminal")
+                    : t("paySubmit")}
+              </Button>
+            </DialogFooter>
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );

@@ -1215,7 +1215,8 @@
     "navCashbox": "Mi caja",
     "navCash": "Caja",
     "navInvoicing": "Facturación electrónica",
-    "navPrinting": "Impresoras"
+    "navPrinting": "Impresoras",
+    "navTerminals": "Terminales de tarjeta"
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -1380,7 +1381,9 @@
     "payMethod": "Medio de pago",
     "discount": "Descuento",
     "discountAction": "Descuento",
-    "discountTitle": "Descuento ticket {ticket}"
+    "discountTitle": "Descuento ticket {ticket}",
+    "payViaTerminal": "Tarjeta (terminal)",
+    "payContinueTerminal": "Continuar"
   },
   "Refunds": {
     "title": "Reembolsar pago",
@@ -2699,5 +2702,87 @@
     "optionalHint": "Por ejemplo, referencia de la transferencia",
     "reasonCounter": "{count} de {max} caracteres",
     "typedHint": "Escribe {word} para confirmar"
+  },
+  "CardTerminals": {
+    "charge": {
+      "terminal": "Terminal",
+      "willCharge": "Se enviará el cobro de {amount} al terminal.",
+      "back": "Volver",
+      "send": "Enviar al terminal",
+      "startError": "No se pudo enviar el cobro al terminal.",
+      "cancelError": "No se pudo cancelar el cobro.",
+      "waiting": "Esperando al cliente en {terminal}…",
+      "timeLeft": "Tiempo restante: {seconds} s",
+      "cancel": "Cancelar cobro",
+      "approved": "Pago aprobado",
+      "credit": "Crédito",
+      "debit": "Débito",
+      "manualNote": "Confirmado manualmente por el cajero.",
+      "done": "Listo",
+      "retry": "Reintentar",
+      "final": {
+        "DECLINED": "El pago fue rechazado",
+        "CANCELLED": "El cobro fue cancelado",
+        "EXPIRED": "El cliente no pagó a tiempo"
+      },
+      "unknownTitle": "No sabemos si se cobró",
+      "unknownBody": "El terminal no confirmó el resultado. No cobres de nuevo todavía: revisa el voucher o el terminal y dinos qué pasó.",
+      "resolveLegend": "Resultado del cobro",
+      "resolve": {
+        "NOT_CHARGED": "No se cobró al cliente",
+        "APPROVED": "Sí se cobró (tengo el voucher)"
+      },
+      "operation": "N° de operación del voucher",
+      "cardType": "Tipo de tarjeta",
+      "last4": "Últimos 4 dígitos",
+      "resolveSubmit": "Confirmar resultado",
+      "resolveError": "No se pudo registrar el resultado."
+    },
+    "errors": {
+      "TERMINAL_BUSY": "El terminal ya tiene un cobro en curso.",
+      "BILL_HAS_ACTIVE_CHARGE": "Esta cuenta ya tiene un cobro en curso con un terminal.",
+      "TERMINAL_CANCEL_REFUSED": "El terminal ya tomó el cobro. Cancélalo directamente en el terminal.",
+      "TERMINAL_UNREACHABLE": "No hay comunicación con el terminal. Revísalo antes de reintentar.",
+      "IDEMPOTENCY_KEY_REUSED": "Ese cobro ya se envió con otros datos. Vuelve a intentarlo.",
+      "TERMINAL_CHARGE_NOT_UNKNOWN": "Este cobro ya no está pendiente de resolver."
+    },
+    "admin": {
+      "pageTitle": "Terminales de tarjeta",
+      "pageDescription": "Registra los terminales con los que el cajero cobra tarjetas. Por ahora solo existe el terminal simulado, para probar el flujo completo sin hardware.",
+      "noBranch": "No tienes sucursales donde administrar terminales.",
+      "branch": "Sucursal",
+      "listTitle": "Terminales",
+      "listDescription": "Los terminales activos aparecen como opción al cobrar en caja.",
+      "listError": "No se pudieron cargar los terminales.",
+      "empty": "Aún no hay terminales registrados.",
+      "adapter": {
+        "SIMULATED": "Simulado"
+      },
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "activate": "Activar",
+      "deactivate": "Desactivar",
+      "delete": "Borrar",
+      "deleteTitle": "Borrar {name}",
+      "deleteDescription": "Solo se puede borrar un terminal sin cobros. Si ya tiene cobros, desactívalo.",
+      "deleted": "Terminal borrado.",
+      "deleteError": "No se pudo borrar el terminal.",
+      "created": "Terminal creado.",
+      "createError": "No se pudo crear el terminal.",
+      "updateError": "No se pudo actualizar el terminal.",
+      "addTitle": "Agregar terminal simulado",
+      "addDescription": "Sirve para ensayar el cobro con tarjeta sin un terminal real.",
+      "name": "Nombre",
+      "namePlaceholder": "Terminal caja 1",
+      "delay": "Segundos que demora en aprobar",
+      "delayHint": "Es lo que tarda el cliente en pasar la tarjeta.",
+      "add": "Agregar terminal",
+      "simTitle": "Cómo probar con el simulador",
+      "simApproved": "Un monto normal se aprueba después de la demora.",
+      "simDeclined": "Si el total termina en 99, el terminal rechaza el pago.",
+      "simUnreachable": "Si el total termina en 98, el terminal no responde (cobro dudoso).",
+      "simNeverPaid": "Si el total termina en 97, el cliente nunca paga (se vence o se cancela).",
+      "simNotCancellable": "Si el total termina en 96, el terminal no permite cancelar."
+    }
   }
 }
