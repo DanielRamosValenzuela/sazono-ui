@@ -60,6 +60,12 @@ export const taxDocumentsApi = {
       token,
     });
   },
+  retryAll(token: string, branchId: string) {
+    return apiRequest<{ requeued: number; needsReissue: number }>(
+      `/branches/${branchId}/tax-documents/retry-all`,
+      { method: "POST", token }
+    );
+  },
   reissue(token: string, id: string) {
     return apiRequest<TaxDocument>(`/tax-documents/${id}/reissue`, {
       method: "POST",
