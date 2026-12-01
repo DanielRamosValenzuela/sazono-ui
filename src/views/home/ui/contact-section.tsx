@@ -97,7 +97,7 @@ export function ContactSection() {
           </div>
         </div>
 
-        <div className="rounded-[2rem] border border-border/70 bg-card/88 p-6 shadow-xl shadow-primary/10 backdrop-blur sm:p-8">
+        <div className="rounded-4xl border border-border/70 bg-card/88 p-6 shadow-xl shadow-primary/10 backdrop-blur sm:p-8">
           {submitted ? (
             <SuccessState
               title={t("successTitle")}

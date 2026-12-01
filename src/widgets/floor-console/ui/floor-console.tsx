@@ -673,7 +673,7 @@ export function FloorConsole() {
 
   if (!session.isClientReady) {
     return (
-      <Card className="rounded-[1.75rem] border-border/70 bg-card/82 shadow-lg shadow-primary/8">
+      <Card variant="hero">
         <CardContent className="space-y-3 p-6">
           <span className="sr-only">{t("preparing")}</span>
           <Skeleton className="h-6 w-48" />
@@ -717,7 +717,7 @@ export function FloorConsole() {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <Card className="rounded-[1.9rem] border border-border/70 bg-card/86 shadow-xl shadow-primary/10 backdrop-blur max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none max-lg:ring-0">
+      <Card className="rounded-4xl border border-border/70 bg-card/86 shadow-xl shadow-primary/10 backdrop-blur max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none max-lg:ring-0">
         <CardContent className="grid gap-6 p-6 max-lg:p-0 lg:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.9fr)]">
           <div className="space-y-4 max-lg:hidden">
             <div className="flex flex-wrap items-center gap-2">
@@ -837,7 +837,7 @@ export function FloorConsole() {
           </section>
 
           {visibleReadySummary.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-[1.5rem] border border-primary/20 bg-primary/6 p-3">
+            <div className="flex flex-wrap items-center gap-2 rounded-3xl border border-primary/20 bg-primary/6 p-3">
               <Bell className="size-4 shrink-0 text-primary" />
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
                 {t("readyStripTitle")}
@@ -870,7 +870,7 @@ export function FloorConsole() {
           ) : null}
 
           {canCreateTables ? (
-          <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur max-md:order-last">
+          <Card variant="hero" className="max-md:order-last">
             <CardHeader>
               <div className="flex items-center gap-2 text-primary">
                 <Plus className="size-4" />
@@ -947,7 +947,7 @@ export function FloorConsole() {
           </Card>
           ) : null}
 
-          <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+          <Card variant="hero">
             <CardHeader>
               <div className="flex items-center gap-2 text-primary">
                 <ClipboardList className="size-4" />
@@ -1010,9 +1010,9 @@ export function FloorConsole() {
             <CardContent className="space-y-4">
               {isTablesLoading ? (
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <Skeleton className="h-44 w-full rounded-[1.6rem]" />
-                  <Skeleton className="h-44 w-full rounded-[1.6rem]" />
-                  <Skeleton className="h-44 w-full rounded-[1.6rem]" />
+                  <Skeleton className="h-44 w-full rounded-3xl" />
+                  <Skeleton className="h-44 w-full rounded-3xl" />
+                  <Skeleton className="h-44 w-full rounded-3xl" />
                 </div>
               ) : null}
 
@@ -1028,7 +1028,7 @@ export function FloorConsole() {
               ) : null}
 
               {!isTablesLoading && !tables.length ? (
-                <div className="rounded-[1.5rem] border border-dashed border-border bg-background/45 p-5 text-sm leading-7 text-muted-foreground">
+                <div className="rounded-3xl border border-dashed border-border bg-background/45 p-5 text-sm leading-7 text-muted-foreground">
                   {t("tablesEmpty")}
                 </div>
               ) : null}
@@ -1334,7 +1334,7 @@ interface MetricCardProps {
 
 function MetricCard({ icon: Icon, label, value }: MetricCardProps) {
   return (
-    <Card className="rounded-[1.7rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+    <Card variant="hero">
       <CardContent className="flex items-center justify-between p-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
@@ -1364,7 +1364,7 @@ function NoticeCard({
   actionLabel,
 }: NoticeCardProps) {
   return (
-    <Card className="rounded-[1.8rem] border border-border/70 bg-card/84 shadow-lg shadow-primary/8 backdrop-blur">
+    <Card variant="hero">
       <CardHeader>
         <CardTitle className="text-2xl">{title}</CardTitle>
         <CardDescription className="max-w-2xl leading-7">
@@ -1390,7 +1390,7 @@ interface SessionDetailRowProps {
 
 function SessionDetailRow({ label, value }: SessionDetailRowProps) {
   return (
-    <div className="rounded-[1.25rem] border border-border/70 bg-background/55 px-4 py-3">
+    <div className="rounded-2xl border border-border/70 bg-background/55 px-4 py-3">
       <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
         {label}
       </p>
@@ -1406,7 +1406,7 @@ interface InlineErrorProps {
 
 function InlineError({ title, description }: InlineErrorProps) {
   return (
-    <section className="rounded-[1.75rem] border border-destructive/20 bg-destructive/8 p-5 text-destructive">
+    <section className="rounded-4xl border border-destructive/20 bg-destructive/8 p-5 text-destructive">
       <div className="flex items-start gap-3">
         <AlertCircle className="mt-1 size-5 shrink-0" />
         <div>
@@ -1463,7 +1463,7 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
   };
 
   return (
-    <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+    <Card variant="hero">
       <CardHeader>
         <div className="flex items-center gap-2 text-primary">
           <QrCode className="size-4" />
@@ -1480,7 +1480,7 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
       <CardContent>
         {table ? (
           <div className="grid min-w-0 gap-5">
-            <div className="mx-auto w-full max-w-[240px] rounded-[1.75rem] border border-primary/12 bg-primary/8 p-4">
+            <div className="mx-auto w-full max-w-[240px] rounded-4xl border border-primary/12 bg-primary/8 p-4">
               {qrDataUrl ? (
                 <Image
                   src={qrDataUrl}
@@ -1538,7 +1538,7 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
             </div>
           </div>
         ) : (
-          <div className="rounded-[1.5rem] border border-dashed border-border bg-background/45 p-5 text-sm leading-7 text-muted-foreground">
+          <div className="rounded-3xl border border-dashed border-border bg-background/45 p-5 text-sm leading-7 text-muted-foreground">
             {t("qrEmpty")}
           </div>
         )}
@@ -1595,15 +1595,15 @@ function BillAndCloseCard({
 
       {isLoadingBill ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <Skeleton className="h-16 w-full rounded-[1.25rem]" />
-          <Skeleton className="h-16 w-full rounded-[1.25rem]" />
-          <Skeleton className="h-16 w-full rounded-[1.25rem]" />
-          <Skeleton className="h-16 w-full rounded-[1.25rem]" />
+          <Skeleton className="h-16 w-full rounded-2xl" />
+          <Skeleton className="h-16 w-full rounded-2xl" />
+          <Skeleton className="h-16 w-full rounded-2xl" />
+          <Skeleton className="h-16 w-full rounded-2xl" />
         </div>
       ) : null}
 
       {!hasActiveSession ? (
-        <div className="rounded-[1.5rem] border border-dashed border-border bg-background/45 p-5 text-sm text-muted-foreground">
+        <div className="rounded-3xl border border-dashed border-border bg-background/45 p-5 text-sm text-muted-foreground">
           {t("billingEmpty")}
         </div>
       ) : null}
@@ -1670,7 +1670,7 @@ function BillAndCloseCard({
       {hasActiveSession ? (
         <form
           onSubmit={closeForm.handleSubmit(onSubmit)}
-          className="grid gap-4 rounded-[1.5rem] border border-border/70 bg-background/50 p-4"
+          className="grid gap-4 rounded-3xl border border-border/70 bg-background/50 p-4"
         >
           <div className="flex items-center gap-2 text-primary">
             <CheckCircle2 className="size-4" />
@@ -1885,7 +1885,7 @@ function TableDetailSheet({
           </div>
 
           {isTableAssignmentEnabled ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-[1.25rem] border border-border/70 bg-background/55 p-3">
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-background/55 p-3">
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 {t("assignedLabel")}
               </span>

@@ -310,12 +310,12 @@ export function MenuEditorPanel({
 
   if (isLoading) {
     return (
-      <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+      <Card variant="hero">
         <CardContent className="space-y-5 p-6">
           <span className="sr-only">{t("editorLoading")}</span>
           <Skeleton className="h-8 w-52" />
-          <Skeleton className="h-32 w-full rounded-[1.6rem]" />
-          <Skeleton className="h-32 w-full rounded-[1.6rem]" />
+          <Skeleton className="h-32 w-full rounded-3xl" />
+          <Skeleton className="h-32 w-full rounded-3xl" />
         </CardContent>
       </Card>
     );
@@ -323,7 +323,7 @@ export function MenuEditorPanel({
 
   if (!menu) {
     return (
-      <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+      <Card variant="hero">
         <CardContent className="p-6">
           <EmptyHint>{t("editorEmpty")}</EmptyHint>
         </CardContent>
@@ -332,7 +332,7 @@ export function MenuEditorPanel({
   }
 
   return (
-    <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+    <Card variant="hero">
       <ConfirmDialog
         open={pending === "publish"}
         onOpenChange={(o) => !o && setPending(null)}
@@ -418,7 +418,7 @@ export function MenuEditorPanel({
         </div>
 
         {!isDraft ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[1.4rem] border border-primary/25 bg-primary/7 p-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-primary/25 bg-primary/7 p-4">
             <p className="min-w-0 flex-1 text-sm font-medium leading-6">
               {t(`editorReadonlyBanner_${menu.status}`)}
             </p>
@@ -453,7 +453,7 @@ export function MenuEditorPanel({
               });
               categoryForm.reset({ name: "", parentId: "" });
             })}
-            className="flex flex-wrap items-end gap-4 rounded-[1.5rem] border border-border/70 bg-background/50 p-4"
+            className="flex flex-wrap items-end gap-4 rounded-3xl border border-border/70 bg-background/50 p-4"
           >
             <FieldGroup className="min-w-56 flex-1">
               <FieldLabel htmlFor="category-name">
@@ -690,7 +690,7 @@ function CategorySection({
       }}
       className={cn(
         "border border-border/70 bg-background/55",
-        depth === 0 ? "rounded-[1.6rem] p-5" : "rounded-[1.3rem] border-l-4 border-l-primary/30 p-4",
+        depth === 0 ? "rounded-3xl p-5" : "rounded-2xl border-l-4 border-l-primary/30 p-4",
       )}
     >
       {isEditingCategory ? (
@@ -736,7 +736,7 @@ function CategorySection({
               );
             }
           })}
-          className="grid gap-3 rounded-[1.25rem] border border-primary/20 bg-primary/5 p-4"
+          className="grid gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4"
         >
           <FieldGroup>
             <FieldLabel
@@ -920,7 +920,7 @@ function CategorySection({
           </SortableContext>
         </DndContext>
       ) : (
-        <div className="mt-4 rounded-[1.25rem] border border-dashed border-border bg-background/45 p-4 text-sm text-muted-foreground">
+        <div className="mt-4 rounded-2xl border border-dashed border-border bg-background/45 p-4 text-sm text-muted-foreground">
           {t("categoryNoItems")}
         </div>
       )}
@@ -960,7 +960,7 @@ function CategorySection({
                   },
                 );
               })}
-              className="grid gap-4 rounded-[1.4rem] border border-primary/15 bg-primary/5 p-4"
+              className="grid gap-4 rounded-3xl border border-primary/15 bg-primary/5 p-4"
             >
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
                 {t("itemFormEyebrow", { category: category.name })}
@@ -1175,7 +1175,7 @@ function SortableItemCard({
         opacity: isDragging ? 0.6 : 1,
       }}
       className={cn(
-        "rounded-[1.25rem] border border-border/70 bg-card/72 p-4",
+        "rounded-2xl border border-border/70 bg-card/72 p-4",
         !item.isAvailable && "opacity-60",
       )}
     >
@@ -1535,7 +1535,7 @@ function EditItemDialog({
                 {t("itemAvailableLabel")}
               </CheckboxRow>
 
-              <div className="grid gap-4 rounded-[1.25rem] border border-border/70 bg-background/50 p-4 grid-cols-1 md:grid-cols-2">
+              <div className="grid gap-4 rounded-2xl border border-border/70 bg-background/50 p-4 grid-cols-1 md:grid-cols-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground md:col-span-2">
                   {t("translationSectionTitle", { locale: targetLocale })}
                 </p>

@@ -174,7 +174,7 @@ function HeroSection({
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="rounded-[1.75rem] border border-border/60 bg-card/82 p-4 shadow-lg shadow-primary/8 backdrop-blur"
+              className="rounded-4xl border border-border/60 bg-card/82 p-4 shadow-lg shadow-primary/8 backdrop-blur"
             >
               <dt className="text-xs uppercase tracking-[0.24em] text-muted-foreground">
                 {stat.label}
@@ -200,7 +200,7 @@ function HeroPreviewCard({
   return (
     <aside className="relative">
       <div className="absolute -left-8 top-10 hidden h-24 w-24 rounded-full border border-primary/15 bg-card/50 blur-2xl lg:block" />
-      <Card className="relative overflow-hidden rounded-[2rem] border-border/70 bg-card/92 shadow-xl shadow-primary/12 backdrop-blur">
+      <Card className="relative overflow-hidden rounded-4xl border-border/70 bg-card/92 shadow-xl shadow-primary/12 backdrop-blur">
         <CardHeader className="gap-3 pb-4">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -222,7 +222,7 @@ function HeroPreviewCard({
 
         <CardContent className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-[1.5rem] border border-primary/12 bg-primary/8 p-4">
+            <div className="rounded-3xl border border-primary/12 bg-primary/8 p-4">
               <p className="text-xs uppercase tracking-[0.22em] text-primary">
                 {t("preview_client")}
               </p>
@@ -230,7 +230,7 @@ function HeroPreviewCard({
                 {t("preview_client_desc")}
               </p>
             </div>
-            <div className="rounded-[1.5rem] border border-accent/35 bg-accent/18 p-4">
+            <div className="rounded-3xl border border-accent/35 bg-accent/18 p-4">
               <p className="text-xs uppercase tracking-[0.22em] text-accent-foreground">
                 {t("preview_hall")}
               </p>
@@ -240,7 +240,7 @@ function HeroPreviewCard({
             </div>
           </div>
 
-          <div className="rounded-[1.75rem] border border-border/70 bg-card/85 p-5">
+          <div className="rounded-4xl border border-border/70 bg-card/85 p-5">
             <div className="flex items-center justify-between text-sm">
               <span className="font-medium">{t("preview_parallel")}</span>
               <span className="text-muted-foreground">{t("preview_tickets")}</span>
@@ -266,7 +266,7 @@ function HeroPreviewCard({
             </div>
           </div>
 
-          <div className="rounded-[1.75rem] border border-primary/12 bg-primary/6 p-5">
+          <div className="rounded-4xl border border-primary/12 bg-primary/6 p-5">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-xs uppercase tracking-[0.22em] text-primary">
@@ -336,7 +336,7 @@ function PillarsSection({ pillars }: { pillars: Pillar[] }) {
         {pillars.map((pillar) => (
           <Card
             key={pillar.title}
-            className="rounded-[1.75rem] border-border/70 bg-card/82 shadow-xl shadow-primary/10"
+            className="rounded-4xl border-border/70 bg-card/82 shadow-xl shadow-primary/10"
           >
             <CardHeader className="pb-3">
               <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
@@ -379,7 +379,7 @@ function JourneySection({
         </p>
       </div>
 
-      <div className="rounded-[2rem] border border-border/70 bg-card/82 p-6 shadow-xl shadow-primary/10 backdrop-blur">
+      <div className="rounded-4xl border border-border/70 bg-card/82 p-6 shadow-xl shadow-primary/10 backdrop-blur">
         <ol className="space-y-5">
           {journey.map((step, index) => (
             <li
@@ -389,7 +389,7 @@ function JourneySection({
               <div className="flex size-11 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground">
                 0{index + 1}
               </div>
-              <div className="rounded-[1.5rem] border border-border/70 bg-background/70 p-4">
+              <div className="rounded-3xl border border-border/70 bg-background/70 p-4">
                 <p className="text-sm leading-7 text-foreground">{step}</p>
               </div>
             </li>
@@ -415,7 +415,7 @@ function SurfacesSection({
 }) {
   return (
     <section className="relative z-10 mx-auto w-full max-w-7xl px-6 py-8 sm:px-10 lg:px-12">
-      <div className="rounded-[2rem] border border-border/70 bg-card/88 p-6 shadow-xl shadow-primary/10 backdrop-blur sm:p-8">
+      <div className="rounded-4xl border border-border/70 bg-card/88 p-6 shadow-xl shadow-primary/10 backdrop-blur sm:p-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs uppercase tracking-[0.24em] text-primary">
@@ -436,7 +436,7 @@ function SurfacesSection({
           {operatingSurfaces.map((surface) => (
             <article
               key={surface.name}
-              className="rounded-[1.6rem] border border-border/70 bg-card/75 p-5"
+              className="rounded-3xl border border-border/70 bg-card/75 p-5"
             >
               <div className="flex size-11 items-center justify-center rounded-2xl bg-secondary text-secondary-foreground">
                 <surface.icon className="size-5" />
@@ -464,7 +464,7 @@ function FoundationSection({
 }) {
   return (
     <section className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-20 pt-16 sm:px-10 lg:px-12">
-      <div className="rounded-[2.4rem] border border-primary/15 bg-primary px-6 py-8 text-primary-foreground shadow-2xl shadow-primary/30 sm:px-8 sm:py-10">
+      <div className="rounded-4xl border border-primary/15 bg-primary px-6 py-8 text-primary-foreground shadow-2xl shadow-primary/30 sm:px-8 sm:py-10">
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <p className="text-xs uppercase tracking-[0.24em] text-primary-foreground/70">
@@ -478,7 +478,7 @@ function FoundationSection({
             </p>
           </div>
 
-          <div className="rounded-[1.8rem] bg-black/12 p-5 backdrop-blur">
+          <div className="rounded-4xl bg-black/12 p-5 backdrop-blur">
             <p className="text-sm uppercase tracking-[0.2em] text-primary-foreground/70">
               {t("foundation_installed")}
             </p>

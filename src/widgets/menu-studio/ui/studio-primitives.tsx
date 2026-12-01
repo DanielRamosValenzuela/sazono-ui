@@ -16,7 +16,7 @@ export function InlineError({
   description: string;
 }) {
   return (
-    <section className="rounded-[1.75rem] border border-destructive/20 bg-destructive/8 p-5 text-destructive">
+    <section className="rounded-4xl border border-destructive/20 bg-destructive/8 p-5 text-destructive">
       <div className="flex items-start gap-3">
         <AlertCircle className="mt-1 size-5 shrink-0" />
         <div>
@@ -40,7 +40,7 @@ export function NoticeCard({
   actionLabel: string;
 }) {
   return (
-    <Card className="rounded-[1.8rem] border border-border/70 bg-card/84 shadow-lg shadow-primary/8 backdrop-blur">
+    <Card variant="hero">
       <CardHeader>
         <CardTitle className="text-2xl">{title}</CardTitle>
         <CardDescription className="max-w-2xl leading-7">
@@ -61,7 +61,7 @@ export function NoticeCard({
 
 export function EmptyHint({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-[1.5rem] border border-dashed border-border bg-background/45 p-5 text-sm leading-7 text-muted-foreground">
+    <div className="rounded-3xl border border-dashed border-border bg-background/45 p-5 text-sm leading-7 text-muted-foreground">
       {children}
     </div>
   );

@@ -461,7 +461,7 @@ function CounterCard({
       className={cn(
         "rounded-2xl border bg-card/85",
         item.readiness === "READY"
-          ? "border-emerald-500/50 shadow-md shadow-emerald-500/10"
+          ? "border-success/50 shadow-md shadow-success/10"
           : "border-border/70",
       )}
     >

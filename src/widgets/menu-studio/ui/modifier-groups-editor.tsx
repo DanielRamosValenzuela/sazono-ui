@@ -573,7 +573,7 @@ export function ModifierGroupsEditor({
   const groups = groupsQuery.data ?? [];
 
   return (
-    <div className="rounded-[1.25rem] border border-border/70 bg-background/50 p-4">
+    <div className="rounded-2xl border border-border/70 bg-background/50 p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
           {t("modifierSectionTitle")}

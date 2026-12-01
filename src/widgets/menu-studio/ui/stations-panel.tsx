@@ -74,7 +74,7 @@ export function StationsPanel({
   });
 
   return (
-    <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+    <Card variant="hero">
       <CardHeader>
         <div className="flex items-center gap-2 text-primary">
           <Flame className="size-4" />
@@ -92,9 +92,9 @@ export function StationsPanel({
         {isLoading ? (
           <div className="grid gap-3">
             <span className="sr-only">{t("stationsLoading")}</span>
-            <Skeleton className="h-16 w-full rounded-[1.4rem]" />
-            <Skeleton className="h-16 w-full rounded-[1.4rem]" />
-            <Skeleton className="h-16 w-full rounded-[1.4rem]" />
+            <Skeleton className="h-16 w-full rounded-3xl" />
+            <Skeleton className="h-16 w-full rounded-3xl" />
+            <Skeleton className="h-16 w-full rounded-3xl" />
           </div>
         ) : stations.length ? (
           <ul className="grid gap-3">
@@ -104,7 +104,7 @@ export function StationsPanel({
               return (
                 <li
                   key={station.preparationStationId}
-                  className="flex items-center justify-between gap-3 rounded-[1.4rem] border border-border/70 bg-background/55 px-4 py-3"
+                  className="flex items-center justify-between gap-3 rounded-3xl border border-border/70 bg-background/55 px-4 py-3"
                 >
                   <div className="flex items-center gap-3">
                     <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -137,7 +137,7 @@ export function StationsPanel({
             });
             form.reset({ name: "", stationType: values.stationType });
           })}
-          className="grid gap-4 rounded-[1.5rem] border border-border/70 bg-background/50 p-4"
+          className="grid gap-4 rounded-3xl border border-border/70 bg-background/50 p-4"
         >
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
             {t("stationCreateEyebrow")}

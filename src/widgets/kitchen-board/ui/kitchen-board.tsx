@@ -550,7 +550,7 @@ function KitchenColumn({ column, count, children }: KitchenColumnProps) {
     <div
       ref={setNodeRef}
       className={cn(
-        "min-w-0 rounded-[1.7rem] border p-4 transition-colors",
+        "min-w-0 rounded-3xl border p-4 transition-colors",
         isOver
           ? "border-primary/50 bg-primary/5"
           : "border-border/70 bg-card/70"
