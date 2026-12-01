@@ -91,20 +91,28 @@ export function RestaurantOverview() {
         title: t("linkTablesTitle"),
         description: t("linkTablesDescription"),
       },
-      {
-        href: "/staff/menu",
-        icon: <BookOpenText className="size-5" />,
-        title: t("linkMenuTitle"),
-        description: t("linkMenuDescription"),
-      },
-      {
-        href: "/admin/team",
-        icon: <Users className="size-5" />,
-        title: t("linkTeamTitle"),
-        description: t("linkTeamDescription"),
-      },
+      ...(session.canAccessMenuStudio
+        ? [
+            {
+              href: "/staff/menu",
+              icon: <BookOpenText className="size-5" />,
+              title: t("linkMenuTitle"),
+              description: t("linkMenuDescription"),
+            },
+          ]
+        : []),
+      ...(session.isRestaurantAdmin
+        ? [
+            {
+              href: "/admin/team",
+              icon: <Users className="size-5" />,
+              title: t("linkTeamTitle"),
+              description: t("linkTeamDescription"),
+            },
+          ]
+        : []),
     ],
-    [t]
+    [t, session.canAccessMenuStudio, session.isRestaurantAdmin]
   );
 
   if (session.hasNoBranchRoles) {

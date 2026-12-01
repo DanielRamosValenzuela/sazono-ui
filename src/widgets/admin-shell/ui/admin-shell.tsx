@@ -192,7 +192,16 @@ export function AdminShell({ children, area }: AdminShellProps) {
             icon: <Smartphone className="size-4" />,
           },
         ]
-      : [];
+      : session.canViewFullReports
+        ? [
+            {
+              href: "/admin",
+              labelKey: "navOverview",
+              icon: <LayoutDashboard className="size-4" />,
+              exact: true,
+            },
+          ]
+        : [];
 
   const operationsNav: NavItem[] =
     user.profileType === "staff"
@@ -392,7 +401,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                   <X className="size-5" />
                 </DialogClose>
               </div>
-              <nav className="flex flex-1 flex-col gap-6">
+              <nav className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
                 {adminNav.length > 0 ? (
                   <NavSection
                     title={t("sectionAdmin")}
@@ -410,11 +419,11 @@ export function AdminShell({ children, area }: AdminShellProps) {
                   />
                 ) : null}
               </nav>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <LocaleSwitcher />
                 <ThemeToggle className="size-11" />
               </div>
-              <div className="flex items-center gap-3 border-t border-border pt-4">
+              <div className="flex shrink-0 items-center gap-3 border-t border-border pt-4">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground uppercase">
                   {user.firstName.charAt(0)}
                   {user.lastName.charAt(0)}
