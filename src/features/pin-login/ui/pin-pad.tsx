@@ -12,7 +12,7 @@ type PinPadProps = {
 
 const PAD_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"];
 
-const KEY_SIZE_CLASS = "size-16 sm:size-18";
+const KEY_SIZE_CLASS = "size-16 sm:size-18 [@media(max-height:520px)]:size-12";
 
 export function PinPad({ value, maxLength, disabled, onChange }: PinPadProps) {
   const t = useTranslations("PinLogin");
@@ -36,7 +36,7 @@ export function PinPad({ value, maxLength, disabled, onChange }: PinPadProps) {
   };
 
   return (
-    <div className="mx-auto grid w-fit grid-cols-3 gap-4">
+    <div className="mx-auto grid w-fit grid-cols-3 gap-4 [@media(max-height:520px)]:gap-2">
       {PAD_KEYS.map((key, index) => {
         if (key === "") {
           return <div key={`spacer-${index}`} className={KEY_SIZE_CLASS} />;
