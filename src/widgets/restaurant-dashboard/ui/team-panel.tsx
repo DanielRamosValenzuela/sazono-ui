@@ -466,15 +466,43 @@ function StaffEditor({
     );
   };
 
-  const buildPayload = (): UpdateStaffUserRequest => ({
-    firstName: firstName.trim(),
-    lastName: lastName.trim(),
-    status,
-    branchRoles: draftRoles.map((entry) => ({
-      branchId: entry.branchId,
-      role: entry.role,
-    })),
-  });
+  const hasForeignRoles = staffUser.branchRoles.some(
+    (entry) => !canManageBranch(entry.branchId)
+  );
+
+  const buildPayload = (): UpdateStaffUserRequest => {
+    const managedDraft = draftRoles
+      .filter((entry) => canManageBranch(entry.branchId))
+      .map((entry) => ({ branchId: entry.branchId, role: entry.role }));
+    const base = {
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      status,
+    };
+
+    if (!hasForeignRoles) {
+      return {
+        ...base,
+        branchRoles: draftRoles.map((entry) => ({
+          branchId: entry.branchId,
+          role: entry.role,
+        })),
+      };
+    }
+
+    const managedKey = (entry: { branchId: string; role: BranchRole }) =>
+      `${entry.branchId}:${entry.role}`;
+    const originalKeys = new Set(
+      staffUser.branchRoles
+        .filter((entry) => canManageBranch(entry.branchId))
+        .map(managedKey)
+    );
+    const rolesChanged =
+      managedDraft.length !== originalKeys.size ||
+      managedDraft.some((entry) => !originalKeys.has(managedKey(entry)));
+
+    return rolesChanged ? { ...base, branchRoles: managedDraft } : base;
+  };
 
   const riskyChanges = (): string[] => {
     const name = `${staffUser.firstName} ${staffUser.lastName}`;
@@ -585,6 +613,9 @@ function StaffEditor({
       <div>
         <p className="text-sm font-medium">{t("rolesTitle")}</p>
         <FieldHint className="mt-0.5">{t("rolesHint")}</FieldHint>
+        {hasForeignRoles ? (
+          <FieldHint className="mt-0.5">{t("otherBranchRolesHint")}</FieldHint>
+        ) : null}
 
         {draftRoles.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">{t("noRoles")}</p>

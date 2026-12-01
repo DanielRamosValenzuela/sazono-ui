@@ -1108,7 +1108,8 @@
     "updateSuccess": "Changes saved.",
     "updateError": "We couldn't save the changes. Please try again.",
     "saveChanges": "Save changes",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "otherBranchRolesHint": "Roles in branches you do not manage are handled by that branch's administrator."
   },
   "AdminPayments": {
     "pageTitle": "Payments",

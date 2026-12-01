@@ -1108,7 +1108,8 @@
     "updateSuccess": "Cambios guardados.",
     "updateError": "No pudimos guardar los cambios. Inténtalo de nuevo.",
     "saveChanges": "Guardar cambios",
-    "saving": "Guardando…"
+    "saving": "Guardando…",
+    "otherBranchRolesHint": "Los roles en sucursales que no administras los gestiona el administrador de esa sucursal."
   },
   "AdminPayments": {
     "pageTitle": "Pagos",
