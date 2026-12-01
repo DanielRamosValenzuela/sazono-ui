@@ -1065,7 +1065,9 @@
     "discountPercentLabel": "Discount without PIN up to (%)",
     "discountAmountLabel": "Discount without PIN up to ($)",
     "discountApprovalHint": "Above this accumulated bill discount the cashier needs an administrator PIN. Leave empty to disable the threshold. A full courtesy always requires it.",
-    "discountApprovalInvalid": "The percent must be between 0 and 100 and the amount must be a whole number."
+    "discountApprovalInvalid": "The percent must be between 0 and 100 and the amount must be a whole number.",
+    "membersError": "We could not load the team.",
+    "membersRetry": "Retry"
   },
   "AdminStaff": {
     "badge": "Team management",
@@ -1162,7 +1164,9 @@
     "preferredBadge": "Preferred",
     "markingPreferred": "Updating...",
     "preferredSuccess": "This gateway is now the preferred one for your guests.",
-    "preferredError": "We couldn't update the preferred gateway. Please try again."
+    "preferredError": "We couldn't update the preferred gateway. Please try again.",
+    "statusUnknown": "We could not verify this account's status. Retry before connecting or changing anything.",
+    "statusRetry": "Retry"
   },
   "AdminConsole": {
     "preparing": "Preparing the admin panel...",

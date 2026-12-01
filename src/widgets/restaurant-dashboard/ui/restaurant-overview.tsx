@@ -266,7 +266,7 @@ export function RestaurantOverview() {
         />
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">
           <h2 className="text-lg font-semibold">{t("seriesTitle")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">

@@ -127,7 +127,7 @@ export function TeamPanel() {
         </p>
       </header>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         <form
           onSubmit={form.handleSubmit((values) =>
             createStaffMutation.mutate({
@@ -150,7 +150,7 @@ export function TeamPanel() {
             {t("formDescription")}
           </p>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
             <FieldGroup className="md:col-span-2">
               <FieldLabel htmlFor="staff-email">{t("email")}</FieldLabel>
               <TextInput

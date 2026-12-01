@@ -71,6 +71,32 @@ function PaymentsCallbackWatcher({ onStatus }: PaymentsCallbackWatcherProps) {
   return null;
 }
 
+type PaymentStatusErrorProps = {
+  title: string;
+  onRetry: () => void;
+};
+
+function PaymentStatusError({ title, onRetry }: PaymentStatusErrorProps) {
+  const t = useTranslations("AdminPayments");
+
+  return (
+    <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-8">
+      <h2 className="text-xl font-semibold">{title}</h2>
+      <p role="alert" className="mt-2 text-sm text-muted-foreground">
+        {t("statusUnknown")}
+      </p>
+      <Button
+        type="button"
+        variant="outline"
+        className="mt-4 rounded-full"
+        onClick={onRetry}
+      >
+        {t("statusRetry")}
+      </Button>
+    </section>
+  );
+}
+
 export function PaymentsPanel() {
   const t = useTranslations("AdminPayments");
   const tConfirm = useTranslations("ConfirmActions.admin");
@@ -304,6 +330,11 @@ export function PaymentsPanel() {
       <div className="space-y-6">
         {mercadoPagoQuery.isLoading ? (
           <Skeleton className="h-56 w-full rounded-3xl" />
+        ) : mercadoPagoQuery.isError ? (
+          <PaymentStatusError
+            title={t("mercadoPagoTitle")}
+            onRetry={() => void mercadoPagoQuery.refetch()}
+          />
         ) : (
           <PaymentProviderCard
             provider="MERCADO_PAGO"
@@ -346,6 +377,11 @@ export function PaymentsPanel() {
 
         {transbankQuery.isLoading ? (
           <Skeleton className="h-56 w-full rounded-3xl" />
+        ) : transbankQuery.isError ? (
+          <PaymentStatusError
+            title={t("transbankTitle")}
+            onRetry={() => void transbankQuery.refetch()}
+          />
         ) : (
           <PaymentProviderCard
             provider="TRANSBANK"

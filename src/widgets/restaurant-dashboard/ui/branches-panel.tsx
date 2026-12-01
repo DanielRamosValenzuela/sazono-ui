@@ -44,7 +44,7 @@ type BranchFormValues = {
 
 type BranchFormProps = {
   isPending: boolean;
-  onSubmit: (values: CreateBranchRequest) => void;
+  onSubmit: (values: CreateBranchRequest) => Promise<boolean>;
   variant?: "first" | "additional";
 };
 
@@ -67,8 +67,8 @@ function BranchForm({
 
   return (
     <form
-      onSubmit={form.handleSubmit((values) => {
-        onSubmit({
+      onSubmit={form.handleSubmit(async (values) => {
+        const created = await onSubmit({
           name: values.name,
           address: values.address || undefined,
           settings: {
@@ -78,7 +78,9 @@ function BranchForm({
             partialDeliveryEnabled: values.partialDeliveryEnabled,
           },
         });
-        form.reset();
+        if (created) {
+          form.reset();
+        }
       })}
       className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-8"
     >
@@ -205,7 +207,12 @@ export function FirstBranchWelcome() {
       <BranchForm
         variant="first"
         isPending={createBranchMutation.isPending}
-        onSubmit={(values) => createBranchMutation.mutate(values)}
+        onSubmit={(values) =>
+          createBranchMutation.mutateAsync(values).then(
+            () => true,
+            () => false
+          )
+        }
       />
     </div>
   );
@@ -285,17 +292,25 @@ export function BranchesPanel() {
         </h2>
 
         {branchesQuery.isLoading ? (
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <Skeleton className="h-40 w-full rounded-3xl" />
             <Skeleton className="h-40 w-full rounded-3xl" />
           </div>
         ) : (
-          <ul className="grid gap-4 xl:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {branches.map((branch) => (
               <BranchCard
                 key={branch.branchId}
                 branch={branch}
                 canEdit={adminBranchIds.has(branch.branchId)}
+                membersState={
+                  staffQuery.isLoading
+                    ? "loading"
+                    : staffQuery.isError
+                      ? "error"
+                      : "ready"
+                }
+                onRetryMembers={() => staffQuery.refetch()}
                 members={staffUsers.filter((staffUser) =>
                   staffUser.branchRoles.some(
                     (branchRole) => branchRole.branchId === branch.branchId
@@ -322,7 +337,12 @@ export function BranchesPanel() {
       <BranchForm
         variant="additional"
         isPending={createBranchMutation.isPending}
-        onSubmit={(values) => createBranchMutation.mutate(values)}
+        onSubmit={(values) =>
+          createBranchMutation.mutateAsync(values).then(
+            () => true,
+            () => false
+          )
+        }
       />
     </div>
   );
@@ -332,6 +352,8 @@ type BranchCardProps = {
   branch: BranchSummary;
   canEdit: boolean;
   members: StaffUser[];
+  membersState: "loading" | "error" | "ready";
+  onRetryMembers: () => void;
   isSaving: boolean;
   onSave: (payload: UpdateBranchRequest) => Promise<boolean>;
 };
@@ -340,6 +362,8 @@ function BranchCard({
   branch,
   canEdit,
   members,
+  membersState,
+  onRetryMembers,
   isSaving,
   onSave,
 }: BranchCardProps) {
@@ -416,11 +440,28 @@ function BranchCard({
       <div className="mt-5 border-t border-border/60 pt-4">
         <p className="text-sm font-semibold">
           {t("membersTitle")}{" "}
-          <span className="font-normal text-muted-foreground">
-            · {t("membersCount", { count: members.length })}
-          </span>
+          {membersState === "ready" ? (
+            <span className="font-normal text-muted-foreground">
+              · {t("membersCount", { count: members.length })}
+            </span>
+          ) : null}
         </p>
-        {members.length === 0 ? (
+        {membersState === "loading" ? (
+          <Skeleton className="mt-3 h-11 w-full rounded-xl" />
+        ) : membersState === "error" ? (
+          <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <span role="alert">{t("membersError")}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              onClick={onRetryMembers}
+            >
+              {t("membersRetry")}
+            </Button>
+          </div>
+        ) : members.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">
             {t("membersEmpty")}
           </p>

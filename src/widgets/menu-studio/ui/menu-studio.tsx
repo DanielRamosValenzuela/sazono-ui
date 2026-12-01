@@ -524,7 +524,7 @@ export function MenuStudio() {
         />
       ) : null}
 
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="space-y-6">
           <StationsPanel
             branchId={selectedBranchId}
