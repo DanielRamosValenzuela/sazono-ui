@@ -5,6 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import { CircleAlert, Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ApiError } from "@/shared/api/http-client";
@@ -87,15 +88,7 @@ export function RefundStatusPanel({
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge
-          variant={
-            refund.status === "SUCCEEDED"
-              ? "secondary"
-              : refund.status === "PENDING"
-                ? "outline"
-                : "destructive"
-          }
-        >
+        <Badge variant={statusTone(refund.status)}>
           {refund.status === "PENDING" ? (
             <Clock aria-hidden="true" />
           ) : refund.status === "SUCCEEDED" ? null : (

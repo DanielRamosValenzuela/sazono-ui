@@ -5,6 +5,7 @@ import { FileText, RotateCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ApiError } from "@/shared/api/http-client";
@@ -30,12 +31,6 @@ const KNOWN_ERRORS = [
   "TAX_DOCUMENT_NOT_FOUND",
   "TAX_DOCUMENT_NOT_REISSUABLE",
 ] as const;
-
-const STATUS_VARIANT = {
-  PENDING: "secondary",
-  ISSUED: "outline",
-  REJECTED: "destructive",
-} as const;
 
 export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
   const t = useTranslations("TaxInvoicing");
@@ -119,7 +114,7 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
             <p className="font-medium">{typeLabel}</p>
             <Badge
               variant={
-                doc.needsManualRetry ? "destructive" : STATUS_VARIANT[doc.status]
+                doc.needsManualRetry ? "destructive" : statusTone(doc.status)
               }
             >
               {statusLabel}

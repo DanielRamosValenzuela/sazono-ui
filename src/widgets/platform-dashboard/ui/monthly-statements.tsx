@@ -26,6 +26,7 @@ import type {
   StatementStatus,
   StatementStatusUpdate,
 } from "@/shared/types/platform-billing";
+import type { StatusTone } from "@/shared/lib/status-tone";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { downloadBlob } from "@/widgets/reports/ui/download-blob";
 
@@ -37,12 +38,12 @@ const STATUS_KEY: Record<StatementStatus, string> = {
   VOID: "statusVoid",
 };
 
-const STATUS_CLASS: Record<StatementStatus, string> = {
-  DRAFT: "text-muted-foreground",
-  ISSUED: "border-transparent bg-secondary text-secondary-foreground",
-  PAID: "border-transparent bg-accent text-accent-foreground",
-  WAIVED: "text-muted-foreground",
-  VOID: "text-destructive",
+const STATUS_VARIANT: Record<StatementStatus, StatusTone> = {
+  DRAFT: "neutral",
+  ISSUED: "warning",
+  PAID: "success",
+  WAIVED: "neutral",
+  VOID: "destructive",
 };
 
 function defaultPeriod() {
@@ -56,7 +57,7 @@ type Translate = ReturnType<typeof useTranslations<"AdminBilling">>;
 
 function StatusBadge({ status, t }: { status: StatementStatus; t: Translate }) {
   return (
-    <Badge variant="outline" className={STATUS_CLASS[status]}>
+    <Badge variant={STATUS_VARIANT[status]}>
       {t(STATUS_KEY[status] as "statusDraft")}
     </Badge>
   );

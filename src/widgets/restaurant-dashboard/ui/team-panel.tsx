@@ -346,14 +346,7 @@ function StaffCard({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge
-            variant="outline"
-            className={
-              staffUser.status === "ACTIVE"
-                ? "border-transparent bg-secondary text-secondary-foreground"
-                : "text-muted-foreground"
-            }
-          >
+          <Badge variant={staffUser.status === "ACTIVE" ? "success" : "neutral"}>
             {statusLabel(staffUser.status)}
           </Badge>
           <Button

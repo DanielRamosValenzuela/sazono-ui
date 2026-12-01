@@ -6,6 +6,7 @@ import { CreditCard, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
@@ -168,7 +169,7 @@ export function CardTerminalsPanel() {
                           {t(`adapter.${terminal.adapter}`)}
                         </Badge>
                         <Badge
-                          variant={terminal.active ? "outline" : "secondary"}
+                          variant={statusTone(terminal.active ? "ACTIVE" : "INACTIVE")}
                         >
                           {terminal.active ? t("active") : t("inactive")}
                         </Badge>

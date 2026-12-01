@@ -16,6 +16,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import type { StatusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -518,7 +519,7 @@ export function PaymentsPanel() {
 type StatusMeta = {
   label: string;
   Icon: typeof CheckCircle2;
-  badgeClassName: string;
+  tone: StatusTone;
 };
 
 function getStatusMeta(
@@ -530,37 +531,37 @@ function getStatusMeta(
       return {
         label: t("statusConnected"),
         Icon: CheckCircle2,
-        badgeClassName: "border-transparent bg-secondary text-secondary-foreground",
+        tone: "success",
       };
     case "PAUSED":
       return {
         label: t("statusPaused"),
         Icon: PauseCircle,
-        badgeClassName: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+        tone: "warning",
       };
     case "PENDING":
       return {
         label: t("statusPending"),
         Icon: Clock3,
-        badgeClassName: "text-muted-foreground",
+        tone: "warning",
       };
     case "ERROR":
       return {
         label: t("statusError"),
         Icon: CircleAlert,
-        badgeClassName: "border-destructive/30 bg-destructive/10 text-destructive",
+        tone: "destructive",
       };
     case "DISCONNECTED":
       return {
         label: t("statusDisconnected"),
         Icon: CircleAlert,
-        badgeClassName: "text-muted-foreground",
+        tone: "neutral",
       };
     default:
       return {
         label: t("statusNotConnected"),
         Icon: CircleAlert,
-        badgeClassName: "text-muted-foreground",
+        tone: "neutral",
       };
   }
 }
@@ -624,7 +625,7 @@ function PaymentProviderCard({
               {t("preferredBadge")}
             </Badge>
           ) : null}
-          <Badge variant="outline" className={statusMeta.badgeClassName}>
+          <Badge variant={statusMeta.tone}>
             <statusMeta.Icon className="size-3.5" />
             {statusMeta.label}
           </Badge>

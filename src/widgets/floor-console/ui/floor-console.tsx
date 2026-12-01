@@ -28,6 +28,7 @@ import { useLocale, useTranslations } from "next-intl";
 import QRCode from "qrcode";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -40,6 +41,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import type { StatusTone } from "@/shared/lib/status-tone";
 import Image from "next/image";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { adminApi } from "@/shared/api/admin-api";
@@ -133,33 +135,20 @@ function getOpenSources(branchAccess: BranchAccess | null): TableSessionSource[]
   return nextSources;
 }
 
-function getTableStatusTone(status: FloorTable["status"]) {
-  switch (status) {
-    case "AVAILABLE":
-      return "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300";
-    case "OCCUPIED":
-      return "bg-amber-500/12 text-amber-700 dark:text-amber-300";
-    case "DISABLED":
-      return "bg-muted text-muted-foreground";
-    default:
-      return "bg-secondary text-secondary-foreground";
-  }
-}
+const SESSION_STATUS_TONE: Record<TableSessionStatus, StatusTone> = {
+  OPEN: "info",
+  PAYMENT_COMPLETED: "success",
+  CLOSED: "neutral",
+  ABANDONED: "destructive",
+};
 
-function getSessionStatusTone(status: TableSessionStatus) {
-  switch (status) {
-    case "OPEN":
-      return "bg-primary/12 text-primary";
-    case "PAYMENT_COMPLETED":
-      return "bg-accent/35 text-accent-foreground";
-    case "CLOSED":
-      return "bg-secondary text-secondary-foreground";
-    case "ABANDONED":
-      return "bg-destructive/10 text-destructive";
-    default:
-      return "bg-secondary text-secondary-foreground";
-  }
-}
+const ITEM_STATUS_TONE: Record<string, StatusTone> = {
+  PENDING: "neutral",
+  IN_PREPARATION: "info",
+  READY: "success",
+  DELIVERED: "neutral",
+  CANCELLED: "destructive",
+};
 
 type TableTileState = "available" | "occupied" | "paid" | "pending" | "disabled";
 
@@ -191,11 +180,11 @@ function getTableTileState(table: FloorTable, remaining: number): TableTileState
 function getTileToneClasses(state: TableTileState) {
   switch (state) {
     case "available":
-      return "bg-emerald-500/12 text-emerald-700 ring-emerald-500/35 dark:text-emerald-300";
+      return "bg-success/12 text-success ring-success/35";
     case "occupied":
       return "bg-primary/12 text-primary ring-primary/35";
     case "paid":
-      return "bg-sky-500/12 text-sky-700 ring-sky-500/35 dark:text-sky-300";
+      return "bg-info/12 text-info ring-info/35";
     case "pending":
       return "bg-destructive/12 text-destructive ring-destructive/35";
     case "disabled":
@@ -206,11 +195,11 @@ function getTileToneClasses(state: TableTileState) {
 function getTileDotClasses(state: TableTileState) {
   switch (state) {
     case "available":
-      return "bg-emerald-500";
+      return "bg-success";
     case "occupied":
       return "bg-primary";
     case "paid":
-      return "bg-sky-500";
+      return "bg-info";
     case "pending":
       return "bg-destructive";
     case "disabled":
@@ -1844,11 +1833,11 @@ function TableDetailSheet({
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <Badge variant="outline">{table.code}</Badge>
         {table.currentSession ? (
-          <Badge className={cn("border-0", getSessionStatusTone(table.currentSession.status))}>
+          <Badge variant={SESSION_STATUS_TONE[table.currentSession.status]}>
             {t(`sessionStatus_${table.currentSession.status}`)}
           </Badge>
         ) : (
-          <Badge className={cn("border-0", getTableStatusTone(table.status))}>
+          <Badge variant={table.status === "OCCUPIED" ? "info" : statusTone(table.status)}>
             {t(`tableStatus_${table.status}`)}
           </Badge>
         )}
@@ -2014,7 +2003,7 @@ function TableDetailSheet({
                               </span>
                             ) : null}
                           </span>
-                          <Badge variant="secondary" className="shrink-0">
+                          <Badge variant={ITEM_STATUS_TONE[item.status] ?? "neutral"} className="shrink-0">
                             {t(`itemStatus_${item.status}`)}
                           </Badge>
                         </li>

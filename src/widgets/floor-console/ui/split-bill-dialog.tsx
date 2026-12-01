@@ -6,6 +6,7 @@ import { Copy, SplitSquareHorizontal } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,7 +19,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { paymentsApi } from "@/shared/api/payments-api";
 import { formatMoney } from "@/shared/lib/format";
-import type { BillSplitParticipantStatus } from "@/shared/types/billing";
 import { FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
 
 type SplitBillDialogProps = {
@@ -45,13 +45,6 @@ function makeEqualParticipants(total: number, count: number): ParticipantDraft[]
   }));
 }
 
-const PARTICIPANT_STATUS_VARIANT: Record<BillSplitParticipantStatus, "default" | "secondary" | "outline" | "destructive"> = {
-  PENDING: "outline",
-  PARTIALLY_PAID: "secondary",
-  PAID: "default",
-  FAILED: "destructive",
-  CANCELLED: "destructive",
-};
 
 export function SplitBillDialog({
   accessToken,
@@ -144,7 +137,7 @@ export function SplitBillDialog({
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <Badge variant={PARTICIPANT_STATUS_VARIANT[participant.status]}>
+                    <Badge variant={statusTone(participant.status)}>
                       {tStatus(participant.status)}
                     </Badge>
                     <Button

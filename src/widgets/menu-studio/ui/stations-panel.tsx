@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { ChefHat, CupSoda, Coffee, Cake, Boxes, Flame } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,7 +15,6 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { cn } from "@/lib/utils";
 import type {
   CreatePreparationStationRequest,
   PreparationStation,
@@ -117,14 +117,7 @@ export function StationsPanel({
                       </p>
                     </div>
                   </div>
-                  <Badge
-                    className={cn(
-                      "border-0",
-                      station.status === "ACTIVE"
-                        ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-                        : "bg-muted text-muted-foreground"
-                    )}
-                  >
+                  <Badge variant={statusTone(station.status)}>
                     {t(`stationStatus_${station.status}`)}
                   </Badge>
                 </li>

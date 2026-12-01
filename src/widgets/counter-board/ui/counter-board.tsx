@@ -6,6 +6,7 @@ import { CheckCheck, Plus, Tag, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,7 +20,6 @@ import {
   type BranchAccess,
 } from "@/shared/lib/branch-access";
 import type {
-  CounterReadiness,
   CounterSessionListItem,
 } from "@/shared/types/floor";
 import { TextInput } from "@/shared/ui/form-controls";
@@ -78,15 +78,6 @@ export function FloorCounterToggle({
     </div>
   );
 }
-
-const READINESS_TONE: Record<CounterReadiness, string> = {
-  EMPTY: "bg-muted text-muted-foreground",
-  WAITING: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  PREPARING: "bg-primary/12 text-primary",
-  PARTIALLY_READY: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  READY: "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300",
-  DELIVERED: "bg-secondary text-secondary-foreground",
-};
 
 function sortSessions(items: CounterSessionListItem[]) {
   return [...items].sort((left, right) => {
@@ -513,9 +504,7 @@ function CounterCard({
               </button>
             )}
           </div>
-          <Badge
-            className={cn("shrink-0 border-0", READINESS_TONE[item.readiness])}
-          >
+          <Badge variant={statusTone(item.readiness)} className="shrink-0">
             {t(`readiness_${item.readiness}`)}
           </Badge>
         </div>

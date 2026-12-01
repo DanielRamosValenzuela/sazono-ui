@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -45,19 +46,6 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { EmptyHint, formatDateTime } from "./studio-primitives";
 
 const MENU_LANGUAGES = ["es", "en"];
-
-function getMenuStatusTone(status: MenuStatus) {
-  switch (status) {
-    case "PUBLISHED":
-      return "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300";
-    case "DRAFT":
-      return "bg-amber-500/12 text-amber-700 dark:text-amber-300";
-    case "ARCHIVED":
-      return "bg-muted text-muted-foreground";
-    default:
-      return "bg-secondary text-secondary-foreground";
-  }
-}
 
 function getMenuStatusIcon(status: MenuStatus) {
   switch (status) {
@@ -307,7 +295,7 @@ export function MenuVersionsPanel({
                     {t("versionDefault")}
                   </Badge>
                 ) : null}
-                <Badge className={cn("border-0", getMenuStatusTone(menu.status))}>
+                <Badge variant={statusTone(menu.status)}>
                   {t(`menuStatus_${menu.status}`)}
                 </Badge>
               </div>

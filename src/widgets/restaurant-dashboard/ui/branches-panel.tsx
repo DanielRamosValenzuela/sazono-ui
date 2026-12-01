@@ -363,14 +363,7 @@ function BranchCard({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge
-            variant="outline"
-            className={
-              isActive
-                ? "border-transparent bg-secondary text-secondary-foreground"
-                : "text-muted-foreground"
-            }
-          >
+          <Badge variant={isActive ? "success" : "neutral"}>
             {isActive ? t("statusActive") : t("statusInactive")}
           </Badge>
           {canEdit ? (

@@ -143,14 +143,7 @@ function RestaurantCard({ restaurant, locale }: RestaurantCardProps) {
             </p>
           ) : null}
         </div>
-        <Badge
-          variant={restaurant.status === "ACTIVE" ? "secondary" : "outline"}
-          className={
-            restaurant.status === "ACTIVE"
-              ? "border-transparent bg-secondary text-secondary-foreground"
-              : "text-muted-foreground"
-          }
-        >
+        <Badge variant={restaurant.status === "ACTIVE" ? "success" : "neutral"}>
           {restaurant.status === "ACTIVE" ? t("statusActive") : t("statusInactive")}
         </Badge>
       </div>

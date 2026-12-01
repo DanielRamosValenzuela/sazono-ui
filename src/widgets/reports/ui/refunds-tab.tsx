@@ -4,6 +4,7 @@ import { useState } from "react";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import { reportsApi, retryReportRequest } from "@/shared/api/reports-api";
 import { formatMoney } from "@/shared/lib/format";
@@ -37,13 +38,6 @@ type RefundsTabProps = {
 };
 
 const PAGE_SIZE = 50;
-
-const STATUS_VARIANTS = {
-  SUCCEEDED: "outline",
-  PENDING: "secondary",
-  FAILED: "destructive",
-  REQUIRES_MANUAL_REVIEW: "destructive",
-} as const;
 
 function toggled(current: string, order: readonly string[], value: string) {
   const selected = current.split(",").filter(Boolean);
@@ -204,7 +198,7 @@ export function RefundsTab({
       id: "status",
       label: t("colStatus"),
       cell: (row) => (
-        <Badge variant={STATUS_VARIANTS[row.status]}>
+        <Badge variant={statusTone(row.status)}>
           {t(`refundStatuses.${row.status}`)}
         </Badge>
       ),

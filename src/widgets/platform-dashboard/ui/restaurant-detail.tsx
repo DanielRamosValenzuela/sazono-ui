@@ -285,14 +285,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
           <h1 className="font-heading text-3xl font-bold tracking-tight">
             {restaurant.name}
           </h1>
-          <Badge
-            variant={isActive ? "secondary" : "outline"}
-            className={
-              isActive
-                ? "border-transparent bg-secondary text-secondary-foreground"
-                : "text-muted-foreground"
-            }
-          >
+          <Badge variant={isActive ? "success" : "neutral"}>
             {isActive ? tDirectory("statusActive") : tDirectory("statusInactive")}
           </Badge>
         </div>
@@ -564,14 +557,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                         </p>
                       ) : null}
                     </div>
-                    <Badge
-                      variant="outline"
-                      className={
-                        branch.status === "ACTIVE"
-                          ? "border-transparent bg-secondary text-secondary-foreground"
-                          : "text-muted-foreground"
-                      }
-                    >
+                    <Badge variant={branch.status === "ACTIVE" ? "success" : "neutral"}>
                       {branch.status === "ACTIVE"
                         ? tDirectory("statusActive")
                         : tDirectory("statusInactive")}
@@ -618,14 +604,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                       </p>
                     </div>
                   </div>
-                  <Badge
-                    variant="outline"
-                    className={
-                      member.status === "ACTIVE"
-                        ? "border-transparent bg-secondary text-secondary-foreground"
-                        : "text-muted-foreground"
-                    }
-                  >
+                  <Badge variant={member.status === "ACTIVE" ? "success" : "neutral"}>
                     {tStaffStatus(member.status)}
                   </Badge>
                 </div>
