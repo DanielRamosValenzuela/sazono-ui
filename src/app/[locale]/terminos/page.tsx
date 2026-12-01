@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { AreaIntlProvider } from "@/i18n/area-messages";
 import { TermsPage } from "@/views/terms";
 
 type TerminosPageProps = {
@@ -8,5 +9,9 @@ type TerminosPageProps = {
 export default async function TerminosPage({ params }: TerminosPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <TermsPage />;
+  return (
+    <AreaIntlProvider area="public">
+      <TermsPage />
+    </AreaIntlProvider>
+  );
 }

@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { AreaIntlProvider } from "@/i18n/area-messages";
 import { RestaurantLogin } from "@/widgets/restaurant-login";
 
 type RestaurantLoginPageProps = {
@@ -14,5 +15,9 @@ export default async function RestaurantLoginPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  return <RestaurantLogin slug={slug} />;
+  return (
+    <AreaIntlProvider area="login">
+      <RestaurantLogin slug={slug} />
+    </AreaIntlProvider>
+  );
 }

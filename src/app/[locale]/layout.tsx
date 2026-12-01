@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Libre_Baskerville, Poppins } from "next/font/google";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AppProviders } from "@/app/providers/app-providers";
+import { AreaIntlProvider } from "@/i18n/area-messages";
 import { routing } from "@/i18n/routing";
 import { appMetadata, appViewport } from "@/shared/config/app-metadata";
 import { ThemeBootstrap } from "@/shared/ui/theme-bootstrap";
@@ -68,7 +69,7 @@ export default async function LocaleLayout({
       <body className="min-h-full flex flex-col">
         <ServiceWorkerRegistration />
         <AppProviders>
-          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+          <AreaIntlProvider area="base">{children}</AreaIntlProvider>
         </AppProviders>
       </body>
     </html>

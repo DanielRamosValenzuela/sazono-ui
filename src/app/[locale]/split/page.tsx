@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { AreaIntlProvider } from "@/i18n/area-messages";
 import SplitPaymentPage from "@/views/split-payment";
 
 type LocalePageProps = {
@@ -18,5 +19,9 @@ export default async function LocaleSplitPage({
   const { token } = await searchParams;
   setRequestLocale(locale);
 
-  return <SplitPaymentPage participantToken={token} />;
+  return (
+    <AreaIntlProvider area="diner">
+      <SplitPaymentPage participantToken={token} />
+    </AreaIntlProvider>
+  );
 }

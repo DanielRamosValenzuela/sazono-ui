@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { setRequestLocale } from "next-intl/server";
+import { AreaIntlProvider } from "@/i18n/area-messages";
 import { PrintClientRunner } from "@/features/print-client/ui/print-client-runner";
 import { AdminShell } from "@/widgets/admin-shell";
 
@@ -18,9 +19,9 @@ export default async function StaffLayout({
   setRequestLocale(locale);
 
   return (
-    <>
+    <AreaIntlProvider area="staff">
       <PrintClientRunner />
       <AdminShell area="staff">{children}</AdminShell>
-    </>
+    </AreaIntlProvider>
   );
 }

@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { AreaIntlProvider } from "@/i18n/area-messages";
 import PaymentReturnPage from "@/views/payment-return";
 
 type LocalePageProps = {
@@ -22,11 +23,13 @@ export default async function LocalePaymentReturnPage({
   setRequestLocale(locale);
 
   return (
-    <PaymentReturnPage
-      tokenWs={query.token_ws}
-      tbkToken={query.TBK_TOKEN}
-      tbkOrdenCompra={query.TBK_ORDEN_COMPRA}
-      tbkIdSesion={query.TBK_ID_SESION}
-    />
+    <AreaIntlProvider area="diner">
+      <PaymentReturnPage
+        tokenWs={query.token_ws}
+        tbkToken={query.TBK_TOKEN}
+        tbkOrdenCompra={query.TBK_ORDEN_COMPRA}
+        tbkIdSesion={query.TBK_ID_SESION}
+      />
+    </AreaIntlProvider>
   );
 }
