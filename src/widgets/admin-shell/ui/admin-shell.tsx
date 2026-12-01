@@ -31,6 +31,7 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authApi } from "@/shared/api/auth-api";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
+import { OnlineStatusBanner } from "@/shared/ui/online-status-banner";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import type { LoginRequest } from "@/shared/types/auth";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -381,6 +382,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
               ) : null}
             </div>
           </div>
+          <OnlineStatusBanner />
         </header>
 
         <Dialog open={menuOpen} onOpenChange={setMenuOpen}>

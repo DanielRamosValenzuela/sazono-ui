@@ -18,6 +18,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { isApiTimeout } from "@/shared/api/http-client";
 import { menusApi } from "@/shared/api/menus-api";
 import { ordersApi } from "@/shared/api/orders-api";
 import {
@@ -211,6 +212,13 @@ export function AddOrderSheet({
       onClose();
     },
     onError: (error) => {
+      if (isApiTimeout(error)) {
+        void queryClient.invalidateQueries({ queryKey: ["orders", "session"] });
+        void queryClient.invalidateQueries({
+          queryKey: ["billing", "current-bill"],
+        });
+      }
+
       toast.error(error instanceof Error ? error.message : t("addOrderError"));
     },
   });

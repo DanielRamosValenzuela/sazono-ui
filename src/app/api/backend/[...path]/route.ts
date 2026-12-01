@@ -1,6 +1,9 @@
 import { NextRequest } from "next/server";
 import { serverEnv } from "@/shared/config/server-env";
 
+const UPSTREAM_TIMEOUT_MS = 75_000;
+const LONG_POLL_PATH = "print/device/jobs/next";
+
 type RouteContext = {
   params: Promise<{
     path: string[];
@@ -17,6 +20,8 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
   const idempotencyKey = request.headers.get("idempotency-key");
   const userAgent = request.headers.get("user-agent");
 
+  const isLongPoll = path.join("/") === LONG_POLL_PATH;
+
   let response: Response;
 
   try {
@@ -32,8 +37,16 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
         ? {}
         : { body: request.body, duplex: "half" }),
       cache: "no-store",
+      ...(isLongPoll ? {} : { signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) }),
     } as RequestInit & { duplex: "half" });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      return Response.json(
+        { message: "El servidor tardó demasiado en responder." },
+        { status: 504 }
+      );
+    }
+
     return Response.json(
       { message: "No se pudo conectar con el servidor." },
       { status: 502 }

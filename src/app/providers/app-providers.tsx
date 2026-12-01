@@ -15,7 +15,12 @@ export function AppProviders({ children }: AppProvidersProps) {
     () =>
       new QueryClient({
         defaultOptions: {
+          mutations: {
+            networkMode: "always",
+            retry: false,
+          },
           queries: {
+            networkMode: "offlineFirst",
             staleTime: 30_000,
             refetchOnWindowFocus: false,
             retry: (failureCount, error) =>

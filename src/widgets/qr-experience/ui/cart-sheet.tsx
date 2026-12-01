@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { isApiTimeout } from "@/shared/api/http-client";
 import { qrApi } from "@/shared/api/qr-api";
 import { formatMoney } from "@/shared/lib/format";
 import type { MenuItemDetail } from "@/shared/types/menu";
@@ -42,6 +43,7 @@ export function CartSheet({
 }: CartSheetProps) {
   const t = useTranslations("QrPage");
   const tc = useTranslations("ConfirmActions.qr.qr-place-order");
+  const queryClient = useQueryClient();
   const [notes, setNotes] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -62,7 +64,13 @@ export function CartSheet({
     onSuccess: (order) => {
       onCreated(order);
     },
-    onError: () => {
+    onError: (error) => {
+      if (isApiTimeout(error)) {
+        void queryClient.invalidateQueries({ queryKey: ["qr-orders", qrToken] });
+        toast.error(t("cart_submitTimeout"));
+        return;
+      }
+
       toast.error(t("cart_submitError"));
     },
   });

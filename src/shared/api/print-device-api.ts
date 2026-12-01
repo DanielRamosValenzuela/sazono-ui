@@ -44,7 +44,7 @@ export const printDeviceApi = {
   async nextJobs(deviceToken: string, waitSeconds: number, signal: AbortSignal) {
     const payload = await apiRequest<{ jobs: PrintDeviceJob[] } | string>(
       `/print/device/jobs/next?wait=${waitSeconds}`,
-      { headers: deviceHeaders(deviceToken), signal }
+      { headers: deviceHeaders(deviceToken), signal, timeoutMs: 0 }
     );
 
     return typeof payload === "string" ? [] : payload.jobs;
