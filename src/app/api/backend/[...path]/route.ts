@@ -16,6 +16,8 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
   const authorization = request.headers.get("authorization");
   const idempotencyKey = request.headers.get("idempotency-key");
   const userAgent = request.headers.get("user-agent");
+  const ifNoneMatch =
+    request.method === "GET" ? request.headers.get("if-none-match") : null;
 
   let response: Response;
 
@@ -27,6 +29,7 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
         ...(authorization ? { Authorization: authorization } : {}),
         ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
         ...(userAgent ? { "User-Agent": userAgent } : {}),
+        ...(ifNoneMatch ? { "If-None-Match": ifNoneMatch } : {}),
       },
       ...(request.method === "GET" || request.method === "HEAD"
         ? {}
@@ -41,11 +44,17 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
   }
 
   const responseContentType = response.headers.get("content-type");
+  const etag = response.headers.get("etag");
+  const cacheControl = response.headers.get("cache-control");
+  const retryAfter = response.headers.get("retry-after");
 
-  return new Response(response.body, {
+  return new Response(response.status === 304 ? null : response.body, {
     status: response.status,
     headers: {
       ...(responseContentType ? { "Content-Type": responseContentType } : {}),
+      ...(etag ? { ETag: etag } : {}),
+      ...(cacheControl ? { "Cache-Control": cacheControl } : {}),
+      ...(retryAfter ? { "Retry-After": retryAfter } : {}),
     },
   });
 }
