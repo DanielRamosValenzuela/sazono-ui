@@ -148,7 +148,13 @@ export function TerminalChargePanel({
   useEffect(() => {
     if (charge?.status === "APPROVED" && !notified.current) {
       notified.current = true;
-      void queryClient.invalidateQueries({ queryKey: ["floor"] });
+      void queryClient.invalidateQueries({ queryKey: ["floor", "tables"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["floor", "counter-sessions"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["floor", "current-session"],
+      });
       void queryClient.invalidateQueries({ queryKey: ["billing"] });
     }
   }, [charge?.status, queryClient]);
@@ -404,7 +410,13 @@ function UnknownResolver({
         ["terminal-charges", "charge", branchId, next.id],
         next,
       );
-      void queryClient.invalidateQueries({ queryKey: ["floor"] });
+      void queryClient.invalidateQueries({ queryKey: ["floor", "tables"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["floor", "counter-sessions"],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["floor", "current-session"],
+      });
       void queryClient.invalidateQueries({ queryKey: ["billing"] });
     },
     onError: (error) => toast.error(describe(error, t("resolveError"))),

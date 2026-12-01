@@ -192,9 +192,11 @@ export function AddOrderSheet({
       toast.success(t("addOrderSuccess"));
       void Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ["billing", "current-bill"],
+          queryKey: ["billing", "current-bill", tableSessionId],
         }),
-        queryClient.invalidateQueries({ queryKey: ["orders", "session"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["orders", "session", tableSessionId],
+        }),
         queryClient.invalidateQueries({
           queryKey: ["floor", "counter-sessions"],
         }),

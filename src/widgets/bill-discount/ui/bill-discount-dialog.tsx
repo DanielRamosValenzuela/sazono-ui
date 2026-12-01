@@ -209,7 +209,8 @@ export function BillDiscountDialog({
   const refreshAll = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["billing"] }),
-      queryClient.invalidateQueries({ queryKey: ["floor"] }),
+      queryClient.invalidateQueries({ queryKey: ["floor", "tables"] }),
+      queryClient.invalidateQueries({ queryKey: ["floor", "counter-sessions"] }),
       queryClient.invalidateQueries({ queryKey: ["reports"] }),
     ]);
   };
