@@ -333,7 +333,9 @@
     "orderHint_PARTIALLY_READY": "Una parte de tu pedido ya está lista y viene en camino.",
     "orderHint_READY": "¡Listo para servir! Te lo llevamos enseguida.",
     "orderHint_DELIVERED": "Ya está en tu mesa. ¡Que lo disfrutes!",
-    "orderHint_CANCELLED": "Este pedido fue cancelado. Si fue un error, avísanos."
+    "orderHint_CANCELLED": "Este pedido fue cancelado. Si fue un error, avísanos.",
+    "receipt_link": "Tu comprobante de pago",
+    "receipt_linkCta": "Ver"
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -2795,5 +2797,38 @@
       "testMode": "Modo de prueba",
       "testModeHint": "Usa el token de prueba del servidor. Sin esto, usa la cuenta de Mercado Pago conectada del restaurante y cobra de verdad."
     }
+  },
+  "QrReceipt": {
+    "title": "Comprobante de pago",
+    "eyebrow": "Comprobante",
+    "taxId": "RUT {taxId}",
+    "billNumber": "Cuenta N° {number}",
+    "subtotal": "Consumo",
+    "tip": "Propina",
+    "total": "Total pagado",
+    "payments": "Pagos",
+    "methodOther": "Pago",
+    "method": {
+      "CASH": "Efectivo",
+      "CARD": "Tarjeta",
+      "ONLINE": "Pago en línea"
+    },
+    "taxDocuments": "Boleta electrónica",
+    "docType": {
+      "BOLETA_AFECTA": "Boleta electrónica",
+      "NOTA_CREDITO": "Nota de crédito"
+    },
+    "folio": "Folio {folio}",
+    "downloadPdf": "Descargar PDF",
+    "docPending": "Tu boleta se está emitiendo",
+    "docRejected": "No se pudo emitir. Pide ayuda al local.",
+    "noTaxDocument": "Este local aún no emite boleta electrónica para este pago.",
+    "print": "Imprimir comprobante",
+    "back": "Volver a la mesa",
+    "missingTitle": "Falta el comprobante",
+    "missingDescription": "Abre el enlace desde la pantalla de tu mesa.",
+    "errorTitle": "No pudimos mostrar el comprobante",
+    "errorDescription": "Intenta de nuevo en unos minutos.",
+    "notFoundDescription": "El comprobante aparece cuando el pago está confirmado. Si ya pagaste, vuelve a intentar en unos segundos."
   }
 }
