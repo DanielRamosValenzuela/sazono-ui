@@ -35,6 +35,7 @@ import {
   COUNTER_PAY_ROLES,
   COUNTER_ROLES,
 } from "./counter-roles";
+import { pollInterval } from "@/shared/lib/poll-interval";
 
 const COUNTER_REFETCH_INTERVAL = 8_000;
 const CUSTOMER_LABEL_MAX = 40;
@@ -143,7 +144,7 @@ export function CounterBoard({
   const sessionsQuery = useQuery({
     queryKey: ["floor", "counter-sessions", branchId, mineOnly],
     enabled: canUse && Boolean(branchId),
-    refetchInterval: COUNTER_REFETCH_INTERVAL,
+    refetchInterval: pollInterval(COUNTER_REFETCH_INTERVAL),
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
     queryFn: async () => {

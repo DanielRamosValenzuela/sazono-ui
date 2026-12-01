@@ -54,6 +54,7 @@ import type { BranchRole } from "@/shared/types/auth";
 import type { StationTicket, StationTicketStatus } from "@/shared/types/kitchen";
 import { SelectInput } from "@/shared/ui/form-controls";
 import { TicketPrintIcon, TicketReprintButton } from "./ticket-print-controls";
+import { pollInterval } from "@/shared/lib/poll-interval";
 
 const STATION_TICKET_STATUSES: StationTicketStatus[] = [
   "PENDING",
@@ -130,7 +131,7 @@ export function KitchenBoard() {
         ...(selectedStationId ? { preparationStationId: selectedStationId } : {}),
       }),
     enabled: session.isClientReady && Boolean(accessToken) && Boolean(selectedBranchId) && canReadKitchen,
-    refetchInterval: TICKETS_REFETCH_INTERVAL,
+    refetchInterval: pollInterval(TICKETS_REFETCH_INTERVAL),
   });
 
   const updatingTicketIds = new Set(

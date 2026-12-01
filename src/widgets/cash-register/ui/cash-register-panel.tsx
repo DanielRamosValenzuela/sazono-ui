@@ -26,6 +26,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { digitsOnly, errorMessage, formatDateTime } from "./cash-helpers";
 import { CloseSheet, MovementSheet, Row } from "./cash-sheets";
+import { pollInterval } from "@/shared/lib/poll-interval";
 
 const CASH_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const OPEN_ROLES: BranchRole[] = ["ADMIN", "CASHIER"];
@@ -65,7 +66,7 @@ export function CashRegisterPanel() {
   const currentQuery = useQuery({
     queryKey: ["cash", "current", branchId],
     enabled,
-    refetchInterval: REFETCH_MS,
+    refetchInterval: pollInterval(REFETCH_MS),
     queryFn: () => cashApi.current(token!, branchId),
   });
   const historyQuery = useQuery({

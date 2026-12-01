@@ -81,6 +81,7 @@ import { ManageTableZonesDialog } from "./manage-table-zones-dialog";
 import { OpenTableDialog } from "./open-table-dialog";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
 import { SplitBillDialog } from "./split-bill-dialog";
+import { pollInterval } from "@/shared/lib/poll-interval";
 
 interface CreateTableFormValues {
   code: string;
@@ -95,7 +96,7 @@ interface CloseSessionFormValues {
 type TableFilter = "all" | "available" | "occupied" | "pending" | "stale";
 
 const STALE_SESSION_MINUTES = 30;
-const READY_SUMMARY_REFETCH_INTERVAL = 12_000;
+const FLOOR_REFETCH_INTERVAL = 15_000;
 const LIVE_TIMER_TICK_INTERVAL = 30_000;
 
 const TABLE_FILTERS: TableFilter[] = ["all", "available", "occupied", "pending", "stale"];
@@ -387,7 +388,7 @@ export function FloorConsole() {
       Boolean(selectedBranchId) &&
       canReadFloor,
     retry: false,
-    refetchInterval: 15_000,
+    refetchInterval: pollInterval(FLOOR_REFETCH_INTERVAL),
     queryFn: () => floorApi.listTables(accessToken!, selectedBranchId),
   });
 
@@ -400,7 +401,7 @@ export function FloorConsole() {
       Boolean(accessToken) &&
       Boolean(selectedBranchId) &&
       canReadFloor,
-    refetchInterval: 15_000,
+    refetchInterval: pollInterval(FLOOR_REFETCH_INTERVAL),
     queryFn: () => billingApi.listBranchOpenBills(accessToken!, selectedBranchId),
   });
   const openBillsByTableId = useMemo(() => {
@@ -421,7 +422,7 @@ export function FloorConsole() {
       Boolean(accessToken) &&
       Boolean(selectedBranchId) &&
       canReadFloor,
-    refetchInterval: READY_SUMMARY_REFETCH_INTERVAL,
+    refetchInterval: pollInterval(FLOOR_REFETCH_INTERVAL),
     queryFn: () => ordersApi.listBranchReadySummary(accessToken!, selectedBranchId),
   });
 
