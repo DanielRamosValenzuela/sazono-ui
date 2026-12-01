@@ -162,7 +162,7 @@ export function CartSheet({
               rows={3}
               placeholder={t("cart_notesPlaceholder")}
               onChange={(event) => setNotes(event.target.value)}
-              className="flex w-full resize-none rounded-xl border border-border bg-background/85 px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition focus:border-primary/40 focus:ring-2 focus:ring-ring/25"
+              className="flex w-full resize-none rounded-xl border border-input bg-background/85 placeholder:text-muted-foreground px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </FieldGroup>
 

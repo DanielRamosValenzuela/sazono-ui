@@ -45,7 +45,9 @@
       "PAID": "Pagado",
       "FAILED": "Pago fallido",
       "CANCELLED": "Cancelado"
-    }
+    },
+    "decrease": "Disminuir cantidad",
+    "increase": "Aumentar cantidad"
   },
   "HomePage": {
     "navTagline": "Carta, salón y cuenta",

@@ -45,7 +45,9 @@
       "PAID": "Paid",
       "FAILED": "Payment failed",
       "CANCELLED": "Cancelled"
-    }
+    },
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity"
   },
   "HomePage": {
     "navTagline": "Menu, floor and bill",

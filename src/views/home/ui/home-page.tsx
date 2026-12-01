@@ -496,7 +496,7 @@ function FoundationSection({
                 href="#contacto"
                 className={cn(
                   buttonVariants({ variant: "secondary", size: "lg" }),
-                  "h-11 rounded-full border-0 bg-primary-foreground/95 px-5 text-primary hover:bg-primary-foreground"
+                  "h-11 rounded-full border-0 bg-primary-foreground/95 px-5 text-(--primary) hover:bg-primary-foreground"
                 )}
               >
                 {t("foundation_cta_demo")}

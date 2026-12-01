@@ -129,7 +129,7 @@ export function MonthlyStatements() {
               setPeriod(event.target.value);
               setExpanded(null);
             }}
-            className="h-10 rounded-xl border border-border bg-background px-3 text-sm"
+            className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
           />
         </label>
         <Button
