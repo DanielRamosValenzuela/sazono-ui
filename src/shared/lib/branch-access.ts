@@ -10,6 +10,10 @@ export function getBranchAccessList(profile: AuthenticatedProfile): BranchAccess
   const branchMap = new Map<string, BranchAccess>();
 
   for (const branchRole of profile.branchRoles) {
+    if (branchRole.branchStatus === "INACTIVE") {
+      continue;
+    }
+
     const current = branchMap.get(branchRole.branchId);
 
     if (!current) {

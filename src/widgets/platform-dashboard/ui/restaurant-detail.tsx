@@ -14,7 +14,6 @@ import { adminApi } from "@/shared/api/admin-api";
 import { isValidRut } from "@/shared/lib/chilean-rut";
 import { ApiError } from "@/shared/api/http-client";
 import type { UpdateRestaurantRequest } from "@/shared/types/analytics";
-import { ConfirmButton } from "@/shared/ui/confirm-button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import {
   FieldGroup,
@@ -68,6 +67,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
   const [confirmPayload, setConfirmPayload] =
     useState<UpdateRestaurantRequest | null>(null);
   const [riskLines, setRiskLines] = useState<string[]>([]);
+  const [statusConfirmOpen, setStatusConfirmOpen] = useState(false);
   const tStaffStatus = useTranslations("Shared.staffStatus");
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -274,6 +274,38 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
           try {
             await updateMutation.mutateAsync(confirmPayload);
             setConfirmPayload(null);
+          } catch {
+            return;
+          }
+        }}
+      />
+      <ConfirmDialog
+        open={statusConfirmOpen}
+        onOpenChange={setStatusConfirmOpen}
+        tone={isActive ? "warning" : "primary"}
+        title={
+          isActive ? t("deactivateConfirmTitle") : t("activateConfirmTitle")
+        }
+        description={
+          isActive
+            ? t("deactivateConfirmDescription", { name: restaurant.name })
+            : t("activateConfirmDescription", { name: restaurant.name })
+        }
+        confirmLabel={isActive ? t("deactivate") : t("activate")}
+        isPending={statusMutation.isPending}
+        impact={
+          isActive ? (
+            <ul className="list-disc space-y-1 pl-4">
+              <li>{t("deactivateImpactStaff")}</li>
+              <li>{t("deactivateImpactQr")}</li>
+              <li>{t("deactivateImpactBilling")}</li>
+            </ul>
+          ) : undefined
+        }
+        onConfirm={async () => {
+          try {
+            await statusMutation.mutateAsync(isActive ? "INACTIVE" : "ACTIVE");
+            setStatusConfirmOpen(false);
           } catch {
             return;
           }
@@ -520,15 +552,12 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 ? t("statusActiveDescription")
                 : t("statusInactiveDescription")}
             </p>
-            <ConfirmButton
+            <Button
               variant="outline"
               size="lg"
               className="mt-5 w-full rounded-full"
-              confirmLabel={t("confirmAction")}
               disabled={statusMutation.isPending}
-              onConfirm={() =>
-                statusMutation.mutate(isActive ? "INACTIVE" : "ACTIVE")
-              }
+              onClick={() => setStatusConfirmOpen(true)}
             >
               {statusMutation.isPending ? (
                 <Spinner />
@@ -537,7 +566,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
               ) : (
                 t("activate")
               )}
-            </ConfirmButton>
+            </Button>
           </section>
 
           <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">

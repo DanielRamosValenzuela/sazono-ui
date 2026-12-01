@@ -12,6 +12,7 @@ export type StaffBranchRole = {
   branchId: string;
   branchName: string;
   role: BranchRole;
+  branchStatus?: "ACTIVE" | "INACTIVE";
 };
 
 export type AuthenticatedProfile = {

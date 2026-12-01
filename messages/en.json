@@ -804,7 +804,9 @@
     "splitCreateSuccess": "Bill split successfully.",
     "splitCreateError": "We couldn't split the bill. Check that the parts add up to the exact total.",
     "billDiscount": "Discount",
-    "discountAction": "Discount"
+    "discountAction": "Discount",
+    "inactiveBranchesTitle": "Your branches are deactivated",
+    "inactiveBranchesDescription": "The branches where you work are deactivated. Ask an administrator to reactivate them."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
@@ -1325,7 +1327,14 @@
     "membersTitle": "Restaurant team",
     "membersEmpty": "This restaurant doesn't have registered people yet.",
     "membersCount": "{count, plural, one {# person} other {# people}}",
-    "hiddenEmail": "Email not available"
+    "hiddenEmail": "Email not available",
+    "deactivateConfirmTitle": "Deactivate this restaurant?",
+    "activateConfirmTitle": "Activate this restaurant?",
+    "deactivateConfirmDescription": "You are about to deactivate {name}. Its team will not be able to work until you reactivate it.",
+    "activateConfirmDescription": "{name} will be available again for its team and customers.",
+    "deactivateImpactStaff": "Staff cannot sign in and open sessions end within seconds.",
+    "deactivateImpactQr": "The QR menu and new diner orders stop being available.",
+    "deactivateImpactBilling": "Open bills can still be paid and Sazono billing continues."
   },
   "AppError": {
     "title": "Something went wrong",

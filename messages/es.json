@@ -804,7 +804,9 @@
     "splitCreateSuccess": "Cuenta dividida correctamente.",
     "splitCreateError": "No pudimos dividir la cuenta. Revisa que las partes sumen el total exacto.",
     "billDiscount": "Descuento",
-    "discountAction": "Descuento"
+    "discountAction": "Descuento",
+    "inactiveBranchesTitle": "Tus sucursales están desactivadas",
+    "inactiveBranchesDescription": "Las sucursales donde trabajas están desactivadas. Pide a un administrador que las reactive."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -1325,7 +1327,14 @@
     "membersTitle": "Equipo del restaurante",
     "membersEmpty": "Este restaurante aún no tiene personas registradas.",
     "membersCount": "{count, plural, one {# persona} other {# personas}}",
-    "hiddenEmail": "Correo no disponible"
+    "hiddenEmail": "Correo no disponible",
+    "deactivateConfirmTitle": "¿Desactivar este restaurante?",
+    "activateConfirmTitle": "¿Activar este restaurante?",
+    "deactivateConfirmDescription": "Vas a desactivar {name}. Su equipo dejará de poder operar hasta que lo reactives.",
+    "activateConfirmDescription": "{name} volverá a estar disponible para su equipo y sus clientes.",
+    "deactivateImpactStaff": "El equipo no podrá iniciar sesión y las sesiones abiertas se cerrarán en unos segundos.",
+    "deactivateImpactQr": "El menú QR y los pedidos nuevos de los comensales dejan de estar disponibles.",
+    "deactivateImpactBilling": "Las cuentas abiertas pueden seguir pagándose y la facturación de Sazono continúa."
   },
   "AppError": {
     "title": "Algo salió mal",
