@@ -73,7 +73,7 @@ export function MonthlyStatements() {
   const enabled = session.isClientReady && Boolean(session.accessToken);
 
   const listQuery = useQuery({
-    queryKey: ["admin", "statements", period, session.accessToken],
+    queryKey: ["admin", "statements", period],
     enabled: enabled && /^\d{4}-\d{2}$/.test(period),
     retry: false,
     queryFn: () => platformBillingApi.list(session.accessToken!, period),

@@ -23,7 +23,7 @@ export function RestaurantsDirectory() {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   const restaurantsQuery = useQuery({
-    queryKey: ["admin", "restaurants", accessToken],
+    queryKey: ["admin", "restaurants"],
     enabled: isClientReady && Boolean(accessToken),
     queryFn: () => adminApi.listRestaurants(accessToken!),
   });

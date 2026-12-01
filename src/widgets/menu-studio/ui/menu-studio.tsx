@@ -84,7 +84,7 @@ export function MenuStudio() {
     isError: isStationsError,
     error: stationsError,
   } = useQuery({
-    queryKey: ["menus", "stations", accessToken, selectedBranchId],
+    queryKey: ["menus", "stations", selectedBranchId],
     enabled: canQuery,
     retry: false,
     queryFn: () => menusApi.listPreparationStations(accessToken!, selectedBranchId),
@@ -96,7 +96,7 @@ export function MenuStudio() {
     isError: isMenusError,
     error: menusError,
   } = useQuery({
-    queryKey: ["menus", "list", accessToken, selectedBranchId],
+    queryKey: ["menus", "list", selectedBranchId],
     enabled: canQuery,
     retry: false,
     queryFn: () => menusApi.listMenus(accessToken!, selectedBranchId),
@@ -112,7 +112,7 @@ export function MenuStudio() {
     "";
 
   const { data: menuDetail, isLoading: isMenuDetailLoading } = useQuery({
-    queryKey: ["menus", "detail", accessToken, selectedMenuId],
+    queryKey: ["menus", "detail", selectedMenuId],
     enabled: canQuery && Boolean(selectedMenuId),
     retry: false,
     queryFn: () => menusApi.getMenuDetail(accessToken!, selectedMenuId),
@@ -149,14 +149,14 @@ export function MenuStudio() {
     },
   });
 
-  const listQueryKey = ["menus", "list", accessToken, selectedBranchId];
+  const listQueryKey = ["menus", "list", selectedBranchId];
 
   const duplicateMenuMutation = useMutation({
     mutationFn: ({ menuId, name }: { menuId: string; name: string }) =>
       menusApi.duplicateMenu(accessToken!, menuId, { name }),
     onSuccess: (detail) => {
       queryClient.setQueryData<MenuDetail>(
-        ["menus", "detail", accessToken, detail.menuId],
+        ["menus", "detail", detail.menuId],
         detail
       );
       setSelectedMenuId(detail.menuId);
@@ -176,7 +176,7 @@ export function MenuStudio() {
         current?.map((menu) => (menu.menuId === renamed.menuId ? renamed : menu))
       );
       queryClient.setQueryData<MenuDetail>(
-        ["menus", "detail", accessToken, renamed.menuId],
+        ["menus", "detail", renamed.menuId],
         (current) => (current ? { ...current, name: renamed.name } : current)
       );
       toast.success(t("versionRenameSuccess", { name: renamed.name }));
@@ -193,7 +193,7 @@ export function MenuStudio() {
         current?.filter((menu) => menu.menuId !== menuId)
       );
       queryClient.removeQueries({
-        queryKey: ["menus", "detail", accessToken, menuId],
+        queryKey: ["menus", "detail", menuId],
       });
       setSelectedMenuId((current) => (current === menuId ? "" : current));
       toast.success(

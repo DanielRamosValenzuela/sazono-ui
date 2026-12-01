@@ -67,14 +67,7 @@ export function RestaurantOverview() {
   }, [rangePreset, customFrom, customTo]);
 
   const analyticsQuery = useQuery({
-    queryKey: [
-      "admin",
-      "branch-analytics",
-      session.accessToken,
-      branchId,
-      resolvedRange?.from,
-      resolvedRange?.to,
-    ],
+    queryKey: ["admin", "branch-analytics", branchId, resolvedRange?.from, resolvedRange?.to],
     enabled:
       session.isClientReady && Boolean(session.accessToken) && Boolean(branchId),
     queryFn: () =>

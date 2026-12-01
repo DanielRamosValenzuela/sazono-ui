@@ -320,7 +320,7 @@ export function FloorConsole() {
   );
 
   const { data: branchesData } = useQuery({
-    queryKey: ["floor", "branch-settings", accessToken],
+    queryKey: ["floor", "branch-settings"],
     enabled: session.isClientReady && Boolean(accessToken) && canReadFloor,
     queryFn: () => adminApi.listBranches(accessToken!),
   });
@@ -336,7 +336,7 @@ export function FloorConsole() {
   );
 
   const { data: staffListData, isLoading: isStaffListLoading } = useQuery({
-    queryKey: ["admin", "staff-list", accessToken],
+    queryKey: ["admin", "staff-list"],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -345,7 +345,7 @@ export function FloorConsole() {
     queryFn: () => adminApi.listStaff(accessToken!),
   });
   const { data: zonesData } = useQuery({
-    queryKey: ["floor", "zones", accessToken, selectedBranchId],
+    queryKey: ["floor", "zones", selectedBranchId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -380,7 +380,7 @@ export function FloorConsole() {
     isError: isTablesError,
     error: tablesError,
   } = useQuery({
-    queryKey: ["floor", "tables", accessToken, selectedBranchId],
+    queryKey: ["floor", "tables", selectedBranchId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -394,7 +394,7 @@ export function FloorConsole() {
   const allTables = useMemo(() => tablesData ?? [], [tablesData]);
 
   const { data: openBillsData } = useQuery({
-    queryKey: ["billing", "open-bills", accessToken, selectedBranchId],
+    queryKey: ["billing", "open-bills", selectedBranchId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -415,7 +415,7 @@ export function FloorConsole() {
   }, [openBillsData]);
 
   const { data: readySummaryData } = useQuery({
-    queryKey: ["orders", "branch-ready-summary", accessToken, selectedBranchId],
+    queryKey: ["orders", "branch-ready-summary", selectedBranchId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -512,7 +512,7 @@ export function FloorConsole() {
     isError: isCurrentSessionError,
     error: currentSessionError,
   } = useQuery({
-    queryKey: ["floor", "current-session", accessToken, focusedTableId],
+    queryKey: ["floor", "current-session", focusedTableId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -540,7 +540,7 @@ export function FloorConsole() {
     isLoading: isCurrentBillLoading,
     error: currentBillError,
   } = useQuery({
-    queryKey: ["billing", "current-bill", accessToken, activeSessionId],
+    queryKey: ["billing", "current-bill", activeSessionId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -554,7 +554,7 @@ export function FloorConsole() {
     data: sessionOrdersData,
     isLoading: isSessionOrdersLoading,
   } = useQuery({
-    queryKey: ["orders", "session", accessToken, activeSessionId],
+    queryKey: ["orders", "session", activeSessionId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -1216,7 +1216,7 @@ export function FloorConsole() {
           }}
           onRefresh={() => {
             void queryClient.invalidateQueries({
-              queryKey: ["floor", "current-session", accessToken, focusedTable.tableId],
+              queryKey: ["floor", "current-session", focusedTable.tableId],
             });
           }}
           onClose={() => setDetailSheetOpen(false)}
@@ -1272,7 +1272,7 @@ export function FloorConsole() {
             await Promise.all([
               queryClient.invalidateQueries({ queryKey: ["floor", "tables"] }),
               queryClient.invalidateQueries({
-                queryKey: ["floor", "current-session", accessToken, openedSession.tableId],
+                queryKey: ["floor", "current-session", openedSession.tableId],
               }),
             ]);
             toast.success(t("openSuccess"));

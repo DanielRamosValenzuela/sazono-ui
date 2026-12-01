@@ -141,7 +141,7 @@ export function CounterBoard({
   const canDeliver = hasBranchPermission(branchAccess, COUNTER_DELIVER_ROLES);
 
   const sessionsQuery = useQuery({
-    queryKey: ["floor", "counter-sessions", accessToken, branchId, mineOnly],
+    queryKey: ["floor", "counter-sessions", branchId, mineOnly],
     enabled: canUse && Boolean(branchId),
     refetchInterval: COUNTER_REFETCH_INTERVAL,
     refetchIntervalInBackground: false,

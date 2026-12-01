@@ -117,13 +117,13 @@ export function KitchenBoard() {
   const [cancelTarget, setCancelTarget] = useState<StationTicket | null>(null);
 
   const stationsQuery = useQuery({
-    queryKey: ["kitchen", "stations", accessToken, selectedBranchId],
+    queryKey: ["kitchen", "stations", selectedBranchId],
     queryFn: () => menusApi.listPreparationStations(accessToken!, selectedBranchId),
     enabled: session.isClientReady && Boolean(accessToken) && Boolean(selectedBranchId) && canReadKitchen,
   });
 
   const ticketsQuery = useQuery({
-    queryKey: ["kitchen", "tickets", accessToken, selectedBranchId, selectedStationId],
+    queryKey: ["kitchen", "tickets", selectedBranchId, selectedStationId],
     queryFn: () =>
       kitchenApi.listStationTickets(accessToken!, {
         branchId: selectedBranchId,

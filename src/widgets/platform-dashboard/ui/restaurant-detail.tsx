@@ -74,7 +74,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
   const session = useAdminSession();
 
   const detailQuery = useQuery({
-    queryKey: ["admin", "restaurants", "detail", restaurantId, session.accessToken],
+    queryKey: ["admin", "restaurants", "detail", restaurantId],
     enabled: session.isClientReady && Boolean(session.accessToken),
     retry: false,
     queryFn: () =>

@@ -81,7 +81,7 @@ export function AddOrderSheet({
   const [pendingSelection, setPendingSelection] = useState<string[]>([]);
 
   const menusQuery = useQuery({
-    queryKey: ["orders", "publishable-menus", accessToken, branchId],
+    queryKey: ["orders", "publishable-menus", branchId],
     queryFn: () => menusApi.listMenus(accessToken, branchId),
   });
 
@@ -90,12 +90,7 @@ export function AddOrderSheet({
   )?.menuId;
 
   const menuDetailQuery = useQuery({
-    queryKey: [
-      "orders",
-      "publishable-menu-detail",
-      accessToken,
-      publishedMenuId,
-    ],
+    queryKey: ["orders", "publishable-menu-detail", publishedMenuId],
     queryFn: () =>
       menusApi.getMenuDetail(accessToken, publishedMenuId as string),
     enabled: Boolean(publishedMenuId),

@@ -65,7 +65,7 @@ export function SplitBillDialog({
   const queryClient = useQueryClient();
 
   const currentSplitQuery = useQuery({
-    queryKey: ["payments", "bill-split", accessToken, billId],
+    queryKey: ["payments", "bill-split", billId],
     queryFn: () => paymentsApi.getCurrentBillSplit(accessToken, billId),
   });
 

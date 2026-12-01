@@ -179,7 +179,7 @@ function PrintersPanel() {
   const printers = usePrintClientStore((state) => state.printers);
   const [override, setOverride] = useState<string[] | null>(null);
   const meQuery = useQuery({
-    queryKey: ["print-device", "me", token],
+    queryKey: ["print-device", "me"],
     queryFn: () => printDeviceApi.me(token!),
     enabled: Boolean(token),
   });

@@ -218,18 +218,13 @@ export function BranchesPanel() {
   const createBranchMutation = useCreateBranchMutation();
 
   const branchesQuery = useQuery({
-    queryKey: ["admin", "branches", session.accessToken],
+    queryKey: ["admin", "branches"],
     enabled: session.isClientReady && Boolean(session.accessToken),
     queryFn: () => adminApi.listBranches(session.accessToken!),
   });
 
   const staffQuery = useQuery({
-    queryKey: [
-      "admin",
-      "staff",
-      session.accessToken,
-      session.user?.restaurantId,
-    ],
+    queryKey: ["admin", "staff", session.user?.restaurantId],
     enabled:
       session.isClientReady &&
       Boolean(session.accessToken) &&
