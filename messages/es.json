@@ -1109,7 +1109,29 @@
     "updateError": "No pudimos guardar los cambios. Inténtalo de nuevo.",
     "saveChanges": "Guardar cambios",
     "saving": "Guardando…",
-    "otherBranchRolesHint": "Los roles en sucursales que no administras los gestiona el administrador de esa sucursal."
+    "otherBranchRolesHint": "Los roles en sucursales que no administras los gestiona el administrador de esa sucursal.",
+    "credentials": {
+      "title": "Acceso de esta persona",
+      "hint": "Si olvidó su contraseña o su PIN, restablécelos desde aquí.",
+      "resetPassword": "Restablecer contraseña",
+      "resetPin": "Restablecer PIN",
+      "passwordConfirmTitle": "¿Restablecer la contraseña?",
+      "passwordConfirmDescription": "Se generará una contraseña temporal para {name}.",
+      "passwordConfirmImpact": "La contraseña anterior deja de funcionar. Verás la nueva una sola vez.",
+      "passwordError": "No pudimos restablecer la contraseña. Inténtalo de nuevo.",
+      "passwordResetDone": "Contraseña restablecida.",
+      "resultTitle": "Contraseña temporal",
+      "resultDescription": "Entrégasela a {name} y pídele que la cambie al ingresar.",
+      "resultWarning": "No volverás a ver esta contraseña. Cópiala antes de cerrar.",
+      "copy": "Copiar contraseña",
+      "copied": "Contraseña copiada.",
+      "copyError": "No pudimos copiarla. Cópiala a mano.",
+      "done": "Listo",
+      "pinConfirmTitle": "¿Restablecer el PIN?",
+      "pinConfirmDescription": "{name} tendrá que crear un PIN nuevo la próxima vez que entre con su contraseña.",
+      "pinResetDone": "PIN de {name} restablecido.",
+      "pinError": "No pudimos restablecer el PIN. Inténtalo de nuevo."
+    }
   },
   "AdminPayments": {
     "pageTitle": "Pagos",
@@ -1221,7 +1243,8 @@
     "navCash": "Caja",
     "navInvoicing": "Facturación electrónica",
     "navPrinting": "Impresoras",
-    "navTerminals": "Terminales de tarjeta"
+    "navTerminals": "Terminales de tarjeta",
+    "changePassword": "Cambiar contraseña"
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -2802,5 +2825,18 @@
       "testMode": "Modo de prueba",
       "testModeHint": "Usa el token de prueba del servidor. Sin esto, usa la cuenta de Mercado Pago conectada del restaurante y cobra de verdad."
     }
+  },
+  "ChangePassword": {
+    "title": "Cambiar contraseña",
+    "description": "Escribe tu contraseña actual y elige una nueva. Las demás sesiones abiertas pueden cerrarse.",
+    "current": "Contraseña actual",
+    "new": "Contraseña nueva",
+    "confirm": "Repite la contraseña nueva",
+    "minHint": "Mínimo {count} caracteres.",
+    "mismatch": "Las contraseñas no coinciden.",
+    "submit": "Guardar contraseña",
+    "cancel": "Cancelar",
+    "success": "Tu contraseña quedó actualizada.",
+    "error": "No pudimos cambiar la contraseña. Inténtalo de nuevo."
   }
 }

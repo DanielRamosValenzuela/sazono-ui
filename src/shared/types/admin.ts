@@ -104,6 +104,12 @@ export type StaffUser = {
   }[];
 };
 
+export type StaffPasswordResetResult = {
+  temporaryPassword?: string;
+  password?: string;
+  newPassword?: string;
+};
+
 export type UpdateStaffUserRequest = {
   firstName?: string;
   lastName?: string;

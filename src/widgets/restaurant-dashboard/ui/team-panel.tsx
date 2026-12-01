@@ -26,6 +26,7 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { StaffCredentialsActions } from "./staff-credentials-actions";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 
 const ROLE_OPTIONS: BranchRole[] = [
@@ -272,6 +273,7 @@ export function TeamPanel() {
                   statusLabel={(status) => tStaffStatus(status)}
                   hiddenEmailLabel={t("hiddenEmail")}
                   isSelf={staffUser.staffUserId === session.user?.profileId}
+                  accessToken={session.accessToken!}
                   adminBranches={adminBranches}
                   isSaving={
                     updateStaffMutation.isPending &&
@@ -310,6 +312,7 @@ type StaffCardProps = {
   statusLabel: (status: StaffUser["status"]) => string;
   hiddenEmailLabel: string;
   isSelf: boolean;
+  accessToken: string;
   adminBranches: AdminBranch[];
   isSaving: boolean;
   onSave: (payload: UpdateStaffUserRequest) => Promise<boolean>;
@@ -321,6 +324,7 @@ function StaffCard({
   statusLabel,
   hiddenEmailLabel,
   isSelf,
+  accessToken,
   adminBranches,
   isSaving,
   onSave,
@@ -384,6 +388,7 @@ function StaffCard({
           staffUser={staffUser}
           roleLabel={roleLabel}
           isSelf={isSelf}
+          accessToken={accessToken}
           adminBranches={adminBranches}
           isSaving={isSaving}
           onSave={onSave}
@@ -403,6 +408,7 @@ type StaffEditorProps = {
   staffUser: StaffUser;
   roleLabel: (role: BranchRole) => string;
   isSelf: boolean;
+  accessToken: string;
   adminBranches: AdminBranch[];
   isSaving: boolean;
   onSave: (payload: UpdateStaffUserRequest) => Promise<boolean>;
@@ -412,6 +418,7 @@ function StaffEditor({
   staffUser,
   roleLabel,
   isSelf,
+  accessToken,
   adminBranches,
   isSaving,
   onSave,
@@ -676,6 +683,13 @@ function StaffEditor({
           </Button>
         </div>
       </div>
+
+      {isSelf ? null : (
+        <StaffCredentialsActions
+          staffUser={staffUser}
+          accessToken={accessToken}
+        />
+      )}
 
       <Button
         type="button"

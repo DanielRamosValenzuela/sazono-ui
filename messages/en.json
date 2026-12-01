@@ -1109,7 +1109,29 @@
     "updateError": "We couldn't save the changes. Please try again.",
     "saveChanges": "Save changes",
     "saving": "Saving…",
-    "otherBranchRolesHint": "Roles in branches you do not manage are handled by that branch's administrator."
+    "otherBranchRolesHint": "Roles in branches you do not manage are handled by that branch's administrator.",
+    "credentials": {
+      "title": "This person's access",
+      "hint": "If they forgot their password or PIN, reset them here.",
+      "resetPassword": "Reset password",
+      "resetPin": "Reset PIN",
+      "passwordConfirmTitle": "Reset the password?",
+      "passwordConfirmDescription": "A temporary password will be generated for {name}.",
+      "passwordConfirmImpact": "The previous password stops working. You will see the new one only once.",
+      "passwordError": "We could not reset the password. Try again.",
+      "passwordResetDone": "Password reset.",
+      "resultTitle": "Temporary password",
+      "resultDescription": "Give it to {name} and ask them to change it after signing in.",
+      "resultWarning": "You will not see this password again. Copy it before closing.",
+      "copy": "Copy password",
+      "copied": "Password copied.",
+      "copyError": "We could not copy it. Copy it manually.",
+      "done": "Done",
+      "pinConfirmTitle": "Reset the PIN?",
+      "pinConfirmDescription": "{name} will have to create a new PIN the next time they sign in with their password.",
+      "pinResetDone": "{name}'s PIN was reset.",
+      "pinError": "We could not reset the PIN. Try again."
+    }
   },
   "AdminPayments": {
     "pageTitle": "Payments",
@@ -1221,7 +1243,8 @@
     "navCash": "Cash register",
     "navInvoicing": "Electronic invoicing",
     "navPrinting": "Printers",
-    "navTerminals": "Card terminals"
+    "navTerminals": "Card terminals",
+    "changePassword": "Change password"
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -2802,5 +2825,18 @@
       "testMode": "Test mode",
       "testModeHint": "Uses the server test token. Without it, the restaurant connected Mercado Pago account is used and the card is really charged."
     }
+  },
+  "ChangePassword": {
+    "title": "Change password",
+    "description": "Enter your current password and choose a new one. Other open sessions may be signed out.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Repeat the new password",
+    "minHint": "At least {count} characters.",
+    "mismatch": "The passwords do not match.",
+    "submit": "Save password",
+    "cancel": "Cancel",
+    "success": "Your password was updated.",
+    "error": "We could not change the password. Try again."
   }
 }
