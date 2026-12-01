@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Capacitor } from "@capacitor/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -14,6 +15,11 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { printingApi } from "@/shared/api/printing-api";
+import {
+  EscposPrinter,
+  type BluetoothPrinterInfo,
+} from "@/features/print-client/native/escpos-printer";
+import { usePrintErrorText } from "@/shared/lib/print-error";
 import type {
   PrintStation,
   Printer,
@@ -29,7 +35,14 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import {
+  isValidBluetoothAddress,
+  isValidPrinterHost,
+  printerFieldError,
+} from "../model/printer-host";
 import { usePrintingErrorMessage } from "./printing-shared";
+
+class StationsSaveError extends Error {}
 
 const TRANSPORTS: PrinterTransport[] = [
   "SIMULATED",
@@ -115,12 +128,52 @@ function PrinterForm({
     printer?.stationIds ?? []
   );
 
-  const [nameError, setNameError] = useState(false);
+  const [nameError, setNameError] = useState<"required" | "taken" | null>(
+    null
+  );
+  const [hostError, setHostError] = useState<"invalid" | "notAllowed" | null>(
+    null
+  );
   const [portError, setPortError] = useState(false);
+  const [addressError, setAddressError] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(
+    Boolean(printer) &&
+      (columns !== (paperWidthMm === 80 ? 48 : 32) ||
+        codepage !== "cp858" ||
+        copies !== 1)
+  );
+  const [bluetoothDevices, setBluetoothDevices] = useState<
+    BluetoothPrinterInfo[] | null
+  >(null);
+  const [bluetoothSearching, setBluetoothSearching] = useState(false);
+  const describePrintError = usePrintErrorText();
 
   const usesNetwork =
     transport === "TCP" || (transport === "APP_BRIDGE" && via === "tcp");
   const usesBluetooth = transport === "APP_BRIDGE" && via === "bluetooth";
+  const canSearchBluetooth =
+    usesBluetooth &&
+    Capacitor.isNativePlatform() &&
+    Capacitor.isPluginAvailable("EscposPrinter");
+
+  const focusField = (id: string) => {
+    window.setTimeout(() => document.getElementById(id)?.focus(), 0);
+  };
+
+  const searchBluetooth = async () => {
+    setBluetoothSearching(true);
+    try {
+      const result = await EscposPrinter.listBluetoothPrinters();
+
+      setBluetoothDevices(result.devices);
+    } catch (error) {
+      const code = (error as { code?: string; message?: string }).code;
+
+      toast.error(describePrintError(code ?? (error as Error).message));
+    } finally {
+      setBluetoothSearching(false);
+    }
+  };
 
   const mutation = useMutation({
     mutationFn: async (payload: PrinterInput) => {
@@ -141,14 +194,20 @@ function PrinterForm({
         fields
       );
 
-      return stationsChanged
-        ? printingApi.setPrinterStations(
-            token!,
-            branchId,
-            printer.id,
-            nextStationIds
-          )
-        : updated;
+      if (!stationsChanged) {
+        return updated;
+      }
+
+      try {
+        return await printingApi.setPrinterStations(
+          token!,
+          branchId,
+          printer.id,
+          nextStationIds
+        );
+      } catch {
+        throw new StationsSaveError();
+      }
     },
     onSuccess: () => {
       toast.success(printer ? t("printerSaved") : t("printerCreated"));
@@ -156,7 +215,30 @@ function PrinterForm({
       onClose();
     },
     onError: (error) => {
-      toast.error(describeError(error, t("printerSaveError")));
+      if (error instanceof StationsSaveError) {
+        void queryClient.invalidateQueries({ queryKey: ["printing"] });
+        toast.error(t("form.partialSave"));
+
+        return;
+      }
+
+      const field = printerFieldError(error);
+
+      if (field === "name") {
+        setNameError("taken");
+        focusField("printer-name");
+      } else if (field === "host") {
+        setHostError("notAllowed");
+        focusField("printer-host");
+      } else if (field === "port") {
+        setPortError(true);
+        focusField("printer-port");
+      } else if (field === "address") {
+        setAddressError(true);
+        focusField("printer-address");
+      } else {
+        toast.error(describeError(error, t("printerSaveError")));
+      }
     },
   });
 
@@ -176,19 +258,34 @@ function PrinterForm({
     event.preventDefault();
 
     if (!name.trim()) {
-      setNameError(true);
+      setNameError("required");
+      focusField("printer-name");
 
       return;
     }
 
-    if (usesNetwork && !/^\d{4,5}$/.test(port.trim())) {
-      setPortError(true);
+    if (usesNetwork && !isValidPrinterHost(host)) {
+      setHostError("invalid");
+      focusField("printer-host");
 
       return;
     }
 
-    if (usesNetwork && (Number(port) < 9100 || Number(port) > 9110)) {
+    if (
+      usesNetwork &&
+      (!/^\d{4,5}$/.test(port.trim()) ||
+        Number(port) < 9100 ||
+        Number(port) > 9110)
+    ) {
       setPortError(true);
+      focusField("printer-port");
+
+      return;
+    }
+
+    if (usesBluetooth && !isValidBluetoothAddress(address)) {
+      setAddressError(true);
+      focusField("printer-address");
 
       return;
     }
@@ -232,16 +329,18 @@ function PrinterForm({
           id="printer-name"
           value={name}
           maxLength={60}
-          aria-invalid={nameError && !name.trim()}
+          aria-invalid={nameError !== null}
           placeholder={t("form.namePlaceholder")}
           onChange={(event) => {
             setName(event.target.value);
-            setNameError(false);
+            setNameError(null);
           }}
         />
-        {nameError && !name.trim() ? (
+        {nameError ? (
           <p role="alert" className="text-xs text-destructive">
-            {t("form.nameRequired")}
+            {nameError === "taken"
+              ? t("form.nameTaken")
+              : t("form.nameRequired")}
           </p>
         ) : null}
       </FieldGroup>
@@ -292,9 +391,22 @@ function PrinterForm({
               required
               inputMode="decimal"
               autoComplete="off"
+              aria-invalid={hostError !== null}
               placeholder="192.168.1.50"
-              onChange={(event) => setHost(event.target.value)}
+              onChange={(event) => {
+                setHost(event.target.value);
+                setHostError(null);
+              }}
             />
+            {hostError ? (
+              <p role="alert" className="text-xs text-destructive">
+                {hostError === "invalid"
+                  ? t("form.hostInvalid")
+                  : t("form.hostNotAllowed")}
+              </p>
+            ) : (
+              <FieldHint>{t("form.hostHint")}</FieldHint>
+            )}
           </FieldGroup>
           <FieldGroup>
             <FieldLabel htmlFor="printer-port">{t("form.port")}</FieldLabel>
@@ -329,76 +441,142 @@ function PrinterForm({
             value={address}
             required
             autoComplete="off"
+            aria-invalid={addressError}
             placeholder="AA:BB:CC:DD:EE:FF"
-            onChange={(event) => setAddress(event.target.value)}
+            onChange={(event) => {
+              setAddress(event.target.value);
+              setAddressError(false);
+            }}
           />
+          {addressError ? (
+            <p role="alert" className="text-xs text-destructive">
+              {t("form.bluetoothInvalid")}
+            </p>
+          ) : null}
+          {canSearchBluetooth ? (
+            <div className="space-y-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 rounded-full"
+                disabled={bluetoothSearching}
+                onClick={() => void searchBluetooth()}
+              >
+                {bluetoothSearching ? <Spinner /> : null}
+                {bluetoothSearching
+                  ? t("form.bluetoothSearching")
+                  : t("form.bluetoothSearch")}
+              </Button>
+              {bluetoothDevices && bluetoothDevices.length === 0 ? (
+                <FieldHint>{t("form.bluetoothNone")}</FieldHint>
+              ) : null}
+              {bluetoothDevices && bluetoothDevices.length > 0 ? (
+                <SelectInput
+                  aria-label={t("form.bluetoothPick")}
+                  value={
+                    bluetoothDevices.find(
+                      (device) =>
+                        device.address.toUpperCase() ===
+                        address.trim().toUpperCase()
+                    )?.address ?? ""
+                  }
+                  onChange={(event) => {
+                    setAddress(event.target.value);
+                    setAddressError(false);
+                  }}
+                >
+                  <option value="" disabled>
+                    {t("form.bluetoothPick")}
+                  </option>
+                  {bluetoothDevices.map((device) => (
+                    <option key={device.address} value={device.address}>
+                      {device.name} ({device.address})
+                    </option>
+                  ))}
+                </SelectInput>
+              ) : null}
+            </div>
+          ) : null}
         </FieldGroup>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3">
-        <FieldGroup>
-          <FieldLabel htmlFor="printer-paper">{t("form.paperWidth")}</FieldLabel>
-          <SelectInput
-            id="printer-paper"
-            value={paperWidthMm}
-            onChange={(event) => changePaperWidth(Number(event.target.value))}
-          >
-            <option value={58}>58 mm</option>
-            <option value={80}>80 mm</option>
-          </SelectInput>
-        </FieldGroup>
-        <FieldGroup>
-          <FieldLabel htmlFor="printer-columns">{t("form.columns")}</FieldLabel>
-          <SelectInput
-            id="printer-columns"
-            value={columns}
-            onChange={(event) => setColumns(Number(event.target.value))}
-          >
-            {COLUMNS.map((entry) => (
-              <option key={entry} value={entry}>
-                {entry}
-              </option>
-            ))}
-          </SelectInput>
-        </FieldGroup>
-      </div>
-      <FieldHint className="-mt-2">{t("form.columnsHint")}</FieldHint>
+      <FieldGroup>
+        <FieldLabel htmlFor="printer-paper">{t("form.paperWidth")}</FieldLabel>
+        <SelectInput
+          id="printer-paper"
+          value={paperWidthMm}
+          onChange={(event) => changePaperWidth(Number(event.target.value))}
+        >
+          <option value={58}>58 mm</option>
+          <option value={80}>80 mm</option>
+        </SelectInput>
+      </FieldGroup>
 
-      <div className="grid grid-cols-2 gap-3">
-        <FieldGroup>
-          <FieldLabel htmlFor="printer-codepage">
-            {t("form.codepage")}
-          </FieldLabel>
-          <SelectInput
-            id="printer-codepage"
-            value={codepage}
-            onChange={(event) =>
-              setCodepage(event.target.value as PrinterCodepage)
-            }
-          >
-            {CODEPAGES.map((entry) => (
-              <option key={entry} value={entry}>
-                {entry}
-              </option>
-            ))}
-          </SelectInput>
-        </FieldGroup>
-        <FieldGroup>
-          <FieldLabel htmlFor="printer-copies">{t("form.copies")}</FieldLabel>
-          <SelectInput
-            id="printer-copies"
-            value={copies}
-            onChange={(event) => setCopies(Number(event.target.value))}
-          >
-            {[1, 2, 3, 4, 5].map((entry) => (
-              <option key={entry} value={entry}>
-                {entry}
-              </option>
-            ))}
-          </SelectInput>
-        </FieldGroup>
-      </div>
-      <FieldHint className="-mt-2">{t("form.codepageHint")}</FieldHint>
+      <details
+        open={advancedOpen}
+        onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
+        className="rounded-2xl border border-border/70 px-3"
+      >
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
+          {t("form.advanced")}
+        </summary>
+        <div className="grid gap-4 pt-1 pb-3">
+          <div className="grid grid-cols-2 gap-3">
+            <FieldGroup>
+              <FieldLabel htmlFor="printer-columns">
+                {t("form.columns")}
+              </FieldLabel>
+              <SelectInput
+                id="printer-columns"
+                value={columns}
+                onChange={(event) => setColumns(Number(event.target.value))}
+              >
+                {COLUMNS.map((entry) => (
+                  <option key={entry} value={entry}>
+                    {entry}
+                  </option>
+                ))}
+              </SelectInput>
+            </FieldGroup>
+            <FieldGroup>
+              <FieldLabel htmlFor="printer-copies">
+                {t("form.copies")}
+              </FieldLabel>
+              <SelectInput
+                id="printer-copies"
+                value={copies}
+                onChange={(event) => setCopies(Number(event.target.value))}
+              >
+                {[1, 2, 3, 4, 5].map((entry) => (
+                  <option key={entry} value={entry}>
+                    {entry}
+                  </option>
+                ))}
+              </SelectInput>
+            </FieldGroup>
+          </div>
+          <FieldHint className="-mt-2">{t("form.columnsHint")}</FieldHint>
+          <FieldGroup>
+            <FieldLabel htmlFor="printer-codepage">
+              {t("form.codepage")}
+            </FieldLabel>
+            <SelectInput
+              id="printer-codepage"
+              value={codepage}
+              onChange={(event) =>
+                setCodepage(event.target.value as PrinterCodepage)
+              }
+            >
+              {CODEPAGES.map((entry) => (
+                <option key={entry} value={entry}>
+                  {t(`codepage.${entry}`)}
+                </option>
+              ))}
+            </SelectInput>
+            <FieldHint>{t("form.codepageHint")}</FieldHint>
+          </FieldGroup>
+        </div>
+      </details>
 
       <div className="grid gap-2">
         <CheckboxRow className="min-h-11">
