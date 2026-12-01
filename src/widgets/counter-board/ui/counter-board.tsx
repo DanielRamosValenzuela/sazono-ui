@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCheck, Plus, Tag, Wallet } from "lucide-react";
+import { CheckCheck, ChevronDown, Plus, Tag, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +26,7 @@ import { TextInput } from "@/shared/ui/form-controls";
 import { AbandonSessionDialog } from "@/widgets/floor-console/ui/abandon-session-dialog";
 import { AddOrderSheet } from "@/widgets/floor-console/ui/add-order-sheet";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
-import { CounterPayDialog } from "./counter-pay-dialog";
+import { BillPayDialog } from "@/features/bill-payment/ui/bill-pay-dialog";
 import {
   COUNTER_ABANDON_ROLES,
   COUNTER_CLOSE_ROLES,
@@ -37,6 +37,15 @@ import {
 } from "./counter-roles";
 
 const COUNTER_REFETCH_INTERVAL = 8_000;
+const COUNTER_IDLE_REFETCH_INTERVAL = 20_000;
+const DONE_PAGE_SIZE = 10;
+const SEARCH_MIN_TICKETS = 6;
+const FOOD_PENDING_READINESS: CounterReadiness[] = [
+  "WAITING",
+  "PREPARING",
+  "PARTIALLY_READY",
+  "READY",
+];
 const CUSTOMER_LABEL_MAX = 40;
 
 export type ServiceView = "floor" | "counter";
@@ -103,6 +112,25 @@ function sortSessions(items: CounterSessionListItem[]) {
   });
 }
 
+function CounterSection({
+  title,
+  children,
+}: {
+  title: string | null;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-3">
+      {title ? (
+        <h4 className="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">
+          {title}
+        </h4>
+      ) : null}
+      <div className="grid gap-3 sm:grid-cols-2">{children}</div>
+    </div>
+  );
+}
+
 type CounterBoardProps = {
   accessToken: string;
   branchId: string;
@@ -117,6 +145,9 @@ export function CounterBoard({
   const t = useTranslations("CounterBoard");
   const queryClient = useQueryClient();
   const [mineOnly, setMineOnly] = useState(false);
+  const [search, setSearch] = useState("");
+  const [doneOpen, setDoneOpen] = useState(false);
+  const [doneLimit, setDoneLimit] = useState(DONE_PAGE_SIZE);
   const [announcement, setAnnouncement] = useState("");
   const [addOrderSessionId, setAddOrderSessionId] = useState<{
     id: string;
@@ -143,7 +174,12 @@ export function CounterBoard({
   const sessionsQuery = useQuery({
     queryKey: ["floor", "counter-sessions", accessToken, branchId, mineOnly],
     enabled: canUse && Boolean(branchId),
-    refetchInterval: COUNTER_REFETCH_INTERVAL,
+    refetchInterval: (query) =>
+      query.state.data?.some((item) =>
+        FOOD_PENDING_READINESS.includes(item.readiness),
+      )
+        ? COUNTER_REFETCH_INTERVAL
+        : COUNTER_IDLE_REFETCH_INTERVAL,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
     queryFn: async () => {
@@ -259,7 +295,72 @@ export function CounterBoard({
     },
   });
 
-  const sessions = sortSessions(sessionsQuery.data ?? []);
+  const allSessions = sessionsQuery.data ?? [];
+  const searchTerm = search.trim().toLowerCase().replace(/^#/, "");
+  const sessions = searchTerm
+    ? allSessions.filter(
+        (item) =>
+          String(item.ticketNumber).includes(searchTerm) ||
+          (item.customerLabel ?? "").toLowerCase().includes(searchTerm),
+      )
+    : allSessions;
+  const isDone = (item: CounterSessionListItem) =>
+    Number(item.bill.remaining) <= 0 && item.readiness === "DELIVERED";
+  const readySessions = sortSessions(
+    sessions.filter((item) => item.readiness === "READY"),
+  );
+  const activeSessions = sortSessions(
+    sessions.filter((item) => item.readiness !== "READY" && !isDone(item)),
+  );
+  const doneSessions = sessions
+    .filter((item) => item.readiness !== "READY" && isDone(item))
+    .sort(
+      (left, right) =>
+        new Date(right.openedAt).getTime() - new Date(left.openedAt).getTime(),
+    );
+  const doneExpanded = doneOpen || Boolean(searchTerm);
+  const shownDone = doneSessions.slice(0, doneLimit);
+
+  const renderCard = (item: CounterSessionListItem) => (
+    <CounterCard
+      key={item.tableSessionId}
+      item={item}
+      canPay={canPay}
+      canDiscount={canDiscount}
+      canClose={canClose}
+      canAbandon={canAbandon}
+      canDeliver={canDeliver}
+      isDelivering={
+        deliverMutation.isPending &&
+        deliverMutation.variables?.sessionId === item.tableSessionId
+      }
+      isClosing={
+        closeMutation.isPending &&
+        closeMutation.variables === item.tableSessionId
+      }
+      onRename={(label) =>
+        renameMutation.mutate({ sessionId: item.tableSessionId, label })
+      }
+      onAddOrder={() =>
+        setAddOrderSessionId({
+          id: item.tableSessionId,
+          ticket: item.ticketNumber,
+        })
+      }
+      onPay={() => setPayTarget(item)}
+      onDiscount={() => setDiscountTarget(item)}
+      onDeliver={() =>
+        deliverMutation.mutate({
+          sessionId: item.tableSessionId,
+          orderIds: item.orders
+            .filter((order) => order.status === "READY")
+            .map((order) => order.orderId),
+        })
+      }
+      onClose={() => closeMutation.mutate(item.tableSessionId)}
+      onAbandon={() => setAbandonSessionId(item.tableSessionId)}
+    />
+  );
 
   return (
     <section className="space-y-4" aria-labelledby="counter-board-title">
@@ -305,56 +406,89 @@ export function CounterBoard({
         </p>
       ) : null}
 
+      {allSessions.length >= SEARCH_MIN_TICKETS || search ? (
+        <TextInput
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder={t("searchPlaceholder")}
+          aria-label={t("searchPlaceholder")}
+          className="h-11"
+        />
+      ) : null}
+
       {!sessionsQuery.isPending &&
       !sessionsQuery.isError &&
-      sessions.length === 0 ? (
+      allSessions.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border bg-background/45 p-5 text-sm text-muted-foreground">
           {t("empty")}
         </p>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        {sessions.map((item) => (
-          <CounterCard
-            key={item.tableSessionId}
-            item={item}
-            canPay={canPay}
-            canDiscount={canDiscount}
-            canClose={canClose}
-            canAbandon={canAbandon}
-            canDeliver={canDeliver}
-            isDelivering={
-              deliverMutation.isPending &&
-              deliverMutation.variables?.sessionId === item.tableSessionId
-            }
-            isClosing={
-              closeMutation.isPending &&
-              closeMutation.variables === item.tableSessionId
-            }
-            onRename={(label) =>
-              renameMutation.mutate({ sessionId: item.tableSessionId, label })
-            }
-            onAddOrder={() =>
-              setAddOrderSessionId({
-                id: item.tableSessionId,
-                ticket: item.ticketNumber,
-              })
-            }
-            onPay={() => setPayTarget(item)}
-            onDiscount={() => setDiscountTarget(item)}
-            onDeliver={() =>
-              deliverMutation.mutate({
-                sessionId: item.tableSessionId,
-                orderIds: item.orders
-                  .filter((order) => order.status === "READY")
-                  .map((order) => order.orderId),
-              })
-            }
-            onClose={() => closeMutation.mutate(item.tableSessionId)}
-            onAbandon={() => setAbandonSessionId(item.tableSessionId)}
-          />
-        ))}
-      </div>
+      {allSessions.length > 0 && sessions.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-border bg-background/45 p-5 text-sm text-muted-foreground">
+          {t("noResults")}
+        </p>
+      ) : null}
+
+      {readySessions.length > 0 ? (
+        <CounterSection title={t("sectionReady")}>
+          {readySessions.map(renderCard)}
+        </CounterSection>
+      ) : null}
+
+      {activeSessions.length > 0 ? (
+        <CounterSection
+          title={
+            readySessions.length > 0 || doneSessions.length > 0
+              ? t("sectionActive")
+              : null
+          }
+        >
+          {activeSessions.map(renderCard)}
+        </CounterSection>
+      ) : null}
+
+      {doneSessions.length > 0 ? (
+        <div className="space-y-3">
+          <button
+            type="button"
+            aria-expanded={doneExpanded}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-border/70 bg-card/80 px-4 text-left text-sm font-semibold"
+            onClick={() => setDoneOpen((open) => !open)}
+          >
+            <span>
+              {t("sectionDone", { count: doneSessions.length })}
+              <span className="ml-2 font-normal text-muted-foreground">
+                {t("sectionDoneHint")}
+              </span>
+            </span>
+            <ChevronDown
+              aria-hidden
+              className={cn(
+                "size-4 shrink-0 transition",
+                doneExpanded ? "rotate-180" : "",
+              )}
+            />
+          </button>
+          {doneExpanded ? (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {shownDone.map(renderCard)}
+              </div>
+              {doneSessions.length > shownDone.length ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 w-full rounded-full"
+                  onClick={() => setDoneLimit((limit) => limit + DONE_PAGE_SIZE)}
+                >
+                  {t("showMore")}
+                </Button>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-10">
         <Button
@@ -390,11 +524,11 @@ export function CounterBoard({
       ) : null}
 
       {payTarget?.billId ? (
-        <CounterPayDialog
+        <BillPayDialog
           accessToken={accessToken}
           branchId={branchId}
           billId={payTarget.billId}
-          ticketNumber={payTarget.ticketNumber}
+          title={t("payTitle", { ticket: payTarget.ticketNumber })}
           remainingAmount={payTarget.bill.remaining}
           onClose={() => setPayTarget(null)}
         />
@@ -455,6 +589,13 @@ function CounterCard({
   const isSettled = remaining <= 0;
   const isServed = item.readiness === "DELIVERED" || item.readiness === "EMPTY";
   const canCloseNow = isSettled && isServed;
+  const hasNoProducts = item.orders.length === 0 && Number(item.bill.total) <= 0;
+  const closeHintId = `counter-close-hint-${item.tableSessionId}`;
+  const closeHint = canCloseNow
+    ? null
+    : !isSettled
+      ? t("closeBlockedPay", { amount: formatMoney(item.bill.remaining, "CLP") })
+      : t("closeBlockedDeliver");
 
   const commitName = () => {
     setEditing(false);
@@ -520,17 +661,19 @@ function CounterCard({
           </Badge>
         </div>
 
-        <div className="flex items-center justify-between gap-2 text-sm">
-          <span className="text-muted-foreground">
-            {isSettled ? t("paid") : t("remaining")}
-          </span>
-          <span className="font-semibold tabular-nums">
-            {formatMoney(
-              isSettled ? item.bill.total : item.bill.remaining,
-              "CLP",
-            )}
-          </span>
-        </div>
+        {hasNoProducts ? null : (
+          <div className="flex items-center justify-between gap-2 text-sm">
+            <span className="text-muted-foreground">
+              {isSettled ? t("paid") : t("remaining")}
+            </span>
+            <span className="font-semibold tabular-nums">
+              {formatMoney(
+                isSettled ? item.bill.total : item.bill.remaining,
+                "CLP",
+              )}
+            </span>
+          </div>
+        )}
 
         {Number(item.bill.discount ?? 0) > 0 ? (
           <div className="flex items-center justify-between gap-2 text-sm">
@@ -591,7 +734,7 @@ function CounterCard({
               variant="secondary"
               className="min-h-11 rounded-full"
               disabled={!canCloseNow || isClosing}
-              title={canCloseNow ? undefined : t("closeBlocked")}
+              aria-describedby={closeHint ? closeHintId : undefined}
               onClick={onClose}
             >
               {isClosing ? <Spinner /> : null}
@@ -609,6 +752,12 @@ function CounterCard({
             </Button>
           ) : null}
         </div>
+
+        {canClose && closeHint ? (
+          <p id={closeHintId} className="text-xs text-muted-foreground">
+            {closeHint}
+          </p>
+        ) : null}
       </CardContent>
     </Card>
   );
