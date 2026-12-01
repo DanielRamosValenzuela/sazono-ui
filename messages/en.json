@@ -2200,7 +2200,8 @@
       "PRINTER_INACTIVE": "The printer is deactivated. Activate it to print.",
       "PRINT_JOB_NOT_RETRYABLE": "This job can no longer be retried.",
       "rateLimited": "Too many attempts. Wait a moment.",
-      "conflict": "An item with these details already exists."
+      "conflict": "An item with these details already exists.",
+      "PRINTING_TCP_DISABLED": "Direct network printing from the server is not enabled in this environment. Use Android tablet or Computer."
     },
     "printerStatus": {
       "UNKNOWN": "No data",
@@ -2232,7 +2233,7 @@
       "SIMULATED": "Prints no paper. Useful to test and see how the ticket looks.",
       "BROWSER": "A computer with the kitchen screen open prints on the default printer of the machine.",
       "APP_BRIDGE": "The kitchen tablet running the Sazono app prints over the network or Bluetooth.",
-      "TCP": "The server connects to the printer over the local network. It only works if the server can reach the printer.",
+      "TCP": "Only works if the Sazono server is on the same network as the printer. In most cases use Android tablet or Computer instead.",
       "AGENT": "An agent installed on a branch computer prints on the local printer.",
       "CLOUDPRNT": "The printer polls the server and downloads tickets by itself."
     },
@@ -2414,7 +2415,8 @@
       "codeExpiresIn": "Expires in {time}",
       "copyCode": "Copy code",
       "codeHowTo": "The code works only once and is not shown again."
-    }
+    },
+    "tcpDisabledWarning": "The server has direct network printing disabled: this printer will not print. Use Android tablet or Computer instead."
   },
   "TaxInvoicing": {
     "pageTitle": "Electronic invoicing",

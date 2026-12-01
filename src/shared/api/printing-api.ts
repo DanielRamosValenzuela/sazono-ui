@@ -15,6 +15,12 @@ import type {
 const base = (branchId: string) => `/branches/${branchId}/print`;
 
 export const printingApi = {
+  getCapabilities(token: string, branchId: string) {
+    return apiRequest<{ tcpEnabled: boolean }>(
+      `${base(branchId)}/capabilities`,
+      { token }
+    );
+  },
   listPrinters(token: string, branchId: string) {
     return apiRequest<Printer[]>(`${base(branchId)}/printers`, { token });
   },

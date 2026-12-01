@@ -18,6 +18,7 @@ const KNOWN_ERROR_CODES = [
   "PRINT_CODE_TAKEN",
   "PRINTER_INACTIVE",
   "PRINT_JOB_NOT_RETRYABLE",
+  "PRINTING_TCP_DISABLED",
 ] as const;
 
 export function usePrintingErrorMessage() {

@@ -2200,7 +2200,8 @@
       "PRINTER_INACTIVE": "La impresora está desactivada. Actívala para imprimir.",
       "PRINT_JOB_NOT_RETRYABLE": "Este trabajo ya no se puede reintentar.",
       "rateLimited": "Demasiados intentos. Espera un momento.",
-      "conflict": "Ya existe un elemento con esos datos."
+      "conflict": "Ya existe un elemento con esos datos.",
+      "PRINTING_TCP_DISABLED": "La impresión por red directa desde el servidor no está habilitada en este entorno. Usa Tablet Android o Computador."
     },
     "printerStatus": {
       "UNKNOWN": "Sin datos",
@@ -2232,7 +2233,7 @@
       "SIMULATED": "No imprime papel. Sirve para probar y ver cómo queda la comanda.",
       "BROWSER": "Un computador con la pantalla de cocina abierta imprime con la impresora predeterminada del equipo.",
       "APP_BRIDGE": "La tablet de cocina con la app Sazono imprime por red o por Bluetooth.",
-      "TCP": "El servidor se conecta a la impresora por la red local. Solo funciona si el servidor alcanza la impresora.",
+      "TCP": "Solo funciona si el servidor de Sazono está en la misma red que la impresora. En la mayoría de los casos usa Tablet Android o Computador.",
       "AGENT": "Un agente instalado en un computador de la sucursal imprime en la impresora local.",
       "CLOUDPRNT": "La impresora consulta al servidor y descarga las comandas por sí sola."
     },
@@ -2414,7 +2415,8 @@
       "codeExpiresIn": "Vence en {time}",
       "copyCode": "Copiar código",
       "codeHowTo": "El código sirve una sola vez y no se vuelve a mostrar."
-    }
+    },
+    "tcpDisabledWarning": "El servidor no tiene habilitada la impresión por red directa: esta impresora no imprimirá. Usa Tablet Android o Computador."
   },
   "TaxInvoicing": {
     "pageTitle": "Facturación electrónica",
