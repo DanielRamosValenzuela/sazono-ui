@@ -16,6 +16,7 @@ import {
   getBranchAccessList,
   hasBranchPermission,
 } from "@/shared/lib/branch-access";
+import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import type {
   CardTerminal,
   CardTerminalAdapter,
@@ -34,7 +35,6 @@ export function CardTerminalsPanel() {
   const t = useTranslations("CardTerminals.admin");
   const session = useAdminSession();
   const queryClient = useQueryClient();
-  const [selected, setSelected] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [delay, setDelay] = useState("4");
   const [adapter, setAdapter] = useState<CardTerminalAdapter>("SIMULATED");
@@ -48,6 +48,9 @@ export function CardTerminalsPanel() {
           hasBranchPermission(branch, ["ADMIN"]),
         )
       : [];
+  const [selected, setSelected] = useRememberedBranch(
+    branches.map((entry) => entry.branchId)
+  );
   const branch =
     branches.find((entry) => entry.branchId === selected) ?? branches[0];
   const branchId = branch?.branchId ?? "";

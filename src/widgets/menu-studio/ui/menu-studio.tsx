@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { menusApi } from "@/shared/api/menus-api";
 import type { AuthenticatedProfile } from "@/shared/types/auth";
+import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import type {
   CreateMenuCategoryRequest,
   CreateMenuItemRequest,
@@ -66,12 +67,9 @@ export function MenuStudio() {
     [currentUser]
   );
 
-  const [rawSelectedBranchId, setSelectedBranchId] = useState("");
-  const selectedBranchId = adminBranches.some(
-    (branch) => branch.branchId === rawSelectedBranchId
-  )
-    ? rawSelectedBranchId
-    : adminBranches[0]?.branchId ?? "";
+  const [selectedBranchId, setSelectedBranchId] = useRememberedBranch(
+    adminBranches.map((branch) => branch.branchId)
+  );
 
   const [rawSelectedMenuId, setSelectedMenuId] = useState("");
 

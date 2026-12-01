@@ -18,6 +18,7 @@ import { formatMoney } from "@/shared/lib/format";
 import { BarChart, BarList } from "@/shared/ui/charts";
 import { SelectInput, TextInput } from "@/shared/ui/form-controls";
 import { StatCard } from "@/shared/ui/stat-card";
+import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { FirstBranchWelcome } from "./branches-panel";
@@ -43,13 +44,22 @@ export function RestaurantOverview() {
   const tStatus = useTranslations("Shared.orderStatus");
   const locale = useLocale();
   const session = useAdminSession();
-  const branches = session.supervisorBranches;
-  const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
+  const supervisorBranches = session.supervisorBranches;
+  const branches = useMemo(
+    () =>
+      Array.from(
+        new Map(
+          supervisorBranches.map((branch) => [branch.branchId, branch])
+        ).values()
+      ).sort((left, right) => left.branchName.localeCompare(right.branchName)),
+    [supervisorBranches]
+  );
+  const [branchId, setSelectedBranchId] = useRememberedBranch(
+    branches.map((branch) => branch.branchId)
+  );
   const [rangePreset, setRangePreset] = useState<RangePreset>("7d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
-
-  const branchId = selectedBranchId ?? branches[0]?.branchId ?? null;
 
   const resolvedRange = useMemo(() => {
     if (rangePreset === "30d") {

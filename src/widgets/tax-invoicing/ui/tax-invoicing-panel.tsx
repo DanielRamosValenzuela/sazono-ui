@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { getBranchAccessList, hasBranchPermission } from "@/shared/lib/branch-access";
+import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import { SelectInput } from "@/shared/ui/form-controls";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { TaxDocumentsList } from "./tax-documents-list";
@@ -11,13 +11,15 @@ import { TaxProviderCard } from "./tax-provider-card";
 export function TaxInvoicingPanel() {
   const t = useTranslations("TaxInvoicing");
   const session = useAdminSession();
-  const [selected, setSelected] = useState<string | null>(null);
   const branches =
     session.user?.profileType === "staff"
       ? getBranchAccessList(session.user).filter((branch) =>
           hasBranchPermission(branch, ["ADMIN"])
         )
       : [];
+  const [selected, setSelected] = useRememberedBranch(
+    branches.map((entry) => entry.branchId)
+  );
   const branch = branches.find((entry) => entry.branchId === selected) ?? branches[0];
 
   return (

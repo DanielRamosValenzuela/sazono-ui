@@ -50,6 +50,7 @@ import {
   hasBranchPermission,
   type BranchAccess,
 } from "@/shared/lib/branch-access";
+import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import type { BranchRole } from "@/shared/types/auth";
 import type { StationTicket, StationTicketStatus } from "@/shared/types/kitchen";
 import { SelectInput } from "@/shared/ui/form-controls";
@@ -100,12 +101,9 @@ export function KitchenBoard() {
     [session.user]
   );
 
-  const [rawSelectedBranchId, setSelectedBranchId] = useState("");
-  const selectedBranchId = branchAccessList.some(
-    (branch) => branch.branchId === rawSelectedBranchId
-  )
-    ? rawSelectedBranchId
-    : branchAccessList[0]?.branchId ?? "";
+  const [selectedBranchId, setSelectedBranchId] = useRememberedBranch(
+    branchAccessList.map((branch) => branch.branchId)
+  );
 
   const selectedBranch: BranchAccess | null =
     branchAccessList.find((branch) => branch.branchId === selectedBranchId) ?? null;
