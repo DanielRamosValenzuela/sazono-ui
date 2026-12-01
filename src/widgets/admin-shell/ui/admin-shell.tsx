@@ -28,7 +28,6 @@ import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { Skeleton } from "@/components/ui/skeleton";
 import { authApi } from "@/shared/api/auth-api";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
@@ -36,6 +35,7 @@ import type { LoginRequest } from "@/shared/types/auth";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
+import { AdminShellLoading } from "./admin-shell-loading";
 import { PlatformLoginScreen } from "./platform-login-screen";
 
 type NavItem = {
@@ -82,17 +82,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
   });
 
   if (!session.isClientReady) {
-    return (
-      <main className="mx-auto w-full max-w-6xl space-y-6 px-6 py-10">
-        <Skeleton className="h-10 w-56" />
-        <div className="grid gap-4 md:grid-cols-3">
-          <Skeleton className="h-32" />
-          <Skeleton className="h-32" />
-          <Skeleton className="h-32" />
-        </div>
-        <Skeleton className="h-72 w-full" />
-      </main>
-    );
+    return <AdminShellLoading />;
   }
 
   if (!session.accessToken || !session.user) {
