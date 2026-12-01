@@ -25,6 +25,7 @@ export type TaxDocument = {
   type: string;
   status: TaxDocumentStatus;
   billId: string;
+  billLabel?: string | null;
   branchId: string;
   refundId: string | null;
   folio: number | null;

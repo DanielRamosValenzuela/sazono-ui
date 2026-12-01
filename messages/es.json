@@ -2467,7 +2467,8 @@
       "TAX_PROVIDER_NOT_ACTIVE": "La facturación electrónica no está activa en esta sucursal.",
       "TAX_DOCUMENT_PDF_UNAVAILABLE": "El PDF no está disponible por ahora. Intenta más tarde.",
       "TAX_DOCUMENT_NOT_FOUND": "No encontramos el documento.",
-      "TAX_DOCUMENT_NOT_REISSUABLE": "Este documento no se puede volver a emitir."
+      "TAX_DOCUMENT_NOT_REISSUABLE": "Este documento no se puede volver a emitir.",
+      "TAX_DOCUMENT_REQUIRES_MANUAL_REVIEW": "Este documento es muy antiguo para reintentarse solo. Revisa en tu panel de OpenFactura si ya existe; si no existe, usa Volver a emitir."
     },
     "loadError": "No pudimos cargar el estado del proveedor.",
     "listTitle": "Documentos tributarios",
@@ -2504,7 +2505,8 @@
       "legalCity": "Ciudad",
       "economicActivityCodeInvalid": "El código de actividad debe ser un número entero positivo de hasta 6 dígitos.",
       "economicActivityCode": "Código de actividad (acteco)"
-    }
+    },
+    "manualReviewNotice": "Este documento es muy antiguo para reintentarse solo. Revisa en tu panel de OpenFactura si ya existe; si no existe, usa Volver a emitir."
   },
   "ConfirmActions": {
     "money": {

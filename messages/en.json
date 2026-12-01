@@ -2467,7 +2467,8 @@
       "TAX_PROVIDER_NOT_ACTIVE": "Electronic invoicing is not active for this branch.",
       "TAX_DOCUMENT_PDF_UNAVAILABLE": "The PDF is unavailable right now. Try later.",
       "TAX_DOCUMENT_NOT_FOUND": "We could not find the document.",
-      "TAX_DOCUMENT_NOT_REISSUABLE": "This document cannot be re-issued."
+      "TAX_DOCUMENT_NOT_REISSUABLE": "This document cannot be re-issued.",
+      "TAX_DOCUMENT_REQUIRES_MANUAL_REVIEW": "This document is too old to retry automatically. Check your OpenFactura panel to see if it already exists; if not, use Re-issue."
     },
     "loadError": "We could not load the provider status.",
     "listTitle": "Tax documents",
@@ -2504,7 +2505,8 @@
       "legalCity": "City",
       "economicActivityCodeInvalid": "The activity code must be a positive whole number of up to 6 digits.",
       "economicActivityCode": "Activity code (acteco)"
-    }
+    },
+    "manualReviewNotice": "This document is too old to retry automatically. Check your OpenFactura panel to see if it already exists; if not, use Re-issue."
   },
   "ConfirmActions": {
     "money": {
