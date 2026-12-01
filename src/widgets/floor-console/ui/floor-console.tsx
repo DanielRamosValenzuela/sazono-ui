@@ -12,9 +12,11 @@ import {
   Clock,
   Copy,
   CircleDot,
+  Download,
   ClipboardList,
   DoorOpen,
   Plus,
+  Printer,
   QrCode,
   RefreshCcw,
   Tag,
@@ -25,7 +27,6 @@ import {
   Users,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import QRCode from "qrcode";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,7 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { BillPayDialog } from "@/features/bill-payment/ui/bill-pay-dialog";
 import { adminApi } from "@/shared/api/admin-api";
 import { billingApi } from "@/shared/api/billing-api";
 import { floorApi } from "@/shared/api/floor-api";
@@ -52,6 +54,11 @@ import {
   type BranchAccess,
 } from "@/shared/lib/branch-access";
 import { formatMoney } from "@/shared/lib/format";
+import {
+  buildTableQrUrl,
+  qrFileName,
+  renderTableQr,
+} from "@/shared/lib/table-qr";
 import type { BranchRole } from "@/shared/types/auth";
 import type { BranchOpenBill, CurrentBill } from "@/shared/types/billing";
 import type {
@@ -81,6 +88,7 @@ import { ManageTableZonesDialog } from "./manage-table-zones-dialog";
 import { OpenTableDialog } from "./open-table-dialog";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
 import { SplitBillDialog } from "./split-bill-dialog";
+import { TableQrPrintSheet } from "./table-qr-print-sheet";
 
 interface CreateTableFormValues {
   code: string;
@@ -97,6 +105,7 @@ type TableFilter = "all" | "available" | "occupied" | "pending" | "stale";
 const STALE_SESSION_MINUTES = 30;
 const READY_SUMMARY_REFETCH_INTERVAL = 12_000;
 const LIVE_TIMER_TICK_INTERVAL = 30_000;
+const DETAIL_SHEET_REFETCH_INTERVAL = 10_000;
 
 const TABLE_FILTERS: TableFilter[] = ["all", "available", "occupied", "pending", "stale"];
 
@@ -105,6 +114,7 @@ const FLOOR_CREATE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const FLOOR_MULTI_SOURCE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const FLOOR_ORDER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "WAITER", "CASHIER", "KITCHEN"];
 const FLOOR_SPLIT_BILL_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
+const FLOOR_PAY_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const DISCOUNT_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_ABANDON_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_DELIVER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER", "WAITER", "KITCHEN"];
@@ -243,6 +253,13 @@ function formatDateTime(locale: string, value: string) {
   }).format(new Date(value));
 }
 
+function formatTime(locale: string, value: string) {
+  return new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(value));
+}
+
 function formatElapsedMinutes(openedAt: string, now: number) {
   const minutes = Math.max(0, Math.floor((now - new Date(openedAt).getTime()) / 60_000));
 
@@ -285,6 +302,10 @@ export function FloorConsole() {
   const [abandonOpen, setAbandonOpen] = useState(false);
   const [splitBillOpen, setSplitBillOpen] = useState(false);
   const [discountOpen, setDiscountOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+  const [qrPrintTableId, setQrPrintTableId] = useState<string | null | undefined>(
+    undefined,
+  );
   const [openTableDialogOpen, setOpenTableDialogOpen] = useState(false);
   const [manageZonesOpen, setManageZonesOpen] = useState(false);
   const [serviceView, setServiceView] = useState<ServiceView>("floor");
@@ -318,6 +339,7 @@ export function FloorConsole() {
     selectedBranch,
     FLOOR_SPLIT_BILL_ROLES,
   );
+  const canPay = hasBranchPermission(selectedBranch, FLOOR_PAY_ROLES);
 
   const { data: branchesData } = useQuery({
     queryKey: ["floor", "branch-settings", accessToken],
@@ -520,6 +542,7 @@ export function FloorConsole() {
       Boolean(focusedTable?.currentSession) &&
       canReadFloor,
     retry: false,
+    refetchInterval: detailSheetOpen ? DETAIL_SHEET_REFETCH_INTERVAL : false,
     queryFn: () => floorApi.getCurrentSession(accessToken!, focusedTableId),
   });
   const focusedSessionSource =
@@ -538,6 +561,7 @@ export function FloorConsole() {
   const {
     data: currentBill,
     isLoading: isCurrentBillLoading,
+    isFetching: isCurrentBillFetching,
     error: currentBillError,
   } = useQuery({
     queryKey: ["billing", "current-bill", accessToken, activeSessionId],
@@ -547,12 +571,14 @@ export function FloorConsole() {
       Boolean(activeSessionId) &&
       canReadFloor,
     retry: false,
+    refetchInterval: detailSheetOpen ? DETAIL_SHEET_REFETCH_INTERVAL : false,
     queryFn: () => billingApi.getCurrentBill(accessToken!, activeSessionId),
   });
 
   const {
     data: sessionOrdersData,
     isLoading: isSessionOrdersLoading,
+    isFetching: isSessionOrdersFetching,
   } = useQuery({
     queryKey: ["orders", "session", accessToken, activeSessionId],
     enabled:
@@ -560,9 +586,18 @@ export function FloorConsole() {
       Boolean(accessToken) &&
       Boolean(activeSessionId) &&
       detailSheetOpen,
+    refetchInterval: detailSheetOpen ? DETAIL_SHEET_REFETCH_INTERVAL : false,
     queryFn: () => ordersApi.listSessionOrders(accessToken!, activeSessionId),
   });
-  const sessionOrders = useMemo(() => sessionOrdersData ?? [], [sessionOrdersData]);
+  const sessionOrders = useMemo(
+    () =>
+      [...(sessionOrdersData ?? [])].sort(
+        (left, right) =>
+          new Date(left.submittedAt ?? left.createdAt).getTime() -
+          new Date(right.submittedAt ?? right.createdAt).getTime(),
+      ),
+    [sessionOrdersData],
+  );
 
   const deliverOrderMutation = useMutation({
     mutationFn: (orderId: string) => ordersApi.deliverOrder(accessToken!, orderId),
@@ -995,17 +1030,31 @@ export function FloorConsole() {
                     {t(`tablesFilter_${filter}`)}
                   </button>
                 ))}
-                {canReassignAnyone && isTableAssignmentEnabled ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="ml-auto rounded-full"
-                    onClick={() => setManageZonesOpen(true)}
-                  >
-                    {t("zoneManageAction")}
-                  </Button>
-                ) : null}
+                <div className="ml-auto flex flex-wrap gap-2">
+                  {canCreateTables ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-10 rounded-full sm:min-h-0"
+                      onClick={() => setQrPrintTableId(null)}
+                    >
+                      <QrCode className="size-3.5" />
+                      {t("qrPrintAll")}
+                    </Button>
+                  ) : null}
+                  {canReassignAnyone && isTableAssignmentEnabled ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-10 rounded-full sm:min-h-0"
+                      onClick={() => setManageZonesOpen(true)}
+                    >
+                      {t("zoneManageAction")}
+                    </Button>
+                  ) : null}
+                </div>
               </div>
 
               <div className="mt-3 max-w-sm">
@@ -1128,7 +1177,11 @@ export function FloorConsole() {
           session={currentSessionData}
           sessionSource={focusedSessionSource}
           activeSessionId={activeSessionId}
-          isSessionFetching={isCurrentSessionFetching}
+          isSessionFetching={
+            isCurrentSessionFetching ||
+            isCurrentBillFetching ||
+            isSessionOrdersFetching
+          }
           isSessionError={isCurrentSessionError}
           sessionError={currentSessionError}
           orders={sessionOrders}
@@ -1148,7 +1201,9 @@ export function FloorConsole() {
           canAbandon={hasBranchPermission(selectedBranch, FLOOR_ABANDON_ROLES)}
           canSplitBill={canSplitBill && isSplitBillEnabled}
           canDiscount={hasBranchPermission(selectedBranch, DISCOUNT_ROLES)}
+          canPay={canPay}
           canManageQr={canCreateTables}
+          onQrPrintClick={() => setQrPrintTableId(focusedTable.tableId)}
           isTableAssignmentEnabled={isTableAssignmentEnabled}
           canReassignAnyone={canReassignAnyone}
           currentUserId={currentUser.profileId}
@@ -1208,6 +1263,7 @@ export function FloorConsole() {
           onAbandonClick={() => setAbandonOpen(true)}
           onSplitBillClick={() => setSplitBillOpen(true)}
           onDiscountClick={() => setDiscountOpen(true)}
+          onPayClick={() => setPayOpen(true)}
           onCloseSubmit={(values) => {
             if (!activeSessionId) {
               return;
@@ -1215,9 +1271,12 @@ export function FloorConsole() {
             closeTableMutation.mutate({ sessionId: activeSessionId, values });
           }}
           onRefresh={() => {
-            void queryClient.invalidateQueries({
-              queryKey: ["floor", "current-session", accessToken, focusedTable.tableId],
-            });
+            void Promise.all([
+              queryClient.invalidateQueries({ queryKey: ["floor", "current-session"] }),
+              queryClient.invalidateQueries({ queryKey: ["orders", "session"] }),
+              queryClient.invalidateQueries({ queryKey: ["billing", "current-bill"] }),
+              queryClient.invalidateQueries({ queryKey: ["payments", "bill-split"] }),
+            ]);
           }}
           onClose={() => setDetailSheetOpen(false)}
           t={t}
@@ -1237,7 +1296,31 @@ export function FloorConsole() {
         <AbandonSessionDialog
           accessToken={accessToken!}
           tableSessionId={activeSessionId}
+          onAbandoned={() => setDetailSheetOpen(false)}
           onClose={() => setAbandonOpen(false)}
+        />
+      ) : null}
+
+      {payOpen && currentBill ? (
+        <BillPayDialog
+          accessToken={accessToken!}
+          branchId={selectedBranchId}
+          billId={currentBill.billId}
+          title={t("payTableTitle", { table: focusedTable?.name ?? "" })}
+          remainingAmount={currentBill.remainingAmount}
+          onClose={() => setPayOpen(false)}
+        />
+      ) : null}
+
+      {qrPrintTableId !== undefined ? (
+        <TableQrPrintSheet
+          tables={
+            qrPrintTableId
+              ? allTables.filter((table) => table.tableId === qrPrintTableId)
+              : allTables
+          }
+          branchName={selectedBranch?.branchName ?? ""}
+          onClose={() => setQrPrintTableId(undefined)}
         />
       ) : null}
 
@@ -1430,31 +1513,21 @@ function InlineError({ title, description }: InlineErrorProps) {
 }
 
 interface TableQrCardProps {
-  locale: string;
   t: ReturnType<typeof useTranslations<"FloorConsole">>;
   table: FloorTable | null;
+  onPrint: () => void;
 }
 
-function TableQrCard({ locale, t, table }: TableQrCardProps) {
-  const qrUrl = useMemo(() => {
-    if (!table || typeof window === "undefined") {
-      return "";
-    }
-
-    return `${window.location.origin}/${locale}/qr?table=${encodeURIComponent(table.qrToken)}`;
-  }, [locale, table]);
+function TableQrCard({ t, table, onPrint }: TableQrCardProps) {
+  const qrUrl = useMemo(
+    () => (table ? buildTableQrUrl(table.qrToken) : ""),
+    [table],
+  );
   const { data: qrDataUrl } = useQuery({
     queryKey: ["floor", "qr-preview", qrUrl],
     enabled: Boolean(qrUrl),
-    queryFn: () =>
-      QRCode.toDataURL(qrUrl, {
-        margin: 1,
-        width: 240,
-        color: {
-          dark: "#2b1f18",
-          light: "#f7f1e8",
-        },
-      }),
+    staleTime: Number.POSITIVE_INFINITY,
+    queryFn: () => renderTableQr(qrUrl, 480),
   });
 
   const copyQrUrl = async () => {
@@ -1471,6 +1544,22 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
     }
 
     await navigator.clipboard.writeText(table.qrToken);
+  };
+
+  const downloadQr = async () => {
+    if (!table || !qrUrl) {
+      return;
+    }
+
+    try {
+      const dataUrl = await renderTableQr(qrUrl, 1024);
+      const anchor = document.createElement("a");
+      anchor.href = dataUrl;
+      anchor.download = qrFileName(table.code);
+      anchor.click();
+    } catch {
+      toast.error(t("qrDownloadError"));
+    }
   };
 
   return (
@@ -1498,7 +1587,8 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
                   alt={t("qrAlt", { table: table.name })}
                   width={240}
                   height={240}
-                  className="mx-auto aspect-square w-full rounded-2xl bg-white object-contain p-3"
+                  unoptimized
+                  className="mx-auto aspect-square w-full rounded-2xl bg-white object-contain p-1"
                 />
               ) : (
                 <Skeleton className="aspect-square w-full rounded-2xl">
@@ -1518,25 +1608,32 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
                 </p>
               </div>
 
-              <SessionDetailRow label={t("qrTokenLabel")} value={table.qrToken} />
-              <SessionDetailRow label={t("qrUrlLabel")} value={qrUrl || t("qrGenerating")} />
-
               <div className="flex flex-wrap gap-3">
                 <Button
                   type="button"
-                  variant="outline"
-                  className="rounded-full"
+                  className="min-h-11 rounded-full"
                   onClick={() => {
-                    void copyQrToken().then(() => toast.success(t("qrTokenCopied")));
+                    void downloadQr();
                   }}
-                  disabled={!table.qrToken}
+                  disabled={!qrUrl}
                 >
-                  <Copy className="size-4" />
-                  {t("copyToken")}
+                  <Download className="size-4" />
+                  {t("qrDownload")}
                 </Button>
                 <Button
                   type="button"
-                  className="rounded-full"
+                  variant="outline"
+                  className="min-h-11 rounded-full"
+                  onClick={onPrint}
+                  disabled={!qrUrl}
+                >
+                  <Printer className="size-4" />
+                  {t("qrPrint")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 rounded-full"
                   onClick={() => {
                     void copyQrUrl().then(() => toast.success(t("qrUrlCopied")));
                   }}
@@ -1546,6 +1643,28 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
                   {t("copyUrl")}
                 </Button>
               </div>
+
+              <details className="rounded-2xl border border-border/70 bg-background/40 p-3">
+                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  {t("qrTechDetails")}
+                </summary>
+                <div className="mt-3 space-y-3">
+                  <SessionDetailRow label={t("qrTokenLabel")} value={table.qrToken} />
+                  <SessionDetailRow label={t("qrUrlLabel")} value={qrUrl || t("qrGenerating")} />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 rounded-full"
+                    onClick={() => {
+                      void copyQrToken().then(() => toast.success(t("qrTokenCopied")));
+                    }}
+                    disabled={!table.qrToken}
+                  >
+                    <Copy className="size-4" />
+                    {t("copyToken")}
+                  </Button>
+                </div>
+              </details>
             </div>
           </div>
         ) : (
@@ -1564,6 +1683,7 @@ interface BillAndCloseCardProps {
   canAbandon: boolean;
   canSplitBill: boolean;
   canDiscount: boolean;
+  canPay: boolean;
   closeForm: ReturnType<typeof useForm<CloseSessionFormValues>>;
   hasActiveSession: boolean;
   isClosing: boolean;
@@ -1573,6 +1693,7 @@ interface BillAndCloseCardProps {
   onAbandonClick: () => void;
   onSplitBillClick: () => void;
   onDiscountClick: () => void;
+  onPayClick: () => void;
   onSubmit: (values: CloseSessionFormValues) => void;
   t: ReturnType<typeof useTranslations<"FloorConsole">>;
 }
@@ -1583,6 +1704,7 @@ function BillAndCloseCard({
   canAbandon,
   canSplitBill,
   canDiscount,
+  canPay,
   closeForm,
   hasActiveSession,
   isClosing,
@@ -1592,6 +1714,7 @@ function BillAndCloseCard({
   onAbandonClick,
   onSplitBillClick,
   onDiscountClick,
+  onPayClick,
   onSubmit,
   t,
 }: BillAndCloseCardProps) {
@@ -1652,6 +1775,17 @@ function BillAndCloseCard({
               : t("billingErrorDescription")
           }
         />
+      ) : null}
+
+      {bill && canPay && bill.status !== "PAID" && Number(bill.remainingAmount) > 0 ? (
+        <Button
+          type="button"
+          className="min-h-11 w-full rounded-full"
+          onClick={onPayClick}
+        >
+          <Wallet className="size-4" />
+          {t("chargeAction")}
+        </Button>
       ) : null}
 
       {bill && canDiscount && bill.status !== "PAID" ? (
@@ -1761,7 +1895,9 @@ interface TableDetailSheetProps {
   canAbandon: boolean;
   canSplitBill: boolean;
   canDiscount: boolean;
+  canPay: boolean;
   canManageQr: boolean;
+  onQrPrintClick: () => void;
   isTableAssignmentEnabled: boolean;
   canReassignAnyone: boolean;
   currentUserId: string;
@@ -1778,6 +1914,7 @@ interface TableDetailSheetProps {
   onAbandonClick: () => void;
   onSplitBillClick: () => void;
   onDiscountClick: () => void;
+  onPayClick: () => void;
   onCloseSubmit: (values: CloseSessionFormValues) => void;
   onRefresh: () => void;
   onClose: () => void;
@@ -1807,7 +1944,9 @@ function TableDetailSheet({
   canAbandon,
   canSplitBill,
   canDiscount,
+  canPay,
   canManageQr,
+  onQrPrintClick,
   isTableAssignmentEnabled,
   canReassignAnyone,
   currentUserId,
@@ -1824,6 +1963,7 @@ function TableDetailSheet({
   onAbandonClick,
   onSplitBillClick,
   onDiscountClick,
+  onPayClick,
   onCloseSubmit,
   onRefresh,
   onClose,
@@ -1831,13 +1971,27 @@ function TableDetailSheet({
 }: TableDetailSheetProps) {
   const hasActiveSession = Boolean(table.currentSession);
   const guestCount = session?.guestCount ?? table.currentSession?.guestCount ?? null;
+  const qrBlock = canManageQr ? (
+    <details className="rounded-2xl border border-border/70 bg-background/40 p-3">
+      <summary className="min-h-11 cursor-pointer text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+        {t("qrEyebrow")}
+      </summary>
+      <div className="mt-3">
+        <TableQrCard t={t} table={table} onPrint={onQrPrintClick} />
+      </div>
+    </details>
+  ) : null;
 
   return (
     <BottomSheet onClose={onClose} labelledBy="table-detail-sheet-title">
       <div className="flex items-center gap-2 text-primary">
         <Sparkles className="size-4" />
         <p className="text-xs font-semibold uppercase tracking-[0.22em]">
-          {t("sessionEyebrow")}
+          {hasActiveSession
+            ? t("sessionEyebrow")
+            : table.status === "AVAILABLE"
+              ? t("sessionEyebrowFree")
+              : t("tableEyebrow")}
         </p>
       </div>
 
@@ -1864,7 +2018,9 @@ function TableDetailSheet({
 
       {!hasActiveSession ? (
         <div className="mt-4 space-y-4">
-          <p className="text-sm leading-7 text-muted-foreground">{t("sessionEmpty")}</p>
+          {table.status === "AVAILABLE" ? (
+            <p className="text-sm leading-7 text-muted-foreground">{t("sessionEmpty")}</p>
+          ) : null}
           <Button
             type="button"
             size="lg"
@@ -1875,6 +2031,7 @@ function TableDetailSheet({
             <DoorOpen className="size-4" />
             {t("openAction")}
           </Button>
+          {qrBlock}
         </div>
       ) : (
         <div className="mt-4 space-y-5">
@@ -1993,7 +2150,7 @@ function TableDetailSheet({
             ) : null}
 
             <ul className="space-y-3">
-              {orders.map((order) => {
+              {orders.map((order, orderIndex) => {
                 const orderIsReady = order.status === "READY";
                 const isDeliveringThis = isDelivering && deliveringOrderId === order.orderId;
 
@@ -2002,6 +2159,20 @@ function TableDetailSheet({
                     key={order.orderId}
                     className="rounded-2xl border border-border/70 bg-background/60 p-3.5"
                   >
+                    <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="font-semibold">
+                        {t("orderNumber", { number: orderIndex + 1 })} ·{" "}
+                        {formatTime(locale, order.submittedAt ?? order.createdAt)}
+                      </span>
+                      <span
+                        className={cn(
+                          "font-semibold tabular-nums text-foreground",
+                          order.status === "CANCELLED" && "line-through opacity-60",
+                        )}
+                      >
+                        {formatMoney(order.orderTotalAmount, "CLP")}
+                      </span>
+                    </div>
                     <ul className="space-y-1 text-sm">
                       {order.items.map((item) => (
                         <li key={item.orderItemId} className="flex items-start justify-between gap-2">
@@ -2013,6 +2184,11 @@ function TableDetailSheet({
                                 {formatModifierLines(item.modifiers).join(", ")}
                               </span>
                             ) : null}
+                            {item.notes ? (
+                              <span className="block pl-4 text-xs italic text-muted-foreground">
+                                {item.notes}
+                              </span>
+                            ) : null}
                           </span>
                           <Badge variant="secondary" className="shrink-0">
                             {t(`itemStatus_${item.status}`)}
@@ -2020,6 +2196,12 @@ function TableDetailSheet({
                         </li>
                       ))}
                     </ul>
+
+                    {order.notes ? (
+                      <p className="mt-2 rounded-xl bg-muted/60 px-3 py-1.5 text-xs italic text-muted-foreground">
+                        {order.notes}
+                      </p>
+                    ) : null}
 
                     {canDeliver && orderIsReady ? (
                       <Button
@@ -2040,16 +2222,7 @@ function TableDetailSheet({
             </ul>
           </div>
 
-          {canManageQr ? (
-            <details className="rounded-2xl border border-border/70 bg-background/40 p-3">
-              <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                {t("qrEyebrow")}
-              </summary>
-              <div className="mt-3">
-                <TableQrCard locale={locale} t={t} table={table} />
-              </div>
-            </details>
-          ) : null}
+          {qrBlock}
 
           <BillAndCloseCard
             bill={bill}
@@ -2057,6 +2230,7 @@ function TableDetailSheet({
             canAbandon={canAbandon}
             canSplitBill={canSplitBill}
             canDiscount={canDiscount}
+            canPay={canPay}
             closeForm={closeForm}
             hasActiveSession={hasActiveSession}
             isClosing={isClosing}
@@ -2066,6 +2240,7 @@ function TableDetailSheet({
             onAbandonClick={onAbandonClick}
             onSplitBillClick={onSplitBillClick}
             onDiscountClick={onDiscountClick}
+            onPayClick={onPayClick}
             onSubmit={onCloseSubmit}
             t={t}
           />

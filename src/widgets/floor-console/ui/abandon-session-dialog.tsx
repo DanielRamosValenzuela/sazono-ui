@@ -21,12 +21,14 @@ import { FieldGroup, FieldLabel, TextArea } from "@/shared/ui/form-controls";
 type AbandonSessionDialogProps = {
   accessToken: string;
   tableSessionId: string;
+  onAbandoned?: () => void;
   onClose: () => void;
 };
 
 export function AbandonSessionDialog({
   accessToken,
   tableSessionId,
+  onAbandoned,
   onClose,
 }: AbandonSessionDialogProps) {
   const t = useTranslations("FloorConsole");
@@ -47,6 +49,7 @@ export function AbandonSessionDialog({
         queryClient.invalidateQueries({ queryKey: ["floor", "current-session"] }),
         queryClient.invalidateQueries({ queryKey: ["billing", "current-bill"] }),
       ]);
+      onAbandoned?.();
       onClose();
     },
     onError: (error) => {
