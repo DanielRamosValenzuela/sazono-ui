@@ -178,7 +178,7 @@ export function CardTerminalsPanel() {
                       <Button
                         type="button"
                         variant="outline"
-                        className="h-11 rounded-full"
+                        className="h-11"
                         disabled={toggleMutation.isPending}
                         onClick={() => toggleMutation.mutate(terminal)}
                       >
@@ -188,7 +188,7 @@ export function CardTerminalsPanel() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="size-11 rounded-full"
+                        className="size-11"
                         aria-label={t("delete")}
                         onClick={() => setDeleting(terminal)}
                       >
@@ -277,7 +277,7 @@ export function CardTerminalsPanel() {
             </div>
             <Button
               type="button"
-              className="h-11 rounded-full"
+              className="h-11"
               disabled={
                 !name.trim() ||
                 (adapter === "MERCADO_PAGO_POINT" && !externalId.trim()) ||

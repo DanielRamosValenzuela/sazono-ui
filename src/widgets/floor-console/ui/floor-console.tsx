@@ -941,7 +941,7 @@ export function FloorConsole() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="rounded-full"
+                 
                   disabled={!canCreateTables || createTableMutation.isPending}
                 >
                   {createTableMutation.isPending ? (
@@ -1000,7 +1000,7 @@ export function FloorConsole() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="ml-auto rounded-full"
+                    className="ml-auto"
                     onClick={() => setManageZonesOpen(true)}
                   >
                     {t("zoneManageAction")}
@@ -1525,7 +1525,7 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="rounded-full"
+                 
                   onClick={() => {
                     void copyQrToken().then(() => toast.success(t("qrTokenCopied")));
                   }}
@@ -1536,7 +1536,7 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
                 </Button>
                 <Button
                   type="button"
-                  className="rounded-full"
+                 
                   onClick={() => {
                     void copyQrUrl().then(() => toast.success(t("qrUrlCopied")));
                   }}
@@ -1658,7 +1658,7 @@ function BillAndCloseCard({
         <Button
           type="button"
           variant="outline"
-          className="min-h-11 w-full rounded-full"
+          className="min-h-11 w-full"
           onClick={onDiscountClick}
         >
           <Tag className="size-4" />
@@ -1670,7 +1670,7 @@ function BillAndCloseCard({
         <Button
           type="button"
           variant="outline"
-          className="w-full rounded-full"
+          className="w-full"
           onClick={onSplitBillClick}
         >
           <Wallet className="size-4" />
@@ -1706,7 +1706,7 @@ function BillAndCloseCard({
           <Button
             type="submit"
             size="lg"
-            className="rounded-full"
+           
             disabled={!bill || !isSettled || isClosing}
           >
             {isClosing ? (
@@ -1723,7 +1723,7 @@ function BillAndCloseCard({
             <Button
               type="button"
               variant="ghost"
-              className="rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={onAbandonClick}
             >
               <AlertCircle className="size-4" />
@@ -1868,7 +1868,7 @@ function TableDetailSheet({
           <Button
             type="button"
             size="lg"
-            className="w-full rounded-full"
+            className="w-full"
             disabled={!canOpenTable}
             onClick={onOpenTable}
           >
@@ -1945,7 +1945,7 @@ function TableDetailSheet({
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="ml-auto rounded-full"
+                      className="ml-auto"
                       disabled={isAssigning}
                       onClick={() => onAssign(undefined)}
                     >
@@ -1959,12 +1959,12 @@ function TableDetailSheet({
           ) : null}
 
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" size="sm" className="min-h-10 rounded-full sm:min-h-0" disabled={isSessionFetching} onClick={onRefresh}>
+            <Button type="button" variant="outline" size="sm" className="min-h-10 sm:min-h-0" disabled={isSessionFetching} onClick={onRefresh}>
               {isSessionFetching ? <Spinner /> : <RefreshCcw className="size-3.5" />}
               {t("sessionRefresh")}
             </Button>
             {canAddOrder && activeSessionId && bill?.status !== "PAID" ? (
-              <Button type="button" size="sm" className="min-h-10 rounded-full sm:min-h-0" onClick={onAddOrderClick}>
+              <Button type="button" size="sm" className="min-h-10 sm:min-h-0" onClick={onAddOrderClick}>
                 <Plus className="size-3.5" />
                 {t("addOrderAction")}
               </Button>
@@ -2026,7 +2026,7 @@ function TableDetailSheet({
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="mt-3 w-full rounded-full"
+                        className="mt-3 w-full"
                         disabled={isDeliveringThis}
                         onClick={() => onDeliverOrder(order.orderId)}
                       >

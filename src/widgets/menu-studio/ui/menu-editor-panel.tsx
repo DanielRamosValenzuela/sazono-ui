@@ -390,7 +390,7 @@ export function MenuEditorPanel({
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-full"
+               
                 onClick={() => setPreviewOpen(true)}
               >
                 <Eye className="size-4" />
@@ -400,7 +400,7 @@ export function MenuEditorPanel({
                 <Button
                   type="button"
                   size="lg"
-                  className="rounded-full"
+                 
                   disabled={!hasPublishableContent || isPublishing}
                   onClick={() => setPending("publish")}
                 >
@@ -425,7 +425,7 @@ export function MenuEditorPanel({
             <Button
               type="button"
               size="lg"
-              className="rounded-full"
+             
               disabled={isDuplicating}
               onClick={() => setPending("duplicate")}
             >
@@ -487,7 +487,7 @@ export function MenuEditorPanel({
 
             <Button
               type="submit"
-              className="rounded-full"
+             
               disabled={isAddingCategory}
             >
               {isAddingCategory ? (
@@ -809,7 +809,7 @@ function CategorySection({
             <Button
               type="submit"
               size="sm"
-              className="rounded-full"
+             
               disabled={isUpdatingCategory || isUpsertingCategoryTranslation}
             >
               {isUpdatingCategory || isUpsertingCategoryTranslation ? (
@@ -821,7 +821,7 @@ function CategorySection({
               type="button"
               size="sm"
               variant="ghost"
-              className="rounded-full"
+             
               onClick={() => {
                 categoryEditForm.reset({
                   name: category.name,
@@ -873,7 +873,7 @@ function CategorySection({
                 type="button"
                 size="icon-xs"
                 variant="ghost"
-                className="rounded-full"
+               
                 aria-label={t("categoryEditAction")}
                 onClick={() => setEditingCategory(true)}
               >
@@ -1069,7 +1069,7 @@ function CategorySection({
               <div className="flex flex-wrap gap-3">
                 <Button
                   type="submit"
-                  className="rounded-full"
+                 
                   disabled={isAddingItem || !stations.length}
                 >
                   {isAddingItem ? (
@@ -1082,7 +1082,7 @@ function CategorySection({
                 <Button
                   type="button"
                   variant="outline"
-                  className="rounded-full"
+                 
                   onClick={() => setFormOpen(false)}
                 >
                   {t("itemCancel")}
@@ -1093,7 +1093,7 @@ function CategorySection({
             <Button
               type="button"
               variant="outline"
-              className="rounded-full"
+             
               onClick={() => setFormOpen(true)}
             >
               <PackagePlus className="size-4" />
@@ -1209,7 +1209,7 @@ function SortableItemCard({
                   type="button"
                   size="icon-xs"
                   variant="ghost"
-                  className="size-10 rounded-full sm:size-7"
+                  className="size-10 sm:size-7"
                   aria-label={t("itemEditAction")}
                   onClick={onEdit}
                 >
@@ -1396,7 +1396,7 @@ function EditItemDialog({
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="rounded-full"
+                   
                     disabled={isUploadingImage}
                     onClick={() => imageInputRef.current?.click()}
                   >
@@ -1410,7 +1410,7 @@ function EditItemDialog({
                       type="button"
                       size="sm"
                       variant="ghost"
-                      className="min-h-11 rounded-full"
+                      className="min-h-11"
                       disabled={isRemovingImage}
                       onClick={() => setRemovingConfirm(true)}
                     >
@@ -1580,7 +1580,7 @@ function EditItemDialog({
           <Button
             type="button"
             variant="outline"
-            className="rounded-full"
+           
             onClick={requestClose}
           >
             {t("itemCancel")}
@@ -1588,7 +1588,7 @@ function EditItemDialog({
           <Button
             type="submit"
             form="edit-item-form"
-            className="rounded-full"
+           
             disabled={isUpdating || !stations.length}
           >
             {isUpdating ? <Spinner /> : null}

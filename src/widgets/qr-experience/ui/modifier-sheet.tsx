@@ -90,7 +90,7 @@ export function ModifierSheet({
         <Button
           type="button"
           size="lg"
-          className="w-full rounded-xl"
+          className="w-full"
           disabled={!canConfirm}
           onClick={() => onConfirm(item, selectedIds)}
         >

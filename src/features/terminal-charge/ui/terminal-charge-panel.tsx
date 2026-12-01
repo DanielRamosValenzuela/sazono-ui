@@ -193,14 +193,14 @@ export function TerminalChargePanel({
           <Button
             type="button"
             variant="ghost"
-            className="rounded-full"
+           
             onClick={onBack}
           >
             {t("back")}
           </Button>
           <Button
             type="button"
-            className="rounded-full"
+           
             disabled={!terminalId || startMutation.isPending}
             onClick={() => startMutation.mutate()}
           >
@@ -284,7 +284,7 @@ function ChargeStatus({
         <Button
           type="button"
           variant="outline"
-          className="rounded-full"
+         
           disabled={cancelling}
           onClick={onCancel}
         >
@@ -316,7 +316,7 @@ function ChargeStatus({
         {charge.manualResolution ? (
           <p className="text-xs text-muted-foreground">{t("manualNote")}</p>
         ) : null}
-        <Button type="button" className="rounded-full" onClick={onDone}>
+        <Button type="button" onClick={onDone}>
           {t("done")}
         </Button>
       </div>
@@ -346,12 +346,12 @@ function ChargeStatus({
         <Button
           type="button"
           variant="ghost"
-          className="rounded-full"
+         
           onClick={onBack}
         >
           {t("back")}
         </Button>
-        <Button type="button" className="rounded-full" onClick={onRetry}>
+        <Button type="button" onClick={onRetry}>
           {t("retry")}
         </Button>
       </div>
@@ -492,7 +492,7 @@ function UnknownResolver({
 
       <Button
         type="button"
-        className="w-full rounded-full"
+        className="w-full"
         disabled={!canSubmit || resolveMutation.isPending}
         onClick={() => resolveMutation.mutate()}
       >

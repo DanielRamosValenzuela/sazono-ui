@@ -427,7 +427,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                 </div>
                 <Button
                   variant="outline"
-                  className="h-11 rounded-full"
+                  className="h-11"
                   onClick={() => {
                     setMenuOpen(false);
                     setLogoutOpen(true);

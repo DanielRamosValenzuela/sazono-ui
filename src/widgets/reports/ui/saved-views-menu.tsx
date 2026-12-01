@@ -121,7 +121,7 @@ export function SavedViewsMenu({
     <Popover.Root open={open} onOpenChange={handleOpenChange}>
       <Popover.Trigger
         render={
-          <Button variant="outline" className="h-11 rounded-full sm:h-9">
+          <Button variant="outline" className="h-11 sm:h-9">
             <Bookmark />
             {t("views.title")}
           </Button>

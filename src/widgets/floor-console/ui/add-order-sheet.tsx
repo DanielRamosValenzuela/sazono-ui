@@ -346,7 +346,7 @@ export function AddOrderSheet({
                                     type="button"
                                     size="icon-sm"
                                     variant="outline"
-                                    className="size-10 rounded-full sm:size-8"
+                                    className="size-10 sm:size-8"
                                     aria-label={item.name}
                                     onClick={() =>
                                       isPickerOpen
@@ -361,7 +361,7 @@ export function AddOrderSheet({
                                     type="button"
                                     size="icon-sm"
                                     variant="outline"
-                                    className="size-10 rounded-full sm:size-8"
+                                    className="size-10 sm:size-8"
                                     aria-label={item.name}
                                     onClick={() => handleSetQuantity(item, 1)}
                                   >
@@ -394,7 +394,7 @@ export function AddOrderSheet({
                                       type="button"
                                       size="sm"
                                       variant="ghost"
-                                      className="min-h-10 rounded-full sm:min-h-0"
+                                      className="min-h-10 sm:min-h-0"
                                       onClick={closeModifierPicker}
                                     >
                                       {t("addOrderCancel")}
@@ -402,7 +402,7 @@ export function AddOrderSheet({
                                     <Button
                                       type="button"
                                       size="sm"
-                                      className="min-h-10 rounded-full sm:min-h-0"
+                                      className="min-h-10 sm:min-h-0"
                                       disabled={!canConfirm}
                                       onClick={() =>
                                         confirmModifierSelection(item)
@@ -508,7 +508,7 @@ export function AddOrderSheet({
                     <Button
                       type="button"
                       size="lg"
-                      className="rounded-full"
+                     
                       disabled={createOrderMutation.isPending}
                       onClick={() => createOrderMutation.mutate()}
                     >

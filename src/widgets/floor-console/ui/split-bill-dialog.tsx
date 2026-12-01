@@ -151,7 +151,7 @@ export function SplitBillDialog({
                       type="button"
                       size="icon-sm"
                       variant="outline"
-                      className="rounded-full"
+                     
                       aria-label={t("splitCopyLink")}
                       onClick={() => copyParticipantLink(participant.participantToken)}
                     >
@@ -179,7 +179,7 @@ export function SplitBillDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  className="rounded-full"
+                 
                   onClick={() =>
                     setParticipants(
                       makeEqualParticipants(remainingAmountNumber, Math.max(2, peopleCount))
@@ -228,7 +228,7 @@ export function SplitBillDialog({
                     type="button"
                     size="icon-sm"
                     variant="ghost"
-                    className="rounded-full text-destructive"
+                    className="text-destructive"
                     disabled={participants.length <= 2}
                     onClick={() =>
                       setParticipants((prev) => prev.filter((p) => p.key !== participant.key))
@@ -243,7 +243,7 @@ export function SplitBillDialog({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="rounded-full"
+               
                 onClick={() =>
                   setParticipants((prev) => [
                     ...prev,
@@ -270,7 +270,7 @@ export function SplitBillDialog({
             <Button
               type="button"
               size="lg"
-              className="w-full rounded-full"
+              className="w-full"
               disabled={!canSubmit || createSplitMutation.isPending}
               onClick={() => createSplitMutation.mutate()}
             >

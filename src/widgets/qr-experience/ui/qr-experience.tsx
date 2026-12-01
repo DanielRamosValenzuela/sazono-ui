@@ -150,7 +150,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
           <Button
             type="button"
             variant="outline"
-            className="mt-2 rounded-full"
+            className="mt-2"
             onClick={() => menuQuery.refetch()}
           >
             {t("error_retry")}
@@ -284,7 +284,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
               <Button
                 type="button"
                 size="lg"
-                className="rounded-xl px-8"
+                className="px-8"
                 onClick={() => setCartOpen(true)}
               >
                 {t("cartBar_cta")}

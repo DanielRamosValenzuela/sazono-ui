@@ -261,7 +261,7 @@ export function RefundsTab({
           <Button
             variant="ghost"
             size="sm"
-            className="rounded-full"
+           
             onClick={() =>
               onChipsChange({
                 reasonCode: "",
@@ -372,7 +372,7 @@ function ChipGroup({
             key={value}
             size="sm"
             variant={active.includes(value) ? "default" : "outline"}
-            className="min-h-10 rounded-full sm:min-h-0"
+            className="min-h-10 sm:min-h-0"
             aria-pressed={active.includes(value)}
             onClick={() => onToggle(value)}
           >

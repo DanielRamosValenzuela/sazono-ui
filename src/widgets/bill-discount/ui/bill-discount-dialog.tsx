@@ -406,7 +406,7 @@ export function BillDiscountDialog({
                     <Button
                       type="button"
                       variant="outline"
-                      className="min-h-10 rounded-full"
+                      className="min-h-10"
                       disabled={voidMutation.isPending}
                       onClick={() => {
                         setVoidingId(null);
@@ -418,7 +418,7 @@ export function BillDiscountDialog({
                     <Button
                       type="button"
                       variant="destructive"
-                      className="min-h-10 rounded-full"
+                      className="min-h-10"
                       disabled={
                         voidReason.trim().length < DISCOUNT_REASON_MIN_LENGTH ||
                         voidMutation.isPending
@@ -434,7 +434,7 @@ export function BillDiscountDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  className="min-h-10 rounded-full"
+                  className="min-h-10"
                   onClick={() => {
                     setVoidingId(discount.id);
                     setVoidReason("");
@@ -661,7 +661,7 @@ export function BillDiscountDialog({
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11 rounded-full"
+                className="min-h-11"
                 disabled={createMutation.isPending}
                 onClick={onClose}
               >
@@ -669,7 +669,7 @@ export function BillDiscountDialog({
               </Button>
               <Button
                 type="submit"
-                className="min-h-11 rounded-full"
+                className="min-h-11"
                 disabled={!canSubmit || createMutation.isPending}
               >
                 {createMutation.isPending ? <Spinner /> : null}
@@ -682,7 +682,7 @@ export function BillDiscountDialog({
             <Button
               type="button"
               variant="outline"
-              className="min-h-11 rounded-full"
+              className="min-h-11"
               onClick={onClose}
             >
               {t("close")}

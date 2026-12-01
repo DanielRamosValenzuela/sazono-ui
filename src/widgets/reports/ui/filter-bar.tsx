@@ -270,7 +270,7 @@ export function ReportFilterBar({
   const optionsNotice = optionsError ? (
     <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive">
       <span>{t("filters.optionsError")}</span>
-      <Button size="sm" variant="outline" className="rounded-full" onClick={onRetryOptions}>
+      <Button size="sm" variant="outline" onClick={onRetryOptions}>
         {t("retry")}
       </Button>
     </div>
@@ -284,7 +284,7 @@ export function ReportFilterBar({
     <div className="contents">
       <Button
         variant={count > 0 ? "secondary" : "outline"}
-        className="h-11 rounded-full sm:h-9"
+        className="h-11 sm:h-9"
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={toggle}
@@ -330,7 +330,7 @@ export function ReportFilterBar({
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="rounded-full"
+                 
                   onClick={onClear}
                 >
                   {t("filters.clearAll")}
@@ -405,7 +405,7 @@ export function ReportFilterBar({
           <div className="flex gap-2 border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <Button
               variant="outline"
-              className="h-11 flex-1 rounded-full"
+              className="h-11 flex-1"
               onClick={() =>
                 setDraft((current) => ({ ...current, filters: {} }))
               }
@@ -413,7 +413,7 @@ export function ReportFilterBar({
               {t("filters.clearAll")}
             </Button>
             <Button
-              className="h-11 flex-1 rounded-full"
+              className="h-11 flex-1"
               onClick={() => {
                 onReplace(draft.filters, draft.sort);
                 setSheetOpen(false);

@@ -63,7 +63,7 @@ export function RestaurantsDirectory() {
         </div>
         <Button
           size="lg"
-          className="rounded-full"
+         
           onClick={() => setIsFormOpen((open) => !open)}
         >
           {isFormOpen ? <X /> : <Plus />}

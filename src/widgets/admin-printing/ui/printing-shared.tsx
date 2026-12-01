@@ -130,7 +130,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
     <Button
       type="button"
       variant="outline"
-      className="h-11 rounded-full"
+      className="h-11"
       aria-label={label}
       onClick={copy}
     >

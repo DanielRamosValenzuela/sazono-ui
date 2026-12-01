@@ -112,7 +112,7 @@ export function CartSheet({
                     type="button"
                     size="icon-xs"
                     variant="ghost"
-                    className="size-10 rounded-full sm:size-7"
+                    className="size-10 sm:size-7"
                     aria-label={t("menu_removeOne", { name: lineLabel })}
                     onClick={() =>
                       onSetQuantity(
@@ -131,7 +131,7 @@ export function CartSheet({
                     type="button"
                     size="icon-xs"
                     variant="ghost"
-                    className="size-10 rounded-full sm:size-7"
+                    className="size-10 sm:size-7"
                     aria-label={t("menu_addOne", { name: lineLabel })}
                     onClick={() =>
                       onSetQuantity(
@@ -181,7 +181,7 @@ export function CartSheet({
         <Button
           type="button"
           size="lg"
-          className="w-full rounded-xl"
+          className="w-full"
           disabled={cart.length === 0 || createOrder.isPending}
           onClick={() => setConfirmOpen(true)}
         >
@@ -192,7 +192,7 @@ export function CartSheet({
           type="button"
           size="lg"
           variant="ghost"
-          className="w-full rounded-xl"
+          className="w-full"
           onClick={onClose}
         >
           {t("cart_continue")}

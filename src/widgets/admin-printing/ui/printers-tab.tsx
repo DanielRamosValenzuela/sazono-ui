@@ -102,7 +102,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
           <Button
             type="button"
             variant="outline"
-            className="h-11 rounded-full"
+            className="h-11"
             onClick={() => setPreview({ type: "sample" })}
           >
             <Eye />
@@ -110,7 +110,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
           </Button>
           <Button
             type="button"
-            className="h-11 rounded-full"
+            className="h-11"
             onClick={() => openForm(null)}
           >
             <Plus />
@@ -179,7 +179,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 rounded-full sm:h-10"
+                  className="h-11 sm:h-10"
                   disabled={testMutation.isPending || !printer.active}
                   onClick={() => testMutation.mutate(printer.id)}
                 >
@@ -194,7 +194,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 rounded-full sm:h-10"
+                  className="h-11 sm:h-10"
                   onClick={() =>
                     setPreview({ type: "sample", printerId: printer.id })
                   }
@@ -205,7 +205,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 rounded-full sm:h-10"
+                  className="h-11 sm:h-10"
                   onClick={() => openForm(printer)}
                 >
                   <Pencil />
@@ -214,7 +214,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 rounded-full text-destructive sm:h-10"
+                  className="h-11 text-destructive sm:h-10"
                   onClick={() => setDeleting(printer)}
                 >
                   <Trash2 />

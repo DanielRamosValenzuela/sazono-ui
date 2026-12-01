@@ -177,7 +177,7 @@ export function NameDialog({ kind, menu, isPending, onClose, onSubmit }: NameDia
             <Button
               type="submit"
               size="lg"
-              className="w-full rounded-full sm:w-auto"
+              className="w-full sm:w-auto"
               disabled={!canSubmit}
             >
               {isPending ? <Spinner /> : null}
@@ -193,7 +193,7 @@ export function NameDialog({ kind, menu, isPending, onClose, onSubmit }: NameDia
               type="button"
               size="lg"
               variant="outline"
-              className="w-full rounded-full sm:w-auto"
+              className="w-full sm:w-auto"
               disabled={isPending}
               onClick={onClose}
             >
@@ -406,7 +406,7 @@ export function MenuVersionsPanel({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="justify-self-start rounded-full text-muted-foreground"
+                    className="justify-self-start text-muted-foreground"
                     aria-expanded={archivedVisible}
                     onClick={() => setShowArchived((value) => !value)}
                   >
@@ -473,7 +473,7 @@ export function MenuVersionsPanel({
 
           <Button
             type="submit"
-            className="justify-self-start rounded-full"
+            className="justify-self-start"
             disabled={isCreating}
           >
             {isCreating ? (

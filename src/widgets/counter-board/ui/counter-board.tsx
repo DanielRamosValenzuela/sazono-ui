@@ -360,7 +360,7 @@ export function CounterBoard({
         <Button
           type="button"
           size="lg"
-          className="min-h-12 w-full rounded-full shadow-lg"
+          className="min-h-12 w-full shadow-lg"
           disabled={openMutation.isPending}
           onClick={() => openMutation.mutate()}
         >
@@ -545,7 +545,7 @@ function CounterCard({
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 rounded-full"
+            className="min-h-11"
             onClick={onAddOrder}
             disabled={item.bill.status === "PAID"}
           >
@@ -555,7 +555,7 @@ function CounterCard({
           {canPay && item.billId && !isSettled ? (
             <Button
               type="button"
-              className="min-h-11 rounded-full"
+              className="min-h-11"
               onClick={onPay}
             >
               <Wallet className="size-4" />
@@ -566,7 +566,7 @@ function CounterCard({
             <Button
               type="button"
               variant="outline"
-              className="min-h-11 rounded-full"
+              className="min-h-11"
               onClick={onDiscount}
             >
               <Tag className="size-4" />
@@ -577,7 +577,7 @@ function CounterCard({
             <Button
               type="button"
               variant="outline"
-              className="col-span-2 min-h-11 rounded-full"
+              className="col-span-2 min-h-11"
               disabled={isDelivering}
               onClick={onDeliver}
             >
@@ -589,7 +589,7 @@ function CounterCard({
             <Button
               type="button"
               variant="secondary"
-              className="min-h-11 rounded-full"
+              className="min-h-11"
               disabled={!canCloseNow || isClosing}
               title={canCloseNow ? undefined : t("closeBlocked")}
               onClick={onClose}
@@ -602,7 +602,7 @@ function CounterCard({
             <Button
               type="button"
               variant="ghost"
-              className="min-h-11 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="min-h-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={onAbandon}
             >
               {t("abandon")}

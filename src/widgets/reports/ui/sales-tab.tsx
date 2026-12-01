@@ -107,7 +107,7 @@ export function SalesTab({
             <Button
               variant="outline"
               size="sm"
-              className="rounded-full"
+             
               aria-expanded={columnsOpen}
               onClick={() => setColumnsOpen((open) => !open)}
             >

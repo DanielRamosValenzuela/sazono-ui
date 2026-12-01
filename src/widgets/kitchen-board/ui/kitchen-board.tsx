@@ -402,7 +402,7 @@ export function KitchenBoard() {
                             <Button
                               type="button"
                               size="sm"
-                              className="min-h-11 flex-1 rounded-full sm:min-h-0"
+                              className="min-h-11 flex-1 sm:min-h-0"
                               disabled={isUpdating}
                               onClick={() =>
                                 updateStatusMutation.mutate({
@@ -432,7 +432,7 @@ export function KitchenBoard() {
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              className="size-11 rounded-full text-muted-foreground sm:size-8"
+                              className="size-11 text-muted-foreground sm:size-8"
                               aria-label={t(`returnTo_${column.returnStatus}`)}
                               title={t(`returnTo_${column.returnStatus}`)}
                               disabled={isUpdating}
@@ -445,7 +445,7 @@ export function KitchenBoard() {
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              className="size-11 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive sm:size-8"
+                              className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive sm:size-8"
                               aria-label={t("cancelTicket")}
                               title={t("cancelTicket")}
                               disabled={isUpdating}

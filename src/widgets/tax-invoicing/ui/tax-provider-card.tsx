@@ -239,7 +239,7 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
         <div className="flex flex-wrap gap-2">
           <Button
             type="submit"
-            className="h-11 w-full rounded-full sm:w-auto"
+            className="h-11 w-full sm:w-auto"
             disabled={connectMutation.isPending || apiKey.trim().length < 8}
           >
             {connectMutation.isPending ? <Spinner /> : null}

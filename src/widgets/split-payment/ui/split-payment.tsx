@@ -372,7 +372,6 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="rounded-lg"
                       onClick={() => {
                         setBrickFailed(false);
                         setBrickInstanceKey((key) => key + 1);
@@ -422,7 +421,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                 <Button
                   type="button"
                   size="lg"
-                  className="w-full rounded-xl"
+                  className="w-full"
                   disabled={startRedirect.isPending}
                   onClick={() => startRedirect.mutate(activeOption.provider)}
                 >
@@ -444,7 +443,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
           <Button
             type="button"
             size="lg"
-            className="mt-6 w-full rounded-xl"
+            className="mt-6 w-full"
             disabled={payMutation.isPending}
             onClick={() => payMutation.mutate(tipAmount)}
           >

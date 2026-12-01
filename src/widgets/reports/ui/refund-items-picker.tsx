@@ -62,7 +62,7 @@ export function RefundItemsPicker({
                   type="button"
                   variant="outline"
                   size="icon"
-                  className="size-10 rounded-full"
+                  className="size-10"
                   aria-label={t("itemsDecrease", { name: line.name })}
                   disabled={disabled || quantity <= 0}
                   onClick={() => onQuantity(line.billItemId, quantity - 1)}
@@ -79,7 +79,7 @@ export function RefundItemsPicker({
                   type="button"
                   variant="outline"
                   size="icon"
-                  className="size-10 rounded-full"
+                  className="size-10"
                   aria-label={t("itemsIncrease", { name: line.name })}
                   disabled={disabled || quantity >= line.availableQuantity}
                   onClick={() => onQuantity(line.billItemId, quantity + 1)}

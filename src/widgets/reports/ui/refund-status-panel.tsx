@@ -115,7 +115,7 @@ export function RefundStatusPanel({
             type="button"
             size="sm"
             variant="outline"
-            className="rounded-full max-sm:h-11"
+            className="max-sm:h-11"
             disabled={busy}
             onClick={() => retry.mutate()}
           >
@@ -126,7 +126,7 @@ export function RefundStatusPanel({
             type="button"
             size="sm"
             variant="outline"
-            className="rounded-full max-sm:h-11"
+            className="max-sm:h-11"
             disabled={busy}
             onClick={() => setConfirmOpen(true)}
           >

@@ -143,7 +143,7 @@ export function NumberStepper({
         type="button"
         size="icon-xs"
         variant="ghost"
-        className="size-10 rounded-full sm:size-7"
+        className="size-10 sm:size-7"
         disabled={value <= min}
         onClick={() => onChange(Math.max(min, value - 1))}
       >
@@ -156,7 +156,7 @@ export function NumberStepper({
         type="button"
         size="icon-xs"
         variant="ghost"
-        className="size-10 rounded-full sm:size-7"
+        className="size-10 sm:size-7"
         disabled={max !== undefined && value >= max}
         onClick={() => onChange(max !== undefined ? Math.min(max, value + 1) : value + 1)}
       >

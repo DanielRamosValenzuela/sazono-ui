@@ -214,7 +214,7 @@ export function TeamPanel() {
           <Button
             type="submit"
             size="lg"
-            className="mt-7 w-full rounded-full sm:w-auto"
+            className="mt-7 w-full sm:w-auto"
             disabled={createStaffMutation.isPending}
           >
             {createStaffMutation.isPending ? (
@@ -648,7 +648,7 @@ function StaffEditor({
 
       <Button
         type="button"
-        className="w-full rounded-full sm:w-auto"
+        className="w-full sm:w-auto"
         disabled={isSaving || !firstName.trim() || !lastName.trim()}
         onClick={handleSave}
       >

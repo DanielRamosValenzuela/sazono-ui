@@ -100,7 +100,7 @@ export function RestaurantLoginScreen({
             <Button
               type="submit"
               size="lg"
-              className="w-full rounded-full"
+              className="w-full"
               disabled={isPending}
             >
               {isPending ? (

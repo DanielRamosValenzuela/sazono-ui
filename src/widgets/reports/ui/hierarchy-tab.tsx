@@ -190,7 +190,7 @@ function ChildRows({
             <Button
               size="sm"
               variant="outline"
-              className="rounded-full"
+             
               onClick={() => void query.refetch()}
             >
               {t("retry")}
@@ -284,7 +284,7 @@ export function HierarchyTab({
               key={entry}
               size="sm"
               variant={groupBy === entry ? "default" : "outline"}
-              className="rounded-full"
+             
               aria-pressed={groupBy === entry}
               onClick={() => selectGroupBy(entry)}
             >
@@ -306,7 +306,7 @@ export function HierarchyTab({
               key={entry}
               size="sm"
               variant={sortBy === entry ? "secondary" : "outline"}
-              className="rounded-full"
+             
               aria-pressed={sortBy === entry}
               onClick={() => setSortBy(entry)}
             >
@@ -327,7 +327,7 @@ export function HierarchyTab({
 
         <Button
           variant="outline"
-          className="ml-auto rounded-full"
+          className="ml-auto"
           disabled={!ready || exportMutation.isPending}
           onClick={() => exportMutation.mutate()}
         >

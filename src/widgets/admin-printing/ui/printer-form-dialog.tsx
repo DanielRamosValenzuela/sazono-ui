@@ -455,7 +455,7 @@ function PrinterForm({
           type="submit"
           size="lg"
           disabled={mutation.isPending}
-          className="w-full rounded-full sm:w-auto"
+          className="w-full sm:w-auto"
         >
           {mutation.isPending ? <Spinner /> : null}
           {t("form.save")}
@@ -466,7 +466,7 @@ function PrinterForm({
           variant="outline"
           disabled={mutation.isPending}
           onClick={onClose}
-          className="w-full rounded-full sm:w-auto"
+          className="w-full sm:w-auto"
         >
           {t("form.cancel")}
         </Button>

@@ -198,7 +198,7 @@ export function ContactSection() {
               <Button
                 type="submit"
                 size="lg"
-                className="w-full rounded-full sm:w-auto"
+                className="w-full sm:w-auto"
                 disabled={submitMutation.isPending}
               >
                 {submitMutation.isPending ? (
@@ -271,7 +271,7 @@ function SuccessState({
         type="button"
         variant="outline"
         size="lg"
-        className="mt-6 rounded-full"
+        className="mt-6"
         onClick={onSendAnother}
       >
         {sendAnotherLabel}

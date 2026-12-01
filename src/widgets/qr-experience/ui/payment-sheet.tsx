@@ -339,7 +339,6 @@ export function PaymentSheet({
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="rounded-lg"
                     onClick={() => {
                       setBrickFailed(false);
                       setBrickInstanceKey((key) => key + 1);
@@ -387,7 +386,7 @@ export function PaymentSheet({
               <Button
                 type="button"
                 size="lg"
-                className="w-full rounded-xl"
+                className="w-full"
                 disabled={startRedirect.isPending || payConfirm.asking}
                 onClick={() => void startRedirectConfirmed(activeOption.provider)}
               >
@@ -410,7 +409,7 @@ export function PaymentSheet({
           <Button
             type="button"
             size="lg"
-            className="w-full rounded-xl"
+            className="w-full"
             disabled={payOrder.isPending || payConfirm.asking}
             onClick={() => void payManualConfirmed()}
           >
@@ -422,7 +421,7 @@ export function PaymentSheet({
           type="button"
           size="lg"
           variant="ghost"
-          className="w-full rounded-xl"
+          className="w-full"
           disabled={isBusy}
           onClick={onClose}
         >

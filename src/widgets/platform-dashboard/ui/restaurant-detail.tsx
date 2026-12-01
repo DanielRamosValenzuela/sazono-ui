@@ -473,7 +473,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
           <Button
             type="submit"
             size="lg"
-            className="mt-7 w-full rounded-full sm:w-auto"
+            className="mt-7 w-full sm:w-auto"
             disabled={updateMutation.isPending || rutInvalid || actecoInvalid}
           >
             {updateMutation.isPending ? (

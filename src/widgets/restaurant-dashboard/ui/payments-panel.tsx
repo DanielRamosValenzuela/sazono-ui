@@ -331,7 +331,7 @@ export function PaymentsPanel() {
             connectSlot={
               <Button
                 type="button"
-                className="rounded-full"
+               
                 disabled={connectMercadoPagoMutation.isPending}
                 onClick={() => connectMercadoPagoMutation.mutate()}
               >
@@ -454,14 +454,14 @@ export function PaymentsPanel() {
             <Button
               type="button"
               variant="ghost"
-              className="rounded-full"
+             
               onClick={() => setPendingAuthorization(null)}
             >
               {t("connectDialogCancel")}
             </Button>
             <Button
               type="button"
-              className="rounded-full"
+             
               onClick={() => {
                 if (pendingAuthorization) {
                   window.location.href = pendingAuthorization.authorizationUrl;
@@ -694,7 +694,7 @@ function PaymentProviderCard({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-h-11 rounded-full sm:min-h-0"
+                className="min-h-11 sm:min-h-0"
                 disabled={isPausing}
                 onClick={onPause}
               >
@@ -706,7 +706,7 @@ function PaymentProviderCard({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-h-11 rounded-full sm:min-h-0"
+                className="min-h-11 sm:min-h-0"
                 disabled={isResuming}
                 onClick={onResume}
               >
@@ -720,7 +720,7 @@ function PaymentProviderCard({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="min-h-11 rounded-full sm:min-h-0"
+                className="min-h-11 sm:min-h-0"
                 disabled={isSettingPreferred}
                 onClick={onSetPreferred}
               >
@@ -735,7 +735,7 @@ function PaymentProviderCard({
               type="button"
               variant="destructive"
               size="sm"
-              className="min-h-11 rounded-full sm:min-h-0"
+              className="min-h-11 sm:min-h-0"
               onClick={onRequestDisconnect}
             >
               <Unlink className="size-4" />
@@ -819,7 +819,7 @@ function TransbankConnectForm({
 
       <Button
         type="submit"
-        className="rounded-full"
+       
         disabled={isSubmitting || !childCommerceCode.trim()}
       >
         {isSubmitting ? <Spinner /> : null}

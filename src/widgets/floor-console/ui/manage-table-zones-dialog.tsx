@@ -173,7 +173,7 @@ export function ManageTableZonesDialog({
             />
             <Button
               type="button"
-              className="rounded-full"
+             
               disabled={!newZoneName.trim() || createZoneMutation.isPending}
               onClick={() => createZoneMutation.mutate(newZoneName.trim())}
             >
@@ -216,7 +216,7 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          className="rounded-full"
+                         
                           disabled={!renameValue.trim() || renameZoneMutation.isPending}
                           onClick={() =>
                             renameZoneMutation.mutate({
@@ -231,7 +231,7 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          className="rounded-full"
+                         
                           onClick={() => setRenamingZoneId(null)}
                         >
                           <X className="size-4" />
@@ -246,7 +246,7 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          className="rounded-full"
+                         
                           aria-label={zone.name}
                           onClick={() => {
                             setRenamingZoneId(zone.zoneId);
@@ -259,7 +259,7 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          className="rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                           aria-label={t("zoneDeleteAction")}
                           onClick={() => setConfirmingDeleteZoneId(zone.zoneId)}
                         >
@@ -269,7 +269,7 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          className="rounded-full"
+                         
                           aria-label={zone.name}
                           onClick={() =>
                             setExpandedZoneId((current) =>
@@ -339,7 +339,7 @@ export function ManageTableZonesDialog({
                         <Button
                           type="button"
                           size="sm"
-                          className="mt-2.5 rounded-full"
+                          className="mt-2.5"
                           disabled={!hasStaffChanges || setZoneStaffMutation.isPending}
                           onClick={() =>
                             setZoneStaffMutation.mutate({

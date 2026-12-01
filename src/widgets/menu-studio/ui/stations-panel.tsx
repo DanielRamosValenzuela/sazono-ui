@@ -181,7 +181,7 @@ export function StationsPanel({
 
           <Button
             type="submit"
-            className="justify-self-start rounded-full"
+            className="justify-self-start"
             disabled={isCreating}
           >
             {isCreating ? (

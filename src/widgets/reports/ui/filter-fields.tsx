@@ -146,7 +146,7 @@ function ToggleChip({
       type="button"
       size="sm"
       variant={pressed ? "default" : "outline"}
-      className={cn("min-h-9 rounded-full", className)}
+      className={cn("min-h-9", className)}
       aria-pressed={pressed}
       title={title}
       aria-label={title}

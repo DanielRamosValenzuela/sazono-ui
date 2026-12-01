@@ -290,7 +290,7 @@ export function PaymentsTab({
                 {selected.billId ? (
                   <Button
                     variant="outline"
-                    className="rounded-full"
+                   
                     onClick={() => {
                       openDetail(selected);
                       setSelected(null);

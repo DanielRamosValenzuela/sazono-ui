@@ -154,7 +154,7 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
             <Button
               size="sm"
               variant="outline"
-              className="h-11 rounded-full sm:h-10"
+              className="h-11 sm:h-10"
               disabled={pdfMutation.isPending}
               onClick={() => pdfMutation.mutate()}
             >
@@ -166,7 +166,7 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
             <Button
               size="sm"
               variant="outline"
-              className="h-11 rounded-full sm:h-10"
+              className="h-11 sm:h-10"
               disabled={retryMutation.isPending}
               onClick={() => retryMutation.mutate()}
             >

@@ -101,7 +101,7 @@ export function ReceiptPreviewDialog({
                 key={entry.mm}
                 type="button"
                 variant={entry.mm === widthMm ? "default" : "outline"}
-                className="h-auto min-h-11 rounded-full px-3 py-1.5 text-center leading-tight whitespace-normal"
+                className="h-auto min-h-11 px-3 py-1.5 text-center leading-tight whitespace-normal"
                 aria-pressed={entry.mm === widthMm}
                 onClick={() => setWidthMm(entry.mm)}
               >

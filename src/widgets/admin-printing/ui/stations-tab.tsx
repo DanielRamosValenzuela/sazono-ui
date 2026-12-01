@@ -192,7 +192,7 @@ function StationRow({
       <Button
         type="button"
         size="lg"
-        className="w-full rounded-full sm:w-auto"
+        className="w-full sm:w-auto"
         disabled={!dirty || mutation.isPending}
         onClick={() => mutation.mutate()}
       >
@@ -309,7 +309,7 @@ function BusinessDayForm({
       <Button
         type="button"
         size="lg"
-        className="w-full rounded-full sm:w-auto"
+        className="w-full sm:w-auto"
         disabled={hour === saved || mutation.isPending}
         onClick={() => mutation.mutate()}
       >
