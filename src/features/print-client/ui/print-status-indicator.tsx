@@ -16,19 +16,23 @@ export function PrintStatusIndicator() {
   const lastJob = usePrintClientStore((state) => state.lastJob);
   const queue = usePrintClientStore((state) => state.queue);
   const previewMode = usePrintClientStore((state) => state.previewMode);
+  const revoked = usePrintClientStore((state) => state.revoked);
 
   if (!hydrated) {
     return null;
   }
 
   const failing =
-    paired &&
+    revoked ||
+    (paired &&
     (status === "error" ||
       status === "offline" ||
-      (lastJob !== null && !lastJob.ok));
+      (lastJob !== null && !lastJob.ok)));
   const preview = paired && !failing && previewMode;
   const active = paired && !failing && !preview && status === "connected";
-  const label = !paired
+  const label = revoked
+    ? t("indicatorRevoked")
+    : !paired
     ? t("indicatorSetup")
     : preview
       ? t("indicatorPreview")
@@ -50,7 +54,7 @@ export function PrintStatusIndicator() {
       aria-label={label}
       className={cn(
         "relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-sm text-foreground transition-colors hover:bg-muted",
-        !paired && "text-muted-foreground",
+        !paired && !revoked && "text-muted-foreground",
         failing && "border-destructive/40 text-destructive",
         preview && "border-amber-500/60 text-amber-700 dark:text-amber-400",
       )}

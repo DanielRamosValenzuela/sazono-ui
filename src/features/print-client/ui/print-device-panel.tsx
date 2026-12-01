@@ -29,8 +29,8 @@ import {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-4 rounded-2xl border border-border/70 bg-card p-4 sm:p-6">
-      <h2 className="font-heading text-lg font-semibold">{title}</h2>
+    <section className="space-y-4 rounded-3xl border border-border/70 bg-card p-4 shadow-sm sm:p-6">
+      <h2 className="text-lg font-semibold">{title}</h2>
       {children}
     </section>
   );
@@ -40,20 +40,40 @@ function PairForm() {
   const t = useTranslations("PrintClient");
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
+  const [failure, setFailure] = useState<
+    "pairTooMany" | "pairError" | "pairNetworkError" | null
+  >(null);
+  const revoked = usePrintClientStore((state) => state.revoked);
   const mutation = useMutation({
     mutationFn: () => pairPrintDevice(code, name.trim()),
     onSuccess: () => toast.success(t("pairedToast")),
-    onError: (error) =>
-      toast.error(
-        error instanceof ApiError && error.status === 429
-          ? t("pairTooMany")
-          : t("pairError"),
-      ),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 429) {
+        setFailure("pairTooMany");
+      } else if (
+        error instanceof ApiError &&
+        error.status >= 400 &&
+        error.status < 500
+      ) {
+        setFailure("pairError");
+      } else {
+        setFailure("pairNetworkError");
+      }
+    },
+    onMutate: () => setFailure(null),
   });
   const ready = /^\d{6}$/.test(code) && name.trim().length > 0;
 
   return (
     <Section title={t("pairTitle")}>
+      {revoked ? (
+        <p
+          role="alert"
+          className="rounded-xl border border-destructive/25 bg-destructive/8 px-3 py-2 text-sm font-medium text-destructive"
+        >
+          {t("revokedNotice")}
+        </p>
+      ) : null}
       <p className="text-sm leading-6 text-muted-foreground">
         {t("pairDescription")}
       </p>
@@ -91,9 +111,17 @@ function PairForm() {
             onChange={(event) => setName(event.target.value)}
           />
         </FieldGroup>
+        {failure ? (
+          <p role="alert" className="text-sm text-destructive">
+            {t(failure)}
+          </p>
+        ) : null}
+        {!ready && !mutation.isPending ? (
+          <FieldHint>{t("pairHint")}</FieldHint>
+        ) : null}
         <Button
           type="submit"
-          className="h-11 w-full"
+          className="h-11 w-full rounded-full"
           disabled={!ready || mutation.isPending}
         >
           {mutation.isPending ? (
@@ -249,7 +277,7 @@ function PrintersPanel() {
                   {t("printerMeta", {
                     width: printer.paperWidthMm,
                     columns: printer.columns,
-                    transport: printer.transport,
+                    transport: t(`transport.${printer.transport}`),
                   })}
                 </span>
               </span>
@@ -260,7 +288,7 @@ function PrintersPanel() {
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button
           type="button"
-          className="h-11"
+          className="h-11 rounded-full"
           disabled={override === null || saveMutation.isPending}
           onClick={() => saveMutation.mutate()}
         >
@@ -269,7 +297,7 @@ function PrintersPanel() {
         <Button
           type="button"
           variant="outline"
-          className="h-11"
+          className="h-11 rounded-full"
           disabled={printers.length === 0 || testMutation.isPending}
           onClick={() => testMutation.mutate()}
         >
@@ -313,14 +341,25 @@ function SettingsPanel() {
         </p>
       ) : null}
       <div className="space-y-1 rounded-xl bg-muted/50 p-3 text-xs leading-6 text-muted-foreground">
-        <p className="font-medium text-foreground">{t("kioskTitle")}</p>
-        <p>{t("kioskBody")}</p>
-        <p>{t("kioskPaper")}</p>
+        {Capacitor.isNativePlatform() ? (
+          <>
+            <p className="font-medium text-foreground">
+              {t("nativeTipsTitle")}
+            </p>
+            <p>{t("nativeTipsBody")}</p>
+          </>
+        ) : (
+          <>
+            <p className="font-medium text-foreground">{t("kioskTitle")}</p>
+            <p>{t("kioskBody")}</p>
+            <p>{t("kioskPaper")}</p>
+          </>
+        )}
       </div>
       <Button
         type="button"
         variant="outline"
-        className="h-11 w-full text-destructive sm:w-auto"
+        className="h-11 w-full rounded-full text-destructive sm:w-auto"
         onClick={() => setUnpairOpen(true)}
       >
         {t("unpair")}

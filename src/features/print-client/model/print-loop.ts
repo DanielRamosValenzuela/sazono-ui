@@ -94,7 +94,7 @@ function store() {
 
 async function revoke() {
   await clearCredentials();
-  store().setCredentials(null);
+  store().markRevoked();
 }
 
 async function refreshPrinters(token: string) {
