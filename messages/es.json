@@ -938,7 +938,9 @@
     "password": "Contraseña",
     "submit": "Entrar",
     "submitting": "Entrando...",
-    "emailPlaceholder": "tucorreo@sazono.cl"
+    "emailPlaceholder": "tucorreo@sazono.cl",
+    "restaurantPrompt": "¿Administras un restaurante?",
+    "restaurantLink": "Ir al ingreso de restaurantes"
   },
   "RestaurantLoginScreen": {
     "subtitle": "Entra con tu cuenta de este restaurante.",

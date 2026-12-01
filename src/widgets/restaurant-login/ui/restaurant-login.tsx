@@ -12,6 +12,7 @@ import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import type { AuthResponse, LoginRequest } from "@/shared/types/auth";
 import { useRouter } from "@/i18n/navigation";
+import { rememberRestaurantSlug } from "@/features/admin-session/model/last-restaurant";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { RestaurantLoginScreen } from "@/widgets/admin-shell/ui/restaurant-login-screen";
 import {
@@ -72,6 +73,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
   const loginMutation = useMutation({
     mutationFn: (values: LoginRequest) => authApi.login(values),
     onSuccess: async (response) => {
+      rememberRestaurantSlug(slug);
       if (!Capacitor.isNativePlatform()) {
         session.setSession(response);
         toast.success(tShell("loginSuccess"));
@@ -120,6 +122,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
     },
     onSuccess: (response) => {
       setPinLoginError(null);
+      rememberRestaurantSlug(slug);
       session.setSession(response);
       toast.success(tShell("loginSuccess"));
       router.push("/staff");

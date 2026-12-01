@@ -938,7 +938,9 @@
     "password": "Password",
     "submit": "Sign in",
     "submitting": "Signing in...",
-    "emailPlaceholder": "you@sazono.com"
+    "emailPlaceholder": "you@sazono.com",
+    "restaurantPrompt": "Do you manage a restaurant?",
+    "restaurantLink": "Go to the restaurant login"
   },
   "RestaurantLoginScreen": {
     "subtitle": "Sign in with your account for this restaurant.",

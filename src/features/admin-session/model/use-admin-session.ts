@@ -4,18 +4,15 @@ import { useCallback, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Capacitor } from "@capacitor/core";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 import { authApi } from "@/shared/api/auth-api";
-import { ApiError } from "@/shared/api/http-client";
 import { deviceTokensApi } from "@/shared/api/device-tokens-api";
 import { useClientReady } from "@/shared/lib/use-client-ready";
 import { getCurrentFcmToken } from "@/features/push-notifications/model/device-token-registry";
 import { useAdminSessionStore } from "./admin-session.store";
+import { expireStoredSession, refreshStoredSession } from "./session-manager";
 
 const SESSION_STALE_TIME_MS = 5 * 60_000;
 const SESSION_REFRESH_MARGIN_MS = 60_000;
-
-let inFlightRefresh: Promise<boolean> | null = null;
 
 export function useAdminSession() {
   const t = useTranslations("AdminShell");
@@ -40,37 +37,15 @@ export function useAdminSession() {
     queryClient.clear();
   }, [clearSession, queryClient]);
 
-  const handleSessionExpired = useCallback(() => {
-    clearActiveSession();
-    toast.error(t("sessionExpired"));
-  }, [clearActiveSession, t]);
+  const handleSessionExpired = useCallback(
+    () => expireStoredSession(queryClient, t("sessionExpired")),
+    [queryClient, t]
+  );
 
-  const refreshSession = useCallback(async () => {
-    if (inFlightRefresh) {
-      return inFlightRefresh;
-    }
-
-    if (!refreshToken) {
-      handleSessionExpired();
-      return false;
-    }
-
-    const currentRefreshToken = refreshToken;
-    inFlightRefresh = (async () => {
-      try {
-        const response = await authApi.refresh(currentRefreshToken);
-        setSession(response);
-        return true;
-      } catch {
-        handleSessionExpired();
-        return false;
-      } finally {
-        inFlightRefresh = null;
-      }
-    })();
-
-    return inFlightRefresh;
-  }, [handleSessionExpired, refreshToken, setSession]);
+  const refreshSession = useCallback(
+    () => refreshStoredSession(handleSessionExpired),
+    [handleSessionExpired]
+  );
 
   useEffect(() => {
     if (!isClientReady || !accessToken) {
@@ -117,17 +92,9 @@ export function useAdminSession() {
     staleTime: SESSION_STALE_TIME_MS,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      try {
-        const nextUser = await authApi.getCurrentUser(accessToken!);
-        syncUser(nextUser);
-        return nextUser;
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 401) {
-          await refreshSession();
-        }
-
-        throw error;
-      }
+      const nextUser = await authApi.getCurrentUser(accessToken!);
+      syncUser(nextUser);
+      return nextUser;
     },
   });
 

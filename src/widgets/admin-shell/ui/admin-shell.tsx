@@ -33,8 +33,14 @@ import { authApi } from "@/shared/api/auth-api";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import type { LoginRequest } from "@/shared/types/auth";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import {
+  getLastRestaurantSlug,
+  restaurantLoginHref,
+} from "@/features/admin-session/model/last-restaurant";
+import { useSessionExpiryWatcher } from "@/features/admin-session/model/use-session-expiry-watcher";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
 import { PlatformLoginScreen } from "./platform-login-screen";
 
@@ -57,7 +63,9 @@ export function AdminShell({ children, area }: AdminShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const tLogout = useTranslations("ConfirmActions.staff.staff-logout");
+  const router = useRouter();
   usePushRegistration();
+  useSessionExpiryWatcher();
 
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1024px)");
@@ -115,11 +123,8 @@ export function AdminShell({ children, area }: AdminShellProps) {
           {tStaffLoginRequired("description")}
         </p>
         <Link
-          href="/ingresar"
-          className={buttonVariants({
-            size: "lg",
-            className: "mt-6 rounded-full",
-          })}
+          href={restaurantLoginHref(getLastRestaurantSlug())}
+          className={cn(buttonVariants({ size: "lg" }), "mt-6 rounded-full")}
         >
           {tStaffLoginRequired("cta")}
         </Link>
@@ -254,8 +259,12 @@ export function AdminShell({ children, area }: AdminShellProps) {
 
   const handleLogout = () => {
     setLogoutOpen(false);
+    const wasStaff = user.profileType === "staff";
     session.logout();
     toast.success(t("logoutSuccess"));
+    if (wasStaff) {
+      router.replace(restaurantLoginHref(getLastRestaurantSlug()));
+    }
   };
 
   const primaryRole = session.isPlatformAdmin
