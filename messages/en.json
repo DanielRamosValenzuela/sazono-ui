@@ -1498,7 +1498,9 @@
       "SUCCEEDED": "Completed",
       "FAILED": "Failed",
       "REQUIRES_MANUAL_REVIEW": "Manual review"
-    }
+    },
+    "dailyLimitRemaining": "You have {remaining} left of your daily refund limit ({limit}).",
+    "dailyLimitExceeded": "This refund exceeds what is left of your daily limit ({remaining}): it will need an administrator PIN."
   },
   "Reports": {
     "tabDailyZ": "Daily Z",

@@ -1498,7 +1498,9 @@
       "SUCCEEDED": "Realizado",
       "FAILED": "Fallido",
       "REQUIRES_MANUAL_REVIEW": "Revisión manual"
-    }
+    },
+    "dailyLimitRemaining": "Te quedan {remaining} de tu tope diario de reembolsos ({limit}).",
+    "dailyLimitExceeded": "Este reembolso supera lo que te queda del tope diario ({remaining}): necesitará el PIN de un administrador."
   },
   "Reports": {
     "tabDailyZ": "Z diario",

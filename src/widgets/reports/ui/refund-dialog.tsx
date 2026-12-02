@@ -239,6 +239,12 @@ function RefundForm({
     reasonTrimmed.replace(INVISIBLE_PATTERN, "").length >=
       REFUND_REASON_MIN_LENGTH &&
     !CONTROL_PATTERN.test(reasonTrimmed);
+  const dailyLimit = state?.dailyLimit ?? null;
+  const requestedAmount = itemsMode ? previewTotal : amountValue;
+  const overDailyLimit =
+    dailyLimit !== null &&
+    requestedAmount !== null &&
+    requestedAmount > Number(dailyLimit.remaining);
   const approvalReady =
     approval === null || (approverId !== "" && PIN_PATTERN.test(pin));
   const canManage = state?.eligibility.canManageGateway ?? false;
@@ -723,6 +729,27 @@ function RefundForm({
           </FieldHint>
         </FieldGroup>
       )}
+
+      {dailyLimit && !approval ? (
+        <p
+          className={cn(
+            "text-xs",
+            overDailyLimit
+              ? "rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm"
+              : "text-muted-foreground",
+          )}
+          aria-live="polite"
+        >
+          {overDailyLimit
+            ? t("dailyLimitExceeded", {
+                remaining: formatMoney(dailyLimit.remaining),
+              })
+            : t("dailyLimitRemaining", {
+                remaining: formatMoney(dailyLimit.remaining),
+                limit: formatMoney(dailyLimit.limit),
+              })}
+        </p>
+      ) : null}
 
       <CheckboxRow
         className={cn(

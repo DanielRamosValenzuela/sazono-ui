@@ -156,6 +156,11 @@ export interface PaymentRefunds {
     cashierRefundLimit: string | null;
     refundTipDefault: boolean;
   };
+  dailyLimit?: {
+    limit: string;
+    used: string;
+    remaining: string;
+  } | null;
   eligibility: {
     allowed: boolean;
     method: RefundMethod | null;
