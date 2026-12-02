@@ -6,22 +6,91 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { ApiError } from "@/shared/api/http-client";
+
+export function getErrorMessage(error: unknown, fallback: string) {
+  if (!(error instanceof ApiError)) {
+    return fallback;
+  }
+
+  const details = error.details;
+  const hasValidatorList =
+    typeof details === "object" &&
+    details !== null &&
+    "message" in details &&
+    Array.isArray(details.message);
+
+  if (error.status === 0 || error.status >= 500 || hasValidatorList) {
+    return fallback;
+  }
+
+  return error.message;
+}
+
+export function textRules(requiredMessage: string, maxMessage: string, max: number) {
+  return {
+    validate: (value: string) => Boolean(value.trim()) || requiredMessage,
+    maxLength: { value: max, message: maxMessage },
+  };
+}
+
+export function priceRules(requiredMessage: string, invalidMessage: string) {
+  return {
+    validate: (value: string) => {
+      const trimmed = value.trim();
+      if (!trimmed) {
+        return requiredMessage;
+      }
+      return /^\d+$/.test(trimmed) || invalidMessage;
+    },
+  };
+}
+
+export function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) {
+    return null;
+  }
+
+  return (
+    <p id={id} role="alert" className="text-xs leading-5 text-destructive">
+      {message}
+    </p>
+  );
+}
 
 export function InlineError({
   title,
   description,
+  retryLabel,
+  onRetry,
 }: {
   title: string;
   description: string;
+  retryLabel?: string;
+  onRetry?: () => void;
 }) {
   return (
-    <section className="rounded-[1.75rem] border border-destructive/20 bg-destructive/8 p-5 text-destructive">
+    <section
+      role="alert"
+      className="rounded-[1.75rem] border border-destructive/20 bg-destructive/8 p-5 text-destructive"
+    >
       <div className="flex items-start gap-3">
         <AlertCircle className="mt-1 size-5 shrink-0" />
         <div>
           <h3 className="font-semibold">{title}</h3>
           <p className="mt-2 text-sm leading-7 text-foreground/80">{description}</p>
+          {onRetry ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-3 min-h-11 rounded-full"
+              onClick={onRetry}
+            >
+              {retryLabel}
+            </Button>
+          ) : null}
         </div>
       </div>
     </section>

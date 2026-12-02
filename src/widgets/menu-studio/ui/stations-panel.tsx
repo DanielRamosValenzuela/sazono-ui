@@ -27,7 +27,9 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
-import { EmptyHint } from "./studio-primitives";
+import { EmptyHint, FieldError, textRules } from "./studio-primitives";
+
+const STATION_NAME_MAX_LENGTH = 80;
 
 const STATION_TYPES: PreparationStationType[] = [
   "KITCHEN",
@@ -55,7 +57,10 @@ type StationsPanelProps = {
   stations: PreparationStation[];
   isLoading: boolean;
   isCreating: boolean;
-  onCreate: (payload: CreatePreparationStationRequest) => void;
+  onCreate: (
+    payload: CreatePreparationStationRequest,
+    options?: { onSuccess?: () => void },
+  ) => void;
 };
 
 export function StationsPanel({
@@ -137,13 +142,19 @@ export function StationsPanel({
 
         <form
           onSubmit={form.handleSubmit((values) => {
-            onCreate({
-              branchId,
-              name: values.name.trim(),
-              stationType: values.stationType,
-            });
-            form.reset({ name: "", stationType: values.stationType });
+            onCreate(
+              {
+                branchId,
+                name: values.name.trim(),
+                stationType: values.stationType,
+              },
+              {
+                onSuccess: () =>
+                  form.reset({ name: "", stationType: values.stationType }),
+              },
+            );
           })}
+          noValidate
           className="grid gap-4 rounded-[1.5rem] border border-border/70 bg-background/50 p-4"
         >
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
@@ -157,7 +168,23 @@ export function StationsPanel({
                 id="station-name"
                 placeholder={t("stationNamePlaceholder")}
                 disabled={isCreating}
-                {...form.register("name", { required: true })}
+                maxLength={STATION_NAME_MAX_LENGTH}
+                aria-invalid={Boolean(form.formState.errors.name)}
+                aria-describedby={
+                  form.formState.errors.name ? "station-name-error" : undefined
+                }
+                {...form.register(
+                  "name",
+                  textRules(
+                    t("fieldRequired"),
+                    t("fieldMaxLength", { max: STATION_NAME_MAX_LENGTH }),
+                    STATION_NAME_MAX_LENGTH,
+                  ),
+                )}
+              />
+              <FieldError
+                id="station-name-error"
+                message={form.formState.errors.name?.message}
               />
             </FieldGroup>
 

@@ -42,7 +42,12 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { EmptyHint, formatDateTime } from "./studio-primitives";
+import {
+  EmptyHint,
+  FieldError,
+  formatDateTime,
+  textRules,
+} from "./studio-primitives";
 
 const MENU_LANGUAGES = ["es", "en"];
 
@@ -111,7 +116,7 @@ type MenuVersionsPanelProps = {
   renamingMenuId: string | null;
   deletingMenuId: string | null;
   onSelect: (menuId: string) => void;
-  onCreate: (payload: CreateMenuRequest) => void;
+  onCreate: (payload: CreateMenuRequest, options?: MutationOptions) => void;
   onDuplicate: (menuId: string, name: string, options?: MutationOptions) => void;
   onRename: (menuId: string, name: string, options?: MutationOptions) => void;
   onDelete: (menuId: string, options?: MutationOptions) => void;
@@ -428,13 +433,19 @@ export function MenuVersionsPanel({
 
         <form
           onSubmit={form.handleSubmit((values) => {
-            onCreate({
-              branchId,
-              name: values.name.trim(),
-              defaultLanguage: values.defaultLanguage,
-            });
-            form.reset({ name: "", defaultLanguage: values.defaultLanguage });
+            onCreate(
+              {
+                branchId,
+                name: values.name.trim(),
+                defaultLanguage: values.defaultLanguage,
+              },
+              {
+                onSuccess: () =>
+                  form.reset({ name: "", defaultLanguage: values.defaultLanguage }),
+              },
+            );
           })}
+          noValidate
           className="grid gap-4 rounded-[1.5rem] border border-border/70 bg-background/50 p-4"
         >
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
@@ -448,7 +459,23 @@ export function MenuVersionsPanel({
                 id="menu-name"
                 placeholder={t("versionNamePlaceholder")}
                 disabled={isCreating}
-                {...form.register("name", { required: true })}
+                maxLength={MENU_NAME_MAX_LENGTH}
+                aria-invalid={Boolean(form.formState.errors.name)}
+                aria-describedby={
+                  form.formState.errors.name ? "menu-name-error" : undefined
+                }
+                {...form.register(
+                  "name",
+                  textRules(
+                    t("fieldRequired"),
+                    t("fieldMaxLength", { max: MENU_NAME_MAX_LENGTH }),
+                    MENU_NAME_MAX_LENGTH,
+                  ),
+                )}
+              />
+              <FieldError
+                id="menu-name-error"
+                message={form.formState.errors.name?.message}
               />
             </FieldGroup>
 

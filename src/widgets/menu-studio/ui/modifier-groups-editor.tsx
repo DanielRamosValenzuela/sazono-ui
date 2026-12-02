@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { menusApi } from "@/shared/api/menus-api";
 import { formatMoney } from "@/shared/lib/format";
+import { getErrorMessage } from "./studio-primitives";
 import type {
   MenuItemDetail,
   ModifierGroup,
@@ -150,9 +151,7 @@ function ModifierGroupBlock({
       onChanged();
     },
     onError: (error) => {
-      toast.error(
-        error instanceof Error ? error.message : t("modifierOptionCreateError"),
-      );
+      toast.error(getErrorMessage(error, t("modifierOptionCreateError")));
     },
   });
 
@@ -291,9 +290,7 @@ function ModifierOptionRow({
       toast.success(t("modifierGroupCreateSuccess", { name: group.name }));
     },
     onError: (error) => {
-      toast.error(
-        error instanceof Error ? error.message : t("modifierGroupCreateError"),
-      );
+      toast.error(getErrorMessage(error, t("modifierGroupCreateError")));
     },
   });
 
@@ -309,9 +306,7 @@ function ModifierOptionRow({
       onChanged();
     },
     onError: (error) => {
-      toast.error(
-        error instanceof Error ? error.message : t("optionImageUploadError"),
-      );
+      toast.error(getErrorMessage(error, t("optionImageUploadError")));
     },
   });
 
@@ -320,9 +315,7 @@ function ModifierOptionRow({
       menusApi.removeModifierOptionImage(accessToken, option.modifierOptionId),
     onSuccess: onChanged,
     onError: (error) => {
-      toast.error(
-        error instanceof Error ? error.message : t("optionImageRemoveError"),
-      );
+      toast.error(getErrorMessage(error, t("optionImageRemoveError")));
     },
   });
 
@@ -524,9 +517,7 @@ export function ModifierGroupsEditor({
         modifierGroupIds,
       }),
     onError: (error) => {
-      toast.error(
-        error instanceof Error ? error.message : t("modifierAttachError"),
-      );
+      toast.error(getErrorMessage(error, t("modifierAttachError")));
     },
     onSettled: async () => {
       inflightRef.current -= 1;
@@ -564,9 +555,7 @@ export function ModifierGroupsEditor({
       toast.success(t("modifierGroupCreateSuccess", { name: group.name }));
     },
     onError: (error) => {
-      toast.error(
-        error instanceof Error ? error.message : t("modifierGroupCreateError"),
-      );
+      toast.error(getErrorMessage(error, t("modifierGroupCreateError")));
     },
   });
 
