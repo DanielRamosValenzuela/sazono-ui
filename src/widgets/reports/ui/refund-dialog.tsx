@@ -453,7 +453,7 @@ function RefundForm({
           ) : null}
         </div>
         <DialogFooter>
-          <Button className="h-11 sm:h-9" onClick={onClose}>
+          <Button className="h-11" onClick={onClose}>
             {t("close")}
           </Button>
         </DialogFooter>
@@ -485,7 +485,7 @@ function RefundForm({
         </p>
         <Button
           variant="outline"
-          className="h-11 sm:h-9"
+          className="h-11"
           onClick={() => void stateQuery.refetch()}
         >
           {t("retry")}
@@ -907,7 +907,7 @@ function RefundForm({
         <Button
           type="button"
           variant="outline"
-          className="h-11 sm:h-9"
+          className="h-11"
           disabled={mutation.isPending}
           onClick={onClose}
         >
@@ -915,7 +915,7 @@ function RefundForm({
         </Button>
         <Button
           type="submit"
-          className="h-11 sm:h-9"
+          className="h-11"
           disabled={!canSubmit || mutation.isPending}
         >
           {mutation.isPending ? <Spinner /> : null}

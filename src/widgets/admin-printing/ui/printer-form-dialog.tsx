@@ -9,6 +9,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -450,7 +451,7 @@ function PrinterForm({
         )}
       </fieldset>
 
-      <div className="flex flex-col-reverse gap-3 sm:flex-row-reverse sm:justify-start">
+      <DialogFooter className="gap-3 sm:flex-row-reverse sm:justify-start">
         <Button
           type="submit"
           size="lg"
@@ -470,7 +471,7 @@ function PrinterForm({
         >
           {t("form.cancel")}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }
