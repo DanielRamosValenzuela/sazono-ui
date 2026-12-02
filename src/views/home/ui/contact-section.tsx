@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { CheckCircle2, Mail, MessageCircle, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { leadsApi } from "@/shared/api/leads-api";
-import { publicEnv } from "@/shared/config/public-env";
+import { buildWhatsappHref, publicEnv } from "@/shared/config/public-env";
 import type { CreateLeadRequest, LeadIntent } from "@/shared/types/leads";
 import { cn } from "@/lib/utils";
 import {
@@ -42,6 +42,8 @@ export function ContactSection() {
     },
   });
 
+  const inFlight = useRef(false);
+
   const submitMutation = useMutation({
     mutationFn: (payload: CreateLeadRequest) => leadsApi.create(payload),
     onSuccess: () => {
@@ -49,11 +51,31 @@ export function ContactSection() {
       form.reset();
     },
     onError: () => {
-      toast.error(t("errorToast"));
+      toast.error(
+        publicEnv.contactWhatsapp ? t("errorToast") : t("errorToastEmail")
+      );
+    },
+    onSettled: () => {
+      inFlight.current = false;
     },
   });
 
-  const whatsappHref = `https://wa.me/${publicEnv.contactWhatsapp}`;
+  const submitLead = (values: ContactFormValues) => {
+    if (inFlight.current) {
+      return;
+    }
+    inFlight.current = true;
+    submitMutation.mutate({
+      name: values.name.trim(),
+      email: values.email.trim(),
+      businessName: values.businessName.trim() || undefined,
+      phone: values.phone.trim() || undefined,
+      intent,
+      message: values.message.trim() || undefined,
+    });
+  };
+
+  const whatsappHref = buildWhatsappHref(t("whatsappMessage"));
   const emailHref = `mailto:${publicEnv.contactEmail}`;
 
   return (
@@ -74,17 +96,19 @@ export function ContactSection() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col">
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-3 rounded-2xl border border-border/70 bg-card/82 px-4 py-3 text-sm font-medium shadow-sm transition-colors hover:bg-muted/60"
-            >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <MessageCircle className="size-4" />
-              </span>
-              {t("whatsapp")}
-            </a>
+            {whatsappHref ? (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-3 rounded-2xl border border-border/70 bg-card/82 px-4 py-3 text-sm font-medium shadow-sm transition-colors hover:bg-muted/60"
+              >
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <MessageCircle className="size-4" />
+                </span>
+                {t("whatsapp")}
+              </a>
+            ) : null}
             <a
               href={emailHref}
               className="inline-flex items-center gap-3 rounded-2xl border border-border/70 bg-card/82 px-4 py-3 text-sm font-medium shadow-sm transition-colors hover:bg-muted/60"
@@ -107,16 +131,9 @@ export function ContactSection() {
             />
           ) : (
             <form
-              onSubmit={form.handleSubmit((values) =>
-                submitMutation.mutate({
-                  name: values.name,
-                  email: values.email,
-                  businessName: values.businessName || undefined,
-                  phone: values.phone || undefined,
-                  intent,
-                  message: values.message || undefined,
-                })
-              )}
+              onSubmit={(event) => {
+                void form.handleSubmit(submitLead)(event);
+              }}
               className="space-y-5"
             >
               <FieldGroup>
@@ -145,8 +162,24 @@ export function ContactSection() {
                   <TextInput
                     id="contact-name"
                     required
-                    {...form.register("name")}
+                    maxLength={120}
+                    aria-invalid={form.formState.errors.name ? true : undefined}
+                    aria-describedby={
+                      form.formState.errors.name ? "contact-name-error" : undefined
+                    }
+                    {...form.register("name", {
+                      validate: (value) => value.trim().length > 0,
+                    })}
                   />
+                  {form.formState.errors.name ? (
+                    <p
+                      id="contact-name-error"
+                      role="alert"
+                      className="text-xs leading-6 text-destructive"
+                    >
+                      {t("formNameRequired")}
+                    </p>
+                  ) : null}
                 </FieldGroup>
 
                 <FieldGroup>
@@ -157,6 +190,7 @@ export function ContactSection() {
                     id="contact-email"
                     type="email"
                     required
+                    maxLength={254}
                     {...form.register("email")}
                   />
                 </FieldGroup>
@@ -167,6 +201,7 @@ export function ContactSection() {
                   </FieldLabel>
                   <TextInput
                     id="contact-business"
+                    maxLength={160}
                     {...form.register("businessName")}
                   />
                 </FieldGroup>
@@ -178,6 +213,7 @@ export function ContactSection() {
                   <TextInput
                     id="contact-phone"
                     type="tel"
+                    maxLength={30}
                     {...form.register("phone")}
                   />
                 </FieldGroup>
@@ -190,6 +226,7 @@ export function ContactSection() {
                 <TextArea
                   id="contact-message"
                   rows={3}
+                  maxLength={2000}
                   placeholder={t("formMessagePlaceholder")}
                   {...form.register("message")}
                 />
@@ -258,12 +295,27 @@ function SuccessState({
   sendAnotherLabel,
   onSendAnother,
 }: SuccessStateProps) {
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    titleRef.current?.focus();
+  }, []);
+
   return (
-    <div className="animate-in fade-in zoom-in-95 flex flex-col items-center py-10 text-center duration-300 ease-out">
+    <div
+      role="status"
+      className="animate-in fade-in zoom-in-95 flex flex-col items-center py-10 text-center duration-300 ease-out"
+    >
       <span className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
         <CheckCircle2 className="size-7" />
       </span>
-      <h3 className="mt-5 font-heading text-2xl font-semibold">{title}</h3>
+      <h3
+        ref={titleRef}
+        tabIndex={-1}
+        className="mt-5 font-heading text-2xl font-semibold outline-none"
+      >
+        {title}
+      </h3>
       <p className="mt-2 max-w-xs text-sm leading-6 text-muted-foreground">
         {description}
       </p>

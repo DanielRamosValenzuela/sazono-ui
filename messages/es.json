@@ -139,7 +139,10 @@
     "successTitle": "¡Listo! Ya recibimos tu mensaje.",
     "successDescription": "Te vamos a contactar pronto a tu correo.",
     "sendAnother": "Enviar otro mensaje",
-    "errorToast": "No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos por WhatsApp."
+    "errorToast": "No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos por WhatsApp.",
+    "formNameRequired": "Escribe tu nombre.",
+    "whatsappMessage": "Hola, quiero una demo de Sazono",
+    "errorToastEmail": "No pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos por correo."
   },
   "Footer": {
     "tagline": "La operación de tu restaurante — carta, salón, cocina y cuenta — en un mismo lugar.",
@@ -152,7 +155,8 @@
     "legalHeading": "Legal",
     "linkTerms": "Términos y condiciones",
     "linkPrivacy": "Política de privacidad",
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "whatsappMessage": "Hola, quiero una demo de Sazono"
   },
   "TermsPage": {
     "eyebrow": "Legal",

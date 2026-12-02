@@ -139,7 +139,10 @@
     "successTitle": "Got it! We received your message.",
     "successDescription": "We'll reach out to your email soon.",
     "sendAnother": "Send another message",
-    "errorToast": "We couldn't send your message. Try again or message us on WhatsApp."
+    "errorToast": "We couldn't send your message. Try again or message us on WhatsApp.",
+    "formNameRequired": "Enter your name.",
+    "whatsappMessage": "Hi, I would like a Sazono demo",
+    "errorToastEmail": "We couldn't send your message. Try again or write to us by email."
   },
   "Footer": {
     "tagline": "Your restaurant's floor, kitchen, menu and bill — in one place.",
@@ -152,7 +155,8 @@
     "legalHeading": "Legal",
     "linkTerms": "Terms and Conditions",
     "linkPrivacy": "Privacy Policy",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "whatsappMessage": "Hi, I would like a Sazono demo"
   },
   "TermsPage": {
     "eyebrow": "Legal",
