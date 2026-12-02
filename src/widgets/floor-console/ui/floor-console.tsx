@@ -474,6 +474,7 @@ export function FloorConsole() {
   const seenReadyRef = useRef<Map<string, number> | null>(null);
   useEffect(() => {
     if (!readySummaryData) {
+      seenReadyRef.current = null;
       return;
     }
     const next = new Map(
