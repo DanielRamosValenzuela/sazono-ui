@@ -32,7 +32,7 @@ import { authApi } from "@/shared/api/auth-api";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import type { LoginRequest } from "@/shared/types/auth";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
 import { AdminShellLoading } from "./admin-shell-loading";
@@ -464,6 +464,24 @@ type NavSectionProps = {
 
 function NavSection({ title, items, t, onNavigate }: NavSectionProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const hrefs = items.map((item) => item.href).join("|");
+
+  useEffect(() => {
+    const prefetchAll = () => {
+      for (const href of hrefs.split("|")) {
+        router.prefetch(href);
+      }
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+      const idleId = window.requestIdleCallback(prefetchAll, { timeout: 4000 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    const timeoutId = window.setTimeout(prefetchAll, 1500);
+    return () => window.clearTimeout(timeoutId);
+  }, [hrefs, router]);
 
   return (
     <div>
