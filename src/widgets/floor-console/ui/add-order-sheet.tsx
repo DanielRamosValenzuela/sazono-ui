@@ -18,7 +18,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
-import { menusApi } from "@/shared/api/menus-api";
+import {
+  publishableMenuDetailOptions,
+  publishableMenusOptions,
+} from "../model/published-menu";
 import { ordersApi } from "@/shared/api/orders-api";
 import {
   getCartCount,
@@ -80,19 +83,14 @@ export function AddOrderSheet({
   >(null);
   const [pendingSelection, setPendingSelection] = useState<string[]>([]);
 
-  const menusQuery = useQuery({
-    queryKey: ["orders", "publishable-menus", branchId],
-    queryFn: () => menusApi.listMenus(accessToken, branchId),
-  });
+  const menusQuery = useQuery(publishableMenusOptions(accessToken, branchId));
 
   const publishedMenuId = menusQuery.data?.find(
     (menu) => menu.status === "PUBLISHED",
   )?.menuId;
 
   const menuDetailQuery = useQuery({
-    queryKey: ["orders", "publishable-menu-detail", publishedMenuId],
-    queryFn: () =>
-      menusApi.getMenuDetail(accessToken, publishedMenuId as string),
+    ...publishableMenuDetailOptions(accessToken, publishedMenuId as string),
     enabled: Boolean(publishedMenuId),
   });
 

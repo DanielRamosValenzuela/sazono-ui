@@ -3,7 +3,12 @@
 import { formatModifierLines } from "@/shared/lib/modifiers";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   AlertCircle,
   Bell,
@@ -83,6 +88,7 @@ import {
   SplitBillDialog,
   preloadFloorDialogs,
 } from "./lazy-dialogs";
+import { usePrefetchPublishedMenu } from "../model/published-menu";
 import { pollInterval } from "@/shared/lib/poll-interval";
 
 interface CreateTableFormValues {
@@ -322,6 +328,11 @@ export function FloorConsole() {
   const showCounter = canUseCounter && serviceView === "counter";
   const canAddOrder = hasBranchPermission(selectedBranch, FLOOR_ORDER_ROLES);
   const canDeliver = hasBranchPermission(selectedBranch, FLOOR_DELIVER_ROLES);
+  usePrefetchPublishedMenu(
+    accessToken,
+    selectedBranchId,
+    session.isClientReady && canAddOrder
+  );
   const canSplitBill = hasBranchPermission(
     selectedBranch,
     FLOOR_SPLIT_BILL_ROLES,
@@ -385,6 +396,7 @@ export function FloorConsole() {
   const {
     data: tablesData,
     isLoading: isTablesLoading,
+    isPlaceholderData: isTablesPlaceholder,
     isError: isTablesError,
     error: tablesError,
   } = useQuery({
@@ -395,6 +407,7 @@ export function FloorConsole() {
       Boolean(selectedBranchId) &&
       canReadFloor,
     retry: false,
+    placeholderData: keepPreviousData,
     refetchInterval: pollInterval(FLOOR_REFETCH_INTERVAL),
     queryFn: () => floorApi.listTables(accessToken!, selectedBranchId),
   });
@@ -408,6 +421,7 @@ export function FloorConsole() {
       Boolean(accessToken) &&
       Boolean(selectedBranchId) &&
       canReadFloor,
+    placeholderData: keepPreviousData,
     refetchInterval: pollInterval(FLOOR_REFETCH_INTERVAL),
     queryFn: () => billingApi.listBranchOpenBills(accessToken!, selectedBranchId),
   });
@@ -1052,7 +1066,10 @@ export function FloorConsole() {
                 </div>
               ) : null}
 
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8">
+              <div
+                aria-busy={isTablesPlaceholder}
+                className={`grid grid-cols-3 gap-3 transition-opacity sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 ${isTablesPlaceholder ? "pointer-events-none opacity-60" : ""}`}
+              >
                 {tables.map((table) => {
                   const readyEntry = readySummaryByTableId.get(table.tableId);
                   const bill = openBillsByTableId.get(table.tableId);
@@ -1277,13 +1294,37 @@ export function FloorConsole() {
           onOpened={async (openedSession: TableSessionDetail) => {
             setOpenTableDialogOpen(false);
             setFocusedTableId(openedSession.tableId);
-            await Promise.all([
+            queryClient.setQueryData(
+              ["floor", "current-session", openedSession.tableId],
+              openedSession
+            );
+            queryClient.setQueryData<FloorTable[]>(
+              ["floor", "tables", selectedBranchId],
+              (tables) =>
+                tables?.map((table) =>
+                  table.tableId === openedSession.tableId
+                    ? {
+                        ...table,
+                        status: "OCCUPIED",
+                        currentSession: {
+                          tableSessionId: openedSession.tableSessionId,
+                          status: openedSession.status,
+                          openedBySource: openedSession.openedBySource,
+                          openedAt: openedSession.openedAt,
+                          assignedStaffUserId: openedSession.assignedStaffUserId,
+                          guestCount: openedSession.guestCount,
+                        },
+                      }
+                    : table
+                )
+            );
+            toast.success(t("openSuccess"));
+            void Promise.all([
               queryClient.invalidateQueries({ queryKey: ["floor", "tables"] }),
               queryClient.invalidateQueries({
                 queryKey: ["floor", "current-session", openedSession.tableId],
               }),
             ]);
-            toast.success(t("openSuccess"));
           }}
           onClose={() => setOpenTableDialogOpen(false)}
         />

@@ -1,7 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { CheckCheck, Plus, Tag, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -38,6 +43,7 @@ import {
   COUNTER_ROLES,
 } from "./counter-roles";
 import { pollInterval } from "@/shared/lib/poll-interval";
+import { usePrefetchPublishedMenu } from "@/widgets/floor-console/model/published-menu";
 
 const COUNTER_REFETCH_INTERVAL = 8_000;
 const CUSTOMER_LABEL_MAX = 40;
@@ -119,6 +125,7 @@ export function CounterBoard({
 }: CounterBoardProps) {
   const t = useTranslations("CounterBoard");
   const queryClient = useQueryClient();
+  usePrefetchPublishedMenu(accessToken, branchId, true);
   const [mineOnly, setMineOnly] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [addOrderSessionId, setAddOrderSessionId] = useState<{
@@ -146,6 +153,7 @@ export function CounterBoard({
   const sessionsQuery = useQuery({
     queryKey: ["floor", "counter-sessions", branchId, mineOnly],
     enabled: canUse && Boolean(branchId),
+    placeholderData: keepPreviousData,
     refetchInterval: pollInterval(COUNTER_REFETCH_INTERVAL),
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
@@ -316,7 +324,10 @@ export function CounterBoard({
         </p>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div
+        aria-busy={sessionsQuery.isPlaceholderData}
+        className={`grid gap-3 transition-opacity sm:grid-cols-2 ${sessionsQuery.isPlaceholderData ? "pointer-events-none opacity-60" : ""}`}
+      >
         {sessions.map((item) => (
           <CounterCard
             key={item.tableSessionId}

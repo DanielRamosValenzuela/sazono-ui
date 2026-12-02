@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   DndContext,
   PointerSensor,
@@ -131,6 +137,7 @@ export function KitchenBoard() {
         ...(selectedStationId ? { preparationStationId: selectedStationId } : {}),
       }),
     enabled: session.isClientReady && Boolean(accessToken) && Boolean(selectedBranchId) && canReadKitchen,
+    placeholderData: keepPreviousData,
     refetchInterval: pollInterval(TICKETS_REFETCH_INTERVAL),
   });
 
@@ -310,7 +317,10 @@ export function KitchenBoard() {
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[repeat(3,minmax(0,1fr))]">
+          <div
+            aria-busy={ticketsQuery.isPlaceholderData}
+            className={`grid grid-cols-[minmax(0,1fr)] gap-4 transition-opacity lg:grid-cols-[repeat(3,minmax(0,1fr))] ${ticketsQuery.isPlaceholderData ? "pointer-events-none opacity-60" : ""}`}
+          >
             {BOARD_COLUMNS.map((column) => {
               const columnTickets = ticketsByStatus.get(column.status) ?? [];
 
