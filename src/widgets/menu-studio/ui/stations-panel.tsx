@@ -263,61 +263,61 @@ export function StationsPanel({
                       }
                     />
                   ) : (
-                  <>
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <Icon className="size-4" />
-                    </span>
-                    <div>
-                      <p className="font-medium">{station.name}</p>
-                      <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                        {t(`stationType_${station.stationType}`)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge
-                      className={cn(
-                        "border-0",
-                        station.status === "ACTIVE"
-                          ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-                          : "bg-muted text-muted-foreground"
-                      )}
-                    >
-                      {t(`stationStatus_${station.status}`)}
-                    </Badge>
-                    <Button
-                      type="button"
-                      size="icon-sm"
-                      variant="ghost"
-                      className="size-11 rounded-full sm:size-8"
-                      aria-label={t("stationEditAction", { name: station.name })}
-                      onClick={() => setEditingId(station.preparationStationId)}
-                    >
-                      <Pencil />
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="min-h-11 rounded-full sm:min-h-8"
-                      disabled={togglingId === station.preparationStationId}
-                      onClick={() =>
-                        void runUpdate(station, {
-                          status:
-                            station.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
-                        })
-                      }
-                    >
-                      {togglingId === station.preparationStationId ? (
-                        <Spinner />
-                      ) : null}
-                      {station.status === "ACTIVE"
-                        ? t("stationDeactivate")
-                        : t("stationReactivate")}
-                    </Button>
-                  </div>
-                  </>
+                    <>
+                      <div className="flex items-center gap-3">
+                        <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                          <Icon className="size-4" />
+                        </span>
+                        <div>
+                          <p className="font-medium">{station.name}</p>
+                          <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
+                            {t(`stationType_${station.stationType}`)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          className={cn(
+                            "border-0",
+                            station.status === "ACTIVE"
+                              ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                              : "bg-muted text-muted-foreground"
+                          )}
+                        >
+                          {t(`stationStatus_${station.status}`)}
+                        </Badge>
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          className="size-11 rounded-full sm:size-8"
+                          aria-label={t("stationEditAction", { name: station.name })}
+                          onClick={() => setEditingId(station.preparationStationId)}
+                        >
+                          <Pencil />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="min-h-11 rounded-full sm:min-h-8"
+                          disabled={togglingId === station.preparationStationId}
+                          onClick={() =>
+                            void runUpdate(station, {
+                              status:
+                                station.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
+                            })
+                          }
+                        >
+                          {togglingId === station.preparationStationId ? (
+                            <Spinner />
+                          ) : null}
+                          {station.status === "ACTIVE"
+                            ? t("stationDeactivate")
+                            : t("stationReactivate")}
+                        </Button>
+                      </div>
+                    </>
                   )}
                 </li>
               );

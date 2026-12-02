@@ -630,7 +630,8 @@
     "stationInUseDescription": "Los productos de una estación inactiva dejan de aparecer en el menú QR y no se pueden pedir hasta que la reactives.",
     "stationInUseImpact": "{name} la usan {count, plural, one {# producto publicado} other {# productos publicados}}: {items}.",
     "itemImageSizeError": "La imagen sigue superando los 4MB después de reducirla. Prueba con otra foto.",
-    "imageTooLargeError": "La imagen es demasiado pesada para subirla. Prueba con una foto más pequeña."
+    "imageTooLargeError": "La imagen es demasiado pesada para subirla. Prueba con una foto más pequeña.",
+    "publishIssue_OPTION_REQUIRED_SUBGROUP_UNAVAILABLE": "La opción «{option}» no se podrá elegir porque su grupo «{group}» es obligatorio y no tiene opciones disponibles."
   },
   "FloorConsole": {
     "preparing": "Preparando el espacio del salón...",
