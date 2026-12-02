@@ -924,7 +924,9 @@
     "source_MIXED": "Mixed",
     "advanceTo_IN_PROGRESS": "Start",
     "advanceTo_READY": "Mark ready",
-    "counterBadge": "Virtual table #{ticket}"
+    "counterBadge": "Virtual table #{ticket}",
+    "soundPermissionDenied": "Turn on Sazono notifications in the phone settings",
+    "pushRegistrationError": "Alerts could not be enabled on this device. Check your connection and reopen the app."
   },
   "AdminPage": {
     "eyebrow": "Admin",

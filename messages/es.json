@@ -924,7 +924,9 @@
     "source_MIXED": "Mixto",
     "advanceTo_IN_PROGRESS": "Empezar",
     "advanceTo_READY": "Marcar listo",
-    "counterBadge": "Mesa virtual #{ticket}"
+    "counterBadge": "Mesa virtual #{ticket}",
+    "soundPermissionDenied": "Activa las notificaciones de Sazono en los ajustes del teléfono",
+    "pushRegistrationError": "No se pudieron activar los avisos en este dispositivo. Revisa tu conexión y vuelve a abrir la app."
   },
   "AdminPage": {
     "eyebrow": "Administración",
