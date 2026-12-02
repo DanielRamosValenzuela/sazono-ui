@@ -36,7 +36,13 @@ import type {
   TransbankEnvironment,
 } from "@/shared/types/payments";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { FieldGroup, FieldLabel, SelectInput, TextInput } from "@/shared/ui/form-controls";
+import {
+  FieldGroup,
+  FieldHint,
+  FieldLabel,
+  SelectInput,
+  TextInput,
+} from "@/shared/ui/form-controls";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 
@@ -766,10 +772,12 @@ function TransbankConnectForm({
   const [environment, setEnvironment] =
     useState<TransbankEnvironment>("integration");
 
+  const isCodeValid = childCommerceCode.length === 12;
+
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!childCommerceCode.trim()) {
+    if (!isCodeValid) {
       return;
     }
 
@@ -794,11 +802,15 @@ function TransbankConnectForm({
         <TextInput
           id="transbank-child-commerce-code"
           value={childCommerceCode}
-          onChange={(event) => setChildCommerceCode(event.target.value)}
+          onChange={(event) =>
+            setChildCommerceCode(event.target.value.replace(/\D/g, "").slice(0, 12))
+          }
           placeholder={t("childCommerceCodePlaceholder")}
+          inputMode="numeric"
           maxLength={12}
           required
         />
+        <FieldHint>{t("childCommerceCodeHint")}</FieldHint>
       </FieldGroup>
 
       <FieldGroup>
@@ -820,7 +832,7 @@ function TransbankConnectForm({
       <Button
         type="submit"
         className="rounded-full"
-        disabled={isSubmitting || !childCommerceCode.trim()}
+        disabled={isSubmitting || !isCodeValid}
       >
         {isSubmitting ? <Spinner /> : null}
         {isSubmitting ? t("connecting") : t("connectTransbankSubmit")}

@@ -42,7 +42,7 @@ export function useAdminSession() {
 
   const handleSessionExpired = useCallback(() => {
     clearActiveSession();
-    toast.error(t("sessionExpired"));
+    toast.error(t("sessionExpired"), { id: "session-expired" });
   }, [clearActiveSession, t]);
 
   const refreshSession = useCallback(async () => {

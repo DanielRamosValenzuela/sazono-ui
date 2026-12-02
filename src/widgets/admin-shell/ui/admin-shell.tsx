@@ -37,6 +37,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
 import { PlatformLoginScreen } from "./platform-login-screen";
+import { SupportHelp } from "./support-help";
 
 type NavItem = {
   href: string;
@@ -76,9 +77,6 @@ export function AdminShell({ children, area }: AdminShellProps) {
       session.setSession(response);
       toast.success(t("loginSuccess"));
     },
-    onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("loginError"));
-    },
   });
 
   if (!session.isClientReady) {
@@ -100,6 +98,11 @@ export function AdminShell({ children, area }: AdminShellProps) {
       return (
         <PlatformLoginScreen
           isPending={loginMutation.isPending}
+          errorMessage={
+            loginMutation.isError
+              ? loginMutation.error.message || t("loginError")
+              : null
+          }
           onSubmit={(values) => loginMutation.mutate(values)}
         />
       );
@@ -300,6 +303,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
           </nav>
 
           <div className="border-t border-sidebar-border p-4">
+            <SupportHelp className="mb-2" />
             <div className="flex items-center gap-3 rounded-2xl px-2 py-2">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground uppercase">
                 {user.firstName.charAt(0)}
@@ -410,6 +414,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                   />
                 ) : null}
               </nav>
+              <SupportHelp className="-mt-3" />
               <div className="flex flex-wrap items-center gap-2">
                 <LocaleSwitcher />
                 <ThemeToggle className="size-11" />

@@ -938,7 +938,8 @@
     "password": "Contraseña",
     "submit": "Entrar",
     "submitting": "Entrando...",
-    "emailPlaceholder": "tucorreo@sazono.cl"
+    "emailPlaceholder": "tucorreo@sazono.cl",
+    "backHome": "Volver al inicio"
   },
   "RestaurantLoginScreen": {
     "subtitle": "Entra con tu cuenta de este restaurante.",
@@ -951,7 +952,8 @@
     "notFoundDescription": "Revisa el enlace que te compartieron. Si el problema sigue, contacta a Sazono.",
     "inactiveTitle": "Este restaurante está desactivado",
     "inactiveDescription": "Contacta a Sazono para reactivar el acceso.",
-    "pinSetupSuccess": "Tu PIN quedó listo. La próxima vez puedes entrar solo con él."
+    "pinSetupSuccess": "Tu PIN quedó listo. La próxima vez puedes entrar solo con él.",
+    "changeRestaurant": "Cambiar de restaurante"
   },
   "StaffLoginRequired": {
     "title": "Inicia sesión para continuar",
@@ -1162,7 +1164,8 @@
     "preferredBadge": "Preferida",
     "markingPreferred": "Actualizando...",
     "preferredSuccess": "Esta pasarela ahora es la preferida para tus clientes.",
-    "preferredError": "No pudimos actualizar la pasarela preferida. Inténtalo de nuevo."
+    "preferredError": "No pudimos actualizar la pasarela preferida. Inténtalo de nuevo.",
+    "childCommerceCodeHint": "Son 12 dígitos, sin espacios ni guiones."
   },
   "AdminConsole": {
     "preparing": "Preparando el panel de administración...",
@@ -1216,7 +1219,8 @@
     "navCash": "Caja",
     "navInvoicing": "Facturación electrónica",
     "navPrinting": "Impresoras",
-    "navTerminals": "Terminales de tarjeta"
+    "navTerminals": "Terminales de tarjeta",
+    "helpLabel": "Ayuda"
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -2789,6 +2793,52 @@
       "externalIdHint": "Sale de la lista de terminales de Mercado Pago. Para pruebas sin hardware usa el dispositivo virtual NEWLAND_N950__SBX0000001.",
       "testMode": "Modo de prueba",
       "testModeHint": "Usa el token de prueba del servidor. Sin esto, usa la cuenta de Mercado Pago conectada del restaurante y cobra de verdad."
+    }
+  },
+  "SetupChecklist": {
+    "title": "Deja tu restaurante listo para operar",
+    "description": "{done} de {total} pasos listos. Completa los que faltan antes de recibir clientes.",
+    "dismiss": "Ocultar lista",
+    "optional": "(opcional)",
+    "unknown": "No pudimos comprobar este paso. Revísalo a mano.",
+    "state": {
+      "done": "Listo",
+      "pending": "Pendiente",
+      "unknown": "Sin comprobar"
+    },
+    "steps": {
+      "stations": {
+        "title": "Estaciones de preparación",
+        "description": "Crea cocina o barra para que los pedidos lleguen a quien los prepara."
+      },
+      "menu": {
+        "title": "Carta publicada",
+        "description": "Arma y publica tu carta para que tus clientes puedan pedir."
+      },
+      "tables": {
+        "title": "Mesas",
+        "description": "Crea tus mesas y descarga sus códigos QR."
+      },
+      "payments": {
+        "title": "Cuenta de pago",
+        "description": "Conecta Mercado Pago o Transbank para cobrar pedidos por QR."
+      },
+      "printers": {
+        "title": "Impresora",
+        "description": "Registra la impresora de comandas de cada estación."
+      },
+      "staff": {
+        "title": "Equipo",
+        "description": "Agrega meseros, cocina y cajeros."
+      },
+      "cash": {
+        "title": "Primera caja",
+        "description": "Abre tu primera caja para registrar los pagos en efectivo."
+      },
+      "invoicing": {
+        "title": "Boleta electrónica",
+        "description": "Conecta tu proveedor de boletas cuando lo tengas listo."
+      }
     }
   }
 }

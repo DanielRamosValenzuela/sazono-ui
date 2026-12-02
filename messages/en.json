@@ -938,7 +938,8 @@
     "password": "Password",
     "submit": "Sign in",
     "submitting": "Signing in...",
-    "emailPlaceholder": "you@sazono.com"
+    "emailPlaceholder": "you@sazono.com",
+    "backHome": "Back to home"
   },
   "RestaurantLoginScreen": {
     "subtitle": "Sign in with your account for this restaurant.",
@@ -951,7 +952,8 @@
     "notFoundDescription": "Check the link you were given. If the problem continues, contact Sazono.",
     "inactiveTitle": "This restaurant is deactivated",
     "inactiveDescription": "Contact Sazono to reactivate access.",
-    "pinSetupSuccess": "Your PIN is ready. Next time you can sign in with just that."
+    "pinSetupSuccess": "Your PIN is ready. Next time you can sign in with just that.",
+    "changeRestaurant": "Switch restaurant"
   },
   "StaffLoginRequired": {
     "title": "Sign in to continue",
@@ -1162,7 +1164,8 @@
     "preferredBadge": "Preferred",
     "markingPreferred": "Updating...",
     "preferredSuccess": "This gateway is now the preferred one for your guests.",
-    "preferredError": "We couldn't update the preferred gateway. Please try again."
+    "preferredError": "We couldn't update the preferred gateway. Please try again.",
+    "childCommerceCodeHint": "12 digits, no spaces or dashes."
   },
   "AdminConsole": {
     "preparing": "Preparing the admin panel...",
@@ -1216,7 +1219,8 @@
     "navCash": "Cash register",
     "navInvoicing": "Electronic invoicing",
     "navPrinting": "Printers",
-    "navTerminals": "Card terminals"
+    "navTerminals": "Card terminals",
+    "helpLabel": "Help"
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -2789,6 +2793,52 @@
       "externalIdHint": "Taken from the Mercado Pago terminal list. For hardware-free tests use the virtual device NEWLAND_N950__SBX0000001.",
       "testMode": "Test mode",
       "testModeHint": "Uses the server test token. Without it, the restaurant connected Mercado Pago account is used and the card is really charged."
+    }
+  },
+  "SetupChecklist": {
+    "title": "Get your restaurant ready to operate",
+    "description": "{done} of {total} steps done. Finish the missing ones before you take guests.",
+    "dismiss": "Hide checklist",
+    "optional": "(optional)",
+    "unknown": "We couldn't check this step. Review it by hand.",
+    "state": {
+      "done": "Done",
+      "pending": "Pending",
+      "unknown": "Unchecked"
+    },
+    "steps": {
+      "stations": {
+        "title": "Preparation stations",
+        "description": "Create a kitchen or bar so orders reach whoever prepares them."
+      },
+      "menu": {
+        "title": "Published menu",
+        "description": "Build and publish your menu so guests can order."
+      },
+      "tables": {
+        "title": "Tables",
+        "description": "Create your tables and get their QR codes."
+      },
+      "payments": {
+        "title": "Payment account",
+        "description": "Connect Mercado Pago or Transbank to charge QR orders."
+      },
+      "printers": {
+        "title": "Printer",
+        "description": "Register the ticket printer for each station."
+      },
+      "staff": {
+        "title": "Team",
+        "description": "Add waiters, kitchen and cashiers."
+      },
+      "cash": {
+        "title": "First cash session",
+        "description": "Open your first cash session to record cash payments."
+      },
+      "invoicing": {
+        "title": "Electronic invoicing",
+        "description": "Connect your invoicing provider when it is ready."
+      }
     }
   }
 }

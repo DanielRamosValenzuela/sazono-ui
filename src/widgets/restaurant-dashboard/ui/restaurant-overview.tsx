@@ -21,6 +21,7 @@ import { StatCard } from "@/shared/ui/stat-card";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { FirstBranchWelcome } from "./branches-panel";
+import { SetupChecklist } from "./setup-checklist";
 
 type RangePreset = "7d" | "30d" | "custom";
 
@@ -213,6 +214,8 @@ export function RestaurantOverview() {
           ) : null}
         </div>
       </header>
+
+      {branchId ? <SetupChecklist branchId={branchId} /> : null}
 
       {analyticsQuery.isError ? (
         <div className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
