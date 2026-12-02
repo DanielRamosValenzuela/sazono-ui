@@ -35,4 +35,18 @@ export const kitchenApi = {
       }
     );
   },
+  reportStationTicket(
+    token: string,
+    stationTicketId: string,
+    payload: { reason: string }
+  ) {
+    return apiRequest<unknown>(
+      `/kitchen/station-tickets/${stationTicketId}/report`,
+      {
+        method: "POST",
+        token,
+        body: payload,
+      }
+    );
+  },
 };

@@ -924,7 +924,15 @@
     "source_MIXED": "Mixed",
     "advanceTo_IN_PROGRESS": "Start",
     "advanceTo_READY": "Mark ready",
-    "counterBadge": "Virtual table #{ticket}"
+    "counterBadge": "Virtual table #{ticket}",
+    "reportTicket": "Report to a supervisor",
+    "reportDialogTitle": "Report a problem on {label}",
+    "reportDialogDescription": "A supervisor will get your report and decide whether to cancel the ticket.",
+    "reportReasonLabel": "Reason for the report",
+    "reportReasonPlaceholder": "E.g. duplicate order, table already closed or paid by mistake",
+    "reportConfirm": "Send report",
+    "reportSuccess": "We notified a supervisor.",
+    "reportError": "We couldn't send the report. Tell a supervisor in person."
   },
   "AdminPage": {
     "eyebrow": "Admin",

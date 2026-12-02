@@ -18,6 +18,7 @@ import {
   Ban,
   CheckCircle2,
   Clock3,
+  Flag,
   Flame,
   GripVertical,
   Soup,
@@ -52,7 +53,7 @@ import {
 } from "@/shared/lib/branch-access";
 import type { BranchRole } from "@/shared/types/auth";
 import type { StationTicket, StationTicketStatus } from "@/shared/types/kitchen";
-import { SelectInput } from "@/shared/ui/form-controls";
+import { SelectInput, TextArea } from "@/shared/ui/form-controls";
 import { TicketPrintIcon, TicketReprintButton } from "./ticket-print-controls";
 
 const STATION_TICKET_STATUSES: StationTicketStatus[] = [
@@ -115,6 +116,7 @@ export function KitchenBoard() {
 
   const [selectedStationId, setSelectedStationId] = useState("");
   const [cancelTarget, setCancelTarget] = useState<StationTicket | null>(null);
+  const [reportTarget, setReportTarget] = useState<StationTicket | null>(null);
 
   const stationsQuery = useQuery({
     queryKey: ["kitchen", "stations", accessToken, selectedBranchId],
@@ -161,6 +163,23 @@ export function KitchenBoard() {
             ? error.message
             : t("updateError")
       );
+    },
+  });
+
+  const reportMutation = useMutation({
+    mutationFn: ({
+      stationTicketId,
+      reason,
+    }: {
+      stationTicketId: string;
+      reason: string;
+    }) => kitchenApi.reportStationTicket(accessToken!, stationTicketId, { reason }),
+    onSuccess: () => {
+      setReportTarget(null);
+      toast.success(t("reportSuccess"));
+    },
+    onError: () => {
+      toast.error(t("reportError"));
     },
   });
 
@@ -427,6 +446,21 @@ export function KitchenBoard() {
                             disabled={isUpdating}
                           />
 
+                          {!canCancel && column.nextStatus ? (
+                            <Button
+                              type="button"
+                              size="icon-sm"
+                              variant="ghost"
+                              className="size-11 rounded-full text-muted-foreground sm:size-8"
+                              aria-label={t("reportTicket")}
+                              title={t("reportTicket")}
+                              disabled={isUpdating}
+                              onClick={() => setReportTarget(ticket)}
+                            >
+                              <Flag className="size-4" />
+                            </Button>
+                          ) : null}
+
                           {column.returnStatus ? (
                             <Button
                               type="button"
@@ -479,7 +513,86 @@ export function KitchenBoard() {
           }}
         />
       ) : null}
+
+      {reportTarget ? (
+        <ReportTicketDialog
+          ticket={reportTarget}
+          isPending={reportMutation.isPending}
+          onClose={() => setReportTarget(null)}
+          onConfirm={(reason) =>
+            reportMutation.mutate({
+              stationTicketId: reportTarget.stationTicketId,
+              reason,
+            })
+          }
+        />
+      ) : null}
     </div>
+  );
+}
+
+type ReportTicketDialogProps = {
+  ticket: StationTicket;
+  isPending: boolean;
+  onClose: () => void;
+  onConfirm: (reason: string) => void;
+};
+
+function ReportTicketDialog({
+  ticket,
+  isPending,
+  onClose,
+  onConfirm,
+}: ReportTicketDialogProps) {
+  const t = useTranslations("KitchenBoard");
+  const [reason, setReason] = useState("");
+  const label = ticket.isCounter
+    ? [`#${ticket.ticketNumber ?? ""}`, ticket.customerLabel].filter(Boolean).join(" ")
+    : ticket.tableCode;
+  const summary = ticket.items.map((item) => `${item.quantity}× ${item.name}`).join(", ");
+  const trimmed = reason.trim();
+  const actionClass = "min-h-11 w-full rounded-full sm:w-auto";
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && !isPending && onClose()}>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>{t("reportDialogTitle", { label })}</DialogTitle>
+          <p className="rounded-lg bg-muted px-3 py-2 text-sm text-foreground">{summary}</p>
+          <DialogDescription>{t("reportDialogDescription")}</DialogDescription>
+        </DialogHeader>
+
+        <TextArea
+          rows={3}
+          maxLength={200}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          placeholder={t("reportReasonPlaceholder")}
+          aria-label={t("reportReasonLabel")}
+        />
+
+        <DialogFooter className="flex-col gap-4 sm:flex-row sm:justify-end sm:gap-6">
+          <Button
+            type="button"
+            variant="outline"
+            className={actionClass}
+            disabled={isPending}
+            onClick={onClose}
+          >
+            {t("dialogBack")}
+          </Button>
+          <Button
+            type="button"
+            className={actionClass}
+            disabled={isPending || trimmed.length === 0}
+            onClick={() => onConfirm(trimmed)}
+          >
+            {isPending ? <Spinner /> : <Flag className="size-4" />}
+            {t("reportConfirm")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

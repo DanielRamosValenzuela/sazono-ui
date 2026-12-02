@@ -924,7 +924,15 @@
     "source_MIXED": "Mixto",
     "advanceTo_IN_PROGRESS": "Empezar",
     "advanceTo_READY": "Marcar listo",
-    "counterBadge": "Mesa virtual #{ticket}"
+    "counterBadge": "Mesa virtual #{ticket}",
+    "reportTicket": "Avisar a un supervisor",
+    "reportDialogTitle": "Avisar problema en {label}",
+    "reportDialogDescription": "Un supervisor recibirá tu aviso y decidirá si cancela el ticket.",
+    "reportReasonLabel": "Motivo del aviso",
+    "reportReasonPlaceholder": "Ej: pedido repetido, mesa ya cerrada o pagado por error",
+    "reportConfirm": "Enviar aviso",
+    "reportSuccess": "Avisamos a un supervisor.",
+    "reportError": "No pudimos enviar el aviso. Avisa a un supervisor en persona."
   },
   "AdminPage": {
     "eyebrow": "Administración",
