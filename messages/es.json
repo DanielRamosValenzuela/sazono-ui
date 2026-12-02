@@ -836,7 +836,12 @@
     "billStatus_OPEN": "Abierta",
     "billStatus_PAID": "Pagada",
     "closeReasonToggle": "Agregar motivo del cierre",
-    "billStatus_PARTIALLY_PAID": "Pago parcial"
+    "billStatus_PARTIALLY_PAID": "Pago parcial",
+    "createDefaultName": "Mesa {code}",
+    "createCodeRequired": "Ingresa un código para la mesa.",
+    "createDuplicateCode": "Ya existe una mesa con ese código en la sucursal.",
+    "createNameHint": "Opcional. Si lo dejas vacío usamos «Mesa» y el código.",
+    "createCapacityInvalid": "La capacidad debe ser un número entre 1 y 24."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",

@@ -836,7 +836,12 @@
     "billStatus_OPEN": "Open",
     "billStatus_PAID": "Paid",
     "closeReasonToggle": "Add a closing reason",
-    "billStatus_PARTIALLY_PAID": "Partially paid"
+    "billStatus_PARTIALLY_PAID": "Partially paid",
+    "createDefaultName": "Table {code}",
+    "createCodeRequired": "Enter a code for the table.",
+    "createDuplicateCode": "A table with that code already exists in this branch.",
+    "createNameHint": "Optional. If left empty we use “Table” and the code.",
+    "createCapacityInvalid": "Capacity must be a number between 1 and 24."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",

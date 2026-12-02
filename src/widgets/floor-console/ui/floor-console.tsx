@@ -273,8 +273,11 @@ function formatElapsedMinutes(openedAt: string, now: number) {
   }
 
   const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-  return `${hours}h ${remainder}m`;
+  if (hours >= 24) {
+    return `${Math.floor(hours / 24)}d ${hours % 24}h`;
+  }
+
+  return `${hours}h ${minutes % 60}m`;
 }
 
 function isSessionStale(openedAt: string, now: number) {
@@ -779,7 +782,7 @@ export function FloorConsole() {
       floorApi.createTable(accessToken!, {
         branchId: selectedBranchId,
         code: values.code.trim(),
-        name: values.name.trim(),
+        name: values.name.trim() || t("createDefaultName", { code: values.code.trim() }),
         capacity: values.capacity,
       }),
     onSuccess: (table) => {
@@ -795,6 +798,11 @@ export function FloorConsole() {
       toast.success(t("createSuccess", { name: table.name }));
     },
     onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) {
+        createTableForm.setError("code", { type: "duplicate", message: t("createDuplicateCode") });
+        createTableForm.setFocus("code");
+        return;
+      }
       toast.error(error instanceof Error ? error.message : t("createError"));
     },
   });
@@ -860,9 +868,9 @@ export function FloorConsole() {
     },
   });
 
-  const totalTables = tables.length;
-  const availableTables = tables.filter((table) => table.status === "AVAILABLE").length;
-  const occupiedTables = tables.filter((table) => table.status === "OCCUPIED").length;
+  const totalTables = allTables.length;
+  const availableTables = allTables.filter((table) => table.status === "AVAILABLE").length;
+  const occupiedTables = allTables.filter((table) => table.status === "OCCUPIED").length;
 
   if (!session.isClientReady) {
     return (
@@ -983,7 +991,7 @@ export function FloorConsole() {
             />
           ) : (
           <>
-          <section className="order-last grid gap-4 md:grid-cols-3">
+          <section className="order-last grid grid-cols-3 gap-2 md:gap-4">
             <MetricCard
               icon={UtensilsCrossed}
               label={t("metricTables")}
@@ -1051,19 +1059,34 @@ export function FloorConsole() {
 
             <CardContent>
               <form
+                noValidate
                 onSubmit={createTableForm.handleSubmit((values) =>
                   createTableMutation.mutate(values)
                 )}
-                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end"
+                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-start"
               >
                 <FieldGroup>
                   <FieldLabel htmlFor="table-code">{t("codeLabel")}</FieldLabel>
                   <TextInput
                     id="table-code"
                     placeholder="M01"
+                    maxLength={20}
+                    aria-invalid={Boolean(createTableForm.formState.errors.code)}
+                    aria-describedby={
+                      createTableForm.formState.errors.code ? "table-code-error" : undefined
+                    }
                     disabled={!canCreateTables || createTableMutation.isPending}
-                    {...createTableForm.register("code", { required: true })}
+                    {...createTableForm.register("code", {
+                      required: t("createCodeRequired"),
+                      validate: (value) => value.trim().length > 0 || t("createCodeRequired"),
+                      onChange: () => createTableForm.clearErrors("code"),
+                    })}
                   />
+                  {createTableForm.formState.errors.code ? (
+                    <p id="table-code-error" role="alert" className="text-xs text-destructive">
+                      {createTableForm.formState.errors.code.message}
+                    </p>
+                  ) : null}
                 </FieldGroup>
 
                 <FieldGroup>
@@ -1071,9 +1094,11 @@ export function FloorConsole() {
                   <TextInput
                     id="table-name"
                     placeholder={t("namePlaceholder")}
+                    maxLength={80}
                     disabled={!canCreateTables || createTableMutation.isPending}
-                    {...createTableForm.register("name", { required: true })}
+                    {...createTableForm.register("name")}
                   />
+                  <FieldHint>{t("createNameHint")}</FieldHint>
                 </FieldGroup>
 
                 <FieldGroup>
@@ -1083,13 +1108,23 @@ export function FloorConsole() {
                     type="number"
                     min={1}
                     max={24}
+                    aria-invalid={Boolean(createTableForm.formState.errors.capacity)}
+                    aria-describedby={
+                      createTableForm.formState.errors.capacity ? "table-capacity-error" : undefined
+                    }
                     disabled={!canCreateTables || createTableMutation.isPending}
                     {...createTableForm.register("capacity", {
-                      required: true,
                       valueAsNumber: true,
-                      min: 1,
+                      validate: (value) =>
+                        (Number.isInteger(value) && value >= 1 && value <= 24) ||
+                        t("createCapacityInvalid"),
                     })}
                   />
+                  {createTableForm.formState.errors.capacity ? (
+                    <p id="table-capacity-error" role="alert" className="text-xs text-destructive">
+                      {createTableForm.formState.errors.capacity.message}
+                    </p>
+                  ) : null}
                 </FieldGroup>
 
                 <Button
@@ -1591,13 +1626,13 @@ function MetricCard({ icon: Icon, label, value }: MetricCardProps) {
   return (
     <Card className="rounded-[1.7rem] border border-border/70 bg-card/82 shadow-sm backdrop-blur">
       <CardContent className="flex items-center justify-between p-3 sm:px-5">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+        <div className="min-w-0">
+          <p className="text-[0.65rem] font-semibold uppercase leading-tight tracking-[0.1em] text-muted-foreground sm:text-xs sm:tracking-[0.22em]">
             {label}
           </p>
           <p className="mt-1 font-heading text-2xl leading-none">{value}</p>
         </div>
-        <div className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <div className="hidden size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary sm:flex">
           <Icon className="size-5" />
         </div>
       </CardContent>
