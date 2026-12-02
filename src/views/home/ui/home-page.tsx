@@ -2,6 +2,7 @@ import {
   ArrowRight,
   Check,
   ChefHat,
+  ChevronDown,
   CreditCard,
   Globe,
   HandPlatter,
@@ -72,9 +73,9 @@ export function HomePage() {
   ];
 
   const stats = [
-    { value: "01", label: t("stats_account") },
-    { value: "QR", label: t("stats_prepay") },
-    { value: t("stats_hybrid_value"), label: t("stats_hybrid") },
+    { value: t("stats_1_value"), label: t("stats_1_label") },
+    { value: t("stats_2_value"), label: t("stats_2_label") },
+    { value: t("stats_3_value"), label: t("stats_3_label") },
   ];
 
   const journey = [
@@ -84,13 +85,18 @@ export function HomePage() {
     t("journey_4"),
   ];
 
-  const installedBase = [
-    t("foundation_item_1"),
-    t("foundation_item_2"),
-    t("foundation_item_3"),
-    t("foundation_item_4"),
-    t("foundation_item_5"),
+  const closingItems = [
+    t("closing_item_1"),
+    t("closing_item_2"),
+    t("closing_item_3"),
+    t("closing_item_4"),
+    t("closing_item_5"),
   ];
+
+  const faq = [1, 2, 3, 4].map((index) => ({
+    question: t(`faq_${index}_q`),
+    answer: t(`faq_${index}_a`),
+  }));
 
   return (
     <>
@@ -102,9 +108,11 @@ export function HomePage() {
           <PillarsSection pillars={pillars} />
           <JourneySection t={t} journey={journey} />
           <SurfacesSection t={t} operatingSurfaces={operatingSurfaces} />
+          <PricingSection t={t} />
+          <FaqSection t={t} faq={faq} />
         </div>
         <ContactSection />
-        <FoundationSection t={t} installedBase={installedBase} />
+        <ClosingSection t={t} closingItems={closingItems} />
       </main>
       <Footer />
     </>
@@ -149,15 +157,6 @@ function HeroSection({
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Link
-            href="/ingresar"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "lg" }),
-              "h-12 rounded-full border-primary/20 bg-card/70 px-6"
-            )}
-          >
-            {t("ctaClient")}
-          </Link>
           <a
             href="#contacto"
             className={cn(
@@ -168,6 +167,15 @@ function HeroSection({
             {t("ctaDemo")}
             <ArrowRight className="size-4" />
           </a>
+          <Link
+            href="/ingresar"
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "lg" }),
+              "h-12 rounded-full px-6"
+            )}
+          >
+            {t("ctaClient")}
+          </Link>
         </div>
 
         <dl className="mt-10 grid gap-4 sm:grid-cols-3">
@@ -455,12 +463,73 @@ function SurfacesSection({
   );
 }
 
-function FoundationSection({
+function PricingSection({
   t,
-  installedBase,
 }: {
   t: ReturnType<typeof useTranslations<"HomePage">>;
-  installedBase: string[];
+}) {
+  return (
+    <section className="relative z-10 mx-auto w-full max-w-7xl px-6 py-8 sm:px-10 lg:px-12">
+      <div className="rounded-[2rem] border border-primary/15 bg-primary/6 p-6 shadow-xl shadow-primary/10 sm:p-8">
+        <p className="text-xs uppercase tracking-[0.24em] text-primary">
+          {t("pricing_eyebrow")}
+        </p>
+        <h2 className="mt-4 font-heading text-4xl leading-none font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
+          {t("pricing_title")}
+        </h2>
+        <p className="mt-5 max-w-3xl text-base leading-8 text-muted-foreground">
+          {t("pricing_description")}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+type FaqItem = { question: string; answer: string };
+
+function FaqSection({
+  t,
+  faq,
+}: {
+  t: ReturnType<typeof useTranslations<"HomePage">>;
+  faq: FaqItem[];
+}) {
+  return (
+    <section className="relative z-10 mx-auto w-full max-w-7xl px-6 py-16 sm:px-10 lg:px-12">
+      <div className="max-w-3xl">
+        <p className="text-xs uppercase tracking-[0.24em] text-primary">
+          {t("faq_eyebrow")}
+        </p>
+        <h2 className="mt-4 font-heading text-4xl leading-none font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
+          {t("faq_title")}
+        </h2>
+        <div className="mt-8 space-y-3">
+          {faq.map((item) => (
+            <details
+              key={item.question}
+              className="group rounded-2xl border border-border/70 bg-card/82 px-5 py-4 shadow-sm"
+            >
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-base font-medium [&::-webkit-details-marker]:hidden">
+                {item.question}
+                <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-2 text-sm leading-7 text-muted-foreground">
+                {item.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ClosingSection({
+  t,
+  closingItems,
+}: {
+  t: ReturnType<typeof useTranslations<"HomePage">>;
+  closingItems: string[];
 }) {
   return (
     <section className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-20 pt-16 sm:px-10 lg:px-12">
@@ -468,22 +537,22 @@ function FoundationSection({
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <p className="text-xs uppercase tracking-[0.24em] text-primary-foreground/70">
-              {t("foundation_eyebrow")}
+              {t("closing_eyebrow")}
             </p>
             <h2 className="mt-4 font-heading text-5xl leading-none font-semibold tracking-[-0.03em] text-balance">
-              {t("foundation_title")}
+              {t("closing_title")}
             </h2>
             <p className="mt-5 max-w-2xl text-sm leading-7 text-primary-foreground/82">
-              {t("foundation_description")}
+              {t("closing_description")}
             </p>
           </div>
 
           <div className="rounded-[1.8rem] bg-black/12 p-5 backdrop-blur">
             <p className="text-sm uppercase tracking-[0.2em] text-primary-foreground/70">
-              {t("foundation_installed")}
+              {t("closing_included")}
             </p>
             <ul className="mt-4 space-y-3">
-              {installedBase.map((item) => (
+              {closingItems.map((item) => (
                 <li key={item} className="flex items-start gap-3 text-sm leading-7">
                   <Check className="mt-1 size-4 shrink-0 text-primary-foreground/80" />
                   <span>{item}</span>
@@ -499,7 +568,7 @@ function FoundationSection({
                   "h-11 rounded-full border-0 bg-primary-foreground/95 px-5 text-primary hover:bg-primary-foreground"
                 )}
               >
-                {t("foundation_cta_demo")}
+                {t("closing_cta_demo")}
               </a>
               <Link
                 href="/ingresar"
@@ -508,7 +577,7 @@ function FoundationSection({
                   "h-11 rounded-full border-primary-foreground/25 bg-transparent px-5 text-primary-foreground hover:bg-primary-foreground/8 hover:text-primary-foreground"
                 )}
               >
-                {t("foundation_cta_client")}
+                {t("closing_cta_client")}
               </Link>
             </div>
           </div>
