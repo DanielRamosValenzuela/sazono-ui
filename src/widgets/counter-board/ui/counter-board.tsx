@@ -326,6 +326,7 @@ export function CounterBoard({
 
       <div
         aria-busy={sessionsQuery.isPlaceholderData}
+        inert={sessionsQuery.isPlaceholderData}
         className={`grid gap-3 transition-opacity sm:grid-cols-2 ${sessionsQuery.isPlaceholderData ? "pointer-events-none opacity-60" : ""}`}
       >
         {sessions.map((item) => (

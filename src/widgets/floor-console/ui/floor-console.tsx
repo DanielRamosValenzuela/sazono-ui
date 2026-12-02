@@ -1068,6 +1068,7 @@ export function FloorConsole() {
 
               <div
                 aria-busy={isTablesPlaceholder}
+                inert={isTablesPlaceholder}
                 className={`grid grid-cols-3 gap-3 transition-opacity sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 ${isTablesPlaceholder ? "pointer-events-none opacity-60" : ""}`}
               >
                 {tables.map((table) => {

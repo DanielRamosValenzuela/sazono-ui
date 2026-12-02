@@ -166,6 +166,12 @@ export function MenuStudio() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ["menus", "list"] }),
       queryClient.invalidateQueries({ queryKey: ["menus", "detail"] }),
+      queryClient.invalidateQueries({
+        queryKey: ["orders", "publishable-menus"],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["orders", "publishable-menu-detail"],
+      }),
     ]);
 
   const createStationMutation = useMutation({
@@ -609,6 +615,7 @@ export function MenuStudio() {
 
         <div
           aria-busy={isMenuDetailPlaceholder}
+          inert={isMenuDetailPlaceholder}
           className={isMenuDetailPlaceholder ? "pointer-events-none opacity-60 transition-opacity" : "transition-opacity"}
         >
           <MenuEditorPanel

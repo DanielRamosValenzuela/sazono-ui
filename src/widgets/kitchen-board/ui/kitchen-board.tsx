@@ -319,6 +319,7 @@ export function KitchenBoard() {
         >
           <div
             aria-busy={ticketsQuery.isPlaceholderData}
+            inert={ticketsQuery.isPlaceholderData}
             className={`grid grid-cols-[minmax(0,1fr)] gap-4 transition-opacity lg:grid-cols-[repeat(3,minmax(0,1fr))] ${ticketsQuery.isPlaceholderData ? "pointer-events-none opacity-60" : ""}`}
           >
             {BOARD_COLUMNS.map((column) => {
