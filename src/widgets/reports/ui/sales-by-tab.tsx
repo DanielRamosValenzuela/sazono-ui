@@ -20,13 +20,8 @@ import { DataList, type DataColumn } from "./data-list";
 import { negativeClass } from "./report-format";
 import { ReportQueryState, ShareCell, ToggleGroup } from "./report-parts";
 import type { DateRange } from "./report-range";
+import { CASHIER_SALES_BY_VIEWS } from "./report-tabs";
 import { TimeHeatmap } from "./time-heatmap";
-
-export const CASHIER_SALES_BY_VIEWS: readonly SalesByView[] = [
-  "method",
-  "cashier",
-  "time",
-];
 
 type SalesByTabProps = {
   token: string | null;

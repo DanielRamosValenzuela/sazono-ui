@@ -25,7 +25,6 @@ import {
   Users,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import QRCode from "qrcode";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -75,12 +74,15 @@ import {
   FloorCounterToggle,
   type ServiceView,
 } from "@/widgets/counter-board";
-import { AbandonSessionDialog } from "./abandon-session-dialog";
-import { AddOrderSheet } from "./add-order-sheet";
-import { ManageTableZonesDialog } from "./manage-table-zones-dialog";
-import { OpenTableDialog } from "./open-table-dialog";
-import { BillDiscountDialog } from "@/widgets/bill-discount";
-import { SplitBillDialog } from "./split-bill-dialog";
+import {
+  AbandonSessionDialog,
+  AddOrderSheet,
+  BillDiscountDialog,
+  ManageTableZonesDialog,
+  OpenTableDialog,
+  SplitBillDialog,
+  preloadFloorDialogs,
+} from "./lazy-dialogs";
 import { pollInterval } from "@/shared/lib/poll-interval";
 
 interface CreateTableFormValues {
@@ -289,6 +291,11 @@ export function FloorConsole() {
   const [openTableDialogOpen, setOpenTableDialogOpen] = useState(false);
   const [manageZonesOpen, setManageZonesOpen] = useState(false);
   const [serviceView, setServiceView] = useState<ServiceView>("floor");
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(preloadFloorDialogs, 3_000);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
 
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -1447,15 +1454,17 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
   const { data: qrDataUrl } = useQuery({
     queryKey: ["floor", "qr-preview", qrUrl],
     enabled: Boolean(qrUrl),
-    queryFn: () =>
-      QRCode.toDataURL(qrUrl, {
+    queryFn: async () => {
+      const { default: QRCode } = await import("qrcode");
+      return QRCode.toDataURL(qrUrl, {
         margin: 1,
         width: 240,
         color: {
           dark: "#2b1f18",
           light: "#f7f1e8",
         },
-      }),
+      });
+    },
   });
 
   const copyQrUrl = async () => {

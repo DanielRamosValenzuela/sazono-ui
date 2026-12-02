@@ -13,7 +13,12 @@ import {
   REFUND_REASON_CODES,
   REFUND_STATUSES,
 } from "@/shared/types/refunds";
-import { CASHIER_SALES_BY_VIEWS } from "./sales-by-tab";
+
+export const CASHIER_SALES_BY_VIEWS: readonly SalesByView[] = [
+  "method",
+  "cashier",
+  "time",
+];
 
 const FULL_TABS: ReportTab[] = [
   "sales",

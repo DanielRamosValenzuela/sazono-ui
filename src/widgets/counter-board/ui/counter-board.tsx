@@ -23,9 +23,11 @@ import type {
   CounterSessionListItem,
 } from "@/shared/types/floor";
 import { TextInput } from "@/shared/ui/form-controls";
-import { AbandonSessionDialog } from "@/widgets/floor-console/ui/abandon-session-dialog";
-import { AddOrderSheet } from "@/widgets/floor-console/ui/add-order-sheet";
-import { BillDiscountDialog } from "@/widgets/bill-discount";
+import {
+  AbandonSessionDialog,
+  AddOrderSheet,
+  BillDiscountDialog,
+} from "@/widgets/floor-console/ui/lazy-dialogs";
 import { CounterPayDialog } from "./counter-pay-dialog";
 import {
   COUNTER_ABANDON_ROLES,
