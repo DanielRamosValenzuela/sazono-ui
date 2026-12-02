@@ -1290,7 +1290,18 @@
     "linkTeamDescription": "Invite waiters, kitchen, bar, and cashiers, and assign their roles.",
     "operationalTitle": "Your account is operational",
     "operationalDescription": "This dashboard is for administrators. With your role you can work the floor, kitchen, or register from the tables view.",
-    "goToTables": "Go to tables"
+    "goToTables": "Go to tables",
+    "attention": {
+      "title": "Needs attention",
+      "kinds": {
+        "TAX_DOCUMENTS_FAILED": "{count, plural, one {# tax document failed or needs review} other {# tax documents failed or need review}}",
+        "PRINTERS_OFFLINE": "{count, plural, one {# printer offline or with failed jobs} other {# printers offline or with failed jobs}}",
+        "TERMINAL_CHARGES_UNKNOWN": "{count, plural, one {# terminal charge with unknown result} other {# terminal charges with unknown result}}",
+        "PAYMENT_ACCOUNT_ERROR": "{count, plural, one {# payment account with problems} other {# payment accounts with problems}}",
+        "STALE_TABLES": "{count, plural, one {# table open for too long} other {# tables open for too long}}",
+        "UNAVAILABLE_MENU_ITEMS": "{count, plural, one {# menu item sold out} other {# menu items sold out}}"
+      }
+    }
   },
   "RestaurantDetail": {
     "backToList": "Back to restaurants",

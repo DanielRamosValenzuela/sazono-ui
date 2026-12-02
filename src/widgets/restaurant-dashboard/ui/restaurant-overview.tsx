@@ -20,6 +20,7 @@ import { SelectInput, TextInput } from "@/shared/ui/form-controls";
 import { StatCard } from "@/shared/ui/stat-card";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { AttentionPanel } from "./attention-panel";
 import { FirstBranchWelcome } from "./branches-panel";
 
 type RangePreset = "7d" | "30d" | "custom";
@@ -219,6 +220,12 @@ export function RestaurantOverview() {
           {t("loadError")}
         </div>
       ) : null}
+
+      <AttentionPanel
+        token={session.accessToken ?? null}
+        branchId={branchId}
+        enabled={session.isClientReady}
+      />
 
       <section
         aria-label={t("statsAria")}

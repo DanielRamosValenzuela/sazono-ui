@@ -131,6 +131,27 @@ export type BranchAnalyticsSummary = {
   topItems: TopItemPoint[];
 };
 
+export const ATTENTION_KINDS = [
+  "TAX_DOCUMENTS_FAILED",
+  "PRINTERS_OFFLINE",
+  "TERMINAL_CHARGES_UNKNOWN",
+  "PAYMENT_ACCOUNT_ERROR",
+  "STALE_TABLES",
+  "UNAVAILABLE_MENU_ITEMS",
+] as const;
+
+export type AttentionKind = (typeof ATTENTION_KINDS)[number];
+
+export type AttentionItem = {
+  kind: string;
+  count: number;
+  samples?: string[];
+};
+
+export type BranchAttention = {
+  items: AttentionItem[];
+};
+
 export type BranchAnalyticsRange = {
   from: string;
   to: string;

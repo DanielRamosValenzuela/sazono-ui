@@ -1290,7 +1290,18 @@
     "linkTeamDescription": "Invita a meseros, cocina, barra y cajeros, y asigna sus roles.",
     "operationalTitle": "Tu cuenta es de operación",
     "operationalDescription": "Este panel es para administradores. Con tu rol puedes trabajar en la sala, la cocina o la caja desde la vista de mesas.",
-    "goToTables": "Ir a las mesas"
+    "goToTables": "Ir a las mesas",
+    "attention": {
+      "title": "Requiere atención",
+      "kinds": {
+        "TAX_DOCUMENTS_FAILED": "{count, plural, one {# boleta con error o por revisar} other {# boletas con error o por revisar}}",
+        "PRINTERS_OFFLINE": "{count, plural, one {# impresora sin conexión o con trabajos fallidos} other {# impresoras sin conexión o con trabajos fallidos}}",
+        "TERMINAL_CHARGES_UNKNOWN": "{count, plural, one {# cobro con terminal sin resultado claro} other {# cobros con terminal sin resultado claro}}",
+        "PAYMENT_ACCOUNT_ERROR": "{count, plural, one {# cuenta de pago con problemas} other {# cuentas de pago con problemas}}",
+        "STALE_TABLES": "{count, plural, one {# mesa abierta hace demasiado tiempo} other {# mesas abiertas hace demasiado tiempo}}",
+        "UNAVAILABLE_MENU_ITEMS": "{count, plural, one {# producto agotado en el menú} other {# productos agotados en el menú}}"
+      }
+    }
   },
   "RestaurantDetail": {
     "backToList": "Volver a restaurantes",
