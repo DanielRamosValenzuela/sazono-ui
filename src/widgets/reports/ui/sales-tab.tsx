@@ -190,7 +190,7 @@ export function SalesTab({
                     <BodyCell align="right">{formatMoney(row.tip)}</BodyCell>
                     <BodyCell
                       align="right"
-                      className={cn(isZero(row.refunded) && "text-muted-foreground/50")}
+                      className={cn(isZero(row.refunded) && "text-muted-foreground")}
                     >
                       {isZero(row.refunded) ? "—" : formatMoney(row.refunded)}
                     </BodyCell>
@@ -217,7 +217,7 @@ export function SalesTab({
                           key={key}
                           align="right"
                           className={cn(
-                            isZero(amount) && "text-muted-foreground/50",
+                            isZero(amount) && "text-muted-foreground",
                           )}
                         >
                           {isZero(amount) ? "—" : formatMoney(amount)}

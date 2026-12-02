@@ -78,7 +78,7 @@ export function OpenTableDialog({
         </FieldGroup>
 
         {showZoneWarning ? (
-          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-400">
             {t("openZoneWarning")}
           </div>
         ) : null}

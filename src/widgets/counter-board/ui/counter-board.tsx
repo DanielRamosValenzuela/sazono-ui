@@ -81,7 +81,7 @@ export function FloorCounterToggle({
 
 const READINESS_TONE: Record<CounterReadiness, string> = {
   EMPTY: "bg-muted text-muted-foreground",
-  WAITING: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  WAITING: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
   PREPARING: "bg-primary/12 text-primary",
   PARTIALLY_READY: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
   READY: "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300",

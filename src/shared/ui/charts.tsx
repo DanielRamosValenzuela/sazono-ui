@@ -62,7 +62,7 @@ export function BarChart({
             className="absolute inset-x-0 flex items-center gap-2"
             style={{ bottom: `${(tick / scaleTop) * 100}%` }}
           >
-            <span className="w-12 shrink-0 text-right text-[10px] tabular-nums text-muted-foreground/80">
+            <span className="w-12 shrink-0 text-right text-[10px] tabular-nums text-muted-foreground">
               {formatValue(tick)}
             </span>
             <div
@@ -165,7 +165,7 @@ export function BarList({
             <span className="shrink-0 tabular-nums text-muted-foreground">
               {formatValue(datum.value)}
               {datum.detail ? (
-                <span className="ml-1.5 text-xs text-muted-foreground/70">
+                <span className="ml-1.5 text-xs text-muted-foreground">
                   {datum.detail}
                 </span>
               ) : null}

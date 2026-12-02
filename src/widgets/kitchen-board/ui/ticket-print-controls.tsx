@@ -13,8 +13,8 @@ import type { StationTicket, TicketPrintStatus } from "@/shared/types/kitchen";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 
 const STATUS_COLOR: Record<TicketPrintStatus, string> = {
-  PRINTED: "text-emerald-600 dark:text-emerald-400",
-  PENDING: "text-amber-600 dark:text-amber-400",
+  PRINTED: "text-emerald-700 dark:text-emerald-400",
+  PENDING: "text-amber-700 dark:text-amber-400",
   FAILED: "text-destructive",
   NONE: "text-muted-foreground",
 };

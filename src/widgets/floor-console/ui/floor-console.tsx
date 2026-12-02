@@ -138,7 +138,7 @@ function getTableStatusTone(status: FloorTable["status"]) {
     case "AVAILABLE":
       return "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300";
     case "OCCUPIED":
-      return "bg-amber-500/12 text-amber-700 dark:text-amber-300";
+      return "bg-amber-500/12 text-amber-800 dark:text-amber-300";
     case "DISABLED":
       return "bg-muted text-muted-foreground";
     default:
@@ -972,7 +972,7 @@ export function FloorConsole() {
               </CardDescription>
 
               <details className="mt-3 md:hidden">
-                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground/80">
+                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   {t("tilesLegendLabel")}
                 </summary>
                 <TileLegend t={t} className="mt-2" />
@@ -1312,7 +1312,7 @@ function TileLegend({ t, className, showLabel }: TileLegendProps) {
       )}
     >
       {showLabel ? (
-        <span className="font-semibold uppercase tracking-[0.16em] text-muted-foreground/80">
+        <span className="font-semibold uppercase tracking-[0.16em] text-muted-foreground">
           {t("tilesLegendLabel")}
         </span>
       ) : null}

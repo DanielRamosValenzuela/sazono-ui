@@ -477,7 +477,7 @@ function NavSection({ title, items, t, onNavigate }: NavSectionProps) {
 
   return (
     <div>
-      <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground/80 uppercase">
+      <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
         {title}
       </p>
       <ul className="space-y-1">

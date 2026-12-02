@@ -442,7 +442,7 @@ export function PaymentsPanel() {
                   {t("connectDialogDescription")}
                 </DialogDescription>
                 {pendingAuthorization?.environment === "sandbox" ? (
-                  <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+                  <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200">
                     {t("connectDialogSandboxHint")}
                   </p>
                 ) : null}
@@ -536,7 +536,7 @@ function getStatusMeta(
       return {
         label: t("statusPaused"),
         Icon: PauseCircle,
-        badgeClassName: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+        badgeClassName: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
       };
     case "PENDING":
       return {

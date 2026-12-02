@@ -467,19 +467,19 @@ function FoundationSection({
       <div className="rounded-[2.4rem] border border-primary/15 bg-primary px-6 py-8 text-primary-foreground shadow-2xl shadow-primary/30 sm:px-8 sm:py-10">
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-primary-foreground/70">
+            <p className="text-xs uppercase tracking-[0.24em] text-primary-foreground/90">
               {t("foundation_eyebrow")}
             </p>
             <h2 className="mt-4 font-heading text-5xl leading-none font-semibold tracking-[-0.03em] text-balance">
               {t("foundation_title")}
             </h2>
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-primary-foreground/82">
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-primary-foreground/90">
               {t("foundation_description")}
             </p>
           </div>
 
           <div className="rounded-[1.8rem] bg-black/12 p-5 backdrop-blur">
-            <p className="text-sm uppercase tracking-[0.2em] text-primary-foreground/70">
+            <p className="text-sm uppercase tracking-[0.2em] text-primary-foreground/90">
               {t("foundation_installed")}
             </p>
             <ul className="mt-4 space-y-3">
