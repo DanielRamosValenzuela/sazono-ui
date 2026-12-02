@@ -29,7 +29,7 @@ export const authApi = {
     token: string,
     payload: { currentPassword: string; newPassword: string }
   ) {
-    return apiRequest<void>("/auth/password/change", {
+    return apiRequest<AuthResponse>("/auth/password/change", {
       method: "POST",
       token,
       body: payload,

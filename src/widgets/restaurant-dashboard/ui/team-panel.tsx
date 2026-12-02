@@ -133,7 +133,7 @@ export function TeamPanel() {
 
       <TeamLoginLink />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         <form
           onSubmit={form.handleSubmit((values) => {
             const firstName = values.firstName.trim();
@@ -201,7 +201,7 @@ export function TeamPanel() {
               <FieldLabel htmlFor="staff-password">{t("password")}</FieldLabel>
               <PasswordInput
                 id="staff-password"
-                maxLength={128}
+                maxLength={72}
                 {...form.register("password")}
               />
               <FieldHint>{t("passwordHint")}</FieldHint>

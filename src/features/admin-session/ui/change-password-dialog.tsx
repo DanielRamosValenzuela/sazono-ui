@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { authApi } from "@/shared/api/auth-api";
+import { useAdminSessionStore } from "@/features/admin-session/model/admin-session.store";
 import {
   FieldGroup,
   FieldHint,
@@ -23,6 +24,7 @@ import {
 } from "@/shared/ui/form-controls";
 
 const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 72;
 
 type ChangePasswordDialogProps = {
   open: boolean;
@@ -49,7 +51,8 @@ export function ChangePasswordDialog({
   const mutation = useMutation({
     mutationFn: () =>
       authApi.changePassword(accessToken, { currentPassword, newPassword }),
-    onSuccess: () => {
+    onSuccess: (response) => {
+      useAdminSessionStore.getState().setSession(response);
       toast.success(t("success"));
       reset();
       onOpenChange(false);
@@ -104,6 +107,7 @@ export function ChangePasswordDialog({
             <PasswordInput
               id="change-password-current"
               autoComplete="current-password"
+              maxLength={MAX_PASSWORD_LENGTH}
               value={currentPassword}
               onChange={(event) => setCurrentPassword(event.target.value)}
             />
@@ -114,6 +118,7 @@ export function ChangePasswordDialog({
             <PasswordInput
               id="change-password-new"
               autoComplete="new-password"
+              maxLength={MAX_PASSWORD_LENGTH}
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
             />
@@ -129,6 +134,7 @@ export function ChangePasswordDialog({
             <PasswordInput
               id="change-password-confirm"
               autoComplete="new-password"
+              maxLength={MAX_PASSWORD_LENGTH}
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
             />
