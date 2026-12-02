@@ -909,7 +909,7 @@
     "conflictError": "The ticket changed status in the meantime. The board was refreshed; check and try again.",
     "dialogBack": "Back",
     "cancelDialogTitle": "Cancel the ticket for {label}?",
-    "cancelDialogDescription": "Are you sure you want to cancel this ticket? It will be removed from the kitchen workflow.",
+    "cancelDialogDescription": "It will be removed from the kitchen workflow and its items will be taken off the bill. If the order is already paid the bill does not change: refund the money from Caja.",
     "cancelConfirm": "Yes, cancel ticket",
     "returnedTo_PENDING": "Ticket returned to Pending",
     "returnedTo_IN_PROGRESS": "Ticket returned to In preparation",

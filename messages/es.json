@@ -909,7 +909,7 @@
     "conflictError": "El ticket cambió de estado mientras tanto. Actualizamos el tablero; revisa e inténtalo de nuevo.",
     "dialogBack": "Volver",
     "cancelDialogTitle": "¿Cancelar el ticket de {label}?",
-    "cancelDialogDescription": "¿Seguro que quieres cancelar este ticket? Se quitará del flujo de cocina.",
+    "cancelDialogDescription": "Se quitará del flujo de cocina y sus productos se descontarán de la cuenta. Si el pedido ya está pagado, la cuenta no cambia: devuelve el dinero desde Caja.",
     "cancelConfirm": "Sí, cancelar ticket",
     "returnedTo_PENDING": "Ticket devuelto a Pendientes",
     "returnedTo_IN_PROGRESS": "Ticket devuelto a Preparación",

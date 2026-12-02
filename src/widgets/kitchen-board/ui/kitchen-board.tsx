@@ -64,6 +64,7 @@ const STATION_TICKET_STATUSES: StationTicketStatus[] = [
 
 const KITCHEN_READ_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "KITCHEN", "BAR"];
 const KITCHEN_CANCEL_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
+const BILL_CONFLICT_CODES = ["REFUND_REQUIRED", "ORDER_HAS_REFUNDED_ITEMS"];
 const TICKETS_REFETCH_INTERVAL = 8_000;
 
 const BOARD_COLUMNS: {
@@ -156,7 +157,9 @@ export function KitchenBoard() {
       void queryClient.invalidateQueries({ queryKey: ["kitchen", "tickets"] });
       toast.error(
         error instanceof ApiError && error.status === 409
-          ? t("conflictError")
+          ? BILL_CONFLICT_CODES.includes((error.details as { code?: string } | null)?.code ?? "")
+            ? error.message
+            : t("conflictError")
           : error instanceof Error
             ? error.message
             : t("updateError")
