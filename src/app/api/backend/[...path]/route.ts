@@ -7,6 +7,9 @@ type RouteContext = {
   }>;
 };
 
+const PUBLIC_MENU_PATH = /^qr\/tables\/[^/]+\/menu$/;
+const PUBLIC_MENU_CACHE_CONTROL = "public, s-maxage=30, stale-while-revalidate=60";
+
 async function forwardRequest(request: NextRequest, context: RouteContext) {
   const { path } = await context.params;
   const search = request.nextUrl.search;
@@ -41,11 +44,17 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
   }
 
   const responseContentType = response.headers.get("content-type");
+  const cacheable =
+    request.method === "GET" &&
+    response.ok &&
+    !authorization &&
+    PUBLIC_MENU_PATH.test(path.join("/"));
 
   return new Response(response.body, {
     status: response.status,
     headers: {
       ...(responseContentType ? { "Content-Type": responseContentType } : {}),
+      ...(cacheable ? { "Cache-Control": PUBLIC_MENU_CACHE_CONTROL } : {}),
     },
   });
 }

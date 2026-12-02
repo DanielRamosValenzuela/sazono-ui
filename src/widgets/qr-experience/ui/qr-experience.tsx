@@ -61,7 +61,7 @@ function StatusScreen({
   );
 }
 
-function MenuSkeleton() {
+export function MenuSkeleton() {
   return (
     <main className="mx-auto min-h-dvh w-full max-w-md px-5 pt-6 text-foreground">
       <div className="flex items-center justify-between">
@@ -115,14 +115,14 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
   const ordersQuery = useQuery({
     queryKey: ["qr-orders", qrToken],
     queryFn: () => qrApi.listOrders(qrToken as string),
-    enabled: Boolean(qrToken) && menuQuery.isSuccess,
+    enabled: Boolean(qrToken),
     refetchInterval: ORDERS_REFETCH_INTERVAL,
   });
 
   const billQuery = useQuery({
     queryKey: ["qr-bill", qrToken],
     queryFn: () => qrApi.getBill(qrToken as string),
-    enabled: Boolean(qrToken) && menuQuery.isSuccess,
+    enabled: Boolean(qrToken),
     refetchInterval: BILL_REFETCH_INTERVAL,
   });
 

@@ -5,18 +5,11 @@ type LocalePageProps = {
   params: Promise<{
     locale: string;
   }>;
-  searchParams: Promise<{
-    table?: string;
-  }>;
 };
 
-export default async function LocaleQrPage({
-  params,
-  searchParams,
-}: LocalePageProps) {
+export default async function LocaleQrPage({ params }: LocalePageProps) {
   const { locale } = await params;
-  const { table } = await searchParams;
   setRequestLocale(locale);
 
-  return <QrEntryPage qrToken={table} />;
+  return <QrEntryPage />;
 }

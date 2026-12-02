@@ -1,9 +1,19 @@
-import { QrExperience } from "@/widgets/qr-experience";
+"use client";
 
-type QrEntryPageProps = {
-  qrToken?: string;
-};
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { MenuSkeleton, QrExperience } from "@/widgets/qr-experience";
 
-export function QrEntryPage({ qrToken }: QrEntryPageProps) {
+function QrEntryContent() {
+  const qrToken = useSearchParams().get("table") ?? undefined;
+
   return <QrExperience qrToken={qrToken} />;
+}
+
+export function QrEntryPage() {
+  return (
+    <Suspense fallback={<MenuSkeleton />}>
+      <QrEntryContent />
+    </Suspense>
+  );
 }
