@@ -445,16 +445,16 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
               </Button>
             ) : null}
             {options.length === 0 ? (
-            <Button
-              type="button"
-              size="lg"
-              className="w-full"
-              disabled={payMutation.isPending}
-              onClick={() => payMutation.mutate(tipAmount)}
-            >
-              {payMutation.isPending ? <Spinner /> : null}
-              {t("paySubmit")}
-            </Button>
+              <Button
+                type="button"
+                size="lg"
+                className="w-full"
+                disabled={payMutation.isPending}
+                onClick={() => payMutation.mutate(tipAmount)}
+              >
+                {payMutation.isPending ? <Spinner /> : null}
+                {t("paySubmit")}
+              </Button>
             ) : null}
           </div>
         ) : null}
