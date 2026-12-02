@@ -56,6 +56,7 @@ type StationsPanelProps = {
   branchId: string;
   stations: PreparationStation[];
   isLoading: boolean;
+  isError: boolean;
   isCreating: boolean;
   onCreate: (
     payload: CreatePreparationStationRequest,
@@ -67,6 +68,7 @@ export function StationsPanel({
   branchId,
   stations,
   isLoading,
+  isError,
   isCreating,
   onCreate,
 }: StationsPanelProps) {
@@ -136,7 +138,7 @@ export function StationsPanel({
               );
             })}
           </ul>
-        ) : (
+        ) : isError ? null : (
           <EmptyHint>{t("stationsEmpty")}</EmptyHint>
         )}
 
@@ -209,7 +211,7 @@ export function StationsPanel({
           <Button
             type="submit"
             className="justify-self-start rounded-full"
-            disabled={isCreating}
+            disabled={isCreating || isError}
           >
             {isCreating ? (
               <>

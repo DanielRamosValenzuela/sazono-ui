@@ -140,6 +140,7 @@ type MenuEditorPanelProps = {
   menu: MenuDetail | null;
   publishedMenu: MenuSummary | null;
   stations: PreparationStation[];
+  stationsFailed: boolean;
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
@@ -200,6 +201,7 @@ export function MenuEditorPanel({
   menu,
   publishedMenu,
   stations,
+  stationsFailed,
   isLoading,
   isError,
   onRetry,
@@ -313,6 +315,7 @@ export function MenuEditorPanel({
               }
               canEdit={isDraft}
               stations={activeStations}
+              stationsFailed={stationsFailed}
               isAddingItem={isAddingItem}
               isUpdatingCategory={isUpdatingCategory}
               isUpdatingItem={isUpdatingItem}
@@ -613,6 +616,7 @@ type CategorySectionProps = {
   children?: ReactNode;
   canEdit: boolean;
   stations: PreparationStation[];
+  stationsFailed: boolean;
   isAddingItem: boolean;
   isUpdatingCategory: boolean;
   isUpdatingItem: boolean;
@@ -665,6 +669,7 @@ function CategorySection({
   children,
   canEdit,
   stations,
+  stationsFailed,
   isAddingItem,
   isUpdatingCategory,
   isUpdatingItem,
@@ -1194,7 +1199,11 @@ function CategorySection({
                     ))}
                   </SelectInput>
                   {!stations.length ? (
-                    <FieldHint>{t("itemStationMissing")}</FieldHint>
+                    <FieldHint>
+                      {stationsFailed
+                        ? t("stationsErrorTitle")
+                        : t("itemStationMissing")}
+                    </FieldHint>
                   ) : null}
                 </FieldGroup>
               </div>

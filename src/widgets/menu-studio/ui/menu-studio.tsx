@@ -94,6 +94,7 @@ export function MenuStudio() {
     isLoading: isStationsLoading,
     isError: isStationsError,
     error: stationsError,
+    refetch: refetchStations,
   } = useQuery({
     queryKey: ["menus", "stations", accessToken, selectedBranchId],
     enabled: canQuery,
@@ -522,6 +523,8 @@ export function MenuStudio() {
         <InlineError
           title={t("stationsErrorTitle")}
           description={getErrorMessage(stationsError, t("stationsErrorDescription"))}
+          retryLabel={t("editorRetry")}
+          onRetry={() => void refetchStations()}
         />
       ) : null}
 
@@ -555,6 +558,7 @@ export function MenuStudio() {
                 branchId={selectedBranchId}
                 stations={stations}
                 isLoading={isStationsLoading}
+                isError={isStationsError}
                 isCreating={createStationMutation.isPending}
                 onCreate={(payload, options) =>
                   createStationMutation.mutate(payload, options)
@@ -620,6 +624,7 @@ export function MenuStudio() {
             accessToken={accessToken!}
             menu={menuDetail ?? null}
             stations={stations}
+            stationsFailed={isStationsError}
             isLoading={isMenuDetailLoading && Boolean(selectedMenuId)}
             isError={isMenuDetailError && Boolean(selectedMenuId)}
             onRetry={() => void refetchMenuDetail()}
