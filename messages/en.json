@@ -1385,7 +1385,11 @@
     "discountAction": "Discount",
     "discountTitle": "Discount ticket {ticket}",
     "payViaTerminal": "Card (terminal)",
-    "payContinueTerminal": "Continue"
+    "payContinueTerminal": "Continue",
+    "payResultTitle": "Ticket #{ticket} paid",
+    "payResultComplete": "The ticket is fully paid.",
+    "payResultPartial": "Payment recorded. {amount} is still pending.",
+    "payDone": "Done"
   },
   "Refunds": {
     "title": "Refund payment",
@@ -2180,7 +2184,9 @@
     "INVALID_ARGUMENT": "Invalid print data.",
     "TICKET_NOT_PENDING": "The ticket was no longer pending and was skipped.",
     "tcpHostNotAllowed": "The printer address is not allowed.",
-    "tcpPortRange": "The port must be between 9100 and 9110."
+    "tcpPortRange": "The port must be between 9100 and 9110.",
+    "EXPIRED_NO_CONSUMER": "No device could print this job in time. Check the printer and retry if it is still needed.",
+    "PRINTER_INACTIVE": "Cancelled because the printer was deactivated."
   },
   "AdminPrinting": {
     "codeCopied": "Code copied",
@@ -2416,7 +2422,18 @@
       "codeExpired": "The code expired. Generate a new one.",
       "codeExpiresIn": "Expires in {time}",
       "copyCode": "Copy code",
-      "codeHowTo": "The code works only once and is not shown again."
+      "codeHowTo": "The code works only once and is not shown again.",
+      "showRevoked": "Show revoked devices ({count})",
+      "hideRevoked": "Hide revoked devices",
+      "remove": "Remove",
+      "removed": "Device removed from the list.",
+      "removeError": "We could not remove the device. Try again.",
+      "removeConfirm": {
+        "title": "Remove {name} from the list?",
+        "description": "The device is already revoked. Its record will be permanently deleted.",
+        "confirm": "Remove device"
+      },
+      "regenerateCode": "Generate new code"
     },
     "tcpDisabledWarning": "The server has direct network printing disabled: this printer will not print. Use Android tablet or Computer instead."
   },
@@ -2511,7 +2528,8 @@
       "economicActivityCode": "Activity code (acteco)"
     },
     "retryAll": "Retry all",
-    "retryAllSuccess": "Retry scheduled: {requeued} queued, {needsReissue} need to be reissued."
+    "retryAllSuccess": "Retry scheduled: {requeued} queued, {needsReissue} need to be reissued.",
+    "billAwaiting": "If electronic invoicing is on, the receipt will appear here in a few seconds and you can open it to print it."
   },
   "ConfirmActions": {
     "money": {

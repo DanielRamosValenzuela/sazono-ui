@@ -18,6 +18,7 @@ import { TerminalChargePanel } from "@/features/terminal-charge/ui/terminal-char
 import { cardTerminalsApi } from "@/shared/api/card-terminals-api";
 import { paymentsApi } from "@/shared/api/payments-api";
 import { formatMoney } from "@/shared/lib/format";
+import type { PaymentResult } from "@/shared/types/order";
 import {
   MANUAL_PAYMENT_METHODS,
   type ManualPaymentMethod,
@@ -29,6 +30,7 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { BillTaxDocuments } from "@/widgets/tax-invoicing/ui/bill-tax-documents";
 
 type CounterPayDialogProps = {
   accessToken: string;
@@ -57,6 +59,7 @@ export function CounterPayDialog({
     "CASH",
   );
   const [terminalStage, setTerminalStage] = useState(false);
+  const [paid, setPaid] = useState<{ remaining: number | null } | null>(null);
   const terminalsQuery = useQuery({
     queryKey: ["card-terminals", "active", branchId],
     queryFn: () => cardTerminalsApi.list(accessToken, branchId, true),
@@ -81,15 +84,16 @@ export function CounterPayDialog({
         paymentMethod: method as ManualPaymentMethod,
         ...(tipNumber > 0 ? { tipAmount: String(tipNumber) } : {}),
       }),
-    onSuccess: async () => {
+    onSuccess: async (result: PaymentResult) => {
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: ["floor", "counter-sessions"],
         }),
         queryClient.invalidateQueries({ queryKey: ["billing"] }),
       ]);
+      const left = Number(result?.bill?.remainingAmount);
       toast.success(t("paySuccess"));
-      onClose();
+      setPaid({ remaining: Number.isFinite(left) ? left : null });
     },
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : t("payError"));
@@ -100,11 +104,38 @@ export function CounterPayDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("payTitle", { ticket: ticketNumber })}</DialogTitle>
-          <DialogDescription>{t("payDescription")}</DialogDescription>
+          <DialogTitle>
+            {paid
+              ? t("payResultTitle", { ticket: ticketNumber })
+              : t("payTitle", { ticket: ticketNumber })}
+          </DialogTitle>
+          <DialogDescription>
+            {paid
+              ? paid.remaining !== null && paid.remaining > 0
+                ? t("payResultPartial", {
+                    amount: formatMoney(paid.remaining, "CLP"),
+                  })
+                : t("payResultComplete")
+              : t("payDescription")}
+          </DialogDescription>
         </DialogHeader>
 
-        {terminalStage ? (
+        {paid ? (
+          <>
+            <BillTaxDocuments
+              token={accessToken}
+              branchId={branchId}
+              billId={billId}
+              canRetry={false}
+              awaitDocuments
+            />
+            <DialogFooter>
+              <Button type="button" className="rounded-full" onClick={onClose}>
+                {t("payDone")}
+              </Button>
+            </DialogFooter>
+          </>
+        ) : terminalStage ? (
           <TerminalChargePanel
             accessToken={accessToken}
             branchId={branchId}
@@ -114,8 +145,12 @@ export function CounterPayDialog({
             terminals={terminals}
             onBack={() => setTerminalStage(false)}
             onPaid={() => {
+              void queryClient.invalidateQueries({
+                queryKey: ["floor", "counter-sessions"],
+              });
+              void queryClient.invalidateQueries({ queryKey: ["billing"] });
               toast.success(t("paySuccess"));
-              onClose();
+              setPaid({ remaining: null });
             }}
           />
         ) : (

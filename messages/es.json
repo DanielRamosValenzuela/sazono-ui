@@ -1385,7 +1385,11 @@
     "discountAction": "Descuento",
     "discountTitle": "Descuento ticket {ticket}",
     "payViaTerminal": "Tarjeta (terminal)",
-    "payContinueTerminal": "Continuar"
+    "payContinueTerminal": "Continuar",
+    "payResultTitle": "Ticket #{ticket} cobrado",
+    "payResultComplete": "El ticket quedó pagado por completo.",
+    "payResultPartial": "Pago registrado. Aún queda pendiente {amount}.",
+    "payDone": "Listo"
   },
   "Refunds": {
     "title": "Reembolsar pago",
@@ -2180,7 +2184,9 @@
     "INVALID_ARGUMENT": "Datos de impresión no válidos.",
     "TICKET_NOT_PENDING": "La comanda ya no estaba pendiente y se omitió.",
     "tcpHostNotAllowed": "La dirección de la impresora no está permitida.",
-    "tcpPortRange": "El puerto debe estar entre 9100 y 9110."
+    "tcpPortRange": "El puerto debe estar entre 9100 y 9110.",
+    "EXPIRED_NO_CONSUMER": "Ningún equipo pudo imprimir este trabajo a tiempo. Revisa la impresora y reintenta si aún hace falta.",
+    "PRINTER_INACTIVE": "Se canceló porque la impresora se desactivó."
   },
   "AdminPrinting": {
     "codeCopied": "Código copiado",
@@ -2416,7 +2422,18 @@
       "codeExpired": "El código venció. Genera uno nuevo.",
       "codeExpiresIn": "Vence en {time}",
       "copyCode": "Copiar código",
-      "codeHowTo": "El código sirve una sola vez y no se vuelve a mostrar."
+      "codeHowTo": "El código sirve una sola vez y no se vuelve a mostrar.",
+      "showRevoked": "Ver dispositivos revocados ({count})",
+      "hideRevoked": "Ocultar dispositivos revocados",
+      "remove": "Quitar",
+      "removed": "Dispositivo quitado de la lista.",
+      "removeError": "No pudimos quitar el dispositivo. Inténtalo de nuevo.",
+      "removeConfirm": {
+        "title": "¿Quitar {name} de la lista?",
+        "description": "El dispositivo ya está revocado. Se eliminará su registro de forma definitiva.",
+        "confirm": "Quitar dispositivo"
+      },
+      "regenerateCode": "Generar código nuevo"
     },
     "tcpDisabledWarning": "El servidor no tiene habilitada la impresión por red directa: esta impresora no imprimirá. Usa Tablet Android o Computador."
   },
@@ -2511,7 +2528,8 @@
       "economicActivityCode": "Código de actividad (acteco)"
     },
     "retryAll": "Reintentar todos",
-    "retryAllSuccess": "Reintento programado: {requeued} en cola, {needsReissue} requieren volver a emitir."
+    "retryAllSuccess": "Reintento programado: {requeued} en cola, {needsReissue} requieren volver a emitir.",
+    "billAwaiting": "Si la facturación electrónica está activa, la boleta aparecerá aquí en unos segundos y podrás abrirla para imprimirla."
   },
   "ConfirmActions": {
     "money": {
