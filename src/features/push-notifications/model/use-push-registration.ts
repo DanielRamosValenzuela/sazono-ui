@@ -2,11 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
-import { LocalNotifications } from "@capacitor/local-notifications";
-import {
-  PushNotifications,
-  type PushNotificationSchema,
-} from "@capacitor/push-notifications";
+import type { PushNotificationSchema } from "@capacitor/push-notifications";
 import { toast } from "sonner";
 import {
   deviceTokensApi,
@@ -88,6 +84,11 @@ export function usePushRegistration() {
     let cancelled = false;
 
     const setup = async () => {
+      const [{ PushNotifications }, { LocalNotifications }] = await Promise.all([
+        import("@capacitor/push-notifications"),
+        import("@capacitor/local-notifications"),
+      ]);
+
       const registrationListener = await PushNotifications.addListener(
         "registration",
         (token) => {
