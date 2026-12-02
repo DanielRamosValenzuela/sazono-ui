@@ -21,6 +21,7 @@ import { downloadBlob } from "./download-blob";
 import { ReportQueryState, ShareCell } from "./report-parts";
 import type { DateRange } from "./report-range";
 import { BodyCell, FootCell, HeadCell } from "./report-table";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type SortKey = "amount" | "quantity";
 
@@ -262,7 +263,7 @@ export function HierarchyTab({
       );
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("exportError"));
+      toast.error(apiErrorMessage(error, t("exportError")));
     },
   });
 

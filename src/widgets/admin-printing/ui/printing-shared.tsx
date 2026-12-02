@@ -12,6 +12,7 @@ import type {
   PrinterStatus,
   PrintJobStatus,
 } from "@/shared/types/printing";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const KNOWN_ERROR_CODES = [
   "PRINTER_HAS_OPEN_JOBS",
@@ -52,11 +53,7 @@ export function usePrintingErrorMessage() {
       return tErr("tcpPortRange");
     }
 
-    if (error.status === 400 && error.message) {
-      return error.message;
-    }
-
-    return fallback;
+    return apiErrorMessage(error, fallback);
   };
 }
 

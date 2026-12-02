@@ -29,6 +29,7 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type CounterPayDialogProps = {
   accessToken: string;
@@ -92,7 +93,7 @@ export function CounterPayDialog({
       onClose();
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("payError"));
+      toast.error(apiErrorMessage(error, t("payError")));
     },
   });
 

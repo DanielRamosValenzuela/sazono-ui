@@ -11,7 +11,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { cardTerminalsApi } from "@/shared/api/card-terminals-api";
-import { ApiError } from "@/shared/api/http-client";
 import {
   getBranchAccessList,
   hasBranchPermission,
@@ -29,6 +28,7 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { SectionCard } from "@/widgets/admin-printing/ui/printing-shared";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 export function CardTerminalsPanel() {
   const t = useTranslations("CardTerminals.admin");
@@ -63,7 +63,7 @@ export function CardTerminalsPanel() {
     void queryClient.invalidateQueries({ queryKey: ["card-terminals"] });
   };
   const describe = (error: unknown, fallback: string) =>
-    error instanceof ApiError && error.message ? error.message : fallback;
+    apiErrorMessage(error, fallback);
 
   const createMutation = useMutation({
     mutationFn: () =>

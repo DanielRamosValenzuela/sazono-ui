@@ -22,6 +22,7 @@ import type {
   TableSessionSource,
 } from "@/shared/types/floor";
 import { FieldGroup, FieldLabel, NumberStepper } from "@/shared/ui/form-controls";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type OpenTableDialogProps = {
   accessToken: string;
@@ -55,7 +56,7 @@ export function OpenTableDialog({
       onOpened(openedSession);
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("openError"));
+      toast.error(apiErrorMessage(error, t("openError")));
     },
   });
 

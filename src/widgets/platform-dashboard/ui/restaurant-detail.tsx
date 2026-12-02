@@ -24,6 +24,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const CURRENCY_OPTIONS = ["CLP", "USD", "EUR", "MXN", "COP", "PEN", "ARS", "UYU"] as const;
 
@@ -159,7 +160,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
       toast.success(t("updateSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("updateError"));
+      toast.error(apiErrorMessage(error, t("updateError")));
     },
   });
 
@@ -210,7 +211,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
       toast.success(t("statusUpdateSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("updateError"));
+      toast.error(apiErrorMessage(error, t("updateError")));
     },
   });
 

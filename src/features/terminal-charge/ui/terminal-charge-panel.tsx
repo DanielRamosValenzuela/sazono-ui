@@ -20,6 +20,7 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type TerminalChargePanelProps = {
   accessToken: string;
@@ -66,7 +67,7 @@ function useErrorText() {
       return t(details);
     }
 
-    return error instanceof Error && error.message ? error.message : fallback;
+    return apiErrorMessage(error, fallback);
   };
 }
 

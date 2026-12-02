@@ -28,6 +28,7 @@ import type {
 } from "@/shared/types/platform-billing";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { downloadBlob } from "@/widgets/reports/ui/download-blob";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const STATUS_KEY: Record<StatementStatus, string> = {
   DRAFT: "statusDraft",
@@ -90,7 +91,7 @@ export function MonthlyStatements() {
       toast.success(t("finalizeSuccess", { count: result.finalized }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("finalizeError"));
+      toast.error(apiErrorMessage(error, t("finalizeError")));
     },
   });
 
@@ -99,7 +100,7 @@ export function MonthlyStatements() {
       platformBillingApi.downloadCsv(session.accessToken!, period),
     onSuccess: (blob) => downloadBlob(blob, `estado-de-cuenta-${period}.csv`),
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("exportError"));
+      toast.error(apiErrorMessage(error, t("exportError")));
     },
   });
 
@@ -404,7 +405,7 @@ function StatementDetailView({ row, period, token, onChanged }: DetailProps) {
       toast.success(t("statusUpdateSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("statusUpdateError"));
+      toast.error(apiErrorMessage(error, t("statusUpdateError")));
     },
   });
 

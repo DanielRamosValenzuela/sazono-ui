@@ -49,6 +49,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { ModifierGroupsPicker } from "@/shared/ui/modifier-groups-picker";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type AddOrderSheetProps = {
   accessToken: string;
@@ -211,7 +212,7 @@ export function AddOrderSheet({
       onClose();
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("addOrderError"));
+      toast.error(apiErrorMessage(error, t("addOrderError")));
     },
   });
 

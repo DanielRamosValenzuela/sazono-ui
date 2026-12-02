@@ -54,6 +54,7 @@ import type { BranchRole } from "@/shared/types/auth";
 import type { StationTicket, StationTicketStatus } from "@/shared/types/kitchen";
 import { SelectInput } from "@/shared/ui/form-controls";
 import { TicketPrintIcon, TicketReprintButton } from "./ticket-print-controls";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const STATION_TICKET_STATUSES: StationTicketStatus[] = [
   "PENDING",
@@ -157,9 +158,7 @@ export function KitchenBoard() {
       toast.error(
         error instanceof ApiError && error.status === 409
           ? t("conflictError")
-          : error instanceof Error
-            ? error.message
-            : t("updateError")
+          : apiErrorMessage(error, t("updateError"))
       );
     },
   });

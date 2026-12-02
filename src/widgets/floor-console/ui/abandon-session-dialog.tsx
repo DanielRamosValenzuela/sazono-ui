@@ -17,6 +17,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { floorApi } from "@/shared/api/floor-api";
 import { FieldGroup, FieldLabel, TextArea } from "@/shared/ui/form-controls";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type AbandonSessionDialogProps = {
   accessToken: string;
@@ -50,7 +51,7 @@ export function AbandonSessionDialog({
       onClose();
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("abandonError"));
+      toast.error(apiErrorMessage(error, t("abandonError")));
     },
   });
 

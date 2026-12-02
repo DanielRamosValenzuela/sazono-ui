@@ -7,6 +7,8 @@ type RouteContext = {
   }>;
 };
 
+const FORWARDED_RESPONSE_HEADERS = ["content-type", "retry-after"];
+
 async function forwardRequest(request: NextRequest, context: RouteContext) {
   const { path } = await context.params;
   const search = request.nextUrl.search;
@@ -35,18 +37,27 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
     } as RequestInit & { duplex: "half" });
   } catch {
     return Response.json(
-      { message: "No se pudo conectar con el servidor." },
+      {
+        code: "UPSTREAM_UNREACHABLE",
+        message: "No se pudo conectar con el servidor.",
+      },
       { status: 502 }
     );
   }
 
-  const responseContentType = response.headers.get("content-type");
+  const responseHeaders: Record<string, string> = {};
+
+  for (const name of FORWARDED_RESPONSE_HEADERS) {
+    const value = response.headers.get(name);
+
+    if (value) {
+      responseHeaders[name] = value;
+    }
+  }
 
   return new Response(response.body, {
     status: response.status,
-    headers: {
-      ...(responseContentType ? { "Content-Type": responseContentType } : {}),
-    },
+    headers: responseHeaders,
   });
 }
 

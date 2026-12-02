@@ -3,12 +3,32 @@ import { publicEnv } from "@/shared/config/public-env";
 export class ApiError extends Error {
   status: number;
   details: unknown;
+  retryAfter: number | null;
 
-  constructor(message: string, status: number, details?: unknown) {
+  constructor(
+    message: string,
+    status: number,
+    details?: unknown,
+    retryAfter: number | null = null
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.details = details;
+    this.retryAfter = retryAfter;
+  }
+
+  get code(): string | null {
+    if (
+      typeof this.details === "object" &&
+      this.details !== null &&
+      "code" in this.details &&
+      typeof this.details.code === "string"
+    ) {
+      return this.details.code;
+    }
+
+    return this.status === 0 ? "NETWORK_ERROR" : null;
   }
 }
 
@@ -19,6 +39,52 @@ type RequestOptions = {
   signal?: AbortSignal;
   headers?: Record<string, string>;
 };
+
+const NETWORK_ERROR_MESSAGE =
+  "No se pudo conectar con el servidor. Intenta de nuevo.";
+
+function readRetryAfter(response: Response) {
+  const seconds = Number(response.headers.get("retry-after"));
+
+  return Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : null;
+}
+
+function readErrorMessage(payload: unknown, status: number) {
+  if (typeof payload === "object" && payload !== null && "message" in payload) {
+    if (Array.isArray(payload.message)) {
+      return payload.message.join(". ");
+    }
+
+    if (typeof payload.message === "string") {
+      return payload.message;
+    }
+  }
+
+  return `Request failed with status ${status}`;
+}
+
+export async function fetchOk(input: string, init?: RequestInit) {
+  let response: Response;
+
+  try {
+    response = await fetch(input, init);
+  } catch (error) {
+    throw new ApiError(NETWORK_ERROR_MESSAGE, 0, error);
+  }
+
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+
+    throw new ApiError(
+      readErrorMessage(payload, response.status),
+      response.status,
+      payload,
+      readRetryAfter(response)
+    );
+  }
+
+  return response;
+}
 
 export async function apiRequest<T>(
   path: string,
@@ -41,11 +107,7 @@ export async function apiRequest<T>(
       signal,
     });
   } catch (error) {
-    throw new ApiError(
-      "No se pudo conectar con el servidor. Intenta de nuevo.",
-      0,
-      error
-    );
+    throw new ApiError(NETWORK_ERROR_MESSAGE, 0, error);
   }
 
   const contentType = response.headers.get("content-type") ?? "";
@@ -54,16 +116,12 @@ export async function apiRequest<T>(
     : await response.text();
 
   if (!response.ok) {
-    const message =
-      typeof payload === "object" && payload !== null && "message" in payload
-        ? Array.isArray(payload.message)
-          ? payload.message.join(". ")
-          : typeof payload.message === "string"
-            ? payload.message
-            : `Request failed with status ${response.status}`
-        : `Request failed with status ${response.status}`;
-
-    throw new ApiError(message, response.status, payload);
+    throw new ApiError(
+      readErrorMessage(payload, response.status),
+      response.status,
+      payload,
+      readRetryAfter(response)
+    );
   }
 
   return payload as T;

@@ -26,6 +26,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { floorApi } from "@/shared/api/floor-api";
 import type { FloorTable, TableZone } from "@/shared/types/floor";
 import { CheckboxRow, FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type ManageTableZonesDialogProps = {
   accessToken: string;
@@ -78,7 +79,7 @@ export function ManageTableZonesDialog({
       toast.success(t("zoneCreateSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("zoneCreateError"));
+      toast.error(apiErrorMessage(error, t("zoneCreateError")));
     },
   });
 
@@ -92,7 +93,7 @@ export function ManageTableZonesDialog({
       toast.success(t("zoneRenameSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("zoneRenameError"));
+      toast.error(apiErrorMessage(error, t("zoneRenameError")));
     },
   });
 
@@ -105,7 +106,7 @@ export function ManageTableZonesDialog({
       toast.success(t("zoneDeleteSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("zoneDeleteError"));
+      toast.error(apiErrorMessage(error, t("zoneDeleteError")));
     },
   });
 
@@ -114,7 +115,7 @@ export function ManageTableZonesDialog({
       floorApi.setTableZone(accessToken, tableId, { zoneId }),
     onSuccess: () => invalidateZonesAndTables(),
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("zoneTableUpdateError"));
+      toast.error(apiErrorMessage(error, t("zoneTableUpdateError")));
     },
   });
 
@@ -131,7 +132,7 @@ export function ManageTableZonesDialog({
       toast.success(t("zoneStaffUpdateSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("zoneStaffUpdateError"));
+      toast.error(apiErrorMessage(error, t("zoneStaffUpdateError")));
     },
   });
 

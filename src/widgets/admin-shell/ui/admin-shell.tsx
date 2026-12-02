@@ -36,6 +36,7 @@ import type { LoginRequest } from "@/shared/types/auth";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { PlatformLoginScreen } from "./platform-login-screen";
 
 type NavItem = {
@@ -77,7 +78,9 @@ export function AdminShell({ children, area }: AdminShellProps) {
       toast.success(t("loginSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("loginError"));
+      toast.error(
+        apiErrorMessage(error, t("loginError"), { credentials: true })
+      );
     },
   });
 

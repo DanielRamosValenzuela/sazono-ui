@@ -39,6 +39,7 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { FieldGroup, FieldLabel, SelectInput, TextInput } from "@/shared/ui/form-controls";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const MERCADO_PAGO_QUERY_KEY = ["admin", "payment-accounts", "mercado-pago"];
 const TRANSBANK_QUERY_KEY = ["admin", "payment-accounts", "transbank"];
@@ -121,7 +122,7 @@ export function PaymentsPanel() {
       setPendingAuthorization(response);
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("connectError"));
+      toast.error(apiErrorMessage(error, t("connectError")));
     },
   });
 
@@ -134,7 +135,7 @@ export function PaymentsPanel() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("connectTransbankError")
+        apiErrorMessage(error, t("connectTransbankError"))
       );
     },
   });
@@ -151,7 +152,7 @@ export function PaymentsPanel() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("disconnectError")
+        apiErrorMessage(error, t("disconnectError"))
       );
     },
   });
@@ -165,7 +166,7 @@ export function PaymentsPanel() {
       toast.success(t("pauseSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("pauseError"));
+      toast.error(apiErrorMessage(error, t("pauseError")));
     },
   });
 
@@ -177,7 +178,7 @@ export function PaymentsPanel() {
       toast.success(t("resumeSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("resumeError"));
+      toast.error(apiErrorMessage(error, t("resumeError")));
     },
   });
 
@@ -189,7 +190,7 @@ export function PaymentsPanel() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("preferredError")
+        apiErrorMessage(error, t("preferredError"))
       );
     },
   });

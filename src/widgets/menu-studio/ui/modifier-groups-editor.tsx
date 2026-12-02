@@ -26,6 +26,7 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type ModifierGroupsEditorProps = {
   branchId: string;
@@ -151,7 +152,7 @@ function ModifierGroupBlock({
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("modifierOptionCreateError"),
+        apiErrorMessage(error, t("modifierOptionCreateError")),
       );
     },
   });
@@ -292,7 +293,7 @@ function ModifierOptionRow({
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("modifierGroupCreateError"),
+        apiErrorMessage(error, t("modifierGroupCreateError")),
       );
     },
   });
@@ -310,7 +311,7 @@ function ModifierOptionRow({
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("optionImageUploadError"),
+        apiErrorMessage(error, t("optionImageUploadError")),
       );
     },
   });
@@ -321,7 +322,7 @@ function ModifierOptionRow({
     onSuccess: onChanged,
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("optionImageRemoveError"),
+        apiErrorMessage(error, t("optionImageRemoveError")),
       );
     },
   });
@@ -525,7 +526,7 @@ export function ModifierGroupsEditor({
       }),
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("modifierAttachError"),
+        apiErrorMessage(error, t("modifierAttachError")),
       );
     },
     onSettled: async () => {
@@ -565,7 +566,7 @@ export function ModifierGroupsEditor({
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("modifierGroupCreateError"),
+        apiErrorMessage(error, t("modifierGroupCreateError")),
       );
     },
   });

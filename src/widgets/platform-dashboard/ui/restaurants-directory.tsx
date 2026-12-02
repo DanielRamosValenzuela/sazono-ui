@@ -14,6 +14,7 @@ import type { RestaurantBootstrapRequest } from "@/shared/types/admin";
 import type { RestaurantSummary } from "@/shared/types/analytics";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { RegisterRestaurantForm } from "./register-restaurant-form";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 export function RestaurantsDirectory() {
   const t = useTranslations("RestaurantsDirectory");
@@ -43,7 +44,7 @@ export function RestaurantsDirectory() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("registerError")
+        apiErrorMessage(error, t("registerError"))
       );
     },
   });

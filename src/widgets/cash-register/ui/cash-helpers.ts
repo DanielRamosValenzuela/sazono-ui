@@ -1,4 +1,4 @@
-import { ApiError } from "@/shared/api/http-client";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 export const DENOMINATIONS = [20000, 10000, 5000, 2000, 1000, 500, 100, 50, 10];
 
@@ -16,7 +16,7 @@ export function digitsOnly(value: string) {
 }
 
 export function errorMessage(error: unknown, fallback: string) {
-  return error instanceof ApiError && error.message ? error.message : fallback;
+  return apiErrorMessage(error, fallback);
 }
 
 export function formatDateTime(value: string, locale: string) {

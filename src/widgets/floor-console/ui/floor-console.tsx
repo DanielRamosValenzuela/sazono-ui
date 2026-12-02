@@ -81,6 +81,7 @@ import { ManageTableZonesDialog } from "./manage-table-zones-dialog";
 import { OpenTableDialog } from "./open-table-dialog";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
 import { SplitBillDialog } from "./split-bill-dialog";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 interface CreateTableFormValues {
   code: string;
@@ -575,7 +576,7 @@ export function FloorConsole() {
       toast.success(t("deliverSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("deliverError"));
+      toast.error(apiErrorMessage(error, t("deliverError")));
     },
   });
 
@@ -613,7 +614,7 @@ export function FloorConsole() {
       toast.success(t("createSuccess", { name: table.name }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("createError"));
+      toast.error(apiErrorMessage(error, t("createError")));
     },
   });
 
@@ -648,7 +649,7 @@ export function FloorConsole() {
       toast.success(t("closeSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("closeError"));
+      toast.error(apiErrorMessage(error, t("closeError")));
     },
   });
   const assignTableMutation = useMutation({
@@ -674,7 +675,7 @@ export function FloorConsole() {
       ]);
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("assignError"));
+      toast.error(apiErrorMessage(error, t("assignError")));
     },
   });
 
@@ -803,9 +804,7 @@ export function FloorConsole() {
         <InlineError
           title={t("refreshTitle")}
           description={
-            session.userError instanceof Error
-              ? session.userError.message
-              : t("refreshDescription")
+            apiErrorMessage(session.userError, t("refreshDescription"))
           }
         />
       ) : null}
@@ -1031,9 +1030,7 @@ export function FloorConsole() {
                 <InlineError
                   title={t("tablesErrorTitle")}
                   description={
-                    tablesError instanceof Error
-                      ? tablesError.message
-                      : t("tablesErrorDescription")
+                    apiErrorMessage(tablesError, t("tablesErrorDescription"))
                   }
                 />
               ) : null}
@@ -1647,9 +1644,7 @@ function BillAndCloseCard({
         <InlineError
           title={t("billingErrorTitle")}
           description={
-            billError instanceof Error
-              ? billError.message
-              : t("billingErrorDescription")
+            apiErrorMessage(billError, t("billingErrorDescription"))
           }
         />
       ) : null}
@@ -1973,7 +1968,7 @@ function TableDetailSheet({
 
           {isSessionError ? (
             <p className="text-sm text-destructive">
-              {sessionError instanceof Error ? sessionError.message : t("sessionError")}
+              {apiErrorMessage(sessionError, t("sessionError"))}
             </p>
           ) : null}
 

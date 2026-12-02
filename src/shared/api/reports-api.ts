@@ -1,4 +1,4 @@
-import { apiRequest, ApiError } from "@/shared/api/http-client";
+import { apiRequest, ApiError, fetchOk } from "@/shared/api/http-client";
 import { publicEnv } from "@/shared/config/public-env";
 import type { RefundsReportResponse } from "@/shared/types/refunds";
 import {
@@ -220,32 +220,16 @@ export const reportsApi = {
     hierarchy?: Omit<HierarchyParams, keyof ReportRangeParams>,
     extra: Record<string, string | undefined> = {}
   ) {
-    let response: Response;
     const query = buildQuery(kind, params, {
       format: "csv",
       ...(hierarchy ? hierarchyExtra({ ...params, ...hierarchy }) : {}),
       ...extra,
     });
 
-    try {
-      response = await fetch(
-        `${publicEnv.apiBaseUrl}/reports/branches/${branchId}/${kind}?${query}`,
-        { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }
-      );
-    } catch (error) {
-      throw new ApiError("No se pudo conectar con el servidor.", 0, error);
-    }
-
-    if (!response.ok) {
-      const payload = await response.json().catch(() => null);
-      throw new ApiError(
-        typeof payload?.message === "string"
-          ? payload.message
-          : `Request failed with status ${response.status}`,
-        response.status,
-        payload
-      );
-    }
+    const response = await fetchOk(
+      `${publicEnv.apiBaseUrl}/reports/branches/${branchId}/${kind}?${query}`,
+      { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }
+    );
 
     return response.blob();
   },

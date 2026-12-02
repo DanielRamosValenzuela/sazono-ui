@@ -72,6 +72,7 @@ import {
 } from "./report-tabs";
 import { TipsTab } from "./tips-tab";
 import { useReportFilterOptions } from "./use-report-filter-options";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const PAGE_SIZE = 50;
 const MAX_RANGE_DAYS = 366;
@@ -301,7 +302,7 @@ function ReportsContent() {
       );
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("exportError"));
+      toast.error(apiErrorMessage(error, t("exportError")));
     },
   });
 
