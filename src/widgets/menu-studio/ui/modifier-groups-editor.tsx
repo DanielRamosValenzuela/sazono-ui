@@ -332,7 +332,11 @@ function ModifierOptionRow({
     const imageError = validateImageFile(file);
     if (imageError) {
       toast.error(
-        t(imageError === "type" ? "optionImageTypeError" : "optionImageSizeError"),
+        t(
+          imageError === "type"
+            ? "optionImageTypeError"
+            : "optionImageSizeError",
+        ),
       );
       return;
     }

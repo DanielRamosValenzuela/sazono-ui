@@ -23,7 +23,9 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
   const clientIp = proxySecret ? extractClientIp(request.headers) : undefined;
   const isReadOnly = request.method === "GET" || request.method === "HEAD";
   const timeout = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
-  const signal = isReadOnly ? AbortSignal.any([request.signal, timeout]) : timeout;
+  const signal = isReadOnly
+    ? AbortSignal.any([request.signal, timeout])
+    : timeout;
 
   let response: Response;
 
