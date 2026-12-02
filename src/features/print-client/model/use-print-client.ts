@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { Capacitor } from "@capacitor/core";
-import { EscposPrinter } from "../native/escpos-printer";
+import { acquireKeepAwake } from "../native/keep-awake";
 import { printDeviceApi } from "@/shared/api/print-device-api";
 import { registerBuiltinPrintTransports } from "../transports/builtin";
 import { resolvePrintTransport } from "../transports/registry";
@@ -74,20 +74,12 @@ export function usePrintClientRunner() {
     }
 
     const controller = new AbortController();
-    const keepAwake =
-      Capacitor.isNativePlatform() &&
-      Capacitor.isPluginAvailable("EscposPrinter");
-    const setAwake = (enabled: boolean) => {
-      if (keepAwake) {
-        void EscposPrinter.keepAwake({ enabled }).catch(() => undefined);
-      }
-    };
     const start = async () => {
-      setAwake(true);
+      const releaseAwake = acquireKeepAwake();
       try {
         await runPrintLoop(credentials, controller.signal);
       } finally {
-        setAwake(false);
+        releaseAwake();
       }
     };
 
