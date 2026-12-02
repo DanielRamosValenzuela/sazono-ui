@@ -5,6 +5,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Capacitor } from "@capacitor/core";
 import { useTranslations } from "next-intl";
 import { authApi } from "@/shared/api/auth-api";
+import { ApiError } from "@/shared/api/http-client";
+import { getBranchAccessList, hasBranchPermission } from "@/shared/lib/branch-access";
 import { deviceTokensApi } from "@/shared/api/device-tokens-api";
 import { useClientReady } from "@/shared/lib/use-client-ready";
 import { getCurrentFcmToken } from "@/features/push-notifications/model/device-token-registry";
@@ -92,9 +94,16 @@ export function useAdminSession() {
     staleTime: SESSION_STALE_TIME_MS,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      const nextUser = await authApi.getCurrentUser(accessToken!);
-      syncUser(nextUser);
-      return nextUser;
+      try {
+        const nextUser = await authApi.getCurrentUser(accessToken!);
+        syncUser(nextUser);
+        return nextUser;
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 403) {
+          expireStoredSession(queryClient, t("accountDisabled"));
+        }
+        throw error;
+      }
     },
   });
 
@@ -105,13 +114,14 @@ export function useAdminSession() {
     user?.profileType === "staff"
       ? user.branchRoles.filter((branchRole) => branchRole.role === "ADMIN")
       : [];
-  const supervisorBranches =
-    user?.profileType === "staff"
-      ? user.branchRoles.filter(
-          (branchRole) =>
-            branchRole.role === "ADMIN" || branchRole.role === "SUPERVISOR"
-        )
-      : [];
+  const branchAccessList =
+    user?.profileType === "staff" ? getBranchAccessList(user) : [];
+  const supervisorBranches = branchAccessList.filter((branch) =>
+    hasBranchPermission(branch, ["ADMIN", "SUPERVISOR"])
+  );
+  const selectableAdminBranches = branchAccessList.filter((branch) =>
+    hasBranchPermission(branch, ["ADMIN"])
+  );
 
   const hasAnyRole = (roles: string[]) =>
     user?.profileType === "staff"
@@ -175,6 +185,7 @@ export function useAdminSession() {
       user?.profileType === "staff" && user.branchRoles.length === 0,
     adminBranches,
     supervisorBranches,
+    selectableAdminBranches,
     canAccessFloor,
     canAccessMenuStudio,
     canAccessKitchen,

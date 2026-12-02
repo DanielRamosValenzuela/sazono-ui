@@ -7,11 +7,17 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { authApi } from "@/shared/api/auth-api";
 import { ApiError } from "@/shared/api/http-client";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
-import type { AuthResponse, LoginRequest } from "@/shared/types/auth";
-import { useRouter } from "@/i18n/navigation";
+import type {
+  AuthenticatedProfile,
+  AuthResponse,
+  LoginRequest,
+} from "@/shared/types/auth";
+import { cn } from "@/lib/utils";
+import { Link, useRouter } from "@/i18n/navigation";
 import { rememberRestaurantSlug } from "@/features/admin-session/model/last-restaurant";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { RestaurantLoginScreen } from "@/widgets/admin-shell/ui/restaurant-login-screen";
@@ -29,6 +35,12 @@ type RestaurantLoginProps = {
 
 type LoginMode = "password" | "pin-login" | "setup-pin";
 
+function postLoginPath(user: AuthenticatedProfile) {
+  return user.profileType === "staff" && user.branchRoles.length === 0
+    ? "/admin"
+    : "/staff";
+}
+
 export function RestaurantLogin({ slug }: RestaurantLoginProps) {
   const t = useTranslations("RestaurantLoginScreen");
   const tShell = useTranslations("AdminShell");
@@ -44,7 +56,8 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
   const restaurantQuery = useQuery({
     queryKey: ["restaurant-by-slug", slug],
     queryFn: () => authApi.getRestaurantBySlug(slug),
-    retry: false,
+    retry: (failureCount, error) =>
+      !(error instanceof ApiError && error.status === 404) && failureCount < 1,
   });
 
   useEffect(() => {
@@ -77,7 +90,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
       if (!Capacitor.isNativePlatform()) {
         session.setSession(response);
         toast.success(tShell("loginSuccess"));
-        router.push("/staff");
+        router.push(postLoginPath(response.user));
         return;
       }
 
@@ -97,7 +110,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
 
       if (nextCandidate.hasPin) {
         toast.success(tShell("loginSuccess"));
-        router.push("/staff");
+        router.push(postLoginPath(response.user));
         return;
       }
 
@@ -125,7 +138,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
       rememberRestaurantSlug(slug);
       session.setSession(response);
       toast.success(tShell("loginSuccess"));
-      router.push("/staff");
+      router.push(postLoginPath(response.user));
     },
     onError: (error) => {
       setPinLoginError(
@@ -148,7 +161,9 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
       }
 
       toast.success(t("pinSetupSuccess"));
-      router.push("/staff");
+      router.push(
+        pendingAuthResponse ? postLoginPath(pendingAuthResponse.user) : "/staff"
+      );
     },
     onError: (error) => {
       toast.error(
@@ -163,7 +178,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
       session.user?.profileType === "staff" &&
       mode !== "setup-pin"
     ) {
-      router.replace("/staff");
+      router.replace(postLoginPath(session.user));
     }
   }, [router, session.accessToken, session.user, mode]);
 
@@ -187,6 +202,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
     const notFound =
       restaurantQuery.error instanceof ApiError &&
       restaurantQuery.error.status === 404;
+    const loadFailed = restaurantQuery.isError && !notFound;
 
     return (
       <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
@@ -194,12 +210,39 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
           <LocaleSwitcher />
           <ThemeToggle />
         </div>
-        <h1 className="mt-4 font-heading text-2xl font-bold">
-          {notFound ? t("notFoundTitle") : t("inactiveTitle")}
-        </h1>
-        <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-          {notFound ? t("notFoundDescription") : t("inactiveDescription")}
-        </p>
+        <div role={loadFailed ? "alert" : undefined}>
+          <h1 className="mt-4 font-heading text-2xl font-bold">
+            {loadFailed
+              ? t("loadErrorTitle")
+              : notFound
+                ? t("notFoundTitle")
+                : t("inactiveTitle")}
+          </h1>
+          <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+            {loadFailed
+              ? t("loadErrorDescription")
+              : notFound
+                ? t("notFoundDescription")
+                : t("inactiveDescription")}
+          </p>
+        </div>
+        {loadFailed ? (
+          <Button
+            className="mt-6 h-11 rounded-full px-6"
+            disabled={restaurantQuery.isFetching}
+            onClick={() => void restaurantQuery.refetch()}
+          >
+            {t("retry")}
+          </Button>
+        ) : null}
+        {notFound ? (
+          <Link
+            href="/ingresar"
+            className={cn(buttonVariants({ size: "lg" }), "mt-6 h-11 rounded-full")}
+          >
+            {t("findRestaurant")}
+          </Link>
+        ) : null}
       </main>
     );
   }
@@ -225,7 +268,11 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
         firstName={candidate.firstName}
         isPending={setPinMutation.isPending}
         onSubmit={(pin) => setPinMutation.mutate(pin)}
-        onSkip={() => router.push("/staff")}
+        onSkip={() =>
+          router.push(
+            pendingAuthResponse ? postLoginPath(pendingAuthResponse.user) : "/staff"
+          )
+        }
       />
     );
   }

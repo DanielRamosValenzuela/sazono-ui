@@ -955,7 +955,11 @@
     "notFoundDescription": "Revisa el enlace que te compartieron. Si el problema sigue, contacta a Sazono.",
     "inactiveTitle": "Este restaurante está desactivado",
     "inactiveDescription": "Contacta a Sazono para reactivar el acceso.",
-    "pinSetupSuccess": "Tu PIN quedó listo. La próxima vez puedes entrar solo con él."
+    "pinSetupSuccess": "Tu PIN quedó listo. La próxima vez puedes entrar solo con él.",
+    "loadErrorTitle": "No pudimos cargar el acceso",
+    "loadErrorDescription": "Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "findRestaurant": "Buscar mi restaurante"
   },
   "StaffLoginRequired": {
     "title": "Inicia sesión para continuar",
@@ -1069,7 +1073,8 @@
     "discountPercentLabel": "Descuento sin PIN hasta (%)",
     "discountAmountLabel": "Descuento sin PIN hasta ($)",
     "discountApprovalHint": "Sobre este descuento acumulado en la cuenta, el cajero necesita el PIN de un administrador. Deja vacío para no usar el umbral. La cortesía total siempre lo requiere.",
-    "discountApprovalInvalid": "El porcentaje debe estar entre 0 y 100 y el monto debe ser un entero."
+    "discountApprovalInvalid": "El porcentaje debe estar entre 0 y 100 y el monto debe ser un entero.",
+    "nameRequired": "Escribe el nombre de la sucursal."
   },
   "AdminStaff": {
     "badge": "Gestión del equipo",
@@ -1077,7 +1082,7 @@
     "description": "Agrega a las personas de tu equipo y asígnales un rol en cada sucursal. Si el correo ya tiene una cuenta en Sazono, la persona conserva su contraseña de siempre.",
     "email": "Correo electrónico",
     "password": "Contraseña temporal",
-    "passwordHint": "Si el correo ya tiene una cuenta en Sazono, este campo es opcional: la persona seguirá usando su contraseña actual.",
+    "passwordHint": "Mínimo 8 caracteres. Si el correo ya tiene una cuenta en Sazono, este campo se ignora: la persona se suma a tu restaurante con su contraseña actual.",
     "firstName": "Nombre",
     "lastName": "Apellido",
     "branch": "Sucursal",
@@ -1089,8 +1094,8 @@
     "loading": "Cargando...",
     "usersCount": "{count, plural, one {# persona} other {# personas}}",
     "hiddenEmail": "Sin correo visible",
-    "formTitle": "Invitar a una persona",
-    "formDescription": "Crea su cuenta y asígnale una sucursal y un rol de trabajo.",
+    "formTitle": "Agregar a tu equipo",
+    "formDescription": "Crea su cuenta con una contraseña temporal y asígnale una sucursal y un rol de trabajo.",
     "createSuccess": "{name} ya forma parte del equipo.",
     "createError": "No pudimos crear la cuenta. Inténtalo de nuevo.",
     "listError": "No pudimos cargar el equipo. Recarga la página para intentarlo de nuevo.",
@@ -1131,6 +1136,25 @@
       "pinConfirmDescription": "{name} tendrá que crear un PIN nuevo la próxima vez que entre con su contraseña.",
       "pinResetDone": "PIN de {name} restablecido.",
       "pinError": "No pudimos restablecer el PIN. Inténtalo de nuevo."
+    },
+    "nameRequired": "Escribe el nombre y el apellido.",
+    "noActiveBranch": "Necesitas al menos una sucursal activa para agregar personas.",
+    "roleHelp": {
+      "ADMIN": "Administra el restaurante, el menú, el equipo y los pagos.",
+      "SUPERVISOR": "Supervisa el local y ve los reportes.",
+      "CASHIER": "Cobra, maneja la caja y hace reembolsos.",
+      "WAITER": "Toma pedidos y atiende las mesas.",
+      "KITCHEN": "Ve y prepara las comandas de cocina.",
+      "BAR": "Ve y prepara las comandas de la barra."
+    },
+    "loginLink": {
+      "title": "Enlace de acceso de tu equipo",
+      "description": "Comparte este enlace para que tu equipo entre con su correo y contraseña.",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado.",
+      "copyError": "No pudimos copiar el enlace.",
+      "whatsapp": "Compartir por WhatsApp",
+      "whatsappText": "Entra a {restaurant} en Sazono con tu correo y tu contraseña: {url}"
     }
   },
   "AdminPayments": {
@@ -1244,7 +1268,8 @@
     "navInvoicing": "Facturación electrónica",
     "navPrinting": "Impresoras",
     "navTerminals": "Terminales de tarjeta",
-    "changePassword": "Cambiar contraseña"
+    "changePassword": "Cambiar contraseña",
+    "accountDisabled": "Tu cuenta fue desactivada. Habla con el administrador de tu restaurante."
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",

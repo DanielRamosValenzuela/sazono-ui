@@ -92,7 +92,16 @@ export function AdminShell({ children, area }: AdminShellProps) {
     },
   });
 
-  if (!session.isClientReady) {
+  const redirectToFirstBranch =
+    area === "staff" && session.isClientReady && session.hasNoBranchRoles;
+
+  useEffect(() => {
+    if (redirectToFirstBranch) {
+      router.replace("/admin");
+    }
+  }, [redirectToFirstBranch, router]);
+
+  if (!session.isClientReady || redirectToFirstBranch) {
     return (
       <main className="mx-auto w-full max-w-6xl space-y-6 px-6 py-10">
         <Skeleton className="h-10 w-56" />

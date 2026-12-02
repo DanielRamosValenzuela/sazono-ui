@@ -17,5 +17,5 @@ export function rememberRestaurantSlug(slug: string) {
 }
 
 export function restaurantLoginHref(slug: string | null) {
-  return slug ? `/r/${encodeURIComponent(slug)}` : "/ingresar";
+  return slug ? `/r/${encodeURIComponent(slug)}/login` : "/ingresar";
 }
