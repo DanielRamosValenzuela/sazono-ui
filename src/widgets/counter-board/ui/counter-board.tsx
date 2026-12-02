@@ -2,7 +2,14 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCheck, ChevronDown, Plus, Tag, Wallet } from "lucide-react";
+import {
+  CheckCheck,
+  ChevronDown,
+  Plus,
+  SplitSquareHorizontal,
+  Tag,
+  Wallet,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +18,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { adminApi } from "@/shared/api/admin-api";
 import { floorApi } from "@/shared/api/floor-api";
 import { ordersApi } from "@/shared/api/orders-api";
 import { formatMoney } from "@/shared/lib/format";
@@ -25,6 +33,7 @@ import type {
 import { TextInput } from "@/shared/ui/form-controls";
 import { AbandonSessionDialog } from "@/widgets/floor-console/ui/abandon-session-dialog";
 import { AddOrderSheet } from "@/widgets/floor-console/ui/add-order-sheet";
+import { SplitBillDialog } from "@/widgets/floor-console/ui/split-bill-dialog";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
 import { BillPayDialog } from "@/features/bill-payment/ui/bill-pay-dialog";
 import {
@@ -34,6 +43,7 @@ import {
   COUNTER_DELIVER_ROLES,
   COUNTER_PAY_ROLES,
   COUNTER_ROLES,
+  COUNTER_SPLIT_ROLES,
 } from "./counter-roles";
 
 const COUNTER_REFETCH_INTERVAL = 8_000;
@@ -159,6 +169,9 @@ export function CounterBoard({
   const [discountTarget, setDiscountTarget] =
     useState<CounterSessionListItem | null>(null);
   const [abandonSessionId, setAbandonSessionId] = useState<string | null>(null);
+  const [splitTarget, setSplitTarget] = useState<CounterSessionListItem | null>(
+    null,
+  );
   const previousReadyRef = useRef<{ key: string; ids: Set<string> } | null>(
     null,
   );
@@ -170,6 +183,18 @@ export function CounterBoard({
   const canClose = hasBranchPermission(branchAccess, COUNTER_CLOSE_ROLES);
   const canAbandon = hasBranchPermission(branchAccess, COUNTER_ABANDON_ROLES);
   const canDeliver = hasBranchPermission(branchAccess, COUNTER_DELIVER_ROLES);
+  const hasSplitRole = hasBranchPermission(branchAccess, COUNTER_SPLIT_ROLES);
+
+  const { data: branchesData } = useQuery({
+    queryKey: ["floor", "branch-settings", accessToken],
+    enabled: hasSplitRole,
+    queryFn: () => adminApi.listBranches(accessToken),
+  });
+  const canSplit =
+    hasSplitRole &&
+    (branchesData?.find((branch) => branch.branchId === branchId)?.settings
+      ?.splitBillEnabled ??
+      false);
 
   const sessionsQuery = useQuery({
     queryKey: ["floor", "counter-sessions", accessToken, branchId, mineOnly],
@@ -327,6 +352,7 @@ export function CounterBoard({
       item={item}
       canPay={canPay}
       canDiscount={canDiscount}
+      canSplit={canSplit}
       canClose={canClose}
       canAbandon={canAbandon}
       canDeliver={canDeliver}
@@ -349,6 +375,7 @@ export function CounterBoard({
       }
       onPay={() => setPayTarget(item)}
       onDiscount={() => setDiscountTarget(item)}
+      onSplit={() => setSplitTarget(item)}
       onDeliver={() =>
         deliverMutation.mutate({
           sessionId: item.tableSessionId,
@@ -536,6 +563,15 @@ export function CounterBoard({
         />
       ) : null}
 
+      {splitTarget?.billId ? (
+        <SplitBillDialog
+          accessToken={accessToken}
+          billId={splitTarget.billId}
+          remainingAmount={splitTarget.bill.remaining}
+          onClose={() => setSplitTarget(null)}
+        />
+      ) : null}
+
       {abandonSessionId ? (
         <AbandonSessionDialog
           accessToken={accessToken}
@@ -551,6 +587,7 @@ type CounterCardProps = {
   item: CounterSessionListItem;
   canPay: boolean;
   canDiscount: boolean;
+  canSplit: boolean;
   canClose: boolean;
   canAbandon: boolean;
   canDeliver: boolean;
@@ -560,6 +597,7 @@ type CounterCardProps = {
   onAddOrder: () => void;
   onPay: () => void;
   onDiscount: () => void;
+  onSplit: () => void;
   onDeliver: () => void;
   onClose: () => void;
   onAbandon: () => void;
@@ -569,6 +607,7 @@ function CounterCard({
   item,
   canPay,
   canDiscount,
+  canSplit,
   canClose,
   canAbandon,
   canDeliver,
@@ -578,6 +617,7 @@ function CounterCard({
   onAddOrder,
   onPay,
   onDiscount,
+  onSplit,
   onDeliver,
   onClose,
   onAbandon,
@@ -720,6 +760,17 @@ function CounterCard({
             >
               <Tag className="size-4" />
               {t("discountAction")}
+            </Button>
+          ) : null}
+          {canSplit && item.billId && !isSettled ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 rounded-full"
+              onClick={onSplit}
+            >
+              <SplitSquareHorizontal className="size-4" />
+              {t("splitAction")}
             </Button>
           ) : null}
           {canDeliver && hasReadyOrders ? (

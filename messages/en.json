@@ -1431,7 +1431,8 @@
     "sectionDone": "Paid and delivered ({count})",
     "sectionDoneHint": "You can close them now.",
     "showMore": "Show more",
-    "noResults": "No ticket matches your search."
+    "noResults": "No ticket matches your search.",
+    "splitAction": "Split bill"
   },
   "Refunds": {
     "title": "Refund payment",

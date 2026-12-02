@@ -1431,7 +1431,8 @@
     "sectionDone": "Pagados y entregados ({count})",
     "sectionDoneHint": "Ya puedes cerrarlos.",
     "showMore": "Mostrar más",
-    "noResults": "Ningún ticket coincide con la búsqueda."
+    "noResults": "Ningún ticket coincide con la búsqueda.",
+    "splitAction": "Dividir cuenta"
   },
   "Refunds": {
     "title": "Reembolsar pago",
