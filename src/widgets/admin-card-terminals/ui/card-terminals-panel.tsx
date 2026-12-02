@@ -264,7 +264,7 @@ export function CardTerminalsPanel() {
                       {t("inactiveSection", { count: inactiveTerminals.length })}
                     </summary>
                     <div className="pb-3">
-                      renderTerminals(inactiveTerminals)
+                      {renderTerminals(inactiveTerminals)}
                     </div>
                   </details>
                 ) : null}
