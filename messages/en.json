@@ -2793,5 +2793,11 @@
       "testMode": "Test mode",
       "testModeHint": "Uses the server test token. Without it, the restaurant connected Mercado Pago account is used and the card is really charged."
     }
+  },
+  "NotFound": {
+    "title": "We couldn't find this page",
+    "description": "The link may be mistyped or the page may no longer exist. From here you can go back home or find your restaurant.",
+    "home": "Go to home",
+    "findRestaurant": "Find my restaurant"
   }
 }

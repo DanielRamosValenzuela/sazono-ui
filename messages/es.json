@@ -2793,5 +2793,11 @@
       "testMode": "Modo de prueba",
       "testModeHint": "Usa el token de prueba del servidor. Sin esto, usa la cuenta de Mercado Pago conectada del restaurante y cobra de verdad."
     }
+  },
+  "NotFound": {
+    "title": "No encontramos esta página",
+    "description": "Puede que el enlace esté mal escrito o que la página ya no exista. Desde aquí puedes volver al inicio o buscar tu restaurante.",
+    "home": "Ir al inicio",
+    "findRestaurant": "Buscar mi restaurante"
   }
 }
