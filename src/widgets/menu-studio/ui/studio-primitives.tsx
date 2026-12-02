@@ -7,6 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 export function InlineError({
   title,
@@ -61,9 +62,7 @@ export function NoticeCard({
 
 export function EmptyHint({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-3xl border border-dashed border-border bg-background/45 p-5 text-sm leading-7 text-muted-foreground">
-      {children}
-    </div>
+    <EmptyState description={children} />
   );
 }
 

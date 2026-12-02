@@ -28,6 +28,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const QR_PAYMENT_MODES = ["prepaid_order", "postpaid_bill"] as const;
 const MAX_REFUND_LIMIT = 9_999_999_999;
@@ -274,9 +275,9 @@ export function BranchesPanel() {
       </header>
 
       {branchesQuery.isError ? (
-        <div className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert className="rounded-2xl px-4 py-3 text-sm">
           {t("listError")}
-        </div>
+        </InlineAlert>
       ) : null}
 
       <section aria-label={t("currentTitle")} className="space-y-4">

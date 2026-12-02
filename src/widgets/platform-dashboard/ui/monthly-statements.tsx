@@ -29,6 +29,7 @@ import type {
 import type { StatusTone } from "@/shared/lib/status-tone";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { downloadBlob } from "@/widgets/reports/ui/download-blob";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const STATUS_KEY: Record<StatementStatus, string> = {
   DRAFT: "statusDraft",
@@ -168,9 +169,7 @@ export function MonthlyStatements() {
           {t("loadError")}
         </p>
       ) : rows.length === 0 || !data ? (
-        <p className="rounded-2xl border border-dashed border-border/80 px-4 py-10 text-center text-sm text-muted-foreground">
-          {t("empty")}
-        </p>
+        <EmptyState description={t("empty")} className="px-4 py-10" />
       ) : (
         <>
           <div className="hidden overflow-x-auto rounded-3xl border border-border/70 bg-card shadow-sm md:block">

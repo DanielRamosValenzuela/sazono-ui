@@ -43,6 +43,7 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { StatusTone } from "@/shared/lib/status-tone";
 import Image from "next/image";
+import { StatCard } from "@/shared/ui/stat-card";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { adminApi } from "@/shared/api/admin-api";
 import { billingApi } from "@/shared/api/billing-api";
@@ -83,6 +84,7 @@ import { ManageTableZonesDialog } from "./manage-table-zones-dialog";
 import { OpenTableDialog } from "./open-table-dialog";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
 import { SplitBillDialog } from "./split-bill-dialog";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 interface CreateTableFormValues {
   code: string;
@@ -819,18 +821,21 @@ export function FloorConsole() {
           ) : (
           <>
           <section className="grid gap-4 max-md:order-last md:grid-cols-3">
-            <MetricCard
-              icon={UtensilsCrossed}
+            <StatCard
+              size="lg"
+              icon={<UtensilsCrossed />}
               label={t("metricTables")}
               value={String(totalTables)}
             />
-            <MetricCard
-              icon={CircleDot}
+            <StatCard
+              size="lg"
+              icon={<CircleDot />}
               label={t("metricAvailable")}
               value={String(availableTables)}
             />
-            <MetricCard
-              icon={DoorOpen}
+            <StatCard
+              size="lg"
+              icon={<DoorOpen />}
               label={t("metricOccupied")}
               value={String(occupiedTables)}
             />
@@ -1028,9 +1033,7 @@ export function FloorConsole() {
               ) : null}
 
               {!isTablesLoading && !tables.length ? (
-                <div className="rounded-3xl border border-dashed border-border bg-background/45 p-5 text-sm leading-7 text-muted-foreground">
-                  {t("tablesEmpty")}
-                </div>
+                <EmptyState description={t("tablesEmpty")} />
               ) : null}
 
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8">
@@ -1326,30 +1329,6 @@ function TileLegend({ t, className, showLabel }: TileLegendProps) {
   );
 }
 
-interface MetricCardProps {
-  icon: typeof UtensilsCrossed;
-  label: string;
-  value: string;
-}
-
-function MetricCard({ icon: Icon, label, value }: MetricCardProps) {
-  return (
-    <Card variant="hero">
-      <CardContent className="flex items-center justify-between p-5">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-            {label}
-          </p>
-          <p className="mt-3 font-heading text-4xl leading-none">{value}</p>
-        </div>
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-          <Icon className="size-5" />
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 interface NoticeCardProps {
   title: string;
   description: string;
@@ -1538,9 +1517,7 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
             </div>
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-border bg-background/45 p-5 text-sm leading-7 text-muted-foreground">
-            {t("qrEmpty")}
-          </div>
+          <EmptyState description={t("qrEmpty")} />
         )}
       </CardContent>
     </Card>
@@ -1603,9 +1580,7 @@ function BillAndCloseCard({
       ) : null}
 
       {!hasActiveSession ? (
-        <div className="rounded-3xl border border-dashed border-border bg-background/45 p-5 text-sm text-muted-foreground">
-          {t("billingEmpty")}
-        </div>
+        <EmptyState description={t("billingEmpty")} />
       ) : null}
 
       {bill ? (
@@ -1976,9 +1951,7 @@ function TableDetailSheet({
             ) : null}
 
             {!isOrdersLoading && orders.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-border/70 bg-background/40 p-4 text-center text-sm text-muted-foreground">
-                {t("ordersEmpty")}
-              </p>
+              <EmptyState description={t("ordersEmpty")} />
             ) : null}
 
             <ul className="space-y-3">

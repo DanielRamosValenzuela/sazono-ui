@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { CategoryHeading } from "@/shared/ui/category-heading";
 import { useForm } from "react-hook-form";
-import Image from "next/image";
+import { SafeImage } from "@/shared/ui/safe-image";
 import {
   DndContext,
   PointerSensor,
@@ -90,6 +90,7 @@ import { MenuView } from "@/widgets/qr-experience/ui/menu-view";
 import { EmptyHint } from "./studio-primitives";
 import { NameDialog } from "./menu-versions-panel";
 import { ModifierGroupsEditor } from "./modifier-groups-editor";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const ITEM_TYPES: MenuItemType[] = [
   "FOOD",
@@ -920,9 +921,7 @@ function CategorySection({
           </SortableContext>
         </DndContext>
       ) : (
-        <div className="mt-4 rounded-2xl border border-dashed border-border bg-background/45 p-4 text-sm text-muted-foreground">
-          {t("categoryNoItems")}
-        </div>
+        <EmptyState description={t("categoryNoItems")} className="mt-4" />
       )}
 
       {canEdit ? (
@@ -1182,7 +1181,7 @@ function SortableItemCard({
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 gap-3">
           {item.imageUrl ? (
-            <Image
+            <SafeImage
               src={item.imageUrl}
               alt=""
               width={44}
@@ -1365,7 +1364,7 @@ function EditItemDialog({
             <div className="flex items-center gap-4">
               <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/70 bg-muted">
                 {item.imageUrl ? (
-                  <Image
+                  <SafeImage
                     src={item.imageUrl}
                     alt=""
                     width={80}

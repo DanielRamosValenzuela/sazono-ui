@@ -38,6 +38,7 @@ import {
   SectionCard,
   usePrintingErrorMessage,
 } from "./printing-shared";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const KINDS: PrintDeviceKind[] = ["ANDROID_APP", "BROWSER"];
 
@@ -141,10 +142,7 @@ export function DevicesTab({ token, branchId }: TabProps) {
           {t("devices.error")}
         </p>
       ) : devices.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border/70 p-6 text-center">
-          <Smartphone className="size-8 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">{t("devices.empty")}</p>
-        </div>
+        <EmptyState icon={<Smartphone />} description={t("devices.empty")} />
       ) : (
         <ul className="grid gap-3">
           {devices.map((device) => (

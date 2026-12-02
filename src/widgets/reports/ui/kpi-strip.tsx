@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { StatCard } from "@/shared/ui/stat-card";
 import { ArrowDown, ArrowUp, CircleAlert, Minus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -91,26 +91,6 @@ function Delta({
   );
 }
 
-function KpiCard({
-  label,
-  value,
-  footer,
-}: {
-  label: string;
-  value: string;
-  footer?: ReactNode;
-}) {
-  return (
-    <article className="rounded-3xl border border-border/70 bg-card p-4 shadow-sm">
-      <p className="text-sm font-medium text-muted-foreground">{label}</p>
-      <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums">
-        {value}
-      </p>
-      <div className="mt-1.5 min-h-4 text-xs text-muted-foreground">{footer}</div>
-    </article>
-  );
-}
-
 export function KpiStrip({
   token,
   branchId,
@@ -186,7 +166,8 @@ export function KpiStrip({
             definition.key === "netSales" && Number(current.refunded) !== 0;
 
           return (
-            <KpiCard
+            <StatCard
+              size="sm"
               key={definition.key}
               label={t(definition.label)}
               value={definition.format(current, locale)}

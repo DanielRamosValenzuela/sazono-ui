@@ -24,6 +24,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const CURRENCY_OPTIONS = ["CLP", "USD", "EUR", "MXN", "COP", "PEN", "ARS", "UYU"] as const;
 
@@ -579,9 +580,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
         </div>
 
         {restaurant.staff.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-dashed border-border/80 px-4 py-8 text-center text-sm text-muted-foreground">
-            {t("membersEmpty")}
-          </p>
+          <EmptyState description={t("membersEmpty")} className="mt-4 px-4 py-8" />
         ) : (
           <ul className="mt-6 grid gap-4 lg:grid-cols-2">
             {restaurant.staff.map((member) => (

@@ -36,6 +36,7 @@ import {
   COUNTER_PAY_ROLES,
   COUNTER_ROLES,
 } from "./counter-roles";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const COUNTER_REFETCH_INTERVAL = 8_000;
 const CUSTOMER_LABEL_MAX = 40;
@@ -289,9 +290,7 @@ export function CounterBoard({
       {!sessionsQuery.isPending &&
       !sessionsQuery.isError &&
       sessions.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border bg-background/45 p-5 text-sm text-muted-foreground">
-          {t("empty")}
-        </p>
+        <EmptyState description={t("empty")} />
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -337,7 +336,7 @@ export function CounterBoard({
         ))}
       </div>
 
-      <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-10">
+      <div className="sticky bottom-[max(0.75rem,var(--safe-bottom))] z-10">
         <Button
           type="button"
           size="lg"

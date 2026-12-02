@@ -99,13 +99,13 @@ export function BottomSheet({
               "min-h-0 flex-1 overflow-y-auto px-5 pt-4",
               footer
                 ? "pb-4"
-                : "pb-[max(2rem,env(safe-area-inset-bottom))] sm:pb-5"
+                : "pb-[max(2rem,var(--safe-bottom))] sm:pb-5"
             )}
           >
             {children}
           </div>
           {footer ? (
-            <div className="shrink-0 border-t border-border/70 bg-card px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="shrink-0 border-t border-border/70 bg-card px-5 pt-3 pb-[max(1rem,var(--safe-bottom))]">
               {footer}
             </div>
           ) : null}

@@ -28,6 +28,7 @@ import { TextInput } from "@/shared/ui/form-controls";
 import { cn } from "@/lib/utils";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { usePayConfirm } from "../lib/use-pay-confirm";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const TIP_PERCENTAGES = [0, 5, 10] as const;
 const AWAITING_ORDER_STATUSES = ["AWAITING_PAYMENT", "PAYMENT_FAILED"];
@@ -379,7 +380,7 @@ export function PaymentSheet({
               ) : null}
 
               {brickFailed ? (
-                <div className="space-y-2 rounded-xl border border-destructive/25 bg-destructive/8 px-3.5 py-3 text-sm text-destructive">
+                <InlineAlert className="space-y-2 rounded-xl px-3.5 py-3 text-sm">
                   <p>{t("pay_brickLoadErrorToast")}</p>
                   <Button
                     type="button"
@@ -392,7 +393,7 @@ export function PaymentSheet({
                   >
                     {t("pay_brickRetry")}
                   </Button>
-                </div>
+                </InlineAlert>
               ) : (
                 <CardPaymentBrick
                   key={brickInstanceKey}

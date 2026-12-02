@@ -73,6 +73,7 @@ import {
 import { TipsTab } from "./tips-tab";
 import { TabBar, tabId } from "@/shared/ui/tab-bar";
 import { useReportFilterOptions } from "./use-report-filter-options";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const PAGE_SIZE = 50;
 const MAX_RANGE_DAYS = 366;
@@ -499,9 +500,9 @@ function ReportsContent() {
           enabled={session.isClientReady && Boolean(session.accessToken)}
         />
       ) : !rangeIsValid ? (
-        <div role="alert" className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert role="alert" className="rounded-2xl px-4 py-3 text-sm">
           {rangeIsOrdered ? t("rangeTooLong") : t("invalidRange")}
-        </div>
+        </InlineAlert>
       ) : tab === "sales" ? (
         <SalesTab
           query={salesQuery}

@@ -15,6 +15,7 @@ import { StatCard } from "@/shared/ui/stat-card";
 import { downloadBlob } from "./download-blob";
 import { BodyCell, FootCell, HeadCell } from "./report-table";
 import { todayKey } from "./report-range";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type DailyZTabProps = {
   token: string | null;
@@ -227,16 +228,16 @@ export function DailyZTab({ token, branchId, fullAccess, enabled }: DailyZTabPro
       </div>
 
       {!validDate ? (
-        <div role="alert" className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert role="alert" className="rounded-2xl px-4 py-3 text-sm">
           {t("invalidRange")}
-        </div>
+        </InlineAlert>
       ) : query.isError ? (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-sm">
           {t("zError")}
           <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
             {t("zRetry")}
           </Button>
-        </div>
+        </InlineAlert>
       ) : query.isLoading || !data ? (
         <Skeleton className="h-96 w-full" />
       ) : (

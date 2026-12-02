@@ -21,6 +21,7 @@ import { StatCard } from "@/shared/ui/stat-card";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { FirstBranchWelcome } from "./branches-panel";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type RangePreset = "7d" | "30d" | "custom";
 
@@ -215,9 +216,9 @@ export function RestaurantOverview() {
       </header>
 
       {analyticsQuery.isError ? (
-        <div className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert className="rounded-2xl px-4 py-3 text-sm">
           {t("loadError")}
-        </div>
+        </InlineAlert>
       ) : null}
 
       <section

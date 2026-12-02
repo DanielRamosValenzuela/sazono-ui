@@ -14,6 +14,8 @@ import type { RestaurantBootstrapRequest } from "@/shared/types/admin";
 import type { RestaurantSummary } from "@/shared/types/analytics";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { RegisterRestaurantForm } from "./register-restaurant-form";
+import { InlineAlert } from "@/shared/ui/inline-alert";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 export function RestaurantsDirectory() {
   const t = useTranslations("RestaurantsDirectory");
@@ -79,9 +81,9 @@ export function RestaurantsDirectory() {
       ) : null}
 
       {restaurantsQuery.isError ? (
-        <div className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert className="rounded-2xl px-4 py-3 text-sm">
           {t("loadError")}
-        </div>
+        </InlineAlert>
       ) : null}
 
       {restaurantsQuery.isLoading ? (
@@ -92,15 +94,12 @@ export function RestaurantsDirectory() {
           <Skeleton className="h-40 w-full rounded-3xl" />
         </div>
       ) : restaurants.length === 0 && !restaurantsQuery.isError ? (
-        <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border/80 px-6 py-14 text-center">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
-            <Store className="size-6" />
-          </span>
-          <p className="font-medium">{t("emptyTitle")}</p>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            {t("emptyDescription")}
-          </p>
-        </div>
+        <EmptyState
+          icon={<Store />}
+          title={t("emptyTitle")}
+          description={t("emptyDescription")}
+          className="py-12"
+        />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {restaurants.map((restaurant) => (

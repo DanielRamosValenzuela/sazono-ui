@@ -15,6 +15,7 @@ import { ConfirmButton } from "@/shared/ui/confirm-button";
 import type { TaxDocument } from "@/shared/types/tax-documents";
 import { downloadBlob } from "@/widgets/reports/ui/download-blob";
 import { formatReportDateTime } from "@/widgets/reports/ui/report-range";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type TaxDocumentRowProps = {
   doc: TaxDocument;
@@ -135,12 +136,9 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
       </div>
 
       {doc.lastError && doc.status !== "ISSUED" ? (
-        <p
-          role="alert"
-          className="rounded-xl border border-destructive/25 bg-destructive/8 px-3 py-2 text-xs break-words text-destructive"
-        >
+        <InlineAlert role="alert" className="rounded-xl px-3 py-2 text-xs break-words">
           {doc.lastError}
-        </p>
+        </InlineAlert>
       ) : null}
 
       {doc.hasPdf || canReissue || (canRetry && doc.canRetry) ? (

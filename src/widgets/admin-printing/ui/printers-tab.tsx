@@ -24,6 +24,8 @@ import {
   ReceiptPreviewDialog,
   type PreviewSource,
 } from "./receipt-preview-dialog";
+import { InlineAlert } from "@/shared/ui/inline-alert";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 type PrintersTabProps = {
   token: string | null;
@@ -126,10 +128,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
           {t("printersError")}
         </p>
       ) : printers.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border/70 p-6 text-center">
-          <PrinterIcon className="size-8 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">{t("printersEmpty")}</p>
-        </div>
+        <EmptyState icon={<PrinterIcon />} description={t("printersEmpty")} />
       ) : (
         <ul className="grid gap-3">
           {printers.map((printer) => (
@@ -167,12 +166,9 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
               </p>
 
               {printer.lastError ? (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-destructive/25 bg-destructive/8 px-3 py-2 text-xs break-words text-destructive"
-                >
+                <InlineAlert role="alert" className="rounded-xl px-3 py-2 text-xs break-words">
                   {describePrintError(printer.lastError)}
-                </p>
+                </InlineAlert>
               ) : null}
 
               <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">

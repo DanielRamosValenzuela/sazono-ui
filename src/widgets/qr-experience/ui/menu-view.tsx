@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
+import { SafeImage } from "@/shared/ui/safe-image";
 import { CookingPot, Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
@@ -80,7 +80,7 @@ function MenuItemRow({
         </div>
 
         {item.imageUrl ? (
-          <Image
+          <SafeImage
             src={item.imageUrl}
             alt=""
             width={64}

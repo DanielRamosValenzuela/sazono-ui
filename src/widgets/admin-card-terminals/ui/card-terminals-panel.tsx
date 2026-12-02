@@ -30,6 +30,7 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { SectionCard } from "@/widgets/admin-printing/ui/printing-shared";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 export function CardTerminalsPanel() {
   const t = useTranslations("CardTerminals.admin");
@@ -151,10 +152,7 @@ export function CardTerminalsPanel() {
                 {t("listError")}
               </p>
             ) : terminals.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border/70 p-6 text-center">
-                <CreditCard className="size-8 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">{t("empty")}</p>
-              </div>
+              <EmptyState icon={<CreditCard />} description={t("empty")} />
             ) : (
               <ul className="grid gap-3">
                 {terminals.map((terminal) => (

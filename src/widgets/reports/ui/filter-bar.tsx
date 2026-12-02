@@ -402,7 +402,7 @@ export function ReportFilterBar({
             />
             {optionsNotice}
           </div>
-          <div className="flex gap-2 border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="flex gap-2 border-t border-border px-4 py-3 pb-[max(0.75rem,var(--safe-bottom))]">
             <Button
               variant="outline"
               className="h-11 flex-1"

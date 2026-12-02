@@ -20,6 +20,7 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type TerminalChargePanelProps = {
   accessToken: string;
@@ -416,7 +417,7 @@ function UnknownResolver({
 
   return (
     <div className="space-y-4" role="alert">
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3">
+      <InlineAlert tone="warning" className="flex items-start gap-3 rounded-2xl p-3">
         <CircleAlert className="mt-0.5 size-5 shrink-0 text-amber-600" />
         <div className="space-y-1 text-sm">
           <p className="font-medium">{t("unknownTitle")}</p>
@@ -427,7 +428,7 @@ function UnknownResolver({
             </p>
           ) : null}
         </div>
-      </div>
+      </InlineAlert>
 
       <fieldset className="space-y-2">
         <legend className="sr-only">{t("resolveLegend")}</legend>

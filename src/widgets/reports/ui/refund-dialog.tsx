@@ -43,6 +43,7 @@ import {
 import { RefundItemsPicker } from "./refund-items-picker";
 import { RefundStatusPanel } from "./refund-status-panel";
 import { DetailGrid } from "./report-parts";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const POLL_INTERVAL_MS = 3000;
 
@@ -542,13 +543,10 @@ function RefundForm({
       />
 
       {deniedMessage ? (
-        <p
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-destructive/25 bg-destructive/8 px-3 py-2 text-sm text-destructive"
-        >
+        <InlineAlert role="alert" className="flex items-start gap-2 rounded-xl px-3 py-2 text-sm">
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {deniedMessage}
-        </p>
+        </InlineAlert>
       ) : nothingLeft ? (
         <p className="text-sm text-muted-foreground">{t("nothingLeft")}</p>
       ) : method === "GATEWAY" ? (
@@ -576,10 +574,7 @@ function RefundForm({
           </span>
         </p>
       ) : method === "MANUAL_EXTERNAL" ? (
-        <p
-          role="note"
-          className="flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm"
-        >
+        <InlineAlert tone="warning" role="note" className="flex items-start gap-2 rounded-xl px-3 py-2 text-sm">
           <TriangleAlert
             className="mt-0.5 size-4 shrink-0"
             aria-hidden="true"
@@ -589,7 +584,7 @@ function RefundForm({
               ? t("noticeGateway", { provider: state.payment.provider })
               : t("noticeExternal")}
           </span>
-        </p>
+        </InlineAlert>
       ) : null}
 
       {canManage && allowed && state.eligibility.method === "GATEWAY" ? (
@@ -867,13 +862,10 @@ function RefundForm({
       ) : null}
 
       {error ? (
-        <p
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-destructive/25 bg-destructive/8 px-3 py-2 text-sm text-destructive"
-        >
+        <InlineAlert role="alert" className="flex items-start gap-2 rounded-xl px-3 py-2 text-sm">
           <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           {error}
-        </p>
+        </InlineAlert>
       ) : null}
 
       {state.refunds.some((item) => item.method === "GATEWAY") ? (

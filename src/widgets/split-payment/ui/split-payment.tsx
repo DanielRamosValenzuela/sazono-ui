@@ -28,6 +28,7 @@ import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import { FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
 import { cn } from "@/lib/utils";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const TIP_PERCENTAGES = [0, 5, 10] as const;
 const PAYABLE_STATUSES = ["PENDING", "PARTIALLY_PAID", "FAILED"];
@@ -366,7 +367,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                 ) : null}
 
                 {brickFailed ? (
-                  <div className="space-y-2 rounded-xl border border-destructive/25 bg-destructive/8 px-3.5 py-3 text-sm text-destructive">
+                  <InlineAlert className="space-y-2 rounded-xl px-3.5 py-3 text-sm">
                     <p>{t("brickLoadErrorToast")}</p>
                     <Button
                       type="button"
@@ -379,7 +380,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                     >
                       {t("brickRetry")}
                     </Button>
-                  </div>
+                  </InlineAlert>
                 ) : (
                   <CardPaymentBrick
                     key={brickInstanceKey}
@@ -424,7 +425,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
         ) : null}
 
         {activeOption?.checkoutMode === "redirect" || options.length === 0 ? (
-          <div className="sticky bottom-0 z-10 -mx-5 mt-auto border-t border-border/70 bg-background px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="sticky bottom-0 z-10 -mx-5 mt-auto border-t border-border/70 bg-background px-5 pt-3 pb-[max(1rem,var(--safe-bottom))]">
             {activeOption?.checkoutMode === "redirect" ? (
               <Button
                 type="button"

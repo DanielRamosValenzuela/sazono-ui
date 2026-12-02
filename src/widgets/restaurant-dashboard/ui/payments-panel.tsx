@@ -40,6 +40,7 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { FieldGroup, FieldLabel, SelectInput, TextInput } from "@/shared/ui/form-controls";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const MERCADO_PAGO_QUERY_KEY = ["admin", "payment-accounts", "mercado-pago"];
 const TRANSBANK_QUERY_KEY = ["admin", "payment-accounts", "transbank"];
@@ -297,9 +298,9 @@ export function PaymentsPanel() {
       </header>
 
       {mercadoPagoQuery.isError || transbankQuery.isError ? (
-        <div className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert className="rounded-2xl px-4 py-3 text-sm">
           {t("listError")}
-        </div>
+        </InlineAlert>
       ) : null}
 
       <div className="space-y-6">
@@ -443,9 +444,9 @@ export function PaymentsPanel() {
                   {t("connectDialogDescription")}
                 </DialogDescription>
                 {pendingAuthorization?.environment === "sandbox" ? (
-                  <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+                  <InlineAlert tone="warning" className="rounded-xl p-3 text-sm">
                     {t("connectDialogSandboxHint")}
-                  </p>
+                  </InlineAlert>
                 ) : null}
               </div>
             </div>
@@ -633,9 +634,9 @@ function PaymentProviderCard({
       </div>
 
       {account?.status === "ERROR" && account.lastErrorMessage ? (
-        <div className="mt-4 rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert className="mt-4 rounded-2xl px-4 py-3 text-sm">
           {account.lastErrorMessage}
-        </div>
+        </InlineAlert>
       ) : null}
 
       {isActive ? (

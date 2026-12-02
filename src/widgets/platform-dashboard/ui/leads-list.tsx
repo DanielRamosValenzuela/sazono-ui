@@ -8,6 +8,7 @@ import { leadsApi } from "@/shared/api/leads-api";
 import type { StatusTone } from "@/shared/lib/status-tone";
 import type { Lead, LeadIntent, LeadStatus } from "@/shared/types/leads";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const STATUS_VARIANT: Record<LeadStatus, StatusTone> = {
   NEW: "warning",
@@ -58,9 +59,7 @@ export function LeadsList() {
       </div>
 
       {leads.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border/80 px-4 py-10 text-center text-sm text-muted-foreground">
-          {t("empty")}
-        </p>
+        <EmptyState description={t("empty")} className="px-4 py-10" />
       ) : (
         <div className="overflow-x-auto rounded-3xl border border-border/70 bg-card shadow-sm">
           <table className="w-full text-sm">
