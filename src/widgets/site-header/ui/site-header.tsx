@@ -10,10 +10,11 @@ import { ThemeToggle } from "@/shared/ui/theme-toggle";
 
 export function SiteHeader() {
   const t = useTranslations("HomePage");
+  const tShared = useTranslations("Shared");
 
   return (
     <header className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-6 sm:px-10 lg:px-12">
-      <nav className="flex items-center justify-between rounded-full border border-border/70 bg-card/78 px-4 py-3 shadow-lg shadow-primary/8 backdrop-blur">
+      <nav aria-label={tShared("navMain")} className="flex items-center justify-between rounded-full border border-border/70 bg-card/78 px-4 py-3 shadow-lg shadow-primary/8 backdrop-blur">
         <Link href="/" className="flex items-center gap-3">
           <div className="flex size-10 items-center justify-center rounded-full border border-primary/15 bg-primary text-primary-foreground shadow-md shadow-primary/15">
             <ChefHat className="size-4" />

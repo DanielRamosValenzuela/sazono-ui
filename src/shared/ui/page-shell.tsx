@@ -13,7 +13,7 @@ export function PageShell({
   children,
 }: PageShellProps) {
   return (
-    <main className="min-h-screen text-foreground">
+    <main id="main-content" tabIndex={-1} className="min-h-screen text-foreground">
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10 sm:px-10 sm:py-12 lg:px-12 lg:py-16">
         <div className="max-w-3xl space-y-4">
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary">

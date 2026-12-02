@@ -55,7 +55,7 @@ export function PaymentReturn({
   });
 
   return (
-    <main className="flex min-h-dvh flex-col text-foreground">
+    <main id="main-content" tabIndex={-1} className="flex min-h-dvh flex-col text-foreground">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 pt-5">
         <div className="flex items-center justify-between gap-3">
           <LocaleSwitcher />

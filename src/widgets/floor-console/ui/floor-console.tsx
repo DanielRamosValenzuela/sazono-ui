@@ -979,11 +979,12 @@ export function FloorConsole() {
               </details>
               <TileLegend t={t} className="mt-4 hidden md:flex" showLabel />
 
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              <div role="group" aria-label={t("tablesTitle")} className="mt-3 flex flex-wrap items-center gap-2">
                 {TABLE_FILTERS.map((filter) => (
                   <button
                     key={filter}
                     type="button"
+                    aria-pressed={tableFilter === filter}
                     onClick={() => setTableFilter(filter)}
                     className={cn(
                       "min-h-11 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition pointer-fine:min-h-0",

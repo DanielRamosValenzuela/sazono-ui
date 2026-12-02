@@ -46,7 +46,7 @@ function StatusScreen({
   description: string;
 }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center px-6 text-foreground">
+    <main id="main-content" tabIndex={-1} className="flex min-h-dvh items-center justify-center px-6 text-foreground">
       <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
         <div className="flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
           {icon}
@@ -200,7 +200,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
 
   if (participantQuery.isPending) {
     return (
-      <main className="mx-auto min-h-dvh w-full max-w-md px-5 pt-6 text-foreground">
+      <main id="main-content" tabIndex={-1} className="mx-auto min-h-dvh w-full max-w-md px-5 pt-6 text-foreground">
         <Skeleton className="mt-6 h-9 w-56" />
         <Skeleton className="mt-6 h-40 w-full rounded-2xl" />
       </main>
@@ -234,7 +234,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
   }
 
   return (
-    <div className="min-h-dvh text-foreground">
+    <main id="main-content" tabIndex={-1} className="min-h-dvh text-foreground">
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-5">
         <div className="flex items-center justify-between gap-3">
           <LocaleSwitcher />
@@ -258,7 +258,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
         </div>
 
         <FieldGroup className="mt-8">
-          <FieldLabel>{t("tipLabel")}</FieldLabel>
+          <FieldLabel id="split-tip-label">{t("tipLabel")}</FieldLabel>
           <div className="grid grid-cols-3 gap-2">
             {TIP_PERCENTAGES.map((percentage) => {
               const selected = !useCustomTip && tipPercentage === percentage;
@@ -267,14 +267,15 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                 <button
                   key={percentage}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => {
                     setUseCustomTip(false);
                     setTipPercentage(percentage);
                   }}
                   className={
                     selected
-                      ? "cursor-pointer rounded-xl border border-primary bg-primary px-2 py-2.5 text-sm font-semibold text-primary-foreground transition-colors"
-                      : "cursor-pointer rounded-xl border border-border/80 bg-background/60 px-2 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      ? "cursor-pointer min-h-11 rounded-xl border border-primary bg-primary px-2 py-2.5 text-sm font-semibold text-primary-foreground transition-colors"
+                      : "cursor-pointer min-h-11 rounded-xl border border-border/80 bg-background/60 px-2 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   }
                 >
                   {percentage === 0 ? t("tipNone") : `${percentage}%`}
@@ -453,6 +454,6 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
           </Button>
         ) : null}
       </div>
-    </div>
+    </main>
   );
 }

@@ -48,7 +48,7 @@ function StatusScreen({
   action?: React.ReactNode;
 }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center px-6 text-foreground">
+    <main id="main-content" tabIndex={-1} className="flex min-h-dvh items-center justify-center px-6 text-foreground">
       <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
         <div className="flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
           {icon}
@@ -63,7 +63,7 @@ function StatusScreen({
 
 function MenuSkeleton() {
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-md px-5 pt-6 text-foreground">
+    <main id="main-content" tabIndex={-1} className="mx-auto min-h-dvh w-full max-w-md px-5 pt-6 text-foreground">
       <div className="flex items-center justify-between">
         <Skeleton className="h-10 w-40 rounded-full" />
         <Skeleton className="size-8 rounded-full" />
@@ -253,7 +253,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
           />
         </header>
 
-        <main className="flex-1 pb-10 pt-2">
+        <main id="main-content" tabIndex={-1} className="flex-1 pb-10 pt-2">
           {orderingDisabled ? (
             <p className="mx-4 mb-3 rounded-xl border border-border/70 bg-card px-4 py-3 text-sm text-muted-foreground">
               {t("order_disabledNotice")}

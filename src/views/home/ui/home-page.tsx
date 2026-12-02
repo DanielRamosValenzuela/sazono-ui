@@ -94,7 +94,7 @@ export function HomePage() {
 
   return (
     <>
-      <main className="relative overflow-hidden">
+      <main id="main-content" tabIndex={-1} className="relative overflow-hidden">
         <BackgroundGlow />
         <SiteHeader />
         <HeroSection t={t} stats={stats} />

@@ -290,8 +290,9 @@ export function MenuView({
               key={category.menuCategoryId}
               type="button"
               onClick={() => scrollToCategory(category.menuCategoryId)}
+              aria-current={activeCategoryId === category.menuCategoryId ? "true" : undefined}
               className={cn(
-                "shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide whitespace-nowrap transition-colors",
+                "min-h-11 shrink-0 cursor-pointer rounded-full border px-4 py-1.5 text-sm font-semibold tracking-wide whitespace-nowrap transition-colors",
                 activeCategoryId === category.menuCategoryId
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border/80 bg-card text-muted-foreground hover:bg-muted hover:text-foreground"

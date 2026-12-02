@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   DndContext,
@@ -90,6 +90,8 @@ function formatTime(locale: string, value: string | null) {
 
 export function KitchenBoard() {
   const t = useTranslations("KitchenBoard");
+  const branchSelectId = useId();
+  const stationSelectId = useId();
   const locale = useLocale();
   const queryClient = useQueryClient();
   const session = useAdminSession();
@@ -249,10 +251,11 @@ export function KitchenBoard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-4">
         <div className="min-w-52">
-          <label className="mb-1.5 block text-sm font-medium text-foreground">
+          <label htmlFor={branchSelectId} className="mb-1.5 block text-sm font-medium text-foreground">
             {t("branchLabel")}
           </label>
           <SelectInput
+            id={branchSelectId}
             value={selectedBranchId}
             onChange={(event) => setSelectedBranchId(event.target.value)}
           >
@@ -265,10 +268,11 @@ export function KitchenBoard() {
         </div>
 
         <div className="min-w-52">
-          <label className="mb-1.5 block text-sm font-medium text-foreground">
+          <label htmlFor={stationSelectId} className="mb-1.5 block text-sm font-medium text-foreground">
             {t("stationLabel")}
           </label>
           <SelectInput
+            id={stationSelectId}
             value={selectedStationId}
             onChange={(event) => setSelectedStationId(event.target.value)}
             disabled={!canReadKitchen}
@@ -345,16 +349,16 @@ export function KitchenBoard() {
                             </span>
                           ) : null}
                           {ticket.isCounter ? (
-                            <Badge className="min-w-0 max-w-full bg-primary text-primary-foreground">
-                              <span className="min-w-0 truncate">
+                            <Badge className="h-auto min-w-0 max-w-full rounded-2xl bg-primary py-0.5 whitespace-normal text-primary-foreground">
+                              <span className="line-clamp-2 min-w-0 break-words">
                               {[t("counterBadge", { ticket: ticket.ticketNumber ?? "" }), ticket.customerLabel]
                                 .filter(Boolean)
                                 .join(" ")}
                               </span>
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="min-w-0 max-w-full">
-                              <span className="min-w-0 truncate">{ticket.tableCode}</span>
+                            <Badge variant="outline" className="h-auto min-w-0 max-w-full rounded-2xl py-0.5 whitespace-normal">
+                              <span title={ticket.tableCode} className="line-clamp-2 min-w-0 break-words">{ticket.tableCode}</span>
                             </Badge>
                           )}
                           <Badge variant="secondary" className="max-w-full shrink-0">

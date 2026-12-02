@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/shared/lib/format";
@@ -40,6 +41,7 @@ function tooltipPosition(hour: number) {
 
 export function TimeHeatmap({ heatmap }: TimeHeatmapProps) {
   const t = useTranslations("Reports");
+  const [selectedCell, setSelectedCell] = useState<string | null>(null);
   const amounts = heatmap.amount.map((row) => row.map(Number));
   const max = Math.max(0, ...amounts.flat());
   const days = heatmap.weekdays.map((_, index) => {
@@ -60,6 +62,19 @@ export function TimeHeatmap({ heatmap }: TimeHeatmapProps) {
     };
   });
   const maxDay = Math.max(0, ...days.map((entry) => entry.total));
+  const cellSummary = (dayIndex: number, hourIndex: number) =>
+    t("heatmap.cell", {
+      day: days[dayIndex].name,
+      hour: hourText(heatmap.hours[hourIndex]),
+      amount: formatMoney(amounts[dayIndex][hourIndex]),
+      bills: heatmap.bills[dayIndex][hourIndex],
+    });
+  const [selectedDay, selectedHour] = selectedCell
+    ? selectedCell.split("-").map(Number)
+    : [-1, -1];
+  const selectedSummary = selectedCell
+    ? cellSummary(selectedDay, selectedHour)
+    : null;
 
   return (
     <section aria-label={t("heatmap.title")} className="space-y-3">
@@ -81,7 +96,7 @@ export function TimeHeatmap({ heatmap }: TimeHeatmapProps) {
         </div>
       </div>
 
-      <div className="hidden rounded-2xl border border-border/70 bg-card p-4 md:block">
+      <div className="hidden rounded-2xl border border-border/70 bg-card p-4 lg:block">
         <div className="grid grid-cols-[5.5rem_repeat(24,minmax(0,1fr))] gap-1">
           <span aria-hidden="true" />
           {heatmap.hours.map((hour) => (
@@ -102,56 +117,73 @@ export function TimeHeatmap({ heatmap }: TimeHeatmapProps) {
                 const amount = amounts[dayIndex][hourIndex];
                 const bills = heatmap.bills[dayIndex][hourIndex];
                 const active = bills > 0 || amount !== 0;
-                const summary = t("heatmap.cell", {
-                  day: entry.name,
-                  hour: hourText(hour),
-                  amount: formatMoney(amount),
-                  bills,
-                });
+                const summary = cellSummary(dayIndex, hourIndex);
+                const cellKey = `${dayIndex}-${hourIndex}`;
+                const isSelected = selectedCell === cellKey;
+                const cellClass = cn(
+                  "group relative h-7 rounded-[3px]",
+                  !active && "bg-muted/40",
+                  active &&
+                    "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  isSelected && "ring-2 ring-foreground/60"
+                );
+                const cellStyle = { backgroundColor: cellColor(amount, max) };
+
+                if (!active) {
+                  return (
+                    <div
+                      key={hour}
+                      role="img"
+                      aria-label={summary}
+                      className={cellClass}
+                      style={cellStyle}
+                    />
+                  );
+                }
 
                 return (
-                  <div
+                  <button
                     key={hour}
-                    role="img"
+                    type="button"
                     aria-label={summary}
-                    className={cn(
-                      "group relative h-7 rounded-[3px]",
-                      !active && "bg-muted/40"
-                    )}
-                    style={{ backgroundColor: cellColor(amount, max) }}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedCell(isSelected ? null : cellKey)}
+                    className={cellClass}
+                    style={cellStyle}
                   >
-                    {active ? (
-                      <div
+                    <span
+                      className={cn(
+                        "pointer-events-none absolute -top-1 z-20 hidden -translate-y-full flex-col gap-0.5 rounded-lg border border-border bg-popover px-2.5 py-1.5 text-left whitespace-nowrap shadow-md group-hover:flex group-focus-visible:flex",
+                        tooltipPosition(hour)
+                      )}
+                    >
+                      <span className="text-[10px] text-muted-foreground">
+                        {entry.name} {hourText(hour)}
+                      </span>
+                      <span
                         className={cn(
-                          "pointer-events-none absolute -top-1 z-20 hidden -translate-y-full flex-col gap-0.5 rounded-lg border border-border bg-popover px-2.5 py-1.5 whitespace-nowrap shadow-md group-hover:flex",
-                          tooltipPosition(hour)
+                          "text-xs font-semibold tabular-nums text-popover-foreground",
+                          negativeClass(amount)
                         )}
                       >
-                        <span className="text-[10px] text-muted-foreground">
-                          {entry.name} {hourText(hour)}
-                        </span>
-                        <span
-                          className={cn(
-                            "text-xs font-semibold tabular-nums text-popover-foreground",
-                            negativeClass(amount)
-                          )}
-                        >
-                          {formatMoney(amount)}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground tabular-nums">
-                          {t("heatmap.bills", { count: bills })}
-                        </span>
-                      </div>
-                    ) : null}
-                  </div>
+                        {formatMoney(amount)}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground tabular-nums">
+                        {t("heatmap.bills", { count: bills })}
+                      </span>
+                    </span>
+                  </button>
                 );
               })}
             </div>
           ))}
         </div>
+        <p aria-hidden="true" className="mt-3 min-h-5 text-xs text-muted-foreground tabular-nums">
+          {selectedSummary}
+        </p>
       </div>
 
-      <ul className="space-y-2 md:hidden">
+      <ul className="space-y-2 lg:hidden">
         {days.map((entry) => (
           <li
             key={entry.day}

@@ -166,7 +166,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
 
   if (restaurantQuery.isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-6">
+      <main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center px-6">
         <div className="w-full max-w-md space-y-4">
           <Skeleton className="mx-auto h-14 w-14 rounded-2xl" />
           <Skeleton className="mx-auto h-8 w-64" />
@@ -186,7 +186,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
       restaurantQuery.error.status === 404;
 
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
+      <main id="main-content" tabIndex={-1} className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
         <div className="flex items-center justify-end gap-2 self-end px-6">
           <LocaleSwitcher />
           <ThemeToggle />

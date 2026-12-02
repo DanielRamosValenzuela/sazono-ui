@@ -37,14 +37,14 @@ export function Footer() {
               href={whatsappHref}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <MessageCircle className="size-4" />
               {t("whatsapp")}
             </a>
             <a
               href={emailHref}
-              className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <Mail className="size-4" />
               {t("email")}
@@ -77,7 +77,7 @@ function FooterColumn({
       <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
         {title}
       </p>
-      <div className="mt-4 flex flex-col gap-3">{children}</div>
+      <div className="mt-2 flex flex-col">{children}</div>
     </div>
   );
 }
@@ -92,7 +92,7 @@ function FooterLink({
   return (
     <Link
       href={href}
-      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+      className="flex min-h-11 items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
     >
       {children}
     </Link>

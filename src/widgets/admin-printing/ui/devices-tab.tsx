@@ -205,6 +205,7 @@ export function DevicesTab({ token, branchId }: TabProps) {
                   variant="outline"
                   className="h-11 rounded-full sm:h-10"
                   disabled={codeMutation.isPending}
+                  aria-label={t("named.newCode", { name: device.name })}
                   onClick={() => requestCode(device)}
                 >
                   {codeMutation.isPending &&
@@ -219,6 +220,7 @@ export function DevicesTab({ token, branchId }: TabProps) {
                   type="button"
                   variant="outline"
                   className="h-11 rounded-full text-destructive sm:h-10"
+                  aria-label={t("named.revoke", { name: device.name })}
                   onClick={() => setRevoking(device)}
                 >
                   <Trash2 />

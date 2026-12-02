@@ -180,8 +180,17 @@ export function CardTerminalsPanel() {
                         variant="outline"
                         className="h-11 rounded-full"
                         disabled={toggleMutation.isPending}
+                        aria-label={
+                          terminal.active
+                            ? t("deactivateNamed", { name: terminal.name })
+                            : t("activateNamed", { name: terminal.name })
+                        }
                         onClick={() => toggleMutation.mutate(terminal)}
                       >
+                        {toggleMutation.isPending &&
+                        toggleMutation.variables?.id === terminal.id ? (
+                          <Spinner />
+                        ) : null}
                         {terminal.active ? t("deactivate") : t("activate")}
                       </Button>
                       <Button
@@ -189,7 +198,7 @@ export function CardTerminalsPanel() {
                         variant="ghost"
                         size="icon"
                         className="size-11 rounded-full"
-                        aria-label={t("delete")}
+                        aria-label={t("deleteNamed", { name: terminal.name })}
                         onClick={() => setDeleting(terminal)}
                       >
                         <Trash2 />

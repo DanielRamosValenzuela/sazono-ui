@@ -39,7 +39,7 @@ export function FindRestaurant() {
     hasSearched && !searchMutation.isPending && results.length === 0;
 
   return (
-    <main className="flex min-h-screen flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+    <main id="main-content" tabIndex={-1} className="flex min-h-screen flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-center justify-end gap-2 px-6 pt-6">
         <LocaleSwitcher />
         <ThemeToggle />
@@ -70,6 +70,7 @@ export function FindRestaurant() {
               <div className="flex gap-2">
                 <TextInput
                   autoFocus
+                  aria-label={t("searchPlaceholder")}
                   placeholder={t("searchPlaceholder")}
                   {...form.register("q", { minLength: 2 })}
                 />

@@ -126,6 +126,7 @@ export function NumberStepper({
   className,
   decrementLabel,
   incrementLabel,
+  labelledBy,
 }: {
   value: number;
   onChange: (next: number) => void;
@@ -134,11 +135,14 @@ export function NumberStepper({
   className?: string;
   decrementLabel?: string;
   incrementLabel?: string;
+  labelledBy?: string;
 }) {
   const t = useTranslations("Shared");
 
   return (
     <div
+      role={labelledBy ? "group" : undefined}
+      aria-labelledby={labelledBy}
       className={cn(
         "flex shrink-0 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/5 px-1 py-0.5",
         className

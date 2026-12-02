@@ -13,6 +13,7 @@ export function LocaleSwitcher() {
 
   return (
     <div
+      role="group"
       aria-label={t("localeLabel")}
       className="flex items-center gap-1 rounded-full border border-border/70 bg-card/80 p-1 backdrop-blur"
     >
@@ -24,8 +25,10 @@ export function LocaleSwitcher() {
           key={nextLocale}
           href={pathname}
           locale={nextLocale}
+          lang={nextLocale}
+          aria-current={locale === nextLocale ? "true" : undefined}
           className={cn(
-            "inline-flex min-h-10 items-center rounded-full px-3 py-1.5 text-xs sm:min-h-0 font-medium uppercase tracking-[0.18em] transition",
+            "inline-flex min-h-10 items-center rounded-full px-3 py-1.5 text-xs font-medium pointer-coarse:min-h-11 uppercase tracking-[0.18em] transition",
             locale === nextLocale
               ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:bg-muted hover:text-foreground"

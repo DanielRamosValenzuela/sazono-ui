@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Libre_Baskerville, Poppins } from "next/font/google";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AppProviders } from "@/app/providers/app-providers";
 import { routing } from "@/i18n/routing";
@@ -53,6 +53,7 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
+  const tShared = await getTranslations({ locale, namespace: "Shared" });
 
   return (
     <html
@@ -66,6 +67,12 @@ export default async function LocaleLayout({
         <ThemeBootstrap />
       </head>
       <body className="min-h-full flex flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg"
+        >
+          {tShared("skipToContent")}
+        </a>
         <ServiceWorkerRegistration />
         <AppProviders>
           <NextIntlClientProvider>{children}</NextIntlClientProvider>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { DoorOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -42,6 +42,7 @@ export function OpenTableDialog({
   onClose,
 }: OpenTableDialogProps) {
   const t = useTranslations("FloorConsole");
+  const guestLabelId = useId();
   const [guestCount, setGuestCount] = useState(table.capacity > 0 ? table.capacity : 1);
 
   const openTableMutation = useMutation({
@@ -68,8 +69,9 @@ export function OpenTableDialog({
         </DialogHeader>
 
         <FieldGroup>
-          <FieldLabel>{t("guestCountLabel")}</FieldLabel>
+          <FieldLabel id={guestLabelId}>{t("guestCountLabel")}</FieldLabel>
           <NumberStepper
+            labelledBy={guestLabelId}
             value={guestCount}
             onChange={setGuestCount}
             min={1}

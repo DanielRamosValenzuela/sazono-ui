@@ -17,9 +17,9 @@ export function ThemeToggle({ className }: { className?: string }) {
       <Button
         type="button"
         variant="outline"
-        size="icon-sm"
+        size="icon"
         aria-label={t("themeDark")}
-        className={cn("rounded-full border-border/70 bg-card/80", className)}
+        className={cn("size-10 rounded-full border-border/70 bg-card/80", className)}
       >
         <SunMedium className="size-4" />
       </Button>
@@ -32,11 +32,11 @@ export function ThemeToggle({ className }: { className?: string }) {
     <Button
       type="button"
       variant="outline"
-      size="icon-sm"
+      size="icon"
       aria-label={isDark ? t("themeLight") : t("themeDark")}
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(
-        "rounded-full border-border/70 bg-card/80 backdrop-blur hover:bg-card",
+        "size-10 rounded-full border-border/70 bg-card/80 backdrop-blur hover:bg-card",
         className
       )}
     >

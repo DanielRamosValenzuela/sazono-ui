@@ -287,7 +287,7 @@ export function MonthlyStatements() {
               >
                 <button
                   type="button"
-                  className="flex w-full cursor-pointer items-start justify-between gap-2 text-left"
+                  className="flex min-h-11 w-full cursor-pointer items-start justify-between gap-2 text-left"
                   onClick={() => setDetailId(row.restaurantId)}
                 >
                   <span className="font-medium break-words">

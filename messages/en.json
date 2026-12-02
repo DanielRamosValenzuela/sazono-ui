@@ -47,7 +47,10 @@
       "CANCELLED": "Cancelled"
     },
     "decrease": "Decrease quantity",
-    "increase": "Increase quantity"
+    "increase": "Increase quantity",
+    "loading": "Loading",
+    "skipToContent": "Skip to content",
+    "navMain": "Main navigation"
   },
   "HomePage": {
     "navTagline": "Menu, floor and bill",
@@ -2421,6 +2424,14 @@
       "codeExpiresIn": "Expires in {time}",
       "copyCode": "Copy code",
       "codeHowTo": "The code works only once and is not shown again."
+    },
+    "named": {
+      "printTest": "Print test on {name}",
+      "viewTicket": "View ticket of {name}",
+      "edit": "Edit printer {name}",
+      "delete": "Delete printer {name}",
+      "newCode": "New code for {name}",
+      "revoke": "Revoke device {name}"
     }
   },
   "TaxInvoicing": {
@@ -2795,7 +2806,10 @@
       "externalId": "Terminal ID in Mercado Pago",
       "externalIdHint": "Taken from the Mercado Pago terminal list. For hardware-free tests use the virtual device NEWLAND_N950__SBX0000001.",
       "testMode": "Test mode",
-      "testModeHint": "Uses the server test token. Without it, the restaurant connected Mercado Pago account is used and the card is really charged."
+      "testModeHint": "Uses the server test token. Without it, the restaurant connected Mercado Pago account is used and the card is really charged.",
+      "activateNamed": "Activate terminal {name}",
+      "deactivateNamed": "Deactivate terminal {name}",
+      "deleteNamed": "Delete terminal {name}"
     }
   }
 }

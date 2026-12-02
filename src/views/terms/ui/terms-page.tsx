@@ -374,7 +374,7 @@ export function TermsPage() {
 
           <Link
             href="/"
-            className="inline-block text-sm font-medium text-primary hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
           >
             ← {t("backHome")}
           </Link>

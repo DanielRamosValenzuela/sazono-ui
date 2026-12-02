@@ -655,7 +655,7 @@ function BackLink({ label }: { label: string }) {
   return (
     <Link
       href="/admin/restaurants"
-      className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm sm:min-h-0 font-medium text-muted-foreground transition-colors hover:text-foreground"
+      className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm pointer-fine:min-h-0 font-medium text-muted-foreground transition-colors hover:text-foreground"
     >
       <ArrowLeft className="size-4" />
       {label}
