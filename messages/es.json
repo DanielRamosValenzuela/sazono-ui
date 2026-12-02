@@ -1070,7 +1070,8 @@
     "discountApprovalHint": "Sobre este descuento acumulado en la cuenta, el cajero necesita el PIN de un administrador. Deja vacío para no usar el umbral. La cortesía total siempre lo requiere.",
     "discountApprovalInvalid": "El porcentaje debe estar entre 0 y 100 y el monto debe ser un entero.",
     "membersError": "No pudimos cargar el equipo.",
-    "membersRetry": "Reintentar"
+    "membersRetry": "Reintentar",
+    "submitAdditional": "Crear sucursal"
   },
   "AdminStaff": {
     "badge": "Gestión del equipo",
@@ -1127,7 +1128,7 @@
     "environmentLabel": "Ambiente",
     "environmentLive": "Producción",
     "environmentSandbox": "Pruebas",
-    "accountIdLabel": "Cuenta de Mercado Pago",
+    "accountIdLabel": "ID de cuenta",
     "connectedAtLabel": "Conectado desde",
     "connectButton": "Conectar Mercado Pago",
     "connecting": "Conectando...",
@@ -1170,7 +1171,8 @@
     "preferredSuccess": "Esta pasarela ahora es la preferida para tus clientes.",
     "preferredError": "No pudimos actualizar la pasarela preferida. Inténtalo de nuevo.",
     "statusUnknown": "No pudimos verificar el estado de esta cuenta. Reintenta antes de conectar o cambiar nada.",
-    "statusRetry": "Reintentar"
+    "statusRetry": "Reintentar",
+    "notConnectedHintTransbank": "Todavía no has conectado tu código de comercio de Transbank. Sin conectarlo, tus clientes no podrán pagar con Webpay por código QR."
   },
   "AdminConsole": {
     "preparing": "Preparando el panel de administración...",

@@ -158,7 +158,7 @@ function BranchForm({
             {t("submitting")}
           </>
         ) : (
-          t("submit")
+          variant === "first" ? t("submit") : t("submitAdditional")
         )}
       </Button>
     </form>

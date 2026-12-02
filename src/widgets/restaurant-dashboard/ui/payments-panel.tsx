@@ -619,6 +619,7 @@ type PaymentProviderCardProps = {
 };
 
 function PaymentProviderCard({
+  provider,
   icon: Icon,
   title,
   description,
@@ -718,7 +719,9 @@ function PaymentProviderCard({
         </dl>
       ) : (
         <p className="mt-6 max-w-xl text-sm leading-6 text-muted-foreground">
-          {t("notConnectedHint")}
+          {provider === "TRANSBANK"
+            ? t("notConnectedHintTransbank")
+            : t("notConnectedHint")}
         </p>
       )}
 
