@@ -333,7 +333,6 @@ export function PaymentsPanel() {
             connectSlot={
               <Button
                 type="button"
-               
                 disabled={connectMercadoPagoMutation.isPending}
                 onClick={() => connectMercadoPagoMutation.mutate()}
               >
@@ -456,14 +455,12 @@ export function PaymentsPanel() {
             <Button
               type="button"
               variant="ghost"
-             
               onClick={() => setPendingAuthorization(null)}
             >
               {t("connectDialogCancel")}
             </Button>
             <Button
               type="button"
-             
               onClick={() => {
                 if (pendingAuthorization) {
                   window.location.href = pendingAuthorization.authorizationUrl;
@@ -821,7 +818,6 @@ function TransbankConnectForm({
 
       <Button
         type="submit"
-       
         disabled={isSubmitting || !childCommerceCode.trim()}
       >
         {isSubmitting ? <Spinner /> : null}

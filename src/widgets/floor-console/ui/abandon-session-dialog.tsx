@@ -89,7 +89,6 @@ export function AbandonSessionDialog({
           <Button
             type="button"
             variant="destructive"
-           
             disabled={!canSubmit || abandonMutation.isPending}
             onClick={() => abandonMutation.mutate()}
           >

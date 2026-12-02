@@ -582,7 +582,6 @@ export function ModifierGroupsEditor({
           type="button"
           variant="outline"
           size="sm"
-         
           onClick={() => setIsCreatingGroup((open) => !open)}
         >
           <Plus className="size-3.5" />

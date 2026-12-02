@@ -200,7 +200,6 @@ export function OrderDetailDialog({
               </p>
               <Button
                 variant="outline"
-               
                 onClick={() => void query.refetch()}
               >
                 {t("retry")}

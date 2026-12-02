@@ -194,14 +194,12 @@ export function TerminalChargePanel({
           <Button
             type="button"
             variant="ghost"
-           
             onClick={onBack}
           >
             {t("back")}
           </Button>
           <Button
             type="button"
-           
             disabled={!terminalId || startMutation.isPending}
             onClick={() => startMutation.mutate()}
           >
@@ -285,7 +283,6 @@ function ChargeStatus({
         <Button
           type="button"
           variant="outline"
-         
           disabled={cancelling}
           onClick={onCancel}
         >
@@ -347,7 +344,6 @@ function ChargeStatus({
         <Button
           type="button"
           variant="ghost"
-         
           onClick={onBack}
         >
           {t("back")}

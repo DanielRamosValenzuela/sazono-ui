@@ -330,7 +330,6 @@ export function ReportFilterBar({
                 <Button
                   size="sm"
                   variant="ghost"
-                 
                   onClick={onClear}
                 >
                   {t("filters.clearAll")}

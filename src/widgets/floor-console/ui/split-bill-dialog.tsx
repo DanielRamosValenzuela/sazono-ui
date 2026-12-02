@@ -144,7 +144,6 @@ export function SplitBillDialog({
                       type="button"
                       size="icon-sm"
                       variant="outline"
-                     
                       aria-label={t("splitCopyLink")}
                       onClick={() => copyParticipantLink(participant.participantToken)}
                     >
@@ -172,7 +171,6 @@ export function SplitBillDialog({
                 <Button
                   type="button"
                   variant="outline"
-                 
                   onClick={() =>
                     setParticipants(
                       makeEqualParticipants(remainingAmountNumber, Math.max(2, peopleCount))
@@ -236,7 +234,6 @@ export function SplitBillDialog({
                 type="button"
                 variant="ghost"
                 size="sm"
-               
                 onClick={() =>
                   setParticipants((prev) => [
                     ...prev,

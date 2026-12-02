@@ -935,7 +935,6 @@ export function FloorConsole() {
                 <Button
                   type="submit"
                   size="lg"
-                 
                   disabled={!canCreateTables || createTableMutation.isPending}
                 >
                   {createTableMutation.isPending ? (
@@ -1493,7 +1492,6 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
                 <Button
                   type="button"
                   variant="outline"
-                 
                   onClick={() => {
                     void copyQrToken().then(() => toast.success(t("qrTokenCopied")));
                   }}
@@ -1504,7 +1502,6 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
                 </Button>
                 <Button
                   type="button"
-                 
                   onClick={() => {
                     void copyQrUrl().then(() => toast.success(t("qrUrlCopied")));
                   }}
@@ -1670,7 +1667,6 @@ function BillAndCloseCard({
           <Button
             type="submit"
             size="lg"
-           
             disabled={!bill || !isSettled || isClosing}
           >
             {isClosing ? (

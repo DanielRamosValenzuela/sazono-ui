@@ -190,7 +190,6 @@ function ChildRows({
             <Button
               size="sm"
               variant="outline"
-             
               onClick={() => void query.refetch()}
             >
               {t("retry")}
@@ -284,7 +283,6 @@ export function HierarchyTab({
               key={entry}
               size="sm"
               variant={groupBy === entry ? "default" : "outline"}
-             
               aria-pressed={groupBy === entry}
               onClick={() => selectGroupBy(entry)}
             >
@@ -306,7 +304,6 @@ export function HierarchyTab({
               key={entry}
               size="sm"
               variant={sortBy === entry ? "secondary" : "outline"}
-             
               aria-pressed={sortBy === entry}
               onClick={() => setSortBy(entry)}
             >

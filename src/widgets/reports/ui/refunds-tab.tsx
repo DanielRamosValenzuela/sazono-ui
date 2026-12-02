@@ -255,7 +255,6 @@ export function RefundsTab({
           <Button
             variant="ghost"
             size="sm"
-           
             onClick={() =>
               onChipsChange({
                 reasonCode: "",

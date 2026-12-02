@@ -121,7 +121,6 @@ export function KpiStrip({
         <Button
           size="sm"
           variant="outline"
-         
           onClick={() => void query.refetch()}
         >
           {t("retry")}

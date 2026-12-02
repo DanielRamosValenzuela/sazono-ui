@@ -136,7 +136,6 @@ export function MonthlyStatements() {
         </label>
         <Button
           variant="outline"
-         
           disabled={exportMutation.isPending || rows.length === 0}
           onClick={() => exportMutation.mutate()}
         >
@@ -144,7 +143,6 @@ export function MonthlyStatements() {
           {t("exportCsv")}
         </Button>
         <Button
-         
           disabled={!hasDraft}
           onClick={() => setConfirmOpen(true)}
         >

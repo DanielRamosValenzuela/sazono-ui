@@ -173,7 +173,6 @@ export function ManageTableZonesDialog({
             />
             <Button
               type="button"
-             
               disabled={!newZoneName.trim() || createZoneMutation.isPending}
               onClick={() => createZoneMutation.mutate(newZoneName.trim())}
             >
@@ -216,7 +215,6 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                         
                           disabled={!renameValue.trim() || renameZoneMutation.isPending}
                           onClick={() =>
                             renameZoneMutation.mutate({
@@ -231,7 +229,6 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                         
                           onClick={() => setRenamingZoneId(null)}
                         >
                           <X className="size-4" />
@@ -246,7 +243,6 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                         
                           aria-label={zone.name}
                           onClick={() => {
                             setRenamingZoneId(zone.zoneId);
@@ -269,7 +265,6 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                         
                           aria-label={zone.name}
                           onClick={() =>
                             setExpandedZoneId((current) =>

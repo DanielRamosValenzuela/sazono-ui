@@ -290,7 +290,6 @@ export function PaymentsTab({
                 {selected.billId ? (
                   <Button
                     variant="outline"
-                   
                     onClick={() => {
                       openDetail(selected);
                       setSelected(null);

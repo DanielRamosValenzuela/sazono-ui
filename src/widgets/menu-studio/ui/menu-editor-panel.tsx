@@ -391,7 +391,6 @@ export function MenuEditorPanel({
               <Button
                 type="button"
                 variant="outline"
-               
                 onClick={() => setPreviewOpen(true)}
               >
                 <Eye className="size-4" />
@@ -401,7 +400,6 @@ export function MenuEditorPanel({
                 <Button
                   type="button"
                   size="lg"
-                 
                   disabled={!hasPublishableContent || isPublishing}
                   onClick={() => setPending("publish")}
                 >
@@ -426,7 +424,6 @@ export function MenuEditorPanel({
             <Button
               type="button"
               size="lg"
-             
               disabled={isDuplicating}
               onClick={() => setPending("duplicate")}
             >
@@ -488,7 +485,6 @@ export function MenuEditorPanel({
 
             <Button
               type="submit"
-             
               disabled={isAddingCategory}
             >
               {isAddingCategory ? (
@@ -810,7 +806,6 @@ function CategorySection({
             <Button
               type="submit"
               size="sm"
-             
               disabled={isUpdatingCategory || isUpsertingCategoryTranslation}
             >
               {isUpdatingCategory || isUpsertingCategoryTranslation ? (
@@ -822,7 +817,6 @@ function CategorySection({
               type="button"
               size="sm"
               variant="ghost"
-             
               onClick={() => {
                 categoryEditForm.reset({
                   name: category.name,
@@ -874,7 +868,6 @@ function CategorySection({
                 type="button"
                 size="icon-xs"
                 variant="ghost"
-               
                 aria-label={t("categoryEditAction")}
                 onClick={() => setEditingCategory(true)}
               >
@@ -1068,7 +1061,6 @@ function CategorySection({
               <div className="flex flex-wrap gap-3">
                 <Button
                   type="submit"
-                 
                   disabled={isAddingItem || !stations.length}
                 >
                   {isAddingItem ? (
@@ -1081,7 +1073,6 @@ function CategorySection({
                 <Button
                   type="button"
                   variant="outline"
-                 
                   onClick={() => setFormOpen(false)}
                 >
                   {t("itemCancel")}
@@ -1092,7 +1083,6 @@ function CategorySection({
             <Button
               type="button"
               variant="outline"
-             
               onClick={() => setFormOpen(true)}
             >
               <PackagePlus className="size-4" />
@@ -1395,7 +1385,6 @@ function EditItemDialog({
                     type="button"
                     size="sm"
                     variant="outline"
-                   
                     disabled={isUploadingImage}
                     onClick={() => imageInputRef.current?.click()}
                   >
@@ -1579,7 +1568,6 @@ function EditItemDialog({
           <Button
             type="button"
             variant="outline"
-           
             onClick={requestClose}
           >
             {t("itemCancel")}
@@ -1587,7 +1575,6 @@ function EditItemDialog({
           <Button
             type="submit"
             form="edit-item-form"
-           
             disabled={isUpdating || !stations.length}
           >
             {isUpdating ? <Spinner /> : null}

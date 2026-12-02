@@ -188,7 +188,6 @@ export function LoadMore({ hasNextPage, isFetching, onLoadMore }: LoadMoreProps)
     <div className="flex justify-center pt-4">
       <Button
         variant="outline"
-       
         disabled={isFetching}
         onClick={onLoadMore}
       >
