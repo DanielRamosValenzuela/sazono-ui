@@ -272,7 +272,10 @@ export function MenuView({
     setActiveCategoryId(menuCategoryId);
     document
       .getElementById(categoryAnchorId(menuCategoryId))
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      ?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      });
   };
 
   return (

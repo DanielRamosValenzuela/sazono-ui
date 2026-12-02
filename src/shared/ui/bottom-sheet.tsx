@@ -44,7 +44,7 @@ export function BottomSheet({
       if (event.key === "Tab" && dialog && target && dialog.contains(target)) {
         const items = Array.from(
           dialog.querySelectorAll<HTMLElement>(FOCUSABLE)
-        ).filter((el) => el.offsetParent !== null);
+        ).filter((el) => el.offsetParent !== null && !el.matches(":disabled"));
 
         if (items.length === 0) {
           event.preventDefault();
@@ -71,12 +71,12 @@ export function BottomSheet({
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
 
     return () => {
       cancelAnimationFrame(frame);
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown, true);
 
       if (previouslyFocused && document.contains(previouslyFocused)) {
         previouslyFocused.focus({ preventScroll: true });

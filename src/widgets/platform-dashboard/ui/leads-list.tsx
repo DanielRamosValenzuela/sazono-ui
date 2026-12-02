@@ -61,7 +61,7 @@ export function LeadsList() {
           {t("empty")}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-3xl border border-border/70 bg-card shadow-sm">
+        <div role="region" tabIndex={0} aria-label={t("pageTitle")} className="overflow-x-auto rounded-3xl border border-border/70 bg-card shadow-sm">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border/70 text-left text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase">
