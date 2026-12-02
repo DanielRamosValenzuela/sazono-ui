@@ -403,8 +403,8 @@ export function MenuVersionsPanel({
             <Skeleton className="h-20 w-full rounded-[1.4rem]" />
           </div>
         ) : menus.length ? (
-          <div className="grid gap-3">
-            <ul className="grid gap-3">{activeMenus.map(renderRow)}</ul>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">{activeMenus.map(renderRow)}</ul>
             {archivedMenus.length ? (
               <>
                 {collapseArchived ? (
@@ -422,7 +422,7 @@ export function MenuVersionsPanel({
                   </Button>
                 ) : null}
                 {archivedVisible ? (
-                  <ul className="grid gap-3">{archivedMenus.map(renderRow)}</ul>
+                  <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">{archivedMenus.map(renderRow)}</ul>
                 ) : null}
               </>
             ) : null}

@@ -3,9 +3,10 @@
 import { useId, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import { ImageIcon, Plus } from "lucide-react";
+import { ChevronDown, ImageIcon, Pencil, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
@@ -13,7 +14,6 @@ import { cn } from "@/lib/utils";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { menusApi } from "@/shared/api/menus-api";
 import { formatMoney } from "@/shared/lib/format";
-import { getErrorMessage } from "./studio-primitives";
 import type {
   MenuItemDetail,
   ModifierGroup,
@@ -23,10 +23,12 @@ import type {
 import {
   CheckboxRow,
   FieldGroup,
+  FieldHint,
   FieldLabel,
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { FieldError, getErrorMessage } from "./studio-primitives";
 
 type ModifierGroupsEditorProps = {
   branchId: string;
@@ -38,30 +40,138 @@ const SELECTION_TYPES: ModifierSelectionType[] = ["ONE", "MANY"];
 const OPTION_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const OPTION_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const MODIFIER_MAX_DEPTH = 3;
+const MODIFIER_NAME_MAX_LENGTH = 120;
+const SEARCH_THRESHOLD = 5;
+const WHOLE_NUMBER = /^\d+$/;
+const SIGNED_WHOLE_NUMBER = /^-?\d+$/;
 
-type NewGroupValues = {
+function toWholeAmount(value: string) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? String(Math.trunc(parsed)) : value;
+}
+
+type GroupFormValues = {
   name: string;
   selectionType: ModifierSelectionType;
   isRequired: boolean;
+  minSelect: number;
+  maxSelect: number | null;
 };
 
-function NewGroupForm({
+const EMPTY_GROUP: GroupFormValues = {
+  name: "",
+  selectionType: "ONE",
+  isRequired: false,
+  minSelect: 0,
+  maxSelect: null,
+};
+
+type GroupFormErrors = {
+  name?: string;
+  minSelect?: string;
+  maxSelect?: string;
+};
+
+function GroupForm({
   idPrefix,
+  initial,
   pending,
+  submitLabel,
   onSubmit,
+  onCancel,
 }: {
   idPrefix: string;
+  initial: GroupFormValues;
   pending: boolean;
-  onSubmit: (values: NewGroupValues) => void;
+  submitLabel: string;
+  onSubmit: (values: GroupFormValues) => void;
+  onCancel?: () => void;
 }) {
   const t = useTranslations("MenuStudio");
-  const [name, setName] = useState("");
-  const [selectionType, setSelectionType] =
-    useState<ModifierSelectionType>("ONE");
-  const [isRequired, setIsRequired] = useState(false);
+  const [name, setName] = useState(initial.name);
+  const [selectionType, setSelectionType] = useState<ModifierSelectionType>(
+    initial.selectionType,
+  );
+  const [isRequired, setIsRequired] = useState(initial.isRequired);
+  const [minSelect, setMinSelect] = useState(
+    initial.minSelect > 0 ? String(initial.minSelect) : "",
+  );
+  const [maxSelect, setMaxSelect] = useState(
+    initial.selectionType === "MANY" && initial.maxSelect !== null
+      ? String(initial.maxSelect)
+      : "",
+  );
+  const [errors, setErrors] = useState<GroupFormErrors>({});
+
+  const handleSubmit = () => {
+    const nextErrors: GroupFormErrors = {};
+    const trimmedName = name.trim();
+
+    if (!trimmedName) {
+      nextErrors.name = t("fieldRequired");
+    } else if (trimmedName.length > MODIFIER_NAME_MAX_LENGTH) {
+      nextErrors.name = t("fieldMaxLength", { max: MODIFIER_NAME_MAX_LENGTH });
+    }
+
+    let min = 0;
+    let max: number | null = 1;
+
+    if (selectionType === "MANY") {
+      const minText = minSelect.trim();
+      const maxText = maxSelect.trim();
+      max = null;
+
+      if (minText) {
+        if (WHOLE_NUMBER.test(minText)) {
+          min = Number(minText);
+        } else {
+          nextErrors.minSelect = t("modifierNumberInvalid");
+        }
+      }
+
+      if (maxText) {
+        if (WHOLE_NUMBER.test(maxText) && Number(maxText) > 0) {
+          max = Number(maxText);
+        } else {
+          nextErrors.maxSelect = t("modifierNumberInvalid");
+        }
+      }
+
+      if (
+        !nextErrors.minSelect &&
+        !nextErrors.maxSelect &&
+        max !== null &&
+        min > max
+      ) {
+        nextErrors.maxSelect = t("modifierMinMaxInvalid");
+      }
+    }
+
+    setErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length > 0) {
+      return;
+    }
+
+    onSubmit({
+      name: trimmedName,
+      selectionType,
+      isRequired,
+      minSelect: min,
+      maxSelect: max,
+    });
+  };
 
   return (
-    <div className="grid gap-3 rounded-xl border border-border/70 bg-card p-3 sm:grid-cols-2">
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        handleSubmit();
+      }}
+      className="grid gap-3 rounded-xl border border-border/70 bg-card p-3 sm:grid-cols-2"
+    >
       <FieldGroup>
         <FieldLabel htmlFor={`${idPrefix}-name`}>
           {t("modifierGroupNameLabel")}
@@ -69,9 +179,14 @@ function NewGroupForm({
         <TextInput
           id={`${idPrefix}-name`}
           value={name}
+          maxLength={MODIFIER_NAME_MAX_LENGTH}
+          disabled={pending}
+          aria-invalid={Boolean(errors.name)}
+          aria-describedby={errors.name ? `${idPrefix}-name-error` : undefined}
           onChange={(event) => setName(event.target.value)}
           placeholder={t("modifierGroupNamePlaceholder")}
         />
+        <FieldError id={`${idPrefix}-name-error`} message={errors.name} />
       </FieldGroup>
       <FieldGroup>
         <FieldLabel htmlFor={`${idPrefix}-type`}>
@@ -80,6 +195,7 @@ function NewGroupForm({
         <SelectInput
           id={`${idPrefix}-type`}
           value={selectionType}
+          disabled={pending}
           onChange={(event) =>
             setSelectionType(event.target.value as ModifierSelectionType)
           }
@@ -91,32 +207,89 @@ function NewGroupForm({
           ))}
         </SelectInput>
       </FieldGroup>
+      {selectionType === "MANY" ? (
+        <>
+          <FieldGroup>
+            <FieldLabel htmlFor={`${idPrefix}-min`}>
+              {t("modifierMinLabel")}
+            </FieldLabel>
+            <TextInput
+              id={`${idPrefix}-min`}
+              inputMode="numeric"
+              value={minSelect}
+              disabled={pending}
+              placeholder="0"
+              aria-invalid={Boolean(errors.minSelect)}
+              aria-describedby={
+                errors.minSelect ? `${idPrefix}-min-error` : undefined
+              }
+              onChange={(event) => setMinSelect(event.target.value)}
+            />
+            <FieldError
+              id={`${idPrefix}-min-error`}
+              message={errors.minSelect}
+            />
+          </FieldGroup>
+          <FieldGroup>
+            <FieldLabel htmlFor={`${idPrefix}-max`}>
+              {t("modifierMaxLabel")}
+            </FieldLabel>
+            <TextInput
+              id={`${idPrefix}-max`}
+              inputMode="numeric"
+              value={maxSelect}
+              disabled={pending}
+              aria-invalid={Boolean(errors.maxSelect)}
+              aria-describedby={
+                errors.maxSelect ? `${idPrefix}-max-error` : undefined
+              }
+              onChange={(event) => setMaxSelect(event.target.value)}
+            />
+            <FieldError
+              id={`${idPrefix}-max-error`}
+              message={errors.maxSelect}
+            />
+            <FieldHint>{t("modifierMaxHint")}</FieldHint>
+          </FieldGroup>
+        </>
+      ) : null}
       <CheckboxRow className="sm:col-span-2">
         <input
           type="checkbox"
           className="cursor-pointer"
           checked={isRequired}
+          disabled={pending}
           onChange={(event) => setIsRequired(event.target.checked)}
         />
         <span>{t("modifierGroupRequiredLabel")}</span>
       </CheckboxRow>
-      <div className="flex gap-2 sm:col-span-2">
+      <FieldHint className="sm:col-span-2">
+        {t("modifierChangesAllMenus")}
+      </FieldHint>
+      <div className="flex flex-wrap gap-2 sm:col-span-2">
         <Button
-          type="button"
+          type="submit"
           size="sm"
-          className="min-h-10 rounded-full"
-          disabled={!name.trim() || pending}
-          onClick={() => {
-            onSubmit({ name: name.trim(), selectionType, isRequired });
-            setName("");
-            setIsRequired(false);
-          }}
+          className="min-h-11 rounded-full"
+          disabled={pending}
         >
           {pending ? <Spinner /> : null}
-          {t("modifierGroupCreateSubmit")}
+          {submitLabel}
         </Button>
+        {onCancel ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="min-h-11 rounded-full"
+            disabled={pending}
+            onClick={onCancel}
+          >
+            {t("itemCancel")}
+          </Button>
+        ) : null}
       </div>
-    </div>
+    </form>
   );
 }
 
@@ -135,8 +308,27 @@ function ModifierGroupBlock({
 }) {
   const t = useTranslations("MenuStudio");
   const [isAddingOption, setIsAddingOption] = useState(false);
+  const [isEditingGroup, setIsEditingGroup] = useState(false);
   const [optionName, setOptionName] = useState("");
   const [optionPrice, setOptionPrice] = useState("0");
+  const [optionErrors, setOptionErrors] = useState<{
+    name?: string;
+    price?: string;
+  }>({});
+
+  let ruleSummary: string | null = null;
+  if (group.selectionType === "MANY") {
+    if (group.minSelect > 0 && group.maxSelect !== null) {
+      ruleSummary = t("modifierRuleRange", {
+        min: group.minSelect,
+        max: group.maxSelect,
+      });
+    } else if (group.maxSelect !== null) {
+      ruleSummary = t("modifierRuleUpTo", { max: group.maxSelect });
+    } else if (group.minSelect > 0) {
+      ruleSummary = t("modifierRuleAtLeast", { min: group.minSelect });
+    }
+  }
 
   const createOptionMutation = useMutation({
     mutationFn: () =>
@@ -155,6 +347,51 @@ function ModifierGroupBlock({
     },
   });
 
+  const updateGroupMutation = useMutation({
+    mutationFn: (values: GroupFormValues) =>
+      menusApi.updateModifierGroup(accessToken, group.modifierGroupId, {
+        name: values.name,
+        selectionType: values.selectionType,
+        isRequired: values.isRequired,
+        ...(values.minSelect !== group.minSelect
+          ? { minSelect: values.minSelect }
+          : {}),
+        ...(values.maxSelect !== group.maxSelect
+          ? { maxSelect: values.maxSelect }
+          : {}),
+      }),
+    onSuccess: (updated) => {
+      setIsEditingGroup(false);
+      onChanged();
+      toast.success(t("modifierGroupUpdateSuccess", { name: updated.name }));
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error, t("modifierGroupUpdateError")));
+    },
+  });
+
+  const submitOption = () => {
+    const nextErrors: { name?: string; price?: string } = {};
+    const trimmedName = optionName.trim();
+    const trimmedPrice = optionPrice.trim() || "0";
+
+    if (!trimmedName) {
+      nextErrors.name = t("fieldRequired");
+    } else if (trimmedName.length > MODIFIER_NAME_MAX_LENGTH) {
+      nextErrors.name = t("fieldMaxLength", { max: MODIFIER_NAME_MAX_LENGTH });
+    }
+
+    if (!SIGNED_WHOLE_NUMBER.test(trimmedPrice)) {
+      nextErrors.price = t("modifierPriceInvalid");
+    }
+
+    setOptionErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length === 0) {
+      createOptionMutation.mutate();
+    }
+  };
+
   return (
     <div>
       {depth > 1 ? (
@@ -165,13 +402,39 @@ function ModifierGroupBlock({
             {group.isRequired
               ? t("modifierGroupRequiredLabel")
               : t("modifierOptionalLabel")}
-            )
+            {ruleSummary ? `, ${ruleSummary}` : ""})
           </span>
         </p>
+      ) : ruleSummary ? (
+        <p className="text-xs text-muted-foreground">{ruleSummary}</p>
       ) : null}
 
+      {isEditingGroup ? (
+        <div className="mt-2">
+          <GroupForm
+            idPrefix={`edit-group-${group.modifierGroupId}`}
+            initial={group}
+            pending={updateGroupMutation.isPending}
+            submitLabel={t("modifierGroupSave")}
+            onSubmit={(values) => updateGroupMutation.mutate(values)}
+            onCancel={() => setIsEditingGroup(false)}
+          />
+        </div>
+      ) : (
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="mt-1 min-h-11 rounded-full"
+          onClick={() => setIsEditingGroup(true)}
+        >
+          <Pencil className="size-3.5" />
+          {t("modifierGroupEdit")}
+        </Button>
+      )}
+
       {group.options.length > 0 ? (
-        <ul className="mt-2 space-y-2">
+        <ul className="mt-2 space-y-3">
           {group.options.map((option) => (
             <ModifierOptionRow
               key={option.modifierOptionId}
@@ -187,57 +450,85 @@ function ModifierGroupBlock({
       ) : null}
 
       {isAddingOption ? (
-        <div className="mt-2 flex flex-wrap items-end gap-2">
-          <FieldGroup className="min-w-32">
+        <div className="mt-2 flex flex-wrap items-start gap-2">
+          <FieldGroup className="min-w-32 flex-1">
             <FieldLabel htmlFor={`new-option-name-${group.modifierGroupId}`}>
               {t("modifierOptionNameLabel")}
             </FieldLabel>
             <TextInput
               id={`new-option-name-${group.modifierGroupId}`}
               value={optionName}
+              maxLength={MODIFIER_NAME_MAX_LENGTH}
+              aria-invalid={Boolean(optionErrors.name)}
+              aria-describedby={
+                optionErrors.name
+                  ? `new-option-name-error-${group.modifierGroupId}`
+                  : undefined
+              }
               onChange={(event) => setOptionName(event.target.value)}
             />
+            <FieldError
+              id={`new-option-name-error-${group.modifierGroupId}`}
+              message={optionErrors.name}
+            />
           </FieldGroup>
-          <FieldGroup className="w-24">
+          <FieldGroup className="w-28">
             <FieldLabel htmlFor={`new-option-price-${group.modifierGroupId}`}>
               {t("modifierOptionPriceLabel")}
             </FieldLabel>
             <TextInput
               id={`new-option-price-${group.modifierGroupId}`}
+              inputMode="numeric"
               value={optionPrice}
+              aria-invalid={Boolean(optionErrors.price)}
+              aria-describedby={
+                optionErrors.price
+                  ? `new-option-price-error-${group.modifierGroupId}`
+                  : undefined
+              }
               onChange={(event) => setOptionPrice(event.target.value)}
             />
+            <FieldError
+              id={`new-option-price-error-${group.modifierGroupId}`}
+              message={optionErrors.price}
+            />
           </FieldGroup>
-          <Button
-            type="button"
-            size="sm"
-            className="min-h-10 rounded-full"
-            disabled={!optionName.trim() || createOptionMutation.isPending}
-            onClick={() => createOptionMutation.mutate()}
-          >
-            {createOptionMutation.isPending ? <Spinner /> : null}
-            {t("modifierOptionCreateSubmit")}
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            className="min-h-10 rounded-full"
-            onClick={() => setIsAddingOption(false)}
-          >
-            {t("itemCancel")}
-          </Button>
+          <div className="flex gap-2 pt-7">
+            <Button
+              type="button"
+              size="sm"
+              className="min-h-11 rounded-full"
+              disabled={createOptionMutation.isPending}
+              onClick={submitOption}
+            >
+              {createOptionMutation.isPending ? <Spinner /> : null}
+              {t("modifierOptionCreateSubmit")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="min-h-11 rounded-full"
+              onClick={() => {
+                setIsAddingOption(false);
+                setOptionErrors({});
+              }}
+            >
+              {t("itemCancel")}
+            </Button>
+          </div>
         </div>
       ) : (
         <Button
           type="button"
           size="sm"
           variant="ghost"
-          className="mt-1 min-h-10 rounded-full"
+          className="mt-1 min-h-11 rounded-full"
           onClick={() => {
             setIsAddingOption(true);
             setOptionName("");
             setOptionPrice("0");
+            setOptionErrors({});
           }}
         >
           <Plus className="size-3.5" />
@@ -269,13 +560,27 @@ function ModifierOptionRow({
   const [failed, setFailed] = useState(false);
   const [showChildren, setShowChildren] = useState(false);
   const [showNewChild, setShowNewChild] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [draftName, setDraftName] = useState(option.name);
+  const [draftPrice, setDraftPrice] = useState(
+    toWholeAmount(option.priceDelta),
+  );
+  const [editErrors, setEditErrors] = useState<{
+    name?: string;
+    price?: string;
+  }>({});
+  const [optimisticAvailable, setOptimisticAvailable] = useState<
+    boolean | null
+  >(null);
   const panelId = useId();
+  const fieldId = useId();
   const isSaved = Boolean(option.modifierOptionId);
   const childGroups = option.childGroups ?? [];
   const canNest = depth < MODIFIER_MAX_DEPTH;
+  const isAvailable = optimisticAvailable ?? option.isAvailable;
 
   const createChildMutation = useMutation({
-    mutationFn: (values: NewGroupValues) =>
+    mutationFn: (values: GroupFormValues) =>
       menusApi.createModifierGroup(accessToken, {
         branchId,
         name: values.name,
@@ -283,6 +588,14 @@ function ModifierOptionRow({
         isRequired: values.isRequired,
         parentOptionId: option.modifierOptionId,
         ...(values.selectionType === "ONE" ? { maxSelect: 1 } : {}),
+        ...(values.selectionType === "MANY"
+          ? {
+              minSelect: values.minSelect,
+              ...(values.maxSelect !== null
+                ? { maxSelect: values.maxSelect }
+                : {}),
+            }
+          : {}),
       }),
     onSuccess: (group) => {
       setShowNewChild(false);
@@ -292,6 +605,27 @@ function ModifierOptionRow({
     onError: (error) => {
       toast.error(getErrorMessage(error, t("modifierGroupCreateError")));
     },
+  });
+
+  const updateOptionMutation = useMutation({
+    mutationFn: (payload: {
+      name?: string;
+      priceDelta?: string;
+      isAvailable?: boolean;
+    }) =>
+      menusApi.updateModifierOption(
+        accessToken,
+        option.modifierOptionId,
+        payload,
+      ),
+    onSuccess: () => {
+      setIsEditing(false);
+      onChanged();
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error, t("modifierOptionUpdateError")));
+    },
+    onSettled: () => setOptimisticAvailable(null),
   });
 
   const uploadMutation = useMutation({
@@ -334,12 +668,37 @@ function ModifierOptionRow({
     uploadMutation.mutate(file);
   };
 
+  const saveEdit = () => {
+    const nextErrors: { name?: string; price?: string } = {};
+    const trimmedName = draftName.trim();
+    const trimmedPrice = draftPrice.trim();
+
+    if (!trimmedName) {
+      nextErrors.name = t("fieldRequired");
+    } else if (trimmedName.length > MODIFIER_NAME_MAX_LENGTH) {
+      nextErrors.name = t("fieldMaxLength", { max: MODIFIER_NAME_MAX_LENGTH });
+    }
+
+    if (!SIGNED_WHOLE_NUMBER.test(trimmedPrice)) {
+      nextErrors.price = t("modifierPriceInvalid");
+    }
+
+    setEditErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length === 0) {
+      updateOptionMutation.mutate({
+        name: trimmedName,
+        priceDelta: trimmedPrice,
+      });
+    }
+  };
+
   const busy = uploadMutation.isPending || removeMutation.isPending;
   const hasImage = Boolean(option.imageUrl) && !failed;
 
   return (
     <li className="text-xs text-muted-foreground">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-start gap-2">
         <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-background/50">
           {hasImage ? (
             <Image
@@ -355,8 +714,134 @@ function ModifierOptionRow({
             <ImageIcon aria-hidden className="size-4" />
           )}
         </span>
-        <span className="min-w-0 flex-1 truncate">{option.name}</span>
-        <span>{formatMoney(option.priceDelta, "CLP")}</span>
+        {isEditing ? (
+          <div className="flex min-w-0 flex-1 flex-wrap items-start gap-2">
+            <FieldGroup className="min-w-32 flex-1">
+              <FieldLabel htmlFor={`${fieldId}-name`}>
+                {t("modifierOptionNameLabel")}
+              </FieldLabel>
+              <TextInput
+                id={`${fieldId}-name`}
+                value={draftName}
+                maxLength={MODIFIER_NAME_MAX_LENGTH}
+                disabled={updateOptionMutation.isPending}
+                aria-invalid={Boolean(editErrors.name)}
+                aria-describedby={
+                  editErrors.name ? `${fieldId}-name-error` : undefined
+                }
+                onChange={(event) => setDraftName(event.target.value)}
+              />
+              <FieldError
+                id={`${fieldId}-name-error`}
+                message={editErrors.name}
+              />
+            </FieldGroup>
+            <FieldGroup className="w-28">
+              <FieldLabel htmlFor={`${fieldId}-price`}>
+                {t("modifierOptionPriceLabel")}
+              </FieldLabel>
+              <TextInput
+                id={`${fieldId}-price`}
+                inputMode="numeric"
+                value={draftPrice}
+                disabled={updateOptionMutation.isPending}
+                aria-invalid={Boolean(editErrors.price)}
+                aria-describedby={
+                  editErrors.price ? `${fieldId}-price-error` : undefined
+                }
+                onChange={(event) => setDraftPrice(event.target.value)}
+              />
+              <FieldError
+                id={`${fieldId}-price-error`}
+                message={editErrors.price}
+              />
+            </FieldGroup>
+            <div className="flex gap-2 pt-7">
+              <Button
+                type="button"
+                size="sm"
+                className="min-h-11 rounded-full"
+                disabled={updateOptionMutation.isPending}
+                onClick={saveEdit}
+              >
+                {updateOptionMutation.isPending ? <Spinner /> : null}
+                {t("modifierOptionSave")}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="min-h-11 rounded-full"
+                disabled={updateOptionMutation.isPending}
+                onClick={() => {
+                  setIsEditing(false);
+                  setEditErrors({});
+                }}
+              >
+                {t("itemCancel")}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="min-w-0 flex-1">
+            <p
+              className={cn(
+                "break-words text-sm text-foreground",
+                !isAvailable && "text-muted-foreground line-through",
+              )}
+            >
+              {option.name}
+            </p>
+            <p className="flex flex-wrap items-center gap-2">
+              <span>{formatMoney(option.priceDelta, "CLP")}</span>
+              {!isAvailable ? (
+                <Badge variant="secondary">
+                  {t("modifierOptionUnavailableBadge")}
+                </Badge>
+              ) : null}
+            </p>
+          </div>
+        )}
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-2">
+        {!isEditing ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="min-h-11 rounded-full"
+            aria-label={t("modifierOptionEditAria", { name: option.name })}
+            onClick={() => {
+              setDraftName(option.name);
+              setDraftPrice(toWholeAmount(option.priceDelta));
+              setEditErrors({});
+              setIsEditing(true);
+            }}
+          >
+            <Pencil className="size-3.5" />
+            {t("modifierOptionEdit")}
+          </Button>
+        ) : null}
+        <label
+          className={cn(
+            "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border/70 px-3 py-1 font-medium text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",
+            updateOptionMutation.isPending && "pointer-events-none opacity-50",
+          )}
+        >
+          <input
+            type="checkbox"
+            className="cursor-pointer"
+            checked={isAvailable}
+            disabled={updateOptionMutation.isPending}
+            onChange={(event) => {
+              setOptimisticAvailable(event.target.checked);
+              updateOptionMutation.mutate({
+                isAvailable: event.target.checked,
+              });
+            }}
+          />
+          {t("modifierOptionAvailableLabel")}
+        </label>
         <label
           className={cn(
             "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-border/70 px-3 py-1 font-medium text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",
@@ -455,17 +940,20 @@ function ModifierOptionRow({
           ))}
           {canNest ? (
             showNewChild ? (
-              <NewGroupForm
+              <GroupForm
                 idPrefix={`new-child-${option.modifierOptionId}`}
+                initial={EMPTY_GROUP}
                 pending={createChildMutation.isPending}
+                submitLabel={t("modifierGroupCreateSubmit")}
                 onSubmit={(values) => createChildMutation.mutate(values)}
+                onCancel={() => setShowNewChild(false)}
               />
             ) : (
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-h-10 rounded-full"
+                className="min-h-11 rounded-full"
                 onClick={() => setShowNewChild(true)}
               >
                 <Plus className="size-3.5" />
@@ -487,6 +975,8 @@ export function ModifierGroupsEditor({
   const t = useTranslations("MenuStudio");
   const queryClient = useQueryClient();
   const [isCreatingGroup, setIsCreatingGroup] = useState(false);
+  const [search, setSearch] = useState("");
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
 
   const groupsQuery = useQuery({
     queryKey: ["menus", "modifier-groups", accessToken, branchId],
@@ -503,6 +993,7 @@ export function ModifierGroupsEditor({
     () => new Set(item.modifierGroups.map((group) => group.modifierGroupId)),
     [item.modifierGroups],
   );
+  const [initialAttachedIds] = useState(attachedGroupIds);
 
   const [optimisticIds, setOptimisticIds] = useState<string[] | null>(null);
   const inflightRef = useRef(0);
@@ -540,13 +1031,21 @@ export function ModifierGroupsEditor({
   };
 
   const createGroupMutation = useMutation({
-    mutationFn: (values: NewGroupValues) =>
+    mutationFn: (values: GroupFormValues) =>
       menusApi.createModifierGroup(accessToken, {
         branchId,
         name: values.name,
         selectionType: values.selectionType,
         isRequired: values.isRequired,
         ...(values.selectionType === "ONE" ? { maxSelect: 1 } : {}),
+        ...(values.selectionType === "MANY"
+          ? {
+              minSelect: values.minSelect,
+              ...(values.maxSelect !== null
+                ? { maxSelect: values.maxSelect }
+                : {}),
+            }
+          : {}),
       }),
     onSuccess: async (group) => {
       setIsCreatingGroup(false);
@@ -559,7 +1058,34 @@ export function ModifierGroupsEditor({
     },
   });
 
-  const groups = groupsQuery.data ?? [];
+  const groups = useMemo(() => {
+    const all = groupsQuery.data ?? [];
+    const ordered = [
+      ...all.filter((group) => initialAttachedIds.has(group.modifierGroupId)),
+      ...all.filter((group) => !initialAttachedIds.has(group.modifierGroupId)),
+    ];
+    const needle = search.trim().toLocaleLowerCase();
+
+    return needle
+      ? ordered.filter((group) =>
+          group.name.toLocaleLowerCase().includes(needle),
+        )
+      : ordered;
+  }, [groupsQuery.data, initialAttachedIds, search]);
+
+  const totalGroups = groupsQuery.data?.length ?? 0;
+
+  const toggleExpanded = (modifierGroupId: string) => {
+    setExpandedIds((current) => {
+      const next = new Set(current);
+      if (next.has(modifierGroupId)) {
+        next.delete(modifierGroupId);
+      } else {
+        next.add(modifierGroupId);
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="rounded-[1.25rem] border border-border/70 bg-background/50 p-4">
@@ -571,7 +1097,7 @@ export function ModifierGroupsEditor({
           type="button"
           variant="outline"
           size="sm"
-          className="rounded-full"
+          className="min-h-11 rounded-full"
           onClick={() => setIsCreatingGroup((open) => !open)}
         >
           <Plus className="size-3.5" />
@@ -581,12 +1107,28 @@ export function ModifierGroupsEditor({
 
       {isCreatingGroup ? (
         <div className="mt-3">
-          <NewGroupForm
+          <GroupForm
             idPrefix="new-modifier-group"
+            initial={EMPTY_GROUP}
             pending={createGroupMutation.isPending}
+            submitLabel={t("modifierGroupCreateSubmit")}
             onSubmit={(values) => createGroupMutation.mutate(values)}
+            onCancel={() => setIsCreatingGroup(false)}
           />
         </div>
+      ) : null}
+
+      {totalGroups > SEARCH_THRESHOLD ? (
+        <FieldGroup className="mt-3">
+          <TextInput
+            id="modifier-group-search"
+            type="search"
+            value={search}
+            placeholder={t("modifierSearchPlaceholder")}
+            aria-label={t("modifierSearchLabel")}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </FieldGroup>
       ) : null}
 
       <div className="mt-3 space-y-3">
@@ -594,50 +1136,104 @@ export function ModifierGroupsEditor({
           <Skeleton className="h-10 w-full rounded-xl" />
         ) : null}
 
-        {!groupsQuery.isPending && groups.length === 0 ? (
+        {groupsQuery.isError ? (
+          <div
+            role="alert"
+            className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm text-destructive"
+          >
+            <p>{t("modifierGroupsLoadError")}</p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="mt-2 min-h-11 rounded-full"
+              onClick={() => void groupsQuery.refetch()}
+            >
+              {t("modifierRetry")}
+            </Button>
+          </div>
+        ) : null}
+
+        {groupsQuery.isSuccess && totalGroups === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t("modifierGroupsEmpty")}
           </p>
         ) : null}
 
+        {groupsQuery.isSuccess && totalGroups > 0 && groups.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {t("modifierNoMatches")}
+          </p>
+        ) : null}
+
         {groups.map((group) => {
           const isAttached = shownGroupIds.has(group.modifierGroupId);
+          const isExpanded = expandedIds.has(group.modifierGroupId);
+          const bodyId = `modifier-group-body-${group.modifierGroupId}`;
 
           return (
             <div
               key={group.modifierGroupId}
               className="rounded-xl border border-border/70 bg-card p-3"
             >
-              <label className="flex cursor-pointer items-start gap-2">
-                <input
-                  type="checkbox"
-                  className="mt-0.5 cursor-pointer"
-                  checked={isAttached}
-                  onChange={(event) =>
-                    toggleGroup(group.modifierGroupId, event.target.checked)
-                  }
-                />
-                <span>
-                  <span className="text-sm font-medium">{group.name}</span>{" "}
-                  <span className="text-xs text-muted-foreground">
-                    ({t(`modifierSelectionType_${group.selectionType}`)}
-                    {group.isRequired
-                      ? `, ${t("modifierGroupRequiredLabel")}`
-                      : ""}
-                    )
+              <div className="flex items-start gap-2">
+                <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 cursor-pointer"
+                    checked={isAttached}
+                    onChange={(event) =>
+                      toggleGroup(group.modifierGroupId, event.target.checked)
+                    }
+                  />
+                  <span className="min-w-0">
+                    <span className="break-words text-sm font-medium">
+                      {group.name}
+                    </span>{" "}
+                    <span className="text-xs text-muted-foreground">
+                      ({t(`modifierSelectionType_${group.selectionType}`)}
+                      {group.isRequired
+                        ? `, ${t("modifierGroupRequiredLabel")}`
+                        : ""}
+                      ,{" "}
+                      {t("modifierOptionsCount", {
+                        count: group.options.length,
+                      })}
+                      )
+                    </span>
                   </span>
-                </span>
-              </label>
-
-              <div className="mt-2 ml-6">
-                <ModifierGroupBlock
-                  group={group}
-                  depth={1}
-                  branchId={branchId}
-                  accessToken={accessToken}
-                  onChanged={() => void invalidateAll()}
-                />
+                </label>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="ghost"
+                  className="size-11 shrink-0 rounded-full"
+                  aria-expanded={isExpanded}
+                  aria-controls={bodyId}
+                  aria-label={
+                    isExpanded
+                      ? t("modifierHideOptions", { name: group.name })
+                      : t("modifierShowOptions", { name: group.name })
+                  }
+                  onClick={() => toggleExpanded(group.modifierGroupId)}
+                >
+                  <ChevronDown
+                    className={cn("transition", isExpanded && "rotate-180")}
+                  />
+                </Button>
               </div>
+
+              {isExpanded ? (
+                <div id={bodyId} className="mt-2 ml-6">
+                  <ModifierGroupBlock
+                    group={group}
+                    depth={1}
+                    branchId={branchId}
+                    accessToken={accessToken}
+                    onChanged={() => void invalidateAll()}
+                  />
+                </div>
+              ) : null}
             </div>
           );
         })}

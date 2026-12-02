@@ -217,7 +217,7 @@ export interface UpdateModifierGroupRequest {
   name?: string;
   selectionType?: ModifierSelectionType;
   minSelect?: number;
-  maxSelect?: number;
+  maxSelect?: number | null;
   isRequired?: boolean;
   sortOrder?: number;
 }

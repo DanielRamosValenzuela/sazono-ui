@@ -532,7 +532,7 @@ export function MenuStudio() {
         />
       ) : null}
 
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
         <div className="order-2 flex flex-col gap-6 xl:order-none">
           <div className="order-2 space-y-3 xl:order-1">
             <Button
