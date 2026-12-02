@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { ApiError } from "@/shared/api/http-client";
 import { formatMoney } from "@/shared/lib/format";
 
 export function ShareCell({ share }: { share: number }) {
@@ -58,6 +59,7 @@ export function RefundBadge({
 type ReportQueryStateProps = {
   isLoading: boolean;
   isError: boolean;
+  error?: unknown;
   isEmpty: boolean;
   isRefreshing?: boolean;
   isFiltered?: boolean;
@@ -69,6 +71,7 @@ type ReportQueryStateProps = {
 export function ReportQueryState({
   isLoading,
   isError,
+  error,
   isEmpty,
   isRefreshing = false,
   isFiltered = false,
@@ -90,6 +93,10 @@ export function ReportQueryState({
   }
 
   if (isError) {
+    const isValidation =
+      error instanceof ApiError &&
+      (error.status === 400 || error.status === 422);
+
     return (
       <div
         role="alert"
@@ -98,11 +105,15 @@ export function ReportQueryState({
         <CircleAlert className="size-6 text-destructive" />
         <div>
           <p className="font-semibold text-destructive">{t("errorTitle")}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{t("errorDescription")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {isValidation ? t("errorValidation") : t("errorDescription")}
+          </p>
         </div>
-        <Button variant="outline" className="rounded-full" onClick={onRetry}>
-          {t("retry")}
-        </Button>
+        {isValidation ? null : (
+          <Button variant="outline" className="rounded-full" onClick={onRetry}>
+            {t("retry")}
+          </Button>
+        )}
       </div>
     );
   }
@@ -122,7 +133,11 @@ export function ReportQueryState({
           </p>
         </div>
         {isFiltered && onClearFilters ? (
-          <Button variant="outline" className="rounded-full" onClick={onClearFilters}>
+          <Button
+            variant="outline"
+            className="rounded-full"
+            onClick={onClearFilters}
+          >
             {t("filters.clearAll")}
           </Button>
         ) : null}
@@ -177,7 +192,11 @@ type LoadMoreProps = {
   onLoadMore: () => void;
 };
 
-export function LoadMore({ hasNextPage, isFetching, onLoadMore }: LoadMoreProps) {
+export function LoadMore({
+  hasNextPage,
+  isFetching,
+  onLoadMore,
+}: LoadMoreProps) {
   const t = useTranslations("Reports");
 
   if (!hasNextPage) {

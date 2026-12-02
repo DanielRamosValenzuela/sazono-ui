@@ -23,7 +23,13 @@ import {
 import { formatReportDateTime } from "./report-range";
 import { OrderDetailDialog } from "./order-detail-dialog";
 import { LoadMore, RefundBadge, ReportQueryState } from "./report-parts";
-import { BodyCell, FootCell, HeadCell, SelectableRow } from "./report-table";
+import {
+  TableScroller,
+  BodyCell,
+  FootCell,
+  HeadCell,
+  SelectableRow,
+} from "./report-table";
 
 type SalesTabProps = {
   query: UseInfiniteQueryResult<InfiniteData<SalesByOrderResponse>, Error>;
@@ -72,6 +78,7 @@ export function SalesTab({
     (ALWAYS_VISIBLE_METHODS.includes(key) ||
       !isZero(amountOf(totals?.methods ?? [], key)));
   const visibleMethods = REPORT_METHOD_KEYS.filter(isMethodVisible);
+  const hasDiscounts = totals ? !isZero(totals.discounts) : false;
 
   const toggleMethod = (key: ReportMethodKey) =>
     setMethodOverrides((current) => ({
@@ -87,6 +94,7 @@ export function SalesTab({
       <ReportQueryState
         isLoading={query.isLoading}
         isError={query.isError}
+        error={query.error}
         isEmpty={rows.length === 0}
         isRefreshing={query.isPlaceholderData}
         isFiltered={isFiltered}
@@ -131,7 +139,7 @@ export function SalesTab({
             </div>
           ) : null}
 
-          <div className="hidden max-h-[65vh] overflow-auto rounded-2xl border border-border/70 bg-card md:block">
+          <TableScroller className="hidden md:block">
             <table className="w-full border-separate border-spacing-0 text-sm tabular-nums">
               <thead>
                 <tr>
@@ -141,6 +149,9 @@ export function SalesTab({
                   <HeadCell>{t("colTable")}</HeadCell>
                   <HeadCell>{t("colStatus")}</HeadCell>
                   <HeadCell align="right">{t("colTotal")}</HeadCell>
+                  {hasDiscounts ? (
+                    <HeadCell align="right">{t("colDiscount")}</HeadCell>
+                  ) : null}
                   <HeadCell align="right">{t("colTip")}</HeadCell>
                   <HeadCell align="right">{t("colRefunded")}</HeadCell>
                   <HeadCell align="right">{t("colNet")}</HeadCell>
@@ -173,24 +184,42 @@ export function SalesTab({
                       <div className="flex items-center gap-1.5">
                         <Badge
                           variant={
-                            row.paymentStatus === "Mixto" ? "secondary" : "outline"
+                            row.paymentStatus === "Mixto"
+                              ? "secondary"
+                              : "outline"
                           }
                         >
                           {statusLabel(row)}
                         </Badge>
                         <RefundBadge
                           status={row.refundStatus}
-                          refunded={Number(row.refunded) + Number(row.tipRefunded)}
+                          refunded={
+                            Number(row.refunded) + Number(row.tipRefunded)
+                          }
                         />
                       </div>
                     </BodyCell>
                     <BodyCell align="right" className="font-medium">
                       {formatMoney(row.total)}
                     </BodyCell>
+                    {hasDiscounts ? (
+                      <BodyCell
+                        align="right"
+                        className={cn(
+                          isZero(row.discounts) && "text-muted-foreground/50",
+                        )}
+                      >
+                        {isZero(row.discounts)
+                          ? "—"
+                          : `-${formatMoney(row.discounts)}`}
+                      </BodyCell>
+                    ) : null}
                     <BodyCell align="right">{formatMoney(row.tip)}</BodyCell>
                     <BodyCell
                       align="right"
-                      className={cn(isZero(row.refunded) && "text-muted-foreground/50")}
+                      className={cn(
+                        isZero(row.refunded) && "text-muted-foreground/50",
+                      )}
                     >
                       {isZero(row.refunded) ? "—" : formatMoney(row.refunded)}
                     </BodyCell>
@@ -203,13 +232,17 @@ export function SalesTab({
                     <BodyCell align="right">
                       {formatMoney(row.netAmount)}
                     </BodyCell>
-                    <BodyCell align="right">{formatMoney(row.vatAmount)}</BodyCell>
+                    <BodyCell align="right">
+                      {formatMoney(row.vatAmount)}
+                    </BodyCell>
                     <BodyCell className="text-muted-foreground">
                       {row.receipt
                         ? `${row.receipt}${row.receiptNumber ? ` #${row.receiptNumber}` : ""}`
                         : "—"}
                     </BodyCell>
-                    <BodyCell>{row.billNumber ? `#${row.billNumber}` : "—"}</BodyCell>
+                    <BodyCell>
+                      {row.billNumber ? `#${row.billNumber}` : "—"}
+                    </BodyCell>
                     {visibleMethods.map((key) => {
                       const amount = amountOf(row.methods, key);
                       return (
@@ -234,13 +267,21 @@ export function SalesTab({
                       {t("totalsRow", { count: totals.bills })}
                     </FootCell>
                     <FootCell align="right">
-                      {formatMoney(totals.payable)}
+                      {formatMoney(totals.total)}
                     </FootCell>
+                    {hasDiscounts ? (
+                      <FootCell align="right">
+                        -{formatMoney(totals.discounts)}
+                      </FootCell>
+                    ) : null}
                     <FootCell align="right">{formatMoney(totals.tip)}</FootCell>
                     <FootCell align="right">
                       {formatMoney(totals.refunded)}
                     </FootCell>
-                    <FootCell align="right" className={negativeClass(totals.net)}>
+                    <FootCell
+                      align="right"
+                      className={negativeClass(totals.net)}
+                    >
                       {formatMoney(totals.net)}
                     </FootCell>
                     <FootCell align="right">
@@ -259,7 +300,7 @@ export function SalesTab({
                 </tfoot>
               ) : null}
             </table>
-          </div>
+          </TableScroller>
 
           <ul className="space-y-3 md:hidden">
             {rows.map((row) => (
@@ -284,6 +325,11 @@ export function SalesTab({
                       <p className="text-lg font-semibold tabular-nums">
                         {formatMoney(row.total)}
                       </p>
+                      {isZero(row.discounts) ? null : (
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          {t("colDiscount")}: -{formatMoney(row.discounts)}
+                        </p>
+                      )}
                       <p className="text-xs text-muted-foreground tabular-nums">
                         {t("colTip")}: {formatMoney(row.tip)}
                       </p>
@@ -291,7 +337,7 @@ export function SalesTab({
                         <p
                           className={cn(
                             "text-xs tabular-nums",
-                            negativeClass(row.net) ?? "text-muted-foreground"
+                            negativeClass(row.net) ?? "text-muted-foreground",
                           )}
                         >
                           {t("colNet")}: {formatMoney(row.net)}
@@ -333,8 +379,13 @@ export function SalesTab({
                   {t("totalsRow", { count: totals.bills })}
                 </p>
                 <p className="mt-1 text-lg font-semibold tabular-nums">
-                  {formatMoney(totals.payable)}
+                  {formatMoney(totals.total)}
                 </p>
+                {hasDiscounts ? (
+                  <p className="text-xs text-muted-foreground tabular-nums">
+                    {t("colDiscount")}: -{formatMoney(totals.discounts)}
+                  </p>
+                ) : null}
                 <p className="text-xs text-muted-foreground tabular-nums">
                   {t("colTip")}: {formatMoney(totals.tip)}
                 </p>
@@ -355,7 +406,8 @@ export function SalesTab({
                         variant="secondary"
                         className="tabular-nums"
                       >
-                        {t(`methods.${entry.method}`)} {formatMoney(entry.amount)}
+                        {t(`methods.${entry.method}`)}{" "}
+                        {formatMoney(entry.amount)}
                       </Badge>
                     ))}
                 </div>
@@ -363,13 +415,18 @@ export function SalesTab({
             ) : null}
           </ul>
 
+          {hasDiscounts ? (
+            <p className="text-xs text-muted-foreground">
+              {t("discountsTotalsHint")}
+            </p>
+          ) : null}
+
           <LoadMore
             hasNextPage={Boolean(query.hasNextPage)}
             isFetching={query.isFetchingNextPage}
             onLoadMore={() => void query.fetchNextPage()}
           />
         </div>
-
       </ReportQueryState>
       <OrderDetailDialog
         token={token}

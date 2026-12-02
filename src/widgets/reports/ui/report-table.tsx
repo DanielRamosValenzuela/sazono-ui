@@ -1,4 +1,12 @@
-import type { ReactNode } from "react";
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { cn } from "@/lib/utils";
 
 type CellProps = {
@@ -15,7 +23,7 @@ export function HeadCell({ align = "left", className, children }: CellProps) {
       className={cn(
         "sticky top-0 z-10 border-b border-border bg-muted px-3 py-2 text-xs font-semibold whitespace-nowrap text-muted-foreground",
         align === "right" ? "text-right" : "text-left",
-        className
+        className,
       )}
     >
       {children}
@@ -29,7 +37,7 @@ export function BodyCell({ align = "left", className, children }: CellProps) {
       className={cn(
         "border-b border-border/60 px-3 py-2 whitespace-nowrap",
         align === "right" ? "text-right" : "text-left",
-        className
+        className,
       )}
     >
       {children}
@@ -49,7 +57,7 @@ export function FootCell({
       className={cn(
         "sticky bottom-0 z-10 border-t border-border bg-muted px-3 py-2 font-semibold whitespace-nowrap",
         align === "right" ? "text-right" : "text-left",
-        className
+        className,
       )}
     >
       {children}
@@ -78,5 +86,63 @@ export function SelectableRow({
     >
       {children}
     </tr>
+  );
+}
+
+export function TableScroller({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (!el) {return;}
+    const max = el.scrollWidth - el.clientWidth;
+    const left = Math.abs(el.scrollLeft);
+    const next = { start: left > 1, end: max - left > 1 };
+    setEdges((current) =>
+      current.start === next.start && current.end === next.end ? current : next,
+    );
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) {return;}
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (el.firstElementChild) {observer.observe(el.firstElementChild);}
+    return () => observer.disconnect();
+  }, [measure]);
+
+  return (
+    <div className={cn("relative", className)}>
+      <div
+        ref={ref}
+        onScroll={measure}
+        className="max-h-[65vh] overflow-auto rounded-2xl border border-border/70 bg-card"
+      >
+        {children}
+      </div>
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-y-0 left-0 z-20 w-8 rounded-l-2xl bg-gradient-to-r from-foreground/15 to-transparent transition-opacity",
+          edges.start ? "opacity-100" : "opacity-0",
+        )}
+      />
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-y-0 right-0 z-20 w-8 rounded-r-2xl bg-gradient-to-l from-foreground/15 to-transparent transition-opacity",
+          edges.end ? "opacity-100" : "opacity-0",
+        )}
+      />
+    </div>
   );
 }

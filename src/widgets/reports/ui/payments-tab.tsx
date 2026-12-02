@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import type {
+  InfiniteData,
+  UseInfiniteQueryResult,
+} from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +16,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatMoney } from "@/shared/lib/format";
-import type { PaymentsReportResponse, PaymentsReportRow } from "@/shared/types/reports";
+import type {
+  PaymentsReportResponse,
+  PaymentsReportRow,
+} from "@/shared/types/reports";
 import { formatReportDateTime } from "./report-range";
 import { OrderDetailDialog } from "./order-detail-dialog";
 import {
@@ -23,7 +29,12 @@ import {
   ReportQueryState,
 } from "./report-parts";
 import { negativeClass } from "./report-format";
-import { BodyCell, HeadCell, SelectableRow } from "./report-table";
+import {
+  TableScroller,
+  BodyCell,
+  HeadCell,
+  SelectableRow,
+} from "./report-table";
 
 type PaymentsTabProps = {
   query: UseInfiniteQueryResult<InfiniteData<PaymentsReportResponse>, Error>;
@@ -45,9 +56,10 @@ export function PaymentsTab({
   const t = useTranslations("Reports");
   const locale = useLocale();
   const [selected, setSelected] = useState<PaymentsReportRow | null>(null);
-  const [detail, setDetail] = useState<{ id: string; number: string | null } | null>(
-    null
-  );
+  const [detail, setDetail] = useState<{
+    id: string;
+    number: string | null;
+  } | null>(null);
 
   const openDetail = (row: PaymentsReportRow) => {
     if (row.billId) {
@@ -91,6 +103,7 @@ export function PaymentsTab({
       <ReportQueryState
         isLoading={query.isLoading}
         isError={query.isError}
+        error={query.error}
         isEmpty={rows.length === 0}
         isRefreshing={query.isPlaceholderData}
         isFiltered={isFiltered}
@@ -132,7 +145,7 @@ export function PaymentsTab({
             </p>
           ) : null}
 
-          <div className="hidden max-h-[65vh] overflow-auto rounded-2xl border border-border/70 bg-card md:block">
+          <TableScroller className="hidden md:block">
             <table className="w-full border-separate border-spacing-0 text-sm tabular-nums">
               <thead>
                 <tr>
@@ -156,7 +169,12 @@ export function PaymentsTab({
                     key={`${row.kind}-${row.id}`}
                     onSelect={() => setSelected(row)}
                   >
-                    <BodyCell>{formatReportDateTime(row.paidAt ?? row.createdAt, locale)}</BodyCell>
+                    <BodyCell>
+                      {formatReportDateTime(
+                        row.paidAt ?? row.createdAt,
+                        locale,
+                      )}
+                    </BodyCell>
                     <BodyCell>{t(`kinds.${row.kind}`)}</BodyCell>
                     <BodyCell className="font-medium">
                       {row.orderNumber && row.billId ? (
@@ -185,7 +203,9 @@ export function PaymentsTab({
                         {statusBadge(row)}
                         <RefundBadge
                           status={row.refundStatus}
-                          refunded={Number(row.refunded) + Number(row.refundedTip)}
+                          refunded={
+                            Number(row.refunded) + Number(row.refundedTip)
+                          }
                         />
                       </div>
                     </BodyCell>
@@ -197,14 +217,16 @@ export function PaymentsTab({
                     <BodyCell align="right">
                       {Number(row.refunded) + Number(row.refundedTip) === 0
                         ? "—"
-                        : formatMoney(Number(row.refunded) + Number(row.refundedTip))}
+                        : formatMoney(
+                            Number(row.refunded) + Number(row.refundedTip),
+                          )}
                     </BodyCell>
                     <BodyCell>{row.caja}</BodyCell>
                   </SelectableRow>
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableScroller>
 
           <ul className="space-y-3 md:hidden">
             {rows.map((row) => (
@@ -217,10 +239,15 @@ export function PaymentsTab({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-semibold">
-                        {row.orderNumber ? `#${row.orderNumber}` : t(`kinds.${row.kind}`)}
+                        {row.orderNumber
+                          ? `#${row.orderNumber}`
+                          : t(`kinds.${row.kind}`)}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {formatReportDateTime(row.paidAt ?? row.createdAt, locale)}
+                        {formatReportDateTime(
+                          row.paidAt ?? row.createdAt,
+                          locale,
+                        )}
                       </p>
                       <p className="mt-1 truncate text-xs text-muted-foreground">
                         {methodLabel(row)} · {row.provider} · {row.caja}
@@ -254,28 +281,42 @@ export function PaymentsTab({
           />
         </div>
 
-        <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
+        <Dialog
+          open={selected !== null}
+          onOpenChange={(open) => !open && setSelected(null)}
+        >
           <DialogContent className="max-w-2xl">
             {selected ? (
               <>
                 <DialogHeader>
                   <DialogTitle>
-                    {t("detailPaymentTitle", { kind: t(`kinds.${selected.kind}`) })}
+                    {t("detailPaymentTitle", {
+                      kind: t(`kinds.${selected.kind}`),
+                    })}
                   </DialogTitle>
                   <DialogDescription>
-                    {formatReportDateTime(selected.paidAt ?? selected.createdAt, locale)}
+                    {formatReportDateTime(
+                      selected.paidAt ?? selected.createdAt,
+                      locale,
+                    )}
                   </DialogDescription>
                 </DialogHeader>
                 <DetailGrid
                   items={[
-                    [t("colOrder"), selected.orderNumber ? `#${selected.orderNumber}` : "—"],
+                    [
+                      t("colOrder"),
+                      selected.orderNumber ? `#${selected.orderNumber}` : "—",
+                    ],
                     [t("colTable"), selected.table ?? "—"],
                     [t("colMethod"), methodLabel(selected)],
                     [t("colProvider"), selected.provider],
                     [t("colReference"), selected.providerReference ?? "—"],
                     [t("colStatus"), statusLabel(selected.status)],
                     [t("colProviderStatus"), selected.providerStatus ?? "—"],
-                    [t("colProviderDetail"), selected.providerStatusDetail ?? "—"],
+                    [
+                      t("colProviderDetail"),
+                      selected.providerStatusDetail ?? "—",
+                    ],
                     [t("colFailureReason"), selected.failureReason ?? "—"],
                     [t("colAmount"), formatMoney(selected.amount)],
                     [t("colTip"), formatMoney(selected.tip)],
@@ -346,7 +387,10 @@ function SummaryList({ title, items }: SummaryListProps) {
             Number(item.refunded) !== 0 ? (
               <span className={negativeClass(item.net)}>
                 {" "}
-                · {t("summaryRefunded", { refunded: formatMoney(item.refunded) })}{" "}
+                ·{" "}
+                {t("summaryRefunded", {
+                  refunded: formatMoney(item.refunded),
+                })}{" "}
                 · {t("colNet")} {formatMoney(item.net)}
               </span>
             ) : null}

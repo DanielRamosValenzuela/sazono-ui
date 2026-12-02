@@ -1576,7 +1576,7 @@
       "custom": "Personalizado"
     },
     "invalidRange": "La fecha inicial no puede ser posterior a la final.",
-    "rangeTooLong": "El rango no puede superar 366 dias.",
+    "rangeTooLong": "El rango no puede superar 366 días.",
     "exportCsv": "Exportar CSV",
     "exportError": "No pudimos exportar el reporte. Inténtalo de nuevo.",
     "statsAria": "Resumen del período",
@@ -1987,7 +1987,13 @@
       "notFound": "No encontramos esta comanda o no tienes acceso a ella.",
       "itemDiscount": "Descuento: {amount}",
       "discount": "Descuento"
-    }
+    },
+    "colDiscount": "Descuento",
+    "discountsTotalsHint": "Los totales incluyen cuentas 100% descontadas sin cobro que no aparecen en la lista.",
+    "errorValidation": "El rango o los filtros no son válidos. Ajústalos e inténtalo de nuevo.",
+    "exportRangeTooLong": "El CSV admite hasta 92 días. Acota el rango para exportar.",
+    "kpiShowAll": "Ver todos los indicadores",
+    "kpiShowLess": "Ver menos"
   },
   "CashRegister": {
     "title": "Caja",

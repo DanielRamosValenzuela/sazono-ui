@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { BodyCell, FootCell, HeadCell, SelectableRow } from "./report-table";
+import {
+  TableScroller,
+  BodyCell,
+  FootCell,
+  HeadCell,
+  SelectableRow,
+} from "./report-table";
 
 export type DataColumn<T> = {
   id: string;
@@ -33,7 +39,7 @@ export function DataList<T>({
 
   return (
     <>
-      <div className="hidden max-h-[65vh] overflow-auto rounded-2xl border border-border/70 bg-card md:block">
+      <TableScroller className="hidden md:block">
         <table
           aria-label={label}
           className="w-full border-separate border-spacing-0 text-sm tabular-nums"
@@ -82,7 +88,7 @@ export function DataList<T>({
             </tfoot>
           ) : null}
         </table>
-      </div>
+      </TableScroller>
 
       <ul aria-label={label} className="space-y-3 md:hidden">
         {rows.map((row) => {
@@ -107,7 +113,7 @@ export function DataList<T>({
           );
           const className = cn(
             "w-full rounded-2xl border border-border/70 bg-card p-4 text-left shadow-sm",
-            rowClassName?.(row)
+            rowClassName?.(row),
           );
 
           return (

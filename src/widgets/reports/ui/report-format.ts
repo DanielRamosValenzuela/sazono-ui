@@ -20,6 +20,10 @@ export function formatDateKey(key: string, locale: string) {
   }).format(new Date(`${key}T00:00:00Z`));
 }
 
+export function dayTick(key: string, withMonth: boolean) {
+  return withMonth ? `${key.slice(8, 10)}/${key.slice(5, 7)}` : key.slice(8, 10);
+}
+
 export function negativeClass(value: string | number) {
   return Number(value) < 0 ? "text-destructive" : undefined;
 }

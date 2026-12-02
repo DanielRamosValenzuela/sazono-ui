@@ -1987,7 +1987,13 @@
       "notFound": "We could not find this order or you do not have access to it.",
       "itemDiscount": "Discount: {amount}",
       "discount": "Discount"
-    }
+    },
+    "colDiscount": "Discount",
+    "discountsTotalsHint": "Totals include fully discounted bills with no payment that are not listed.",
+    "errorValidation": "The range or filters are not valid. Adjust them and try again.",
+    "exportRangeTooLong": "CSV export supports up to 92 days. Narrow the range to export.",
+    "kpiShowAll": "Show all metrics",
+    "kpiShowLess": "Show less"
   },
   "CashRegister": {
     "title": "Cash register",

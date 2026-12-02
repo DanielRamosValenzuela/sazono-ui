@@ -17,7 +17,7 @@ import {
   type TimeBucket,
 } from "@/shared/types/reports";
 import { DataList, type DataColumn } from "./data-list";
-import { negativeClass } from "./report-format";
+import { dayTick, negativeClass } from "./report-format";
 import { ReportQueryState, ShareCell, ToggleGroup } from "./report-parts";
 import type { DateRange } from "./report-range";
 import { TimeHeatmap } from "./time-heatmap";
@@ -146,6 +146,7 @@ function MethodView({
     <ReportQueryState
       isLoading={query.isLoading}
       isError={query.isError}
+      error={query.error}
       isEmpty={(data?.rows.length ?? 0) === 0}
       isRefreshing={query.isPlaceholderData}
       isFiltered={isFiltered}
@@ -262,6 +263,7 @@ function StaffView({
     <ReportQueryState
       isLoading={query.isLoading}
       isError={query.isError}
+      error={query.error}
       isEmpty={(data?.rows.length ?? 0) === 0}
       isRefreshing={query.isPlaceholderData}
       isFiltered={isFiltered}
@@ -309,7 +311,12 @@ function TimeView({
     placeholderData: keepPreviousData,
     retry: retryReportRequest,
     queryFn: () =>
-      reportsApi.getSalesByTime(token!, branchId, { ...range, filters }, bucket),
+      reportsApi.getSalesByTime(
+        token!,
+        branchId,
+        { ...range, filters },
+        bucket,
+      ),
   });
   const data = query.data;
   const totals = data?.totals;
@@ -327,7 +334,7 @@ function TimeView({
       case "weekday":
         return t(`filters.weekdayShort.${row.key}`);
       case "day":
-        return row.key.slice(8);
+        return dayTick(row.key, spansMonths);
       case "month":
         return row.key.slice(5);
       default:
@@ -393,9 +400,20 @@ function TimeView({
     },
   ];
 
-  const hasSales = (data?.rows ?? []).some(
-    (row) => row.bills > 0 || Number(row.net) !== 0
-  );
+  const allRows = data?.rows ?? [];
+  const isActive = (row: SalesByTimeRow) =>
+    row.bills > 0 || Number(row.net) !== 0;
+  const firstActive = allRows.findIndex(isActive);
+  const lastActive = allRows.findLastIndex(isActive);
+  const hasSales = firstActive >= 0;
+  const rows =
+    bucket === "hour" && hasSales
+      ? allRows.slice(firstActive, lastActive + 1)
+      : allRows;
+  const spansMonths =
+    bucket === "day" && rows.length > 0
+      ? rows[0].key.slice(0, 7) !== rows[rows.length - 1].key.slice(0, 7)
+      : false;
 
   return (
     <div className="space-y-4">
@@ -411,6 +429,7 @@ function TimeView({
       <ReportQueryState
         isLoading={query.isLoading}
         isError={query.isError}
+        error={query.error}
         isEmpty={!hasSales}
         isRefreshing={query.isPlaceholderData}
         isFiltered={isFiltered}
@@ -428,7 +447,8 @@ function TimeView({
               {t("chartTitle", { bucket: bucketName })}
             </h3>
             <BarChart
-              data={(data?.rows ?? []).map((row) => ({
+              className="pt-3"
+              data={rows.map((row) => ({
                 label: chartLabel(row),
                 hint: `${periodLabel(row)} · ${t("heatmap.bills", { count: row.bills })}`,
                 value: Math.max(0, Number(row.net)),
@@ -441,7 +461,7 @@ function TimeView({
           <DataList
             label={bucketName}
             columns={columns}
-            rows={data?.rows ?? []}
+            rows={rows}
             rowKey={(row) => row.key}
             hasFoot
           />
@@ -461,7 +481,7 @@ export function SalesByTab({
 }: SalesByTabProps) {
   const t = useTranslations("Reports");
   const views = SALES_BY_VIEWS.filter(
-    (entry) => fullAccess || CASHIER_SALES_BY_VIEWS.includes(entry)
+    (entry) => fullAccess || CASHIER_SALES_BY_VIEWS.includes(entry),
   );
 
   return (

@@ -24,7 +24,10 @@ import {
   type ReportTab,
 } from "@/shared/types/reports";
 import { formatMoney } from "@/shared/lib/format";
-import { getBranchAccessList, hasBranchPermission } from "@/shared/lib/branch-access";
+import {
+  getBranchAccessList,
+  hasBranchPermission,
+} from "@/shared/lib/branch-access";
 import { SelectInput, TextInput } from "@/shared/ui/form-controls";
 import { StatCard } from "@/shared/ui/stat-card";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -50,8 +53,12 @@ import {
   type SavedView,
 } from "./report-filters";
 import {
+  MAX_CSV_RANGE_DAYS,
+  MAX_RANGE_DAYS,
   RANGE_PRESETS,
   isRangePreset,
+  isValidDateKey,
+  rangeDays,
   resolveRange,
   type RangePreset,
 } from "./report-range";
@@ -74,8 +81,8 @@ import { TipsTab } from "./tips-tab";
 import { useReportFilterOptions } from "./use-report-filter-options";
 
 const PAGE_SIZE = 50;
-const MAX_RANGE_DAYS = 366;
-const DAY_MS = 86_400_000;
+const PRINT_Z_ONLY_CSS =
+  "@media print{body header,body aside,body nav{display:none!important}}";
 const REPORT_ROLES = ["ADMIN", "SUPERVISOR", "CASHIER"] as const;
 const FULL_ROLES = ["ADMIN", "SUPERVISOR"] as const;
 
@@ -97,13 +104,15 @@ function ReportsContent() {
   const branches =
     session.user?.profileType === "staff"
       ? getBranchAccessList(session.user).filter((branch) =>
-          hasBranchPermission(branch, [...REPORT_ROLES])
+          hasBranchPermission(branch, [...REPORT_ROLES]),
         )
       : [];
 
   const requestedBranch = searchParams.get("branch");
   const branch =
-    branches.find((entry) => entry.branchId === requestedBranch) ?? branches[0] ?? null;
+    branches.find((entry) => entry.branchId === requestedBranch) ??
+    branches[0] ??
+    null;
   const branchId = branch?.branchId ?? null;
   const fullAccess = hasBranchPermission(branch, [...FULL_ROLES]);
 
@@ -119,11 +128,13 @@ function ReportsContent() {
     from: searchParams.get("from") ?? undefined,
     to: searchParams.get("to") ?? undefined,
   });
-  const rangeIsOrdered = range.from <= range.to;
-  const rangeIsTooLong =
-    rangeIsOrdered &&
-    (Date.parse(range.to) - Date.parse(range.from)) / DAY_MS + 1 > MAX_RANGE_DAYS;
-  const rangeIsValid = rangeIsOrdered && !rangeIsTooLong;
+  const rangeIsOrdered =
+    isValidDateKey(range.from) &&
+    isValidDateKey(range.to) &&
+    range.from <= range.to;
+  const rangeLength = rangeIsOrdered ? rangeDays(range.from, range.to) : 0;
+  const rangeIsValid = rangeIsOrdered && rangeLength <= MAX_RANGE_DAYS;
+  const csvRangeOk = rangeLength <= MAX_CSV_RANGE_DAYS;
 
   const filters = parseFilters(searchParams);
   const sort = parseSort(searchParams);
@@ -176,15 +187,15 @@ function ReportsContent() {
         Object.entries(patch).map(([key, value]) => [
           REFUND_CHIP_PARAMS[key as keyof RefundChips],
           value,
-        ])
-      )
+        ]),
+      ),
     );
 
   const replaceFilters = (next: ReportFilters, nextSort: ReportSort) =>
     updateParams({ ...filtersToParams(next), ...sortToParams(nextSort) });
 
   const clearChipParams = Object.fromEntries(
-    Object.values(REFUND_CHIP_PARAMS).map((param) => [param, ""])
+    Object.values(REFUND_CHIP_PARAMS).map((param) => [param, ""]),
   );
 
   const clearFilters = () =>
@@ -193,7 +204,7 @@ function ReportsContent() {
   const applyView = (view: SavedView) => {
     const supportsAll = (target: ReportKindKey) =>
       Object.keys(view.filters).every((key) =>
-        REPORT_FILTER_SUPPORT[target].some((entry) => entry === key)
+        REPORT_FILTER_SUPPORT[target].some((entry) => entry === key),
       );
 
     updateParams({
@@ -207,7 +218,7 @@ function ReportsContent() {
     updateParams(
       nextPreset === "custom"
         ? { preset: nextPreset, from: range.from, to: range.to }
-        : { preset: nextPreset }
+        : { preset: nextPreset },
     );
 
   const selectBranch = (nextBranch: string) =>
@@ -227,7 +238,7 @@ function ReportsContent() {
   const optionsQuery = useReportFilterOptions(
     session.accessToken ?? null,
     branchId,
-    session.isClientReady
+    session.isClientReady,
   );
 
   const salesQuery = useInfiniteQuery({
@@ -293,15 +304,15 @@ function ReportsContent() {
         target.kind,
         { ...range, filters: tabFilters, sort: sorted ? tabSort : undefined },
         undefined,
-        target.extra
+        target.extra,
       );
       downloadBlob(
         blob,
-        `${target.file}_${branchId}_${range.from}_${range.to}.csv`
+        `${target.file}_${branchId}_${range.from}_${range.to}.csv`,
       );
     },
-    onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("exportError"));
+    onError: () => {
+      toast.error(t("exportError"));
     },
   });
 
@@ -312,12 +323,16 @@ function ReportsContent() {
   const totals = salesQuery.data?.pages[0]?.totals;
   const billsCount = totals?.bills ?? 0;
   const netSales = Number(totals?.net ?? 0);
-  const averageTicket = billsCount > 0 ? Math.round(Math.max(0, netSales) / billsCount) : 0;
+  const averageTicket =
+    billsCount > 0 ? Math.round(Math.max(0, netSales) / billsCount) : 0;
   const cardsFailed = salesQuery.isError;
+
+  const showFilterBox = tab !== "dailyZ" || branches.length > 1;
 
   return (
     <div className="space-y-6">
-      <header>
+      {tab === "dailyZ" ? <style>{PRINT_Z_ONLY_CSS}</style> : null}
+      <header className="print:hidden">
         <h1 className="font-heading text-3xl font-bold tracking-tight">
           {fullAccess ? t("title") : t("titleCashier")}
         </h1>
@@ -326,110 +341,133 @@ function ReportsContent() {
         </p>
       </header>
 
-      <div className="md:sticky md:top-[4.25rem] z-10 -mx-1 space-y-3 rounded-2xl border border-border/70 bg-background/95 p-3 shadow-sm backdrop-blur">
-        <div className="flex flex-wrap items-end gap-3">
-          {branches.length > 1 ? (
-            <div className="w-full sm:w-56">
-              <label htmlFor="reports-branch" className="sr-only">
-                {t("branch")}
-              </label>
-              <SelectInput
-                id="reports-branch"
-                value={branch.branchId}
-                onChange={(event) => selectBranch(event.target.value)}
-              >
-                {branches.map((entry) => (
-                  <option key={entry.branchId} value={entry.branchId}>
-                    {entry.branchName}
-                  </option>
-                ))}
-              </SelectInput>
-            </div>
-          ) : null}
-
-          {tab === "dailyZ" ? null : fullAccess ? (
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("rangeLabel")}>
-              {RANGE_PRESETS.map((entry) => (
-                <Button
-                  key={entry}
-                  size="sm"
-                  variant={preset === entry ? "default" : "outline"}
-                  className="h-11 rounded-full sm:h-8"
-                  aria-pressed={preset === entry}
-                  onClick={() => selectPreset(entry)}
+      {showFilterBox ? (
+        <div className="z-10 -mx-1 space-y-3 rounded-2xl border border-border/70 bg-background/95 p-3 shadow-sm backdrop-blur md:sticky md:top-[4.25rem] print:hidden">
+          <div className="flex flex-wrap items-end gap-3">
+            {branches.length > 1 ? (
+              <div className="w-full sm:w-56">
+                <label htmlFor="reports-branch" className="sr-only">
+                  {t("branch")}
+                </label>
+                <SelectInput
+                  id="reports-branch"
+                  value={branch.branchId}
+                  onChange={(event) => selectBranch(event.target.value)}
                 >
-                  {t(`presets.${entry}`)}
-                </Button>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm font-medium">{t("presets.today")}</p>
-          )}
-
-          {tab !== "dailyZ" && fullAccess && preset === "custom" ? (
-            <>
-              <div>
-                <label htmlFor="reports-from" className="sr-only">
-                  {t("from")}
-                </label>
-                <TextInput
-                  id="reports-from"
-                  type="date"
-                  value={range.from}
-                  max={range.to}
-                  onChange={(event) => updateParams({ from: event.target.value })}
-                />
+                  {branches.map((entry) => (
+                    <option key={entry.branchId} value={entry.branchId}>
+                      {entry.branchName}
+                    </option>
+                  ))}
+                </SelectInput>
               </div>
-              <div>
-                <label htmlFor="reports-to" className="sr-only">
-                  {t("to")}
-                </label>
-                <TextInput
-                  id="reports-to"
-                  type="date"
-                  value={range.to}
-                  min={range.from}
-                  onChange={(event) => updateParams({ to: event.target.value })}
-                />
+            ) : null}
+
+            {tab === "dailyZ" ? null : fullAccess ? (
+              <div
+                className="-mx-1 flex w-[calc(100%+0.5rem)] gap-1.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+                role="group"
+                aria-label={t("rangeLabel")}
+              >
+                {RANGE_PRESETS.map((entry) => (
+                  <Button
+                    key={entry}
+                    size="sm"
+                    variant={preset === entry ? "default" : "outline"}
+                    className="h-11 shrink-0 rounded-full sm:h-8"
+                    aria-pressed={preset === entry}
+                    onClick={() => selectPreset(entry)}
+                  >
+                    {t(`presets.${entry}`)}
+                  </Button>
+                ))}
               </div>
-            </>
-          ) : null}
+            ) : (
+              <p className="text-sm font-medium">{t("presets.today")}</p>
+            )}
 
-          {tab === "dailyZ" ? null : (
-          <ReportFilterBar
-            key={branch.branchId}
-            branchId={branch.branchId}
-            kind={kind}
-            filters={filters}
-            effective={tabFilters}
-            sort={tabSort}
-            options={optionsQuery.data}
-            optionsLoading={optionsQuery.isLoading}
-            optionsError={optionsQuery.isError}
-            fullAccess={fullAccess}
-            validationError={validationError}
-            onRetryOptions={() => void optionsQuery.refetch()}
-            onChange={changeFilters}
-            onSortChange={changeSort}
-            onReplace={replaceFilters}
-            onApplyView={applyView}
-            onClear={clearFilters}
-          />
-          )}
+            {tab !== "dailyZ" && fullAccess && preset === "custom" ? (
+              <>
+                <div>
+                  <label htmlFor="reports-from" className="sr-only">
+                    {t("from")}
+                  </label>
+                  <TextInput
+                    id="reports-from"
+                    type="date"
+                    value={range.from}
+                    max={range.to}
+                    onChange={(event) =>
+                      updateParams({ from: event.target.value })
+                    }
+                  />
+                </div>
+                <div>
+                  <label htmlFor="reports-to" className="sr-only">
+                    {t("to")}
+                  </label>
+                  <TextInput
+                    id="reports-to"
+                    type="date"
+                    value={range.to}
+                    min={range.from}
+                    onChange={(event) =>
+                      updateParams({ to: event.target.value })
+                    }
+                  />
+                </div>
+              </>
+            ) : null}
 
-          {tab === "hierarchy" || tab === "dailyZ" ? null : (
-            <Button
-              variant="outline"
-              className="ml-auto h-11 rounded-full sm:h-9"
-              disabled={!enabled || exportMutation.isPending}
-              onClick={() => exportMutation.mutate()}
-            >
-              {exportMutation.isPending ? <Spinner /> : <Download />}
-              {t("exportCsv")}
-            </Button>
-          )}
+            {tab === "dailyZ" ? null : (
+              <ReportFilterBar
+                key={branch.branchId}
+                branchId={branch.branchId}
+                kind={kind}
+                filters={filters}
+                effective={tabFilters}
+                sort={tabSort}
+                options={optionsQuery.data}
+                optionsLoading={optionsQuery.isLoading}
+                optionsError={optionsQuery.isError}
+                fullAccess={fullAccess}
+                validationError={validationError}
+                onRetryOptions={() => void optionsQuery.refetch()}
+                onChange={changeFilters}
+                onSortChange={changeSort}
+                onReplace={replaceFilters}
+                onApplyView={applyView}
+                onClear={clearFilters}
+              />
+            )}
+
+            {tab === "hierarchy" || tab === "dailyZ" ? null : (
+              <Button
+                variant="outline"
+                className="ml-auto h-11 rounded-full sm:h-9"
+                disabled={!enabled || !csvRangeOk || exportMutation.isPending}
+                title={csvRangeOk ? undefined : t("exportRangeTooLong")}
+                aria-describedby={
+                  csvRangeOk ? undefined : "reports-export-hint"
+                }
+                onClick={() => exportMutation.mutate()}
+              >
+                {exportMutation.isPending ? <Spinner /> : <Download />}
+                {t("exportCsv")}
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      ) : null}
+
+      {csvRangeOk || tab === "hierarchy" || tab === "dailyZ" ? null : (
+        <p
+          id="reports-export-hint"
+          className="-mt-3 text-xs text-muted-foreground print:hidden"
+        >
+          {t("exportRangeTooLong")}
+        </p>
+      )}
 
       {tab === "dailyZ" ? null : fullAccess ? (
         <KpiStrip
@@ -440,45 +478,45 @@ function ReportsContent() {
           enabled={enabled}
         />
       ) : (
-      <section
-        aria-label={t("statsAria")}
-        aria-busy={salesQuery.isPlaceholderData}
-        className={cn(
-          "grid grid-cols-2 gap-4 transition-opacity xl:grid-cols-4",
-          salesQuery.isPlaceholderData && "opacity-60"
-        )}
-      >
-        <StatCard
-          label={t("cardNetSales")}
-          value={cardsFailed ? "-" : formatMoney(netSales)}
-          icon={<Wallet />}
-          isLoading={salesQuery.isLoading}
-        />
-        <StatCard
-          label={t("cardTips")}
-          value={cardsFailed ? "-" : formatMoney(totals?.tip ?? 0)}
-          icon={<HandCoins />}
-          isLoading={salesQuery.isLoading}
-        />
-        <StatCard
-          label={t("cardBills")}
-          value={cardsFailed ? "-" : String(billsCount)}
-          icon={<Users />}
-          isLoading={salesQuery.isLoading}
-        />
-        <StatCard
-          label={t("cardAverageTicket")}
-          value={cardsFailed ? "-" : formatMoney(averageTicket)}
-          icon={<Receipt />}
-          isLoading={salesQuery.isLoading}
-        />
-      </section>
+        <section
+          aria-label={t("statsAria")}
+          aria-busy={salesQuery.isPlaceholderData}
+          className={cn(
+            "grid grid-cols-2 gap-4 transition-opacity xl:grid-cols-4",
+            salesQuery.isPlaceholderData && "opacity-60",
+          )}
+        >
+          <StatCard
+            label={t("cardNetSales")}
+            value={cardsFailed ? "-" : formatMoney(netSales)}
+            icon={<Wallet />}
+            isLoading={salesQuery.isLoading}
+          />
+          <StatCard
+            label={t("cardTips")}
+            value={cardsFailed ? "-" : formatMoney(totals?.tip ?? 0)}
+            icon={<HandCoins />}
+            isLoading={salesQuery.isLoading}
+          />
+          <StatCard
+            label={t("cardBills")}
+            value={cardsFailed ? "-" : String(billsCount)}
+            icon={<Users />}
+            isLoading={salesQuery.isLoading}
+          />
+          <StatCard
+            label={t("cardAverageTicket")}
+            value={cardsFailed ? "-" : formatMoney(averageTicket)}
+            icon={<Receipt />}
+            isLoading={salesQuery.isLoading}
+          />
+        </section>
       )}
 
       <div
         role="group"
         aria-label={t("tabsLabel")}
-        className="flex gap-1 overflow-x-auto border-b border-border"
+        className="flex gap-1 overflow-x-auto border-b border-border print:hidden"
       >
         {tabs.map((entry) => (
           <button
@@ -489,7 +527,7 @@ function ReportsContent() {
               "min-h-11 shrink-0 cursor-pointer border-b-2 px-4 text-sm font-medium whitespace-nowrap transition-colors",
               tab === entry
                 ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
+                : "border-transparent text-muted-foreground hover:text-foreground",
             )}
             onClick={() => updateParams({ tab: entry })}
           >
@@ -507,7 +545,10 @@ function ReportsContent() {
           enabled={session.isClientReady && Boolean(session.accessToken)}
         />
       ) : !rangeIsValid ? (
-        <div role="alert" className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <div
+          role="alert"
+          className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive"
+        >
           {rangeIsOrdered ? t("rangeTooLong") : t("invalidRange")}
         </div>
       ) : tab === "sales" ? (

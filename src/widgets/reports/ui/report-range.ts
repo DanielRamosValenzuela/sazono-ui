@@ -1,5 +1,9 @@
 export const REPORT_TIME_ZONE = "America/Santiago";
 
+export const MAX_RANGE_DAYS = 366;
+export const MAX_CSV_RANGE_DAYS = 92;
+const DAY_MS = 86_400_000;
+
 export const RANGE_PRESETS = [
   "today",
   "yesterday",
@@ -23,6 +27,22 @@ export function todayKey(): string {
   }).format(new Date());
 }
 
+function keyToUtc(key: string): number {
+  const [year, month, day] = key.split("-").map(Number);
+  return Date.UTC(year, month - 1, day);
+}
+
+export function isValidDateKey(key: string): boolean {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(key) &&
+    new Date(keyToUtc(key)).toISOString().slice(0, 10) === key
+  );
+}
+
+export function rangeDays(from: string, to: string): number {
+  return Math.round((keyToUtc(to) - keyToUtc(from)) / DAY_MS) + 1;
+}
+
 export function addDays(key: string, days: number): string {
   const [year, month, day] = key.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day + days))
@@ -32,7 +52,7 @@ export function addDays(key: string, days: number): string {
 
 export function resolveRange(
   preset: RangePreset,
-  custom: Partial<DateRange>
+  custom: Partial<DateRange>,
 ): DateRange {
   const today = todayKey();
 
