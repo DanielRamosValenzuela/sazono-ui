@@ -1,4 +1,5 @@
-const CACHE_NAME = "sazono-shell-v1";
+const CACHE_NAME = "sazono-shell-v2";
+const OFFLINE_URL = "/offline.html";
 const SHELL_ASSETS = [
   "/icon-192.png",
   "/icon-512.png",
@@ -11,7 +12,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then((cache) => cache.addAll([...SHELL_ASSETS, OFFLINE_URL]))
       .then(() => self.skipWaiting())
   );
 });
@@ -32,15 +33,22 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-  const isShellAsset =
-    event.request.method === "GET" && SHELL_ASSETS.includes(url.pathname);
+  const { request } = event;
 
-  if (!isShellAsset) {
+  if (request.method !== "GET") {
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached ?? fetch(event.request))
-  );
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request).catch(() => caches.match(OFFLINE_URL))
+    );
+    return;
+  }
+
+  if (SHELL_ASSETS.includes(new URL(request.url).pathname)) {
+    event.respondWith(
+      caches.match(request).then((cached) => cached ?? fetch(request))
+    );
+  }
 });

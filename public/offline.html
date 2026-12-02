@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sazono</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbf7f4;--fg:#2b2b2b;--muted:#6f6760;--primary:#a83c28;--on-primary:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1917;--fg:#f4f3ef;--muted:#a8a29e;--primary:#c8553f}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:var(--bg);color:var(--fg);font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+main{max-width:360px}
+.mark{width:56px;height:56px;margin:0 auto 20px;border-radius:16px;background:var(--primary);color:var(--on-primary);display:flex;align-items:center;justify-content:center;font:700 26px Georgia,serif}
+h1{margin:0 0 8px;font:700 22px Georgia,serif}
+p{margin:0 0 6px;font-size:15px;line-height:1.5;color:var(--muted)}
+button{margin-top:24px;min-height:44px;padding:0 28px;border:0;border-radius:999px;background:var(--primary);color:var(--on-primary);font:600 15px inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+</style>
+</head>
+<body>
+<main role="alert">
+<div class="mark" aria-hidden="true">S</div>
+<h1>Sin conexión</h1>
+<p>No pudimos conectar con Sazono. Revisa el wifi o los datos del dispositivo.</p>
+<p lang="en">We could not reach Sazono. Check the wifi or mobile data.</p>
+<button type="button" id="retry">Reintentar</button>
+</main>
+<script>
+(function () {
+  function probe() {
+    fetch(location.href, { cache: "no-store" })
+      .then(function (response) {
+        if (response.ok) location.reload();
+      })
+      .catch(function () {});
+  }
+  document.getElementById("retry").addEventListener("click", probe);
+  window.addEventListener("online", probe);
+  setInterval(probe, 5000);
+})();
+</script>
+</body>
+</html>
