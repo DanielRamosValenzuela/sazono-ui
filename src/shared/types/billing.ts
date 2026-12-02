@@ -67,6 +67,8 @@ export interface BillSplitParticipantDetail {
   status: BillSplitParticipantStatus;
   currency: string;
   billStatus: string;
+  payableAmount?: string;
+  outOfSync?: boolean;
   options: QrPaymentConfigOption[];
 }
 

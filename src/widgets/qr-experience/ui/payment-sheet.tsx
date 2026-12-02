@@ -28,6 +28,7 @@ import { TextInput } from "@/shared/ui/form-controls";
 import { cn } from "@/lib/utils";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { usePayConfirm } from "../lib/use-pay-confirm";
+import { useQrPayErrorText } from "../lib/use-qr-pay-error-text";
 
 const TIP_PERCENTAGES = [0, 5, 10] as const;
 const AWAITING_ORDER_STATUSES = ["AWAITING_PAYMENT", "PAYMENT_FAILED"];
@@ -46,6 +47,7 @@ export function PaymentSheet({
   onPaid,
 }: PaymentSheetProps) {
   const t = useTranslations("QrPage");
+  const describePayError = useQrPayErrorText();
   const [tipPercentage, setTipPercentage] = useState<number>(0);
   const [customTip, setCustomTip] = useState("");
   const [useCustomTip, setUseCustomTip] = useState(false);
@@ -86,8 +88,8 @@ export function PaymentSheet({
       toast.success(t("pay_successToast"));
       onPaid();
     },
-    onError: () => {
-      toast.error(t("pay_errorToast"));
+    onError: (error) => {
+      toast.error(describePayError(error));
     },
   });
 

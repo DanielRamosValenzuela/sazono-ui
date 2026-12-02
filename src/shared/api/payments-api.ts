@@ -17,6 +17,12 @@ export const paymentsApi = {
       body: payload,
     });
   },
+  cancelBillSplit(token: string, billId: string) {
+    return apiRequest<BillSplit>(
+      `/payments/bills/${billId}/splits/current/cancel`,
+      { method: "POST", token },
+    );
+  },
   getCurrentBillSplit(token: string, billId: string) {
     return apiRequest<BillSplit | null>(`/payments/bills/${billId}/splits/current`, {
       token,

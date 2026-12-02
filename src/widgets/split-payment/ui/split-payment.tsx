@@ -13,6 +13,7 @@ import { useCardCheckoutPayment } from "@/features/mercado-pago-checkout/model/u
 import { PaymentMethodOptions } from "@/features/payment-method-picker/ui/payment-method-options";
 import { ApiError } from "@/shared/api/http-client";
 import { qrApi } from "@/shared/api/qr-api";
+import { getApiErrorCode } from "@/shared/lib/api-error-code";
 import { formatMoney } from "@/shared/lib/format";
 import { getPaymentProviderLabelKey } from "@/shared/lib/payment-provider-label";
 import { PaymentProviderLogo } from "@/shared/ui/payment-provider-logo";
@@ -79,7 +80,9 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
 
   const participant = participantQuery.data;
   const remaining = participant
-    ? Number(participant.allocatedAmount) - Number(participant.paidAmount)
+    ? participant.payableAmount !== undefined
+      ? Number(participant.payableAmount)
+      : Number(participant.allocatedAmount) - Number(participant.paidAmount)
     : 0;
   const tipAmount = useCustomTip
     ? Math.max(0, Math.floor(Number(customTip) || 0))
@@ -94,6 +97,24 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
 
   const submittedPaidAmountRef = useRef(0);
 
+  const describePayError = (error: unknown) => {
+    const code = getApiErrorCode(error);
+
+    if (code === "SPLIT_OUT_OF_SYNC") {
+      return t("payOutOfSyncToast");
+    }
+
+    if (code === "PAYMENT_IN_PROGRESS") {
+      return t("payInProgressToast");
+    }
+
+    if (error instanceof ApiError && error.status === 409 && options.length === 0) {
+      return t("payUnavailableToast");
+    }
+
+    return t("payErrorToast");
+  };
+
   const payMutation = useMutation({
     mutationFn: (tipAmountToPay: number) =>
       qrApi.payBillSplitParticipant(participantToken as string, {
@@ -103,8 +124,9 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       toast.success(t("paySuccessToast"));
       void participantQuery.refetch();
     },
-    onError: () => {
-      toast.error(t("payErrorToast"));
+    onError: (error) => {
+      toast.error(describePayError(error));
+      void participantQuery.refetch();
     },
   });
 
@@ -125,6 +147,15 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       );
     },
     onError: (error) => {
+      const code = getApiErrorCode(error);
+
+      if (code === "SPLIT_OUT_OF_SYNC" || code === "PAYMENT_IN_PROGRESS") {
+        toast.error(describePayError(error));
+        void participantQuery.refetch();
+
+        return;
+      }
+
       toast.error(
         error instanceof ApiError ? error.message : tq("pay_redirectErrorToast")
       );
@@ -221,7 +252,26 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
     return null;
   }
 
-  const isPayable = PAYABLE_STATUSES.includes(participant.status) && remaining > 0;
+  const isPayable =
+    PAYABLE_STATUSES.includes(participant.status) &&
+    remaining > 0 &&
+    !participant.outOfSync;
+
+  const isFullyPaid =
+    participant.status === "PAID" ||
+    (PAYABLE_STATUSES.includes(participant.status) &&
+      remaining <= 0 &&
+      !participant.outOfSync);
+
+  if (!isPayable && !isFullyPaid) {
+    return (
+      <StatusScreen
+        icon={<SearchX className="size-7" />}
+        title={t("cancelled_title")}
+        description={t("cancelled_description")}
+      />
+    );
+  }
 
   if (!isPayable) {
     return (
