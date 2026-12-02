@@ -118,7 +118,6 @@ const FLOOR_PAY_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const DISCOUNT_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_ABANDON_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_DELIVER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER", "WAITER", "KITCHEN"];
-const FLOOR_ASSIGN_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "WAITER", "CASHIER"];
 const FLOOR_REASSIGN_ANYONE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 
 function getOpenSources(branchAccess: BranchAccess | null): TableSessionSource[] {
@@ -358,14 +357,17 @@ export function FloorConsole() {
   );
 
   const { data: staffListData, isLoading: isStaffListLoading } = useQuery({
-    queryKey: ["admin", "staff-list", accessToken],
+    queryKey: ["floor", "branch-staff", accessToken, selectedBranchId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
+      Boolean(selectedBranchId) &&
       isTableAssignmentEnabled &&
       canReassignAnyone,
-    queryFn: () => adminApi.listStaff(accessToken!),
+    retry: false,
+    queryFn: () => floorApi.listBranchStaff(accessToken!, selectedBranchId),
   });
+  const [zoneFilter, setZoneFilter] = useState("all");
   const { data: zonesData } = useQuery({
     queryKey: ["floor", "zones", accessToken, selectedBranchId],
     enabled:
@@ -376,25 +378,14 @@ export function FloorConsole() {
     queryFn: () => floorApi.listZones(accessToken!, selectedBranchId),
   });
 
-  const assignableStaffOptions = useMemo(() => {
-    if (!staffListData) {
-      return [];
-    }
-    return staffListData
-      .filter(
-        (staffUser) =>
-          staffUser.status === "ACTIVE" &&
-          staffUser.branchRoles.some(
-            (branchRole) =>
-              branchRole.branchId === selectedBranchId &&
-              FLOOR_ASSIGN_ROLES.includes(branchRole.role),
-          ),
-      )
-      .map((staffUser) => ({
+  const assignableStaffOptions = useMemo(
+    () =>
+      (staffListData ?? []).map((staffUser) => ({
         staffUserId: staffUser.staffUserId,
         name: `${staffUser.firstName} ${staffUser.lastName}`.trim(),
-      }));
-  }, [staffListData, selectedBranchId]);
+      })),
+    [staffListData],
+  );
 
   const {
     data: tablesData,
@@ -414,6 +405,7 @@ export function FloorConsole() {
   });
 
   const allTables = useMemo(() => tablesData ?? [], [tablesData]);
+  const zones = useMemo(() => zonesData ?? [], [zonesData]);
 
   const { data: openBillsData } = useQuery({
     queryKey: ["billing", "open-bills", accessToken, selectedBranchId],
@@ -504,6 +496,38 @@ export function FloorConsole() {
       }
     });
   }, [allTables, tableFilter, searchQuery, openBillsByTableId, now]);
+
+  const activeZoneFilter =
+    zoneFilter === "all" ||
+    zoneFilter === "none" ||
+    zones.some((zone) => zone.zoneId === zoneFilter)
+      ? zoneFilter
+      : "all";
+
+  const tableGroups = useMemo(() => {
+    if (!zones.length) {
+      return [{ id: "all", name: "", tables }];
+    }
+    const groups = [
+      ...zones.map((zone) => ({
+        id: zone.zoneId,
+        name: zone.name,
+        tables: tables.filter((table) => table.zoneId === zone.zoneId),
+      })),
+      {
+        id: "none",
+        name: t("zoneNone"),
+        tables: tables.filter(
+          (table) => !table.zoneId || !zones.some((zone) => zone.zoneId === table.zoneId),
+        ),
+      },
+    ];
+    return groups.filter(
+      (group) =>
+        group.tables.length > 0 &&
+        (activeZoneFilter === "all" || activeZoneFilter === group.id),
+    );
+  }, [zones, tables, activeZoneFilter, t]);
 
   const focusedTableId = allTables.some((table) => table.tableId === rawFocusedTableId)
     ? rawFocusedTableId
@@ -763,76 +787,48 @@ export function FloorConsole() {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <Card className="rounded-[1.9rem] border border-border/70 bg-card/86 shadow-xl shadow-primary/10 backdrop-blur max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none max-lg:ring-0">
-        <CardContent className="grid gap-6 p-6 max-lg:p-0 lg:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.9fr)]">
-          <div className="space-y-4 max-lg:hidden">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge className="bg-primary text-primary-foreground">
-                {t("workspaceBadge")}
-              </Badge>
-              <Badge variant="outline">{currentUser.firstName} {currentUser.lastName}</Badge>
-            </div>
-
-            <div>
-              <h2 className="font-heading text-3xl font-semibold tracking-tight">
-                {t("workspaceTitle")}
-              </h2>
-              <p className="mt-2 hidden max-w-2xl text-sm leading-7 text-muted-foreground md:block">
-                {t("workspaceDescription")}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {selectedBranch?.roles.map((role) => (
-                <Badge key={role} variant="secondary">
-                  {role}
-                </Badge>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {branchAccessList.length <= 1 ? (
-              <p className="text-sm text-muted-foreground sm:col-span-2 lg:hidden">
-                {selectedBranch?.branchName}
-              </p>
-            ) : null}
-            <FieldGroup className={branchAccessList.length > 1 ? undefined : "max-lg:hidden"}>
-                <FieldLabel htmlFor="floor-branch">{t("branchLabel")}</FieldLabel>
-                <SelectInput
-                  id="floor-branch"
-                  value={selectedBranchId}
-                  onChange={(event) => setSelectedBranchId(event.target.value)}
-                >
-                  {branchAccessList.map((branch) => (
-                    <option key={branch.branchId} value={branch.branchId}>
-                      {branch.branchName}
-                    </option>
-                  ))}
-                </SelectInput>
-                <FieldHint>{t("branchHint")}</FieldHint>
+      {branchAccessList.length > 1 || availableOpenSources.length > 1 ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
+          {branchAccessList.length > 1 ? (
+            <FieldGroup>
+              <FieldLabel htmlFor="floor-branch">{t("branchLabel")}</FieldLabel>
+              <SelectInput
+                id="floor-branch"
+                value={selectedBranchId}
+                onChange={(event) => setSelectedBranchId(event.target.value)}
+              >
+                {branchAccessList.map((branch) => (
+                  <option key={branch.branchId} value={branch.branchId}>
+                    {branch.branchName}
+                  </option>
+                ))}
+              </SelectInput>
             </FieldGroup>
+          ) : null}
 
-            <FieldGroup className={availableOpenSources.length > 1 ? undefined : "max-lg:hidden"}>
-                <FieldLabel htmlFor="floor-source">{t("sourceLabel")}</FieldLabel>
-                <SelectInput
-                  id="floor-source"
-                  value={selectedSource}
-                  onChange={(event) =>
-                    setSelectedSource(event.target.value as TableSessionSource)
-                  }
-                >
-                  {availableOpenSources.map((source) => (
-                    <option key={source} value={source}>
-                      {source === "WAITER" ? t("sourceWaiter") : t("sourceCashier")}
-                    </option>
-                  ))}
-                </SelectInput>
-                <FieldHint>{t("sourceHint")}</FieldHint>
+          {availableOpenSources.length > 1 ? (
+            <FieldGroup>
+              <FieldLabel htmlFor="floor-source">{t("sourceLabel")}</FieldLabel>
+              <SelectInput
+                id="floor-source"
+                value={selectedSource}
+                onChange={(event) =>
+                  setSelectedSource(event.target.value as TableSessionSource)
+                }
+              >
+                {availableOpenSources.map((source) => (
+                  <option key={source} value={source}>
+                    {source === "WAITER" ? t("sourceWaiter") : t("sourceCashier")}
+                  </option>
+                ))}
+              </SelectInput>
+              <FieldHint>{t("sourceHint")}</FieldHint>
             </FieldGroup>
-          </div>
-        </CardContent>
-      </Card>
+          ) : null}
+        </div>
+      ) : selectedBranch ? (
+        <p className="text-sm font-medium text-muted-foreground">{selectedBranch.branchName}</p>
+      ) : null}
 
       {session.userError ? (
         <InlineError
@@ -916,7 +912,7 @@ export function FloorConsole() {
           ) : null}
 
           {canCreateTables ? (
-          <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur max-md:order-last">
+          <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur order-last">
             <CardHeader>
               <div className="flex items-center gap-2 text-primary">
                 <Plus className="size-4" />
@@ -1043,7 +1039,7 @@ export function FloorConsole() {
                       {t("qrPrintAll")}
                     </Button>
                   ) : null}
-                  {canReassignAnyone && isTableAssignmentEnabled ? (
+                  {canCreateTables ? (
                     <Button
                       type="button"
                       variant="outline"
@@ -1056,6 +1052,30 @@ export function FloorConsole() {
                   ) : null}
                 </div>
               </div>
+
+              {zones.length > 0 ? (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {[
+                    { id: "all", label: t("zoneFilterAll") },
+                    ...zones.map((zone) => ({ id: zone.zoneId, label: zone.name })),
+                    { id: "none", label: t("zoneNone") },
+                  ].map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => setZoneFilter(option.id)}
+                      className={cn(
+                        "min-h-10 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition sm:min-h-0",
+                        activeZoneFilter === option.id
+                          ? "border-primary/40 bg-primary text-primary-foreground"
+                          : "border-border/80 bg-card text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
 
               <div className="mt-3 max-w-sm">
                 <TextInput
@@ -1093,8 +1113,16 @@ export function FloorConsole() {
                 </div>
               ) : null}
 
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8">
-                {tables.map((table) => {
+              {tableGroups.map((group) => (
+                <section key={group.id} className="space-y-3">
+                  {group.name ? (
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                      {group.name}
+                      <span className="ml-2 font-medium tabular-nums">{group.tables.length}</span>
+                    </h3>
+                  ) : null}
+                <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8">
+                {group.tables.map((table) => {
                   const readyEntry = readySummaryByTableId.get(table.tableId);
                   const bill = openBillsByTableId.get(table.tableId);
                   const remaining = bill ? Number(bill.remainingAmount) : 0;
@@ -1162,6 +1190,8 @@ export function FloorConsole() {
                   );
                 })}
               </div>
+                </section>
+              ))}
             </CardContent>
           </Card>
           </>
@@ -1428,15 +1458,15 @@ interface MetricCardProps {
 
 function MetricCard({ icon: Icon, label, value }: MetricCardProps) {
   return (
-    <Card className="rounded-[1.7rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
-      <CardContent className="flex items-center justify-between p-5">
+    <Card className="rounded-[1.7rem] border border-border/70 bg-card/82 shadow-sm backdrop-blur">
+      <CardContent className="flex items-center justify-between p-3 sm:px-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
             {label}
           </p>
-          <p className="mt-3 font-heading text-4xl leading-none">{value}</p>
+          <p className="mt-1 font-heading text-2xl leading-none">{value}</p>
         </div>
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <div className="flex size-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
           <Icon className="size-5" />
         </div>
       </CardContent>

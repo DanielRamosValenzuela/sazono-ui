@@ -820,7 +820,9 @@
     "qrPrintClose": "Close",
     "qrPrintEmpty": "There are no tables to print yet.",
     "qrScanToOrder": "Scan to order",
-    "qrOriginWarning": "These codes point to {origin}. If that is not your app's final public address, do not print them yet."
+    "qrOriginWarning": "These codes point to {origin}. If that is not your app's final public address, do not print them yet.",
+    "zoneFilterAll": "All zones",
+    "zoneNone": "No zone"
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
@@ -1036,7 +1038,7 @@
     "autoDeliverMinutes": "Minutes to wait",
     "autoDeliverHint": "When off, the waiter has to mark each order as delivered by hand.",
     "tableAssignmentEnabled": "Formal table-to-waiter assignment",
-    "tableAssignmentHint": "When off, any waiter with access can operate any table (current behavior). Turn it on if you want each table locked to a specific waiter during service.",
+    "tableAssignmentHint": "When off, any waiter with access can operate any table (current behavior). Turn it on if you want each table locked to a specific waiter during service. Floor zones are managed from the Floor screen, with or without this option.",
     "refundLimitEnabled": "Limit each cashier's daily refunds",
     "refundLimitAmount": "Daily limit per cashier (CLP)",
     "refundLimitOff": "No limit: cashiers can refund cash collected today without approval.",

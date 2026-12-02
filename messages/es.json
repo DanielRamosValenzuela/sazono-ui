@@ -820,7 +820,9 @@
     "qrPrintClose": "Cerrar",
     "qrPrintEmpty": "Todavía no hay mesas para imprimir.",
     "qrScanToOrder": "Escanea para pedir",
-    "qrOriginWarning": "Estos códigos apuntan a {origin}. Si esa no es la dirección pública definitiva de tu app, no los imprimas todavía."
+    "qrOriginWarning": "Estos códigos apuntan a {origin}. Si esa no es la dirección pública definitiva de tu app, no los imprimas todavía.",
+    "zoneFilterAll": "Todas las zonas",
+    "zoneNone": "Sin zona"
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -1036,7 +1038,7 @@
     "autoDeliverMinutes": "Minutos de espera",
     "autoDeliverHint": "Sin activar, el mesero debe marcar cada pedido como entregado a mano.",
     "tableAssignmentEnabled": "Asignación formal de mesas a un mesero",
-    "tableAssignmentHint": "Sin activar, cualquier mesero con acceso puede operar cualquier mesa (comportamiento actual). Actívalo si quieres que cada mesa quede asignada a un mesero específico durante el servicio.",
+    "tableAssignmentHint": "Sin activar, cualquier mesero con acceso puede operar cualquier mesa (comportamiento actual). Actívalo si quieres que cada mesa quede asignada a un mesero específico durante el servicio. Las zonas del salón se gestionan desde la pantalla Salón, con o sin esta opción.",
     "refundLimitEnabled": "Limitar los reembolsos diarios de cada cajero",
     "refundLimitAmount": "Tope diario por cajero (CLP)",
     "refundLimitOff": "Sin tope: el cajero puede reembolsar efectivo cobrado hoy sin aprobación.",
