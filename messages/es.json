@@ -1263,7 +1263,15 @@
     "currency": "Moneda",
     "since": "En Sazono desde {date}",
     "viewDetail": "Ver y editar {name}",
-    "manage": "Gestionar"
+    "manage": "Gestionar",
+    "createdTitle": "{name} quedó registrado",
+    "createdDescription": "Comparte este enlace con el restaurante para que su administrador entre con el correo y la contraseña temporal que definiste. Pídele que cambie esa contraseña al ingresar.",
+    "createdLoginUrl": "URL de login exclusiva",
+    "createdAdmin": "Administrador",
+    "createdCopy": "Copiar URL de login",
+    "createdCopied": "URL copiada al portapapeles.",
+    "createdOpen": "Ver restaurante",
+    "createdDismiss": "Cerrar aviso"
   },
   "RestaurantOverview": {
     "title": "Resumen del restaurante",

@@ -1263,7 +1263,15 @@
     "currency": "Currency",
     "since": "On Sazono since {date}",
     "viewDetail": "View and edit {name}",
-    "manage": "Manage"
+    "manage": "Manage",
+    "createdTitle": "{name} is registered",
+    "createdDescription": "Share this link with the restaurant so its administrator can sign in with the email and temporary password you set. Ask them to change that password after signing in.",
+    "createdLoginUrl": "Exclusive login URL",
+    "createdAdmin": "Administrator",
+    "createdCopy": "Copy login URL",
+    "createdCopied": "URL copied to the clipboard.",
+    "createdOpen": "View restaurant",
+    "createdDismiss": "Dismiss notice"
   },
   "RestaurantOverview": {
     "title": "Restaurant overview",
