@@ -17,7 +17,9 @@ import { Spinner } from "@/components/ui/spinner";
 import { TerminalChargePanel } from "@/features/terminal-charge/ui/terminal-charge-panel";
 import { cardTerminalsApi } from "@/shared/api/card-terminals-api";
 import { paymentsApi } from "@/shared/api/payments-api";
+import { cn } from "@/lib/utils";
 import { formatMoney } from "@/shared/lib/format";
+import { DEFAULT_TIP_PRESETS } from "@/shared/lib/tip-config";
 import {
   MANUAL_PAYMENT_METHODS,
   type ManualPaymentMethod,
@@ -177,6 +179,37 @@ export function CounterPayDialog({
 
             <FieldGroup>
               <FieldLabel htmlFor="counter-pay-tip">{t("payTip")}</FieldLabel>
+              <div
+                className="grid gap-2"
+                style={{
+                  gridTemplateColumns: `repeat(${DEFAULT_TIP_PRESETS.length}, minmax(0, 1fr))`,
+                }}
+              >
+                {DEFAULT_TIP_PRESETS.map((percentage) => {
+                  const suggested =
+                    percentage === 0
+                      ? ""
+                      : String(Math.round((amountNumber * percentage) / 100));
+                  const selected = tip === suggested;
+
+                  return (
+                    <button
+                      key={percentage}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setTip(suggested)}
+                      className={cn(
+                        "min-h-11 cursor-pointer rounded-xl border px-2 text-sm font-semibold transition-colors",
+                        selected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border/80 bg-background/60 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      )}
+                    >
+                      {percentage === 0 ? t("payTipNone") : `${percentage}%`}
+                    </button>
+                  );
+                })}
+              </div>
               <TextInput
                 id="counter-pay-tip"
                 type="number"

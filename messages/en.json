@@ -1065,7 +1065,11 @@
     "discountPercentLabel": "Discount without PIN up to (%)",
     "discountAmountLabel": "Discount without PIN up to ($)",
     "discountApprovalHint": "Above this accumulated bill discount the cashier needs an administrator PIN. Leave empty to disable the threshold. A full courtesy always requires it.",
-    "discountApprovalInvalid": "The percent must be between 0 and 100 and the amount must be a whole number."
+    "discountApprovalInvalid": "The percent must be between 0 and 100 and the amount must be a whole number.",
+    "tipPresetsLabel": "Tip buttons (%)",
+    "tipDefaultLabel": "Suggested tip (%)",
+    "tipConfigHint": "Percentages diners see when paying, separated by commas (0 to 30, up to 6). The suggested tip comes preselected.",
+    "tipConfigInvalid": "Check the percentages: whole numbers from 0 to 30, up to 6 buttons."
   },
   "AdminStaff": {
     "badge": "Team management",
@@ -1383,7 +1387,8 @@
     "discountAction": "Discount",
     "discountTitle": "Discount ticket {ticket}",
     "payViaTerminal": "Card (terminal)",
-    "payContinueTerminal": "Continue"
+    "payContinueTerminal": "Continue",
+    "payTipNone": "No tip"
   },
   "Refunds": {
     "title": "Refund payment",

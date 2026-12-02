@@ -1065,7 +1065,11 @@
     "discountPercentLabel": "Descuento sin PIN hasta (%)",
     "discountAmountLabel": "Descuento sin PIN hasta ($)",
     "discountApprovalHint": "Sobre este descuento acumulado en la cuenta, el cajero necesita el PIN de un administrador. Deja vacío para no usar el umbral. La cortesía total siempre lo requiere.",
-    "discountApprovalInvalid": "El porcentaje debe estar entre 0 y 100 y el monto debe ser un entero."
+    "discountApprovalInvalid": "El porcentaje debe estar entre 0 y 100 y el monto debe ser un entero.",
+    "tipPresetsLabel": "Botones de propina (%)",
+    "tipDefaultLabel": "Propina sugerida (%)",
+    "tipConfigHint": "Porcentajes que ven los clientes al pagar, separados por coma (0 a 30, hasta 6). La propina sugerida viene preseleccionada.",
+    "tipConfigInvalid": "Revisa los porcentajes: números enteros entre 0 y 30, hasta 6 botones."
   },
   "AdminStaff": {
     "badge": "Gestión del equipo",
@@ -1383,7 +1387,8 @@
     "discountAction": "Descuento",
     "discountTitle": "Descuento ticket {ticket}",
     "payViaTerminal": "Tarjeta (terminal)",
-    "payContinueTerminal": "Continuar"
+    "payContinueTerminal": "Continuar",
+    "payTipNone": "Sin propina"
   },
   "Refunds": {
     "title": "Reembolsar pago",
