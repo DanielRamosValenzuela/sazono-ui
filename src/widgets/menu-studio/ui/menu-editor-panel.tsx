@@ -867,7 +867,7 @@ function CategorySection({
             {canEdit ? (
               <button
                 type="button"
-                className="cursor-grab touch-none rounded-full p-1 text-muted-foreground hover:bg-muted active:cursor-grabbing"
+                className="flex size-11 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted active:cursor-grabbing pointer-fine:size-auto pointer-fine:p-1"
                 aria-label={t("categoryDragHandle")}
                 {...attributes}
                 {...listeners}
@@ -1221,7 +1221,7 @@ function SortableItemCard({
               {canEdit ? (
                 <button
                   type="button"
-                  className="cursor-grab touch-none rounded-full p-1 text-muted-foreground hover:bg-muted active:cursor-grabbing"
+                  className="flex size-11 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted active:cursor-grabbing pointer-fine:size-auto pointer-fine:p-1"
                   aria-label={t("itemDragHandle")}
                   {...attributes}
                   {...listeners}
@@ -1235,7 +1235,7 @@ function SortableItemCard({
                   type="button"
                   size="icon-xs"
                   variant="ghost"
-                  className="size-10 rounded-full sm:size-7"
+                  className="size-11 rounded-full pointer-fine:size-7"
                   aria-label={t("itemEditAction")}
                   onClick={onEdit}
                 >

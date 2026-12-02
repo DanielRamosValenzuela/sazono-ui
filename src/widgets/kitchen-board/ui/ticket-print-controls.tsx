@@ -90,7 +90,7 @@ export function TicketReprintButton({
         type="button"
         size="icon-sm"
         variant="ghost"
-        className="size-11 rounded-full text-muted-foreground sm:size-8"
+        className="size-11 rounded-full text-muted-foreground pointer-fine:size-8"
         aria-label={t("reprint")}
         title={t("reprint")}
         disabled={disabled || mutation.isPending || !token}

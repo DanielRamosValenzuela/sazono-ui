@@ -502,7 +502,7 @@ function CounterCard({
             ) : (
               <button
                 type="button"
-                className="mt-1 min-h-11 max-w-full cursor-pointer truncate text-left text-sm font-medium text-muted-foreground underline-offset-4 hover:underline"
+                className="mt-1 min-h-11 min-w-11 max-w-full cursor-pointer truncate text-left text-sm font-medium text-muted-foreground underline-offset-4 hover:underline"
                 aria-label={t("nameLabel", { ticket: item.ticketNumber })}
                 onClick={() => {
                   setDraft(item.customerLabel ?? "");

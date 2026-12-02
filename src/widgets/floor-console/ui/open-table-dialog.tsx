@@ -84,12 +84,12 @@ export function OpenTableDialog({
         ) : null}
 
         <DialogFooter>
-          <Button type="button" variant="ghost" className="min-h-10 rounded-full sm:min-h-0" onClick={onClose}>
+          <Button type="button" variant="ghost" className="min-h-11 rounded-full pointer-fine:min-h-0" onClick={onClose}>
             {t("addOrderCancel")}
           </Button>
           <Button
             type="button"
-            className="min-h-10 rounded-full sm:min-h-0"
+            className="min-h-11 rounded-full pointer-fine:min-h-0"
             disabled={openTableMutation.isPending}
             onClick={() => openTableMutation.mutate()}
           >

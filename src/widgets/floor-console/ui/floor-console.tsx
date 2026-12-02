@@ -972,7 +972,7 @@ export function FloorConsole() {
               </CardDescription>
 
               <details className="mt-3 md:hidden">
-                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   {t("tilesLegendLabel")}
                 </summary>
                 <TileLegend t={t} className="mt-2" />
@@ -986,7 +986,7 @@ export function FloorConsole() {
                     type="button"
                     onClick={() => setTableFilter(filter)}
                     className={cn(
-                      "min-h-10 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition sm:min-h-0",
+                      "min-h-11 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition pointer-fine:min-h-0",
                       tableFilter === filter
                         ? "border-primary/40 bg-primary text-primary-foreground"
                         : "border-border/80 bg-card text-muted-foreground hover:text-foreground"
@@ -1959,12 +1959,12 @@ function TableDetailSheet({
           ) : null}
 
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" size="sm" className="min-h-10 rounded-full sm:min-h-0" disabled={isSessionFetching} onClick={onRefresh}>
+            <Button type="button" variant="outline" size="sm" className="min-h-11 rounded-full pointer-fine:min-h-0" disabled={isSessionFetching} onClick={onRefresh}>
               {isSessionFetching ? <Spinner /> : <RefreshCcw className="size-3.5" />}
               {t("sessionRefresh")}
             </Button>
             {canAddOrder && activeSessionId && bill?.status !== "PAID" ? (
-              <Button type="button" size="sm" className="min-h-10 rounded-full sm:min-h-0" onClick={onAddOrderClick}>
+              <Button type="button" size="sm" className="min-h-11 rounded-full pointer-fine:min-h-0" onClick={onAddOrderClick}>
                 <Plus className="size-3.5" />
                 {t("addOrderAction")}
               </Button>

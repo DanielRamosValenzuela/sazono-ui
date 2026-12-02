@@ -402,7 +402,7 @@ export function KitchenBoard() {
                             <Button
                               type="button"
                               size="sm"
-                              className="min-h-11 flex-1 rounded-full sm:min-h-0"
+                              className="min-h-11 flex-1 rounded-full pointer-fine:min-h-0"
                               disabled={isUpdating}
                               onClick={() =>
                                 updateStatusMutation.mutate({
@@ -432,7 +432,7 @@ export function KitchenBoard() {
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              className="size-11 rounded-full text-muted-foreground sm:size-8"
+                              className="size-11 rounded-full text-muted-foreground pointer-fine:size-8"
                               aria-label={t(`returnTo_${column.returnStatus}`)}
                               title={t(`returnTo_${column.returnStatus}`)}
                               disabled={isUpdating}
@@ -445,7 +445,7 @@ export function KitchenBoard() {
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              className="size-11 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive sm:size-8"
+                              className="size-11 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive pointer-fine:size-8"
                               aria-label={t("cancelTicket")}
                               title={t("cancelTicket")}
                               disabled={isUpdating}
@@ -595,7 +595,7 @@ function DraggableTicketCard({ ticket, disabled, children }: DraggableTicketCard
     >
       <button
         type="button"
-        className="absolute top-1.5 left-0.5 flex size-11 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted sm:top-3.5 sm:left-1.5 sm:size-auto sm:p-1 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
+        className="absolute top-1.5 left-0.5 flex size-11 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted pointer-fine:top-3.5 pointer-fine:left-1.5 pointer-fine:size-auto pointer-fine:p-1 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
         aria-label={t("ticketDragHandle")}
         disabled={disabled}
         {...attributes}
