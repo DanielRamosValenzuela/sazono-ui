@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -17,6 +17,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { TerminalChargePanel } from "@/features/terminal-charge/ui/terminal-charge-panel";
 import { cardTerminalsApi } from "@/shared/api/card-terminals-api";
 import { paymentsApi } from "@/shared/api/payments-api";
+import { getApiErrorCode, getApiErrorField } from "@/shared/lib/api-error-code";
 import { formatMoney } from "@/shared/lib/format";
 import {
   MANUAL_PAYMENT_METHODS,
@@ -57,6 +58,25 @@ export function CounterPayDialog({
     "CASH",
   );
   const [terminalStage, setTerminalStage] = useState(false);
+  const [chargeInFlight, setChargeInFlight] = useState(false);
+  const resumed = useRef(false);
+  const activeChargeQuery = useQuery({
+    queryKey: ["terminal-charges", "active-bill", branchId, billId],
+    queryFn: () =>
+      cardTerminalsApi.activeChargeForBill(accessToken, branchId, billId),
+    staleTime: 0,
+    gcTime: 0,
+  });
+  const hasActiveCharge = (activeChargeQuery.data?.length ?? 0) > 0;
+
+  useEffect(() => {
+    if (hasActiveCharge && !resumed.current) {
+      resumed.current = true;
+      setMethod("TERMINAL");
+      setTerminalStage(true);
+    }
+  }, [hasActiveCharge]);
+
   const terminalsQuery = useQuery({
     queryKey: ["card-terminals", "active", branchId],
     queryFn: () => cardTerminalsApi.list(accessToken, branchId, true),
@@ -92,13 +112,45 @@ export function CounterPayDialog({
       onClose();
     },
     onError: (error) => {
+      const code = getApiErrorCode(error);
+
+      if (code === "PAYMENT_EXCEEDS_REMAINING") {
+        const current = getApiErrorField(error, "remainingAmount");
+        void queryClient.invalidateQueries({
+          queryKey: ["floor", "counter-sessions"],
+        });
+        toast.error(
+          current === null
+            ? t("payExceedsRemainingNoAmount")
+            : t("payExceedsRemaining", { amount: formatMoney(current, "CLP") }),
+        );
+        onClose();
+
+        return;
+      }
+
+      if (code === "BILL_HAS_ACTIVE_CHARGE") {
+        toast.error(t("payActiveCharge"));
+        resumed.current = true;
+        setMethod("TERMINAL");
+        setTerminalStage(true);
+
+        return;
+      }
+
       toast.error(error instanceof Error ? error.message : t("payError"));
     },
   });
 
+  const closeUnlessCharging = () => {
+    if (!chargeInFlight) {
+      onClose();
+    }
+  };
+
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+    <Dialog open onOpenChange={(open) => !open && closeUnlessCharging()}>
+      <DialogContent showCloseButton={!chargeInFlight}>
         <DialogHeader>
           <DialogTitle>{t("payTitle", { ticket: ticketNumber })}</DialogTitle>
           <DialogDescription>{t("payDescription")}</DialogDescription>
@@ -112,6 +164,7 @@ export function CounterPayDialog({
             amount={amountNumber}
             tip={tipNumber}
             terminals={terminals}
+            onInFlightChange={setChargeInFlight}
             onBack={() => setTerminalStage(false)}
             onPaid={() => {
               toast.success(t("paySuccess"));

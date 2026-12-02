@@ -333,7 +333,11 @@
     "orderHint_PARTIALLY_READY": "Una parte de tu pedido ya está lista y viene en camino.",
     "orderHint_READY": "¡Listo para servir! Te lo llevamos enseguida.",
     "orderHint_DELIVERED": "Ya está en tu mesa. ¡Que lo disfrutes!",
-    "orderHint_CANCELLED": "Este pedido fue cancelado. Si fue un error, avísanos."
+    "orderHint_CANCELLED": "Este pedido fue cancelado. Si fue un error, avísanos.",
+    "pay_offlineUnavailableToast": "Este local aún no recibe pagos por QR. Pide la cuenta al personal.",
+    "pay_inProgressToast": "Ya hay un pago en curso. Espera unos segundos e inténtalo de nuevo.",
+    "pay_billChangedToast": "La cuenta cambió mientras pagabas. Revisa el saldo actualizado.",
+    "pay_activeChargeToast": "El personal está cobrando esta cuenta ahora. Espera unos segundos e inténtalo de nuevo."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -378,7 +382,12 @@
     "payDeclinedToast": "Tu tarjeta fue rechazada. Puedes intentar con otra.",
     "payVerifyUncertainToast": "No pudimos confirmar tu pago a tiempo. Revisa con el mesero antes de reintentar.",
     "brickLoadErrorToast": "No pudimos cargar el formulario de pago. Intenta de nuevo.",
-    "brickRetry": "Intentar de nuevo"
+    "brickRetry": "Intentar de nuevo",
+    "payOutOfSyncToast": "La cuenta cambió. Pide un nuevo enlace de pago al personal.",
+    "payInProgressToast": "Ya hay un pago en curso para tu parte. Espera unos segundos.",
+    "payUnavailableToast": "Este local aún no recibe pagos por QR. Pídele al personal que cobre tu parte.",
+    "cancelled_title": "Este enlace ya no es válido",
+    "cancelled_description": "La cuenta cambió y la división se canceló. Pide un nuevo enlace de pago al personal del restaurante."
   },
   "StaffPage": {
     "eyebrow": "Salón",
@@ -804,7 +813,11 @@
     "splitCreateSuccess": "Cuenta dividida correctamente.",
     "splitCreateError": "No pudimos dividir la cuenta. Revisa que las partes sumen el total exacto.",
     "billDiscount": "Descuento",
-    "discountAction": "Descuento"
+    "discountAction": "Descuento",
+    "splitCancel": "Cancelar división",
+    "splitCancelSuccess": "División cancelada. Ya puedes crear una nueva.",
+    "splitCancelError": "No pudimos cancelar la división. Inténtalo de nuevo.",
+    "splitOutOfSync": "La división ya no coincide con el saldo de la cuenta ({amount}). Cancélala y crea una nueva."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -1383,7 +1396,12 @@
     "discountAction": "Descuento",
     "discountTitle": "Descuento ticket {ticket}",
     "payViaTerminal": "Tarjeta (terminal)",
-    "payContinueTerminal": "Continuar"
+    "payContinueTerminal": "Continuar",
+    "payExceedsRemaining": "Otra persona ya cobró parte de esta cuenta. Saldo actual: {amount}.",
+    "payExceedsRemainingNoAmount": "Otra persona ya cobró parte de esta cuenta. Revisa el saldo e inténtalo de nuevo.",
+    "payActiveCharge": "Hay un cobro con terminal en curso en esta cuenta. Continúalo o cancélalo antes de cobrar de otra forma.",
+    "terminalChargeActive": "Cobro en terminal en curso",
+    "chargeContinue": "Continuar cobro"
   },
   "Refunds": {
     "title": "Reembolsar pago",
@@ -2607,6 +2625,12 @@
         "title": "Mesa tomada",
         "description": "Ahora la mesa es tuya.",
         "confirm": "Deshacer"
+      },
+      "floor-split-cancel": {
+        "title": "Cancelar la división",
+        "description": "Los enlaces de pago de quienes aún no pagaron dejarán de funcionar. Los pagos ya recibidos se mantienen.",
+        "confirm": "Cancelar división",
+        "impact": "Saldo a repartir de nuevo: {amount}"
       }
     },
     "menu": {

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCheck, Plus, Tag, Wallet } from "lucide-react";
+import { CheckCheck, CreditCard, Plus, Tag, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -532,6 +532,13 @@ function CounterCard({
           </span>
         </div>
 
+        {item.activeTerminalChargeId ? (
+          <Badge className="border-0 bg-amber-500/15 text-amber-700 dark:text-amber-300">
+            <CreditCard className="size-3.5" />
+            {t("terminalChargeActive")}
+          </Badge>
+        ) : null}
+
         {Number(item.bill.discount ?? 0) > 0 ? (
           <div className="flex items-center justify-between gap-2 text-sm">
             <span className="text-muted-foreground">{t("discount")}</span>
@@ -559,7 +566,7 @@ function CounterCard({
               onClick={onPay}
             >
               <Wallet className="size-4" />
-              {t("charge")}
+              {item.activeTerminalChargeId ? t("chargeContinue") : t("charge")}
             </Button>
           ) : null}
           {canDiscount && item.billId && item.bill.status !== "PAID" ? (

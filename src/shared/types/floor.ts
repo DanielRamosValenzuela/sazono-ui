@@ -146,4 +146,5 @@ export interface CounterSessionListItem {
   orders: { orderId: string; status: string }[];
   readiness: CounterReadiness;
   readyAt?: string;
+  activeTerminalChargeId?: string | null;
 }
