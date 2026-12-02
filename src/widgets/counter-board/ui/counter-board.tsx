@@ -480,7 +480,9 @@ export function CounterBoard({
                   type="button"
                   variant="outline"
                   className="min-h-11 w-full rounded-full"
-                  onClick={() => setDoneLimit((limit) => limit + DONE_PAGE_SIZE)}
+                  onClick={() =>
+                    setDoneLimit((limit) => limit + DONE_PAGE_SIZE)
+                  }
                 >
                   {t("showMore")}
                 </Button>
@@ -589,12 +591,16 @@ function CounterCard({
   const isSettled = remaining <= 0;
   const isServed = item.readiness === "DELIVERED" || item.readiness === "EMPTY";
   const canCloseNow = isSettled && isServed;
-  const hasNoProducts = item.orders.length === 0 && Number(item.bill.total) <= 0;
+  const hasNoProducts =
+    item.readiness === "EMPTY" ||
+    (item.orders.length === 0 && Number(item.bill.total) <= 0);
   const closeHintId = `counter-close-hint-${item.tableSessionId}`;
   const closeHint = canCloseNow
     ? null
     : !isSettled
-      ? t("closeBlockedPay", { amount: formatMoney(item.bill.remaining, "CLP") })
+      ? t("closeBlockedPay", {
+          amount: formatMoney(item.bill.remaining, "CLP"),
+        })
       : t("closeBlockedDeliver");
 
   const commitName = () => {
