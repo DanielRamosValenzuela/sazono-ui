@@ -881,7 +881,7 @@
     "reprint": "Reimprimir",
     "reprintQueued": "Reimpresión enviada a la cola.",
     "reprintError": "No se pudo reimprimir la comanda.",
-    "reprintNoJobs": "Este ticket aún no tiene comandas para reimprimir.",
+    "reprintNoJobs": "Este pedido aún no tiene comandas para reimprimir.",
     "print": {
       "NONE": "Sin impresión",
       "PENDING": "Impresión pendiente",
@@ -1395,7 +1395,7 @@
   },
   "Refunds": {
     "title": "Reembolsar pago",
-    "description": "Comanda #{order}. Elige cuánto devolver y por qué.",
+    "description": "Cuenta #{order}. Elige cuánto devolver y por qué.",
     "descriptionGeneric": "Elige cuánto devolver y por qué.",
     "summaryMethod": "Medio de pago original",
     "summaryCharged": "Cobrado (con propina)",
@@ -1448,7 +1448,7 @@
     "done": "Reembolso de {amount} registrado.",
     "doneReplay": "Este reembolso de {amount} ya estaba registrado. No se duplicó.",
     "externalDone": "Recuerda devolver el dinero al cliente fuera de Sazono.",
-    "activeOrders": "La comanda sigue activa ({count, plural, one {# orden} other {# órdenes}}): avisa a cocina.",
+    "activeOrders": "El pedido sigue activo ({count, plural, one {# pedido} other {# pedidos}}): avisa a cocina.",
     "toastSuccess": "Reembolso de {amount} registrado",
     "toastReplay": "El reembolso de {amount} ya estaba registrado",
     "modeAmount": "Por monto",
@@ -1481,7 +1481,7 @@
       "REFUND_PIN_INVALID": "El PIN es incorrecto. Revísalo y reintenta.",
       "REFUND_PIN_LOCKED": "El PIN de ese administrador está bloqueado por intentos fallidos. Espera 15 minutos o elige otro administrador.",
       "REFUND_PAYMENT_NOT_PAID": "Este pago ya no está cobrado, no se puede reembolsar.",
-      "REFUND_IDEMPOTENCY_KEY_REUSED": "Ya se registró un reembolso con datos distintos desde esta ventana. Ciérrala, revisa el historial de reembolsos de la comanda y vuelve a abrirla.",
+      "REFUND_IDEMPOTENCY_KEY_REUSED": "Ya se registró un reembolso con datos distintos desde esta ventana. Ciérrala, revisa el historial de reembolsos de la cuenta y vuelve a abrirla.",
       "REFUND_CONFLICT": "El saldo del pago cambió mientras reembolsabas. Actualizamos los montos: revísalos y reintenta.",
       "REFUND_EXCEEDS_REFUNDABLE": "El monto supera lo que queda por reembolsar. Actualizamos los montos: revísalos y reintenta.",
       "REFUND_TIP_NOT_ALLOWED": "Para devolver propina marca Reembolsar propina.",
@@ -1569,7 +1569,7 @@
     "zCashNote": "Efectivo esperado = ventas en efectivo (incluye propina cobrada en efectivo) + ingresos - retiros - reembolsos en efectivo +/- otros movimientos.",
     "title": "Reportes de ventas",
     "titleCashier": "Mi caja",
-    "description": "Cierre por comanda y detalle de pagos de la sucursal, con una columna por medio de pago.",
+    "description": "Cierre por cuenta y detalle de pagos de la sucursal, con una columna por medio de pago.",
     "descriptionCashier": "Tus cobros de hoy. Solo ves los pagos que registraste tú.",
     "branch": "Sucursal",
     "rangeLabel": "Rango de fechas",
@@ -1590,10 +1590,10 @@
     "statsAria": "Resumen del período",
     "cardNetSales": "Venta neta",
     "cardTips": "Propina",
-    "cardBills": "Comandas",
+    "cardBills": "Cuentas",
     "cardAverageTicket": "Ticket promedio",
     "tabsLabel": "Tipo de reporte",
-    "tabSales": "Cierre por comanda",
+    "tabSales": "Cierre por cuenta",
     "tabPayments": "Pagos",
     "tabHierarchy": "Jerarquía",
     "tabSalesBy": "Ventas por",
@@ -1611,7 +1611,7 @@
     "colVat": "IVA",
     "colRefundMethod": "Método de reembolso",
     "colCreditNote": "Nota de crédito",
-    "refundActiveOrders": "Comanda activa",
+    "refundActiveOrders": "Pedido activo",
     "refundApprovedBy": "aprobó {name}",
     "refundsTotalRow": "Total ({count, plural, one {# reembolso} other {# reembolsos}})",
     "refundChipsReason": "Motivo",
@@ -1704,7 +1704,7 @@
     "openTabsHelp": {
       "open": "Mesas abiertas ahora. Se destacan las que llevan más de {hours} h abiertas.",
       "abandoned": "Mesas abandonadas con cierre dentro del rango de fechas.",
-      "cancelled": "Mesas con al menos una orden anulada dentro del rango de fechas."
+      "cancelled": "Mesas con al menos un pedido anulado dentro del rango de fechas."
     },
     "openTabsCount": "Cuentas",
     "openTabsAlerts": "Con más de {hours} h",
@@ -1724,7 +1724,7 @@
     "colClosedAt": "Cierre",
     "colDate": "Fecha",
     "colKind": "Tipo",
-    "colOrder": "Comanda",
+    "colOrder": "Cuenta",
     "colCaja": "Caja",
     "colTable": "Mesa",
     "colStatus": "Estado",
@@ -1764,7 +1764,7 @@
     "hierarchyTotal": "Total",
     "colCharged": "Total cobrado",
     "colSource": "Origen",
-    "detailOrderTitle": "Comanda #{order}",
+    "detailOrderTitle": "Cuenta #{order}",
     "detailPaymentTitle": "Detalle de {kind}",
     "detailMethods": "Pagos por medio",
     "summaryByStatus": "Por estado",
@@ -1825,7 +1825,7 @@
       "all": "Todos",
       "allFeminine": "Todas",
       "search": "Buscar",
-      "searchPlaceholder": "Comanda, mesa, cliente, cajero, mesero o referencia",
+      "searchPlaceholder": "Cuenta, mesa, cliente, cajero, mesero o referencia",
       "cashier": "Cajero",
       "waiter": "Mesero",
       "zone": "Zona",
@@ -1878,7 +1878,7 @@
         "date": "Fecha",
         "total": "Total",
         "tip": "Propina",
-        "order": "N° de comanda"
+        "order": "N° de cuenta"
       },
       "asc": "Ascendente (pulsa para invertir)",
       "desc": "Descendente (pulsa para invertir)",
@@ -1917,11 +1917,11 @@
       "limit": "Llegaste al máximo de 20 vistas. Elimina una para guardar otra."
     },
     "orderDetail": {
-      "title": "Comanda #{order}",
-      "titleGeneric": "Detalle de comanda",
-      "description": "Cargando el detalle de la comanda",
-      "openFull": "Ver comanda completa",
-      "counter": "Mostrador",
+      "title": "Cuenta #{order}",
+      "titleGeneric": "Detalle de la cuenta",
+      "description": "Cargando el detalle de la cuenta",
+      "openFull": "Ver cuenta completa",
+      "counter": "Mesa virtual",
       "flags": {
         "reconciled": "Conciliada",
         "notReconciled": "No cuadra",
@@ -1945,7 +1945,7 @@
       "sessionClosedAt": "Fin de la mesa",
       "closeReason": "Motivo de cierre",
       "products": "Productos",
-      "noItems": "Esta comanda no tiene productos.",
+      "noItems": "Esta cuenta no tiene productos.",
       "orderHeading": "Pedido {index}",
       "orderStatus": {
         "DRAFT": "Borrador",
@@ -1992,7 +1992,7 @@
         "ISSUED": "Nota de crédito emitida",
         "NOT_REQUIRED": "Sin nota de crédito"
       },
-      "notFound": "No encontramos esta comanda o no tienes acceso a ella.",
+      "notFound": "No encontramos esta cuenta o no tienes acceso a ella.",
       "itemDiscount": "Descuento: {amount}",
       "discount": "Descuento"
     }
@@ -2602,9 +2602,9 @@
       },
       "floor-zone-delete": {
         "title": "Eliminar zona",
-        "description": "Las mesas de esta zona quedarán sin zona y se quitarán las asignaciones de garzones. Habrá que reconfigurarlas.",
+        "description": "Las mesas de esta zona quedarán sin zona y se quitarán las asignaciones de meseros. Habrá que reconfigurarlas.",
         "confirm": "Eliminar zona",
-        "impact": "Zona {name}: {tables, plural, one {# mesa} other {# mesas}} y {staff, plural, one {# garzón afectado} other {# garzones afectados}}."
+        "impact": "Zona {name}: {tables, plural, one {# mesa} other {# mesas}} y {staff, plural, one {# mesero afectado} other {# meseros afectados}}."
       },
       "floor-assign-select": {
         "title": "Mesa reasignada",
