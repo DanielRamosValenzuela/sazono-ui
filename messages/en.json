@@ -832,7 +832,10 @@
     "cancelOrderConfirm": "Cancel order",
     "cancelOrderSuccess": "Order cancelled.",
     "cancelOrderError": "We could not cancel the order. Try again.",
-    "cancelOrderRefundRequired": "This order is already paid: refund it from Cash or Reports first, then tell the kitchen."
+    "cancelOrderRefundRequired": "This order is already paid: refund it from Cash or Reports first, then tell the kitchen.",
+    "billStatus_OPEN": "Open",
+    "billStatus_PAID": "Paid",
+    "closeReasonToggle": "Add a closing reason"
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",

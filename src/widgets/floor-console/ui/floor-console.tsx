@@ -1826,92 +1826,89 @@ function TableQrCard({ t, table, onPrint }: TableQrCardProps) {
   );
 }
 
-interface BillAndCloseCardProps {
+interface BillSummaryProps {
   bill: CurrentBill | undefined;
   billError: unknown;
-  canAbandon: boolean;
-  canSplitBill: boolean;
-  canDiscount: boolean;
   canPay: boolean;
-  closeForm: ReturnType<typeof useForm<CloseSessionFormValues>>;
-  hasActiveSession: boolean;
-  isClosing: boolean;
   isLoadingBill: boolean;
-  isSettled: boolean;
   locale: string;
-  onAbandonClick: () => void;
-  onSplitBillClick: () => void;
-  onDiscountClick: () => void;
   onPayClick: () => void;
-  onSubmit: (values: CloseSessionFormValues) => void;
   t: ReturnType<typeof useTranslations<"FloorConsole">>;
 }
 
-function BillAndCloseCard({
+function BillSummary({
   bill,
   billError,
-  canAbandon,
-  canSplitBill,
-  canDiscount,
   canPay,
-  closeForm,
-  hasActiveSession,
-  isClosing,
   isLoadingBill,
-  isSettled,
   locale,
-  onAbandonClick,
-  onSplitBillClick,
-  onDiscountClick,
   onPayClick,
-  onSubmit,
   t,
-}: BillAndCloseCardProps) {
+}: BillSummaryProps) {
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2 text-primary">
-        <Wallet className="size-4" />
-        <p className="text-xs font-semibold uppercase tracking-[0.22em]">
-          {t("billingEyebrow")}
-        </p>
-      </div>
-
-      {isLoadingBill ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Skeleton className="h-16 w-full rounded-[1.25rem]" />
-          <Skeleton className="h-16 w-full rounded-[1.25rem]" />
-          <Skeleton className="h-16 w-full rounded-[1.25rem]" />
-          <Skeleton className="h-16 w-full rounded-[1.25rem]" />
-        </div>
-      ) : null}
-
-      {!hasActiveSession ? (
-        <div className="rounded-[1.5rem] border border-dashed border-border bg-background/45 p-5 text-sm text-muted-foreground">
-          {t("billingEmpty")}
-        </div>
-      ) : null}
+    <div className="space-y-3">
+      {isLoadingBill ? <Skeleton className="h-28 w-full rounded-[1.25rem]" /> : null}
 
       {bill ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <SessionDetailRow label={t("billStatus")} value={bill.status} />
-          <SessionDetailRow
-            label={t("billRemaining")}
-            value={formatMoney(bill.remainingAmount, "CLP")}
-          />
+        <div className="space-y-3 rounded-[1.25rem] border border-border/70 bg-background/55 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-primary">
+              <Wallet className="size-4" />
+              <p className="text-xs font-semibold uppercase tracking-[0.22em]">
+                {t("billingEyebrow")}
+              </p>
+            </div>
+            <Badge
+              className={cn(
+                "border-0",
+                bill.status === "PAID"
+                  ? "bg-sky-500/12 text-sky-700 dark:text-sky-300"
+                  : "bg-primary/12 text-primary",
+              )}
+            >
+              {t(`billStatus_${bill.status}`)}
+            </Badge>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                {t("billRemaining")}
+              </p>
+              <p className="mt-1 font-heading text-2xl tabular-nums">
+                {formatMoney(bill.remainingAmount, "CLP")}
+              </p>
+            </div>
+            <div>
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                {t("billTotal")}
+              </p>
+              <p className="mt-1 font-heading text-2xl tabular-nums">
+                {formatMoney(bill.totalAmount, "CLP")}
+              </p>
+            </div>
+          </div>
+
           {Number(bill.discountAmount ?? 0) > 0 ? (
-            <SessionDetailRow
-              label={t("billDiscount")}
-              value={`- ${formatMoney(bill.discountAmount ?? 0, "CLP")}`}
-            />
+            <p className="text-sm text-muted-foreground">
+              {t("billDiscount")}: - {formatMoney(bill.discountAmount ?? 0, "CLP")}
+            </p>
           ) : null}
-          <SessionDetailRow
-            label={t("billTotal")}
-            value={formatMoney(bill.totalAmount, "CLP")}
-          />
-          <SessionDetailRow
-            label={t("billOpenedAt")}
-            value={formatDateTime(locale, bill.openedAt)}
-          />
+
+          <p className="text-xs text-muted-foreground">
+            {t("billOpenedAt")}: {formatDateTime(locale, bill.openedAt)}
+          </p>
+
+          {canPay && bill.status !== "PAID" && Number(bill.remainingAmount) > 0 ? (
+            <Button
+              type="button"
+              className="min-h-11 w-full rounded-full"
+              onClick={onPayClick}
+            >
+              <Wallet className="size-4" />
+              {t("chargeAction")}
+            </Button>
+          ) : null}
         </div>
       ) : null}
 
@@ -1925,18 +1922,43 @@ function BillAndCloseCard({
           }
         />
       ) : null}
+    </div>
+  );
+}
 
-      {bill && canPay && bill.status !== "PAID" && Number(bill.remainingAmount) > 0 ? (
-        <Button
-          type="button"
-          className="min-h-11 w-full rounded-full"
-          onClick={onPayClick}
-        >
-          <Wallet className="size-4" />
-          {t("chargeAction")}
-        </Button>
-      ) : null}
+interface BillAndCloseCardProps {
+  bill: CurrentBill | undefined;
+  canAbandon: boolean;
+  canSplitBill: boolean;
+  canDiscount: boolean;
+  closeForm: ReturnType<typeof useForm<CloseSessionFormValues>>;
+  hasActiveSession: boolean;
+  isClosing: boolean;
+  isSettled: boolean;
+  onAbandonClick: () => void;
+  onSplitBillClick: () => void;
+  onDiscountClick: () => void;
+  onSubmit: (values: CloseSessionFormValues) => void;
+  t: ReturnType<typeof useTranslations<"FloorConsole">>;
+}
 
+function BillAndCloseCard({
+  bill,
+  canAbandon,
+  canSplitBill,
+  canDiscount,
+  closeForm,
+  hasActiveSession,
+  isClosing,
+  isSettled,
+  onAbandonClick,
+  onSplitBillClick,
+  onDiscountClick,
+  onSubmit,
+  t,
+}: BillAndCloseCardProps) {
+  return (
+    <div className="space-y-4">
       {bill && canDiscount && bill.status !== "PAID" ? (
         <Button
           type="button"
@@ -1973,18 +1995,23 @@ function BillAndCloseCard({
             </p>
           </div>
 
-          <FieldGroup>
-            <FieldLabel htmlFor="close-reason">{t("closeReasonLabel")}</FieldLabel>
-            <TextInput
-              id="close-reason"
-              placeholder={t("closeReasonPlaceholder")}
-              disabled={isClosing}
-              {...closeForm.register("closeReason")}
-            />
-            <FieldHint>
-              {isSettled ? t("closeHintAllowed") : t("closeHintBlocked")}
-            </FieldHint>
-          </FieldGroup>
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-muted-foreground">
+              {t("closeReasonToggle")}
+            </summary>
+            <FieldGroup>
+              <FieldLabel htmlFor="close-reason">{t("closeReasonLabel")}</FieldLabel>
+              <TextInput
+                id="close-reason"
+                placeholder={t("closeReasonPlaceholder")}
+                disabled={isClosing}
+                {...closeForm.register("closeReason")}
+              />
+            </FieldGroup>
+          </details>
+          <FieldHint>
+            {isSettled ? t("closeHintAllowed") : t("closeHintBlocked")}
+          </FieldHint>
 
           <Button
             type="submit"
@@ -2291,6 +2318,16 @@ function TableDetailSheet({
             </p>
           ) : null}
 
+          <BillSummary
+            bill={bill}
+            billError={billError}
+            canPay={canPay}
+            isLoadingBill={isLoadingBill}
+            locale={locale}
+            onPayClick={onPayClick}
+            t={t}
+          />
+
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               {t("ordersTitle")}
@@ -2406,21 +2443,16 @@ function TableDetailSheet({
 
           <BillAndCloseCard
             bill={bill}
-            billError={billError}
             canAbandon={canAbandon}
             canSplitBill={canSplitBill}
             canDiscount={canDiscount}
-            canPay={canPay}
             closeForm={closeForm}
             hasActiveSession={hasActiveSession}
             isClosing={isClosing}
-            isLoadingBill={isLoadingBill}
             isSettled={isSettled}
-            locale={locale}
             onAbandonClick={onAbandonClick}
             onSplitBillClick={onSplitBillClick}
             onDiscountClick={onDiscountClick}
-            onPayClick={onPayClick}
             onSubmit={onCloseSubmit}
             t={t}
           />
