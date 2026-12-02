@@ -14,7 +14,6 @@ import { adminApi } from "@/shared/api/admin-api";
 import { isValidRut } from "@/shared/lib/chilean-rut";
 import { ApiError } from "@/shared/api/http-client";
 import type { UpdateRestaurantRequest } from "@/shared/types/analytics";
-import { ConfirmButton } from "@/shared/ui/confirm-button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import {
   FieldGroup,
@@ -68,6 +67,9 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
   const [confirmPayload, setConfirmPayload] =
     useState<UpdateRestaurantRequest | null>(null);
   const [riskLines, setRiskLines] = useState<string[]>([]);
+  const [statusTarget, setStatusTarget] = useState<"ACTIVE" | "INACTIVE" | null>(
+    null
+  );
   const tStaffStatus = useTranslations("Shared.staffStatus");
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -279,6 +281,43 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
           }
         }}
       />
+      <ConfirmDialog
+        open={statusTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setStatusTarget(null);
+          }
+        }}
+        tone={statusTarget === "INACTIVE" ? "warning" : "primary"}
+        title={
+          statusTarget === "INACTIVE"
+            ? t("deactivateDialogTitle")
+            : t("activateDialogTitle")
+        }
+        description={
+          statusTarget === "INACTIVE"
+            ? t("deactivateDialogDescription", { name: restaurant.name })
+            : t("activateDialogDescription", { name: restaurant.name })
+        }
+        impact={
+          statusTarget === "INACTIVE" ? t("deactivateDialogImpact") : undefined
+        }
+        confirmLabel={
+          statusTarget === "INACTIVE" ? t("deactivate") : t("activate")
+        }
+        isPending={statusMutation.isPending}
+        onConfirm={async () => {
+          if (!statusTarget) {
+            return;
+          }
+          try {
+            await statusMutation.mutateAsync(statusTarget);
+            setStatusTarget(null);
+          } catch {
+            return;
+          }
+        }}
+      />
       <div>
         <BackLink label={t("backToList")} />
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -474,7 +513,12 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
             type="submit"
             size="lg"
             className="mt-7 w-full rounded-full sm:w-auto"
-            disabled={updateMutation.isPending || rutInvalid || actecoInvalid}
+            disabled={
+              updateMutation.isPending ||
+              !form.formState.isDirty ||
+              rutInvalid ||
+              actecoInvalid
+            }
           >
             {updateMutation.isPending ? (
               <>
@@ -520,24 +564,16 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 ? t("statusActiveDescription")
                 : t("statusInactiveDescription")}
             </p>
-            <ConfirmButton
+            <Button
+              type="button"
               variant="outline"
               size="lg"
               className="mt-5 w-full rounded-full"
-              confirmLabel={t("confirmAction")}
               disabled={statusMutation.isPending}
-              onConfirm={() =>
-                statusMutation.mutate(isActive ? "INACTIVE" : "ACTIVE")
-              }
+              onClick={() => setStatusTarget(isActive ? "INACTIVE" : "ACTIVE")}
             >
-              {statusMutation.isPending ? (
-                <Spinner />
-              ) : isActive ? (
-                t("deactivate")
-              ) : (
-                t("activate")
-              )}
-            </ConfirmButton>
+              {isActive ? t("deactivate") : t("activate")}
+            </Button>
           </section>
 
           <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">

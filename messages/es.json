@@ -1330,7 +1330,12 @@
     "membersTitle": "Equipo del restaurante",
     "membersEmpty": "Este restaurante aún no tiene personas registradas.",
     "membersCount": "{count, plural, one {# persona} other {# personas}}",
-    "hiddenEmail": "Correo no disponible"
+    "hiddenEmail": "Correo no disponible",
+    "deactivateDialogTitle": "¿Desactivar restaurante?",
+    "deactivateDialogDescription": "El equipo de {name} dejará de poder ingresar y operar mientras esté desactivado.",
+    "deactivateDialogImpact": "No se borra ningún dato. Puedes activarlo de nuevo cuando quieras.",
+    "activateDialogTitle": "¿Activar restaurante?",
+    "activateDialogDescription": "El equipo de {name} podrá volver a ingresar y operar con normalidad."
   },
   "AppError": {
     "title": "Algo salió mal",

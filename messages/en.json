@@ -1330,7 +1330,12 @@
     "membersTitle": "Restaurant team",
     "membersEmpty": "This restaurant doesn't have registered people yet.",
     "membersCount": "{count, plural, one {# person} other {# people}}",
-    "hiddenEmail": "Email not available"
+    "hiddenEmail": "Email not available",
+    "deactivateDialogTitle": "Deactivate restaurant?",
+    "deactivateDialogDescription": "The {name} team will not be able to sign in or operate while it is deactivated.",
+    "deactivateDialogImpact": "No data is deleted. You can activate it again at any time.",
+    "activateDialogTitle": "Activate restaurant?",
+    "activateDialogDescription": "The {name} team will be able to sign in and operate normally again."
   },
   "AppError": {
     "title": "Something went wrong",
