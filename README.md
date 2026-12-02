@@ -35,7 +35,9 @@ npm run lint
 ## Variables de entorno
 
 - copia `.env.example`
-- define `API_BASE_URL` apuntando al backend monolítico
+- define `API_BASE_URL` apuntando al backend monolítico (`http://localhost:8080/api/v1` en local; en producción es obligatoria)
+- `IMAGE_HOSTS` lista los hosts de Supabase Storage permitidos para imágenes del catálogo
+- `BACKEND_PROXY_SECRET` (opcional) reenvía la IP real del cliente al backend; debe coincidir con `PROXY_SHARED_SECRET` del backend
 - el navegador no habla directo al backend; usa `/api/backend/*` y Next hace proxy server-side
 
 ## Rutas base

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { menusApi } from "@/shared/api/menus-api";
 import { formatMoney } from "@/shared/lib/format";
+import { validateImageFile } from "@/shared/lib/image-upload";
 import type {
   MenuItemDetail,
   ModifierGroup,
@@ -34,8 +35,6 @@ type ModifierGroupsEditorProps = {
 };
 
 const SELECTION_TYPES: ModifierSelectionType[] = ["ONE", "MANY"];
-const OPTION_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const OPTION_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const MODIFIER_MAX_DEPTH = 3;
 
 type NewGroupValues = {
@@ -330,12 +329,11 @@ function ModifierOptionRow({
     if (!file) {
       return;
     }
-    if (!OPTION_IMAGE_TYPES.includes(file.type)) {
-      toast.error(t("optionImageTypeError"));
-      return;
-    }
-    if (file.size > OPTION_IMAGE_MAX_BYTES) {
-      toast.error(t("optionImageSizeError"));
+    const imageError = validateImageFile(file);
+    if (imageError) {
+      toast.error(
+        t(imageError === "type" ? "optionImageTypeError" : "optionImageSizeError"),
+      );
       return;
     }
     uploadMutation.mutate(file);
@@ -379,7 +377,7 @@ function ModifierOptionRow({
           )}
           <input
             type="file"
-            accept={OPTION_IMAGE_TYPES.join(",")}
+            accept="image/jpeg,image/png,image/webp"
             className="sr-only"
             disabled={busy}
             onChange={(event) => {

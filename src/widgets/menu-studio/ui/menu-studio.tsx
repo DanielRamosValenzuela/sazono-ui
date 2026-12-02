@@ -316,6 +316,7 @@ export function MenuStudio() {
       file: File;
     }) => menusApi.uploadMenuItemImage(accessToken!, menuItemId, file),
     onSuccess: () => {
+      toast.success(t("itemImageUploaded"));
       void invalidateMenus();
     },
     onError: (error) => {

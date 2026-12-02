@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { CategoryHeading } from "@/shared/ui/category-heading";
 import { useForm } from "react-hook-form";
 import Image from "next/image";
+import { toast } from "sonner";
 import {
   DndContext,
   PointerSensor,
@@ -53,6 +54,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/shared/lib/format";
+import { validateImageFile } from "@/shared/lib/image-upload";
 import {
   buildCategoryTree,
   hasPublishableContent as menuHasPublishableContent,
@@ -1385,7 +1387,16 @@ function EditItemDialog({
                   className="hidden"
                   onChange={(event) => {
                     const file = event.target.files?.[0];
-                    if (file) {
+                    const imageError = file ? validateImageFile(file) : null;
+                    if (imageError) {
+                      toast.error(
+                        t(
+                          imageError === "type"
+                            ? "optionImageTypeError"
+                            : "optionImageSizeError",
+                        ),
+                      );
+                    } else if (file) {
                       onUploadImage(file);
                     }
                     event.target.value = "";

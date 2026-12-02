@@ -597,7 +597,8 @@
     "modifierOptionNameLabel": "Option name",
     "modifierOptionPriceLabel": "Extra cost",
     "modifierOptionCreateSubmit": "Add",
-    "modifierOptionCreateError": "We couldn't add the option. Please try again."
+    "modifierOptionCreateError": "We couldn't add the option. Please try again.",
+    "itemImageUploaded": "Photo updated."
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",
