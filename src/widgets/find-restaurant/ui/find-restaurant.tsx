@@ -69,9 +69,14 @@ export function FindRestaurant() {
             <FieldGroup>
               <div className="flex gap-2">
                 <TextInput
-                  autoFocus
                   placeholder={t("searchPlaceholder")}
-                  {...form.register("q", { minLength: 2 })}
+                  aria-label={t("searchPlaceholder")}
+                  aria-invalid={form.formState.errors.q ? true : undefined}
+                  aria-describedby="find-restaurant-hint"
+                  autoComplete="off"
+                  {...form.register("q", {
+                    validate: (value) => value.trim().length >= 2,
+                  })}
                 />
                 <Button
                   type="submit"
@@ -87,7 +92,13 @@ export function FindRestaurant() {
                   )}
                 </Button>
               </div>
-              <FieldHint>{t("minCharsHint")}</FieldHint>
+              <FieldHint
+                id="find-restaurant-hint"
+                role={form.formState.errors.q ? "alert" : undefined}
+                className={form.formState.errors.q ? "text-destructive" : undefined}
+              >
+                {t("minCharsHint")}
+              </FieldHint>
             </FieldGroup>
           </form>
 
