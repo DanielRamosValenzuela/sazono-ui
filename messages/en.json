@@ -824,7 +824,15 @@
     "zoneFilterAll": "All zones",
     "zoneNone": "No zone",
     "readyToast": "Table {table}: order ready to deliver",
-    "readyToastOpen": "Open table"
+    "readyToastOpen": "Open table",
+    "cancelOrderAction": "Cancel order",
+    "cancelOrderTitle": "Cancel this order?",
+    "cancelOrderDescription": "It will be removed from the bill and the kitchen will stop preparing it. This cannot be undone.",
+    "cancelOrderImpact": "{amount} will be taken off the bill and the kitchen tickets will be cancelled.",
+    "cancelOrderConfirm": "Cancel order",
+    "cancelOrderSuccess": "Order cancelled.",
+    "cancelOrderError": "We could not cancel the order. Try again.",
+    "cancelOrderRefundRequired": "This order is already paid: refund it from Cash or Reports first, then tell the kitchen."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",

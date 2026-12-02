@@ -27,6 +27,13 @@ export const ordersApi = {
       token,
     });
   },
+  cancelOrder(token: string, orderId: string, payload: { reason?: string }) {
+    return apiRequest<OrderResponse>(`/orders/${orderId}/cancel`, {
+      method: "POST",
+      token,
+      body: payload,
+    });
+  },
   listBranchReadySummary(token: string, branchId: string) {
     return apiRequest<BranchReadySummaryItem[]>(
       `/orders/branch-ready-summary?branchId=${encodeURIComponent(branchId)}`,

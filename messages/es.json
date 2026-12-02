@@ -824,7 +824,15 @@
     "zoneFilterAll": "Todas las zonas",
     "zoneNone": "Sin zona",
     "readyToast": "Mesa {table}: pedido listo para entregar",
-    "readyToastOpen": "Abrir mesa"
+    "readyToastOpen": "Abrir mesa",
+    "cancelOrderAction": "Anular pedido",
+    "cancelOrderTitle": "¿Anular este pedido?",
+    "cancelOrderDescription": "Se quitará de la cuenta y la cocina dejará de prepararlo. No se puede deshacer.",
+    "cancelOrderImpact": "Se descontarán {amount} de la cuenta y se anularán los tickets de cocina.",
+    "cancelOrderConfirm": "Anular pedido",
+    "cancelOrderSuccess": "Pedido anulado.",
+    "cancelOrderError": "No pudimos anular el pedido. Inténtalo de nuevo.",
+    "cancelOrderRefundRequired": "Este pedido ya está pagado: primero haz el reembolso desde Caja o Reportes y luego avisa a cocina."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",

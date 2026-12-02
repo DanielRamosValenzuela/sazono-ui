@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
+  Ban,
   Bell,
   CheckCheck,
   CheckCircle2,
@@ -47,6 +48,7 @@ import { BillPayDialog } from "@/features/bill-payment/ui/bill-pay-dialog";
 import { adminApi } from "@/shared/api/admin-api";
 import { billingApi } from "@/shared/api/billing-api";
 import { floorApi } from "@/shared/api/floor-api";
+import { ApiError } from "@/shared/api/http-client";
 import { ordersApi } from "@/shared/api/orders-api";
 import {
   getBranchAccessList,
@@ -76,6 +78,7 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
+import { useConfirm } from "@/shared/ui/confirm-dialog";
 import {
   COUNTER_ROLES,
   CounterBoard,
@@ -116,6 +119,8 @@ const FLOOR_ORDER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "WAITER", "CASHI
 const FLOOR_SPLIT_BILL_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_PAY_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const DISCOUNT_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
+const FLOOR_CANCEL_ORDER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
+const FLOOR_CANCEL_IN_PRODUCTION_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const FLOOR_ABANDON_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_DELIVER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER", "WAITER", "KITCHEN"];
 const FLOOR_REASSIGN_ANYONE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
@@ -339,6 +344,12 @@ export function FloorConsole() {
     FLOOR_SPLIT_BILL_ROLES,
   );
   const canPay = hasBranchPermission(selectedBranch, FLOOR_PAY_ROLES);
+  const canCancelOrder = hasBranchPermission(selectedBranch, FLOOR_CANCEL_ORDER_ROLES);
+  const canCancelInProduction = hasBranchPermission(
+    selectedBranch,
+    FLOOR_CANCEL_IN_PRODUCTION_ROLES,
+  );
+  const { confirm: confirmCancelOrder, dialog: cancelOrderDialog } = useConfirm();
 
   const { data: branchesData } = useQuery({
     queryKey: ["floor", "branch-settings", accessToken],
@@ -689,6 +700,54 @@ export function FloorConsole() {
       toast.error(error instanceof Error ? error.message : t("deliverError"));
     },
   });
+
+  const cancelOrderMutation = useMutation({
+    mutationFn: ({ orderId, reason }: { orderId: string; reason?: string }) =>
+      ordersApi.cancelOrder(accessToken!, orderId, { reason }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["orders"] }),
+        queryClient.invalidateQueries({ queryKey: ["billing"] }),
+        queryClient.invalidateQueries({ queryKey: ["kitchen", "tickets"] }),
+        queryClient.invalidateQueries({ queryKey: ["floor", "tables"] }),
+        queryClient.invalidateQueries({ queryKey: ["floor", "counter-sessions"] }),
+      ]);
+      toast.success(t("cancelOrderSuccess"));
+    },
+    onError: (error) => {
+      const code =
+        error instanceof ApiError &&
+        error.details &&
+        typeof error.details === "object" &&
+        "code" in error.details
+          ? (error.details as { code?: unknown }).code
+          : undefined;
+      toast.error(
+        code === "REFUND_REQUIRED"
+          ? t("cancelOrderRefundRequired")
+          : error instanceof Error
+            ? error.message
+            : t("cancelOrderError"),
+      );
+    },
+  });
+
+  const requestCancelOrder = async (order: OrderResponse) => {
+    const result = await confirmCancelOrder({
+      title: t("cancelOrderTitle"),
+      description: t("cancelOrderDescription"),
+      impact: t("cancelOrderImpact", {
+        amount: formatMoney(order.orderTotalAmount, "CLP"),
+      }),
+      confirmLabel: t("cancelOrderConfirm"),
+      tone: "destructive",
+      requireReason: true,
+      maxReasonLength: 250,
+    });
+    if (result) {
+      cancelOrderMutation.mutate({ orderId: order.orderId, reason: result.reason });
+    }
+  };
 
   const createTableForm = useForm<CreateTableFormValues>({
     defaultValues: {
@@ -1278,6 +1337,12 @@ export function FloorConsole() {
           isDelivering={deliverOrderMutation.isPending}
           deliveringOrderId={deliverOrderMutation.variables}
           onAddOrderClick={() => setAddOrderOpen(true)}
+          canCancelOrder={canCancelOrder}
+          canCancelInProduction={canCancelInProduction}
+          cancellingOrderId={
+            cancelOrderMutation.isPending ? cancelOrderMutation.variables.orderId : undefined
+          }
+          onCancelOrder={(order) => void requestCancelOrder(order)}
           bill={currentBill}
           billError={currentBillError}
           canAbandon={hasBranchPermission(selectedBranch, FLOOR_ABANDON_ROLES)}
@@ -1364,6 +1429,8 @@ export function FloorConsole() {
           t={t}
         />
       ) : null}
+
+      {cancelOrderDialog}
 
       {addOrderOpen && activeSessionId ? (
         <AddOrderSheet
@@ -1972,6 +2039,10 @@ interface TableDetailSheetProps {
   isDelivering: boolean;
   deliveringOrderId: string | undefined;
   onAddOrderClick: () => void;
+  canCancelOrder: boolean;
+  canCancelInProduction: boolean;
+  cancellingOrderId: string | undefined;
+  onCancelOrder: (order: OrderResponse) => void;
   bill: CurrentBill | undefined;
   billError: unknown;
   canAbandon: boolean;
@@ -2021,6 +2092,10 @@ function TableDetailSheet({
   isDelivering,
   deliveringOrderId,
   onAddOrderClick,
+  canCancelOrder,
+  canCancelInProduction,
+  cancellingOrderId,
+  onCancelOrder,
   bill,
   billError,
   canAbandon,
@@ -2235,6 +2310,15 @@ function TableDetailSheet({
               {orders.map((order, orderIndex) => {
                 const orderIsReady = order.status === "READY";
                 const isDeliveringThis = isDelivering && deliveringOrderId === order.orderId;
+                const orderInProduction = ["IN_PREPARATION", "PARTIALLY_READY", "READY"].includes(
+                  order.status,
+                );
+                const orderCancellable =
+                  canCancelOrder &&
+                  order.status !== "DELIVERED" &&
+                  order.status !== "CANCELLED" &&
+                  (!orderInProduction || canCancelInProduction);
+                const isCancellingThis = cancellingOrderId === order.orderId;
 
                 return (
                   <li
@@ -2296,6 +2380,20 @@ function TableDetailSheet({
                       >
                         {isDeliveringThis ? <Spinner /> : <CheckCheck className="size-3.5" />}
                         {t("deliverAction")}
+                      </Button>
+                    ) : null}
+
+                    {orderCancellable ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="mt-2 min-h-11 w-full rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        disabled={isCancellingThis}
+                        onClick={() => onCancelOrder(order)}
+                      >
+                        {isCancellingThis ? <Spinner /> : <Ban className="size-3.5" />}
+                        {t("cancelOrderAction")}
                       </Button>
                     ) : null}
                   </li>
