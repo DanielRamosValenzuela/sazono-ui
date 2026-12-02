@@ -114,7 +114,10 @@
     "foundation_item_4": "Formularios que revisan los datos antes de enviarlos",
     "foundation_item_5": "Interfaz disponible en varios idiomas",
     "foundation_cta_demo": "Solicitar demo",
-    "foundation_cta_client": "Ya soy cliente"
+    "foundation_cta_client": "Ya soy cliente",
+    "navOpenMenu": "Abrir menú",
+    "navCloseMenu": "Cerrar menú",
+    "navMenuTitle": "Menú"
   },
   "ContactSection": {
     "eyebrow": "Hablemos",

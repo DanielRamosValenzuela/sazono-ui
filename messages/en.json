@@ -114,7 +114,10 @@
     "foundation_item_4": "Forms that check the data before sending it",
     "foundation_item_5": "Interface available in several languages",
     "foundation_cta_demo": "Request a demo",
-    "foundation_cta_client": "I'm already a customer"
+    "foundation_cta_client": "I'm already a customer",
+    "navOpenMenu": "Open menu",
+    "navCloseMenu": "Close menu",
+    "navMenuTitle": "Menu"
   },
   "ContactSection": {
     "eyebrow": "Let's talk",

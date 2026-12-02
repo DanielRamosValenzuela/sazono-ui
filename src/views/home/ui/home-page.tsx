@@ -131,8 +131,8 @@ function HeroSection({
   stats: Stat[];
 }) {
   return (
-    <section className="relative z-10 mx-auto grid w-full max-w-7xl gap-12 px-6 pb-14 pt-14 sm:px-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:px-12 lg:pb-20 lg:pt-20">
-      <div className="max-w-3xl">
+    <section className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-6 pb-14 pt-14 sm:px-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:px-12 lg:pb-20 lg:pt-20">
+      <div className="min-w-0 max-w-3xl">
         <Badge
           variant="outline"
           className="border-primary/20 bg-card/70 px-3 py-1 text-[0.7rem] uppercase tracking-[0.28em] text-primary"
@@ -140,7 +140,7 @@ function HeroSection({
           {t("badge")}
         </Badge>
 
-        <h1 className="mt-6 max-w-4xl font-heading text-6xl leading-[0.92] font-semibold tracking-[-0.04em] text-balance text-foreground sm:text-7xl lg:text-[5.5rem]">
+        <h1 className="mt-6 max-w-4xl font-heading text-[2.5rem] leading-[0.95] font-semibold tracking-[-0.04em] text-balance break-words text-foreground sm:text-6xl md:text-7xl lg:text-[5.5rem]">
           {t("title")}
         </h1>
 
