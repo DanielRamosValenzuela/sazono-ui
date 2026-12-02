@@ -1,4 +1,4 @@
-import { apiRequest } from "@/shared/api/http-client";
+import { ApiError, apiRequest } from "@/shared/api/http-client";
 import type {
   CreatedMenuItem,
   CreateMenuCategoryRequest,
@@ -16,6 +16,7 @@ import type {
   ModifierGroup,
   ModifierOption,
   PreparationStation,
+  PublishCheck,
   RenameMenuRequest,
   ReorderMenuCategoriesRequest,
   ReorderMenuItemsRequest,
@@ -24,6 +25,7 @@ import type {
   UpdateMenuItemRequest,
   UpdateModifierGroupRequest,
   UpdateModifierOptionRequest,
+  UpdatePreparationStationRequest,
   UpsertCategoryTranslationRequest,
   UpsertItemTranslationRequest,
 } from "@/shared/types/menu";
@@ -46,6 +48,97 @@ export const menusApi = {
       token,
       body: payload,
     });
+  },
+  updatePreparationStation(
+    token: string,
+    preparationStationId: string,
+    payload: UpdatePreparationStationRequest
+  ) {
+    return apiRequest<PreparationStation>(
+      `/menus/preparation-stations/${preparationStationId}`,
+      {
+        method: "PATCH",
+        token,
+        body: payload,
+      }
+    );
+  },
+  async getPublishedMenu(
+    token: string,
+    branchId: string
+  ): Promise<MenuDetail | null> {
+    try {
+      return await apiRequest<MenuDetail>(
+        `/menus/published?branchId=${encodeURIComponent(branchId)}`,
+        { token }
+      );
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        return null;
+      }
+      if (!(error instanceof ApiError && error.status === 400)) {
+        throw error;
+      }
+    }
+
+    const menus = await menusApi.listMenus(token, branchId);
+    const published = menus.find((menu) => menu.status === "PUBLISHED");
+    return published ? menusApi.getMenuDetail(token, published.menuId) : null;
+  },
+  async getPublishCheck(
+    token: string,
+    menuId: string
+  ): Promise<PublishCheck | null> {
+    try {
+      return await apiRequest<PublishCheck>(`/menus/${menuId}/publish-check`, {
+        token,
+      });
+    } catch (error) {
+      if (error instanceof ApiError && error.status >= 400 && error.status < 500) {
+        return null;
+      }
+      throw error;
+    }
+  },
+  setMenuItemAvailability(
+    token: string,
+    menuItemId: string,
+    isAvailable: boolean
+  ) {
+    return apiRequest<{ menuItemId: string; isAvailable: boolean }>(
+      `/menus/items/${menuItemId}/availability`,
+      { method: "PATCH", token, body: { isAvailable } }
+    );
+  },
+  setModifierOptionAvailability(
+    token: string,
+    modifierOptionId: string,
+    isAvailable: boolean
+  ) {
+    return apiRequest<{ modifierOptionId: string; isAvailable: boolean }>(
+      `/menus/modifier-options/${modifierOptionId}/availability`,
+      { method: "PATCH", token, body: { isAvailable } }
+    );
+  },
+  deleteMenuItemTranslation(
+    token: string,
+    menuItemId: string,
+    locale: string
+  ) {
+    return apiRequest<void>(
+      `/menus/items/${menuItemId}/translations/${locale}`,
+      { method: "DELETE", token }
+    );
+  },
+  deleteMenuCategoryTranslation(
+    token: string,
+    menuCategoryId: string,
+    locale: string
+  ) {
+    return apiRequest<void>(
+      `/menus/categories/${menuCategoryId}/translations/${locale}`,
+      { method: "DELETE", token }
+    );
   },
   listMenus(token: string, branchId: string) {
     return apiRequest<MenuSummary[]>(

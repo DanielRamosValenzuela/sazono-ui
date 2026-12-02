@@ -22,6 +22,7 @@ import type {
   ReorderMenuItemsRequest,
   UpdateMenuCategoryRequest,
   UpdateMenuItemRequest,
+  UpdatePreparationStationRequest,
   UpsertCategoryTranslationRequest,
   UpsertItemTranslationRequest,
 } from "@/shared/types/menu";
@@ -29,6 +30,10 @@ import { FieldGroup, FieldHint, FieldLabel, SelectInput } from "@/shared/ui/form
 import { MenuEditorPanel } from "./menu-editor-panel";
 import { MenuVersionsPanel } from "./menu-versions-panel";
 import { StationsPanel } from "./stations-panel";
+import {
+  describePublishIssue,
+  extractPublishIssues,
+} from "./publish-check-panel";
 import { InlineError, NoticeCard } from "./studio-primitives";
 
 interface AdminBranch {
@@ -133,6 +138,26 @@ export function MenuStudio() {
     },
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : t("stationCreateError"));
+    },
+  });
+
+  const updateStationMutation = useMutation({
+    mutationFn: ({
+      preparationStationId,
+      payload,
+    }: {
+      preparationStationId: string;
+      payload: UpdatePreparationStationRequest;
+    }) =>
+      menusApi.updatePreparationStation(
+        accessToken!,
+        preparationStationId,
+        payload
+      ),
+    onSuccess: (station) => {
+      void queryClient.invalidateQueries({ queryKey: ["menus", "stations"] });
+      void queryClient.invalidateQueries({ queryKey: ["menus", "detail"] });
+      toast.success(t("stationUpdateSuccess", { name: station.name }));
     },
   });
 
@@ -381,6 +406,47 @@ export function MenuStudio() {
     },
   });
 
+  const deleteItemTranslationMutation = useMutation({
+    mutationFn: ({
+      menuItemId,
+      locale,
+    }: {
+      menuItemId: string;
+      locale: string;
+    }) => menusApi.deleteMenuItemTranslation(accessToken!, menuItemId, locale),
+    onSuccess: () => {
+      void invalidateMenus();
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : t("itemTranslationError")
+      );
+    },
+  });
+
+  const deleteCategoryTranslationMutation = useMutation({
+    mutationFn: ({
+      menuCategoryId,
+      locale,
+    }: {
+      menuCategoryId: string;
+      locale: string;
+    }) =>
+      menusApi.deleteMenuCategoryTranslation(
+        accessToken!,
+        menuCategoryId,
+        locale
+      ),
+    onSuccess: () => {
+      void invalidateMenus();
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : t("categoryTranslationError")
+      );
+    },
+  });
+
   const publishMenuMutation = useMutation({
     mutationFn: (menuId: string) => menusApi.publishMenu(accessToken!, menuId),
     onSuccess: (menu) => {
@@ -402,7 +468,17 @@ export function MenuStudio() {
       }
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("publishError"));
+      const issues = extractPublishIssues(error);
+      toast.error(
+        issues.length
+          ? issues.map((issue) => describePublishIssue(t, issue)).join("\n")
+          : error instanceof Error
+            ? error.message
+            : t("publishError"),
+        issues.length
+          ? { duration: 15000, className: "whitespace-pre-line" }
+          : undefined
+      );
     },
   });
 
@@ -531,7 +607,14 @@ export function MenuStudio() {
             stations={stations}
             isLoading={isStationsLoading}
             isCreating={createStationMutation.isPending}
+            isUpdating={updateStationMutation.isPending}
             onCreate={(payload) => createStationMutation.mutate(payload)}
+            onUpdate={(preparationStationId, payload) =>
+              updateStationMutation.mutateAsync({
+                preparationStationId,
+                payload,
+              })
+            }
           />
 
           <MenuVersionsPanel
@@ -631,6 +714,15 @@ export function MenuStudio() {
           }
           onUpsertItemTranslation={(menuItemId, locale, payload) =>
             upsertItemTranslationMutation.mutate({ menuItemId, locale, payload })
+          }
+          onDeleteItemTranslation={(menuItemId, locale) =>
+            deleteItemTranslationMutation.mutate({ menuItemId, locale })
+          }
+          onDeleteCategoryTranslation={(menuCategoryId, locale, options) =>
+            deleteCategoryTranslationMutation.mutate(
+              { menuCategoryId, locale },
+              options
+            )
           }
           onPublish={(menuId) => publishMenuMutation.mutateAsync(menuId)}
         />

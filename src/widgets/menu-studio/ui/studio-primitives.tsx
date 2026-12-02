@@ -73,3 +73,21 @@ export function formatDateTime(locale: string, value: string) {
     timeStyle: "short",
   }).format(new Date(value));
 }
+
+export function FieldError({
+  id,
+  message,
+}: {
+  id?: string;
+  message?: string;
+}) {
+  if (!message) {
+    return null;
+  }
+
+  return (
+    <p id={id} role="alert" className="text-xs leading-6 text-destructive">
+      {message}
+    </p>
+  );
+}

@@ -597,7 +597,38 @@
     "modifierOptionNameLabel": "Nombre de la opción",
     "modifierOptionPriceLabel": "Costo extra",
     "modifierOptionCreateSubmit": "Agregar",
-    "modifierOptionCreateError": "No pudimos agregar la opción. Inténtalo de nuevo."
+    "modifierOptionCreateError": "No pudimos agregar la opción. Inténtalo de nuevo.",
+    "nameRequired": "Escribe un nombre.",
+    "priceInvalid": "Ingresa un precio entero en pesos, sin decimales ni negativos (máximo 999.999.999).",
+    "optionPriceInvalid": "Ingresa un monto entero en pesos; usa negativo para descontar.",
+    "itemStationInactiveOption": "{name} (inactiva)",
+    "itemStationInactiveHint": "Esta estación está inactiva. Elige otra para que los pedidos lleguen a una estación en servicio.",
+    "itemStationRequired": "Elige una estación de preparación.",
+    "itemAvailabilitySwitch": "Disponibilidad de {name}",
+    "itemAvailabilityOn": "Disponible",
+    "itemAvailabilityOff": "Agotado",
+    "itemAvailabilityOptions": "Opciones",
+    "optionAvailabilitySwitch": "Disponibilidad de la opción {name}",
+    "publishBlockedTitle": "Todavía no se puede publicar",
+    "publishBlockedDescription": "Corrige estos problemas en el borrador y vuelve a intentarlo.",
+    "publishBlockedClose": "Entendido",
+    "publishCheckErrorsTitle": "Problemas que bloquean la publicación",
+    "publishCheckWarningsTitle": "Revisa estos avisos",
+    "publishIssue_NO_ORDERABLE_ITEMS": "Ningún producto se podría pedir: todos están agotados, en una estación inactiva o en categorías ocultas.",
+    "publishIssue_ITEM_UNSATISFIABLE_GROUP": "{item}: el grupo «{group}» es obligatorio pero no tiene suficientes opciones disponibles.",
+    "publishIssue_ITEM_STATION_INACTIVE": "{item} está en una estación inactiva y no se podrá pedir.",
+    "publishIssue_ITEM_PRICE_ZERO": "{item} tiene precio 0.",
+    "publishIssue_GROUP_EMPTY": "El grupo «{group}» no tiene opciones.",
+    "publishIssue_ITEM_PRICE_INVALID": "{item} tiene un precio negativo o con decimales.",
+    "stationUpdateSuccess": "Estación {name} actualizada.",
+    "stationUpdateError": "No pudimos actualizar la estación. Inténtalo de nuevo.",
+    "stationEditAction": "Editar estación {name}",
+    "stationEditSave": "Guardar cambios",
+    "stationDeactivate": "Desactivar",
+    "stationReactivate": "Reactivar",
+    "stationInUseTitle": "Esta estación está en uso",
+    "stationInUseDescription": "Los productos de una estación inactiva dejan de aparecer en el menú QR y no se pueden pedir hasta que la reactives.",
+    "stationInUseImpact": "{name} la usan {count, plural, one {# producto publicado} other {# productos publicados}}: {items}."
   },
   "FloorConsole": {
     "preparing": "Preparando el espacio del salón...",
@@ -804,7 +835,10 @@
     "splitCreateSuccess": "Cuenta dividida correctamente.",
     "splitCreateError": "No pudimos dividir la cuenta. Revisa que las partes sumen el total exacto.",
     "billDiscount": "Descuento",
-    "discountAction": "Descuento"
+    "discountAction": "Descuento",
+    "addOrderItemSoldOut": "Agotado",
+    "addOrderItemRestock": "Reactivar",
+    "addOrderItemSoldOutAction": "Agotar"
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -2790,5 +2824,14 @@
       "testMode": "Modo de prueba",
       "testModeHint": "Usa el token de prueba del servidor. Sin esto, usa la cuenta de Mercado Pago conectada del restaurante y cobra de verdad."
     }
+  },
+  "MenuAvailability": {
+    "enabledToast": "{name} vuelve a estar disponible.",
+    "disabledToast": "{name} marcado como agotado.",
+    "undo": "Deshacer",
+    "error": "No pudimos cambiar la disponibilidad. Inténtalo de nuevo.",
+    "optionSwitchLabel": "Disponibilidad de {name}",
+    "optionsTitle": "Opciones de {name}",
+    "optionsDescription": "Agota una opción cuando se acabe. El cambio vale para todas las cartas que la usan y se aplica de inmediato."
   }
 }

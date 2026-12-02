@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { useMenuAvailability } from "@/features/menu-availability/model/use-menu-availability";
+import { AvailabilitySwitch } from "@/features/menu-availability/ui/availability-switch";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { menusApi } from "@/shared/api/menus-api";
 import { formatMoney } from "@/shared/lib/format";
@@ -26,6 +28,8 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { isValidPriceDelta, MAX_PRICE_DIGITS } from "./menu-validation";
+import { FieldError } from "./studio-primitives";
 
 type ModifierGroupsEditorProps = {
   branchId: string;
@@ -136,6 +140,7 @@ function ModifierGroupBlock({
   const [isAddingOption, setIsAddingOption] = useState(false);
   const [optionName, setOptionName] = useState("");
   const [optionPrice, setOptionPrice] = useState("0");
+  const isOptionPriceValid = isValidPriceDelta(optionPrice.trim() || "0");
 
   const createOptionMutation = useMutation({
     mutationFn: () =>
@@ -205,15 +210,34 @@ function ModifierGroupBlock({
             </FieldLabel>
             <TextInput
               id={`new-option-price-${group.modifierGroupId}`}
+              type="number"
+              inputMode="numeric"
+              step="1"
+              min={-(10 ** MAX_PRICE_DIGITS - 1)}
+              max={10 ** MAX_PRICE_DIGITS - 1}
               value={optionPrice}
+              aria-invalid={!isOptionPriceValid}
+              aria-describedby={
+                isOptionPriceValid
+                  ? undefined
+                  : `new-option-price-error-${group.modifierGroupId}`
+              }
               onChange={(event) => setOptionPrice(event.target.value)}
+            />
+            <FieldError
+              id={`new-option-price-error-${group.modifierGroupId}`}
+              message={isOptionPriceValid ? undefined : t("optionPriceInvalid")}
             />
           </FieldGroup>
           <Button
             type="button"
             size="sm"
             className="min-h-10 rounded-full"
-            disabled={!optionName.trim() || createOptionMutation.isPending}
+            disabled={
+              !optionName.trim() ||
+              !isOptionPriceValid ||
+              createOptionMutation.isPending
+            }
             onClick={() => createOptionMutation.mutate()}
           >
             {createOptionMutation.isPending ? <Spinner /> : null}
@@ -341,6 +365,7 @@ function ModifierOptionRow({
     uploadMutation.mutate(file);
   };
 
+  const availability = useMenuAvailability(accessToken);
   const busy = uploadMutation.isPending || removeMutation.isPending;
   const hasImage = Boolean(option.imageUrl) && !failed;
 
@@ -364,6 +389,27 @@ function ModifierOptionRow({
         </span>
         <span className="min-w-0 flex-1 truncate">{option.name}</span>
         <span>{formatMoney(option.priceDelta, "CLP")}</span>
+        {isSaved ? (
+          <span className="flex items-center gap-2">
+            <AvailabilitySwitch
+              checked={option.isAvailable}
+              disabled={availability.pendingIds.has(option.modifierOptionId)}
+              label={t("optionAvailabilitySwitch", { name: option.name })}
+              onChange={(next) =>
+                void availability.toggleOption(
+                  option.modifierOptionId,
+                  option.name,
+                  next,
+                )
+              }
+            />
+            <span>
+              {option.isAvailable
+                ? t("itemAvailabilityOn")
+                : t("itemAvailabilityOff")}
+            </span>
+          </span>
+        ) : null}
         <label
           className={cn(
             "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-border/70 px-3 py-1 font-medium text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",

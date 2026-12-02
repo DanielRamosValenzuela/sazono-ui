@@ -18,6 +18,9 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { useMenuAvailability } from "@/features/menu-availability/model/use-menu-availability";
+import { ApiError } from "@/shared/api/http-client";
 import { menusApi } from "@/shared/api/menus-api";
 import { ordersApi } from "@/shared/api/orders-api";
 import {
@@ -50,6 +53,8 @@ import {
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { ModifierGroupsPicker } from "@/shared/ui/modifier-groups-picker";
 
+const AVAILABILITY_ROLES = ["ADMIN", "SUPERVISOR", "CASHIER", "KITCHEN", "BAR"];
+
 type AddOrderSheetProps = {
   accessToken: string;
   branchId: string;
@@ -80,31 +85,33 @@ export function AddOrderSheet({
   >(null);
   const [pendingSelection, setPendingSelection] = useState<string[]>([]);
 
-  const menusQuery = useQuery({
-    queryKey: ["orders", "publishable-menus", accessToken, branchId],
-    queryFn: () => menusApi.listMenus(accessToken, branchId),
+  const session = useAdminSession();
+  const canManageAvailability = Boolean(
+    session.user?.branchRoles.some(
+      (branchRole) =>
+        branchRole.branchId === branchId &&
+        AVAILABILITY_ROLES.includes(branchRole.role),
+    ),
+  );
+  const availability = useMenuAvailability(accessToken);
+
+  const menuQuery = useQuery({
+    queryKey: ["orders", "published-menu", accessToken, branchId],
+    queryFn: () => menusApi.getPublishedMenu(accessToken, branchId),
+    staleTime: 15_000,
+    retry: (failureCount, error) =>
+      failureCount < 2 &&
+      (!(error instanceof ApiError) ||
+        error.status === 0 ||
+        error.status >= 500),
   });
 
-  const publishedMenuId = menusQuery.data?.find(
-    (menu) => menu.status === "PUBLISHED",
-  )?.menuId;
-
-  const menuDetailQuery = useQuery({
-    queryKey: [
-      "orders",
-      "publishable-menu-detail",
-      accessToken,
-      publishedMenuId,
-    ],
-    queryFn: () =>
-      menusApi.getMenuDetail(accessToken, publishedMenuId as string),
-    enabled: Boolean(publishedMenuId),
-  });
+  const publishedMenuId = menuQuery.data?.menuId;
 
   const normalizedSearch = searchTerm.trim().toLowerCase();
 
   const categories = useMemo(() => {
-    const allCategories = menuDetailQuery.data?.categories ?? [];
+    const allCategories = menuQuery.data?.categories ?? [];
     const searched = normalizedSearch
       ? allCategories.map((category) => ({
           ...category,
@@ -115,7 +122,7 @@ export function AddOrderSheet({
       : allCategories;
 
     return flattenCategoryTree(buildVisibleCategoryTree(searched));
-  }, [menuDetailQuery.data, normalizedSearch]);
+  }, [menuQuery.data, normalizedSearch]);
 
   const handleSetQuantity = (item: MenuItemDetail, quantity: number) => {
     setCart((lines) => setCartQuantity(lines, item, quantity));
@@ -215,10 +222,8 @@ export function AddOrderSheet({
     },
   });
 
-  const isMenuLoading =
-    menusQuery.isPending ||
-    (Boolean(publishedMenuId) && menuDetailQuery.isPending);
-  const hasMenuError = menusQuery.isError || menuDetailQuery.isError;
+  const isMenuLoading = menuQuery.isPending;
+  const hasMenuError = menuQuery.isError;
 
   return (
     <>
@@ -325,7 +330,7 @@ export function AddOrderSheet({
                               )}
                             >
                               <div className="flex items-center justify-between gap-3">
-                                <div className="min-w-0">
+                                <div className="min-w-0 flex-1">
                                   <p className="truncate text-sm font-medium text-foreground">
                                     {item.name}
                                   </p>
@@ -337,10 +342,63 @@ export function AddOrderSheet({
                                   </p>
                                 </div>
 
+                                {item.isAvailable && canManageAvailability ? (
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    className="min-h-11 shrink-0 rounded-full text-muted-foreground sm:min-h-8"
+                                    disabled={availability.pendingIds.has(
+                                      item.menuItemId,
+                                    )}
+                                    onClick={() =>
+                                      void availability.toggleItem(
+                                        item.menuItemId,
+                                        item.name,
+                                        false,
+                                      )
+                                    }
+                                  >
+                                    {availability.pendingIds.has(
+                                      item.menuItemId,
+                                    ) ? (
+                                      <Spinner />
+                                    ) : null}
+                                    {t("addOrderItemSoldOutAction")}
+                                  </Button>
+                                ) : null}
+
                                 {!item.isAvailable ? (
-                                  <Badge variant="outline">
-                                    {t("tableStatus_DISABLED")}
-                                  </Badge>
+                                  <div className="flex shrink-0 items-center gap-2">
+                                    <Badge variant="outline">
+                                      {t("addOrderItemSoldOut")}
+                                    </Badge>
+                                    {canManageAvailability ? (
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        className="min-h-11 rounded-full sm:min-h-8"
+                                        disabled={availability.pendingIds.has(
+                                          item.menuItemId,
+                                        )}
+                                        onClick={() =>
+                                          void availability.toggleItem(
+                                            item.menuItemId,
+                                            item.name,
+                                            true,
+                                          )
+                                        }
+                                      >
+                                        {availability.pendingIds.has(
+                                          item.menuItemId,
+                                        ) ? (
+                                          <Spinner />
+                                        ) : null}
+                                        {t("addOrderItemRestock")}
+                                      </Button>
+                                    ) : null}
+                                  </div>
                                 ) : hasModifiers ? (
                                   <Button
                                     type="button"

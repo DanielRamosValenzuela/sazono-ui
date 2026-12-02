@@ -42,7 +42,8 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { EmptyHint, formatDateTime } from "./studio-primitives";
+import { isNotBlank } from "./menu-validation";
+import { EmptyHint, FieldError, formatDateTime } from "./studio-primitives";
 
 const MENU_LANGUAGES = ["es", "en"];
 
@@ -448,7 +449,16 @@ export function MenuVersionsPanel({
                 id="menu-name"
                 placeholder={t("versionNamePlaceholder")}
                 disabled={isCreating}
-                {...form.register("name", { required: true })}
+                aria-invalid={Boolean(form.formState.errors.name)}
+                {...form.register("name", {
+                  required: true,
+                  validate: isNotBlank,
+                })}
+              />
+              <FieldError
+                message={
+                  form.formState.errors.name ? t("nameRequired") : undefined
+                }
               />
             </FieldGroup>
 
