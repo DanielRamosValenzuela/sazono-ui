@@ -114,6 +114,14 @@ export function usePushRegistration() {
   const hasStaffProfile = Boolean(staffProfileId);
 
   useEffect(() => {
+    const installed =
+      Capacitor.isNativePlatform() ||
+      window.matchMedia("(display-mode: standalone)").matches;
+
+    if (!installed) {
+      return;
+    }
+
     const refreshOnResume = () => {
       if (document.visibilityState === "visible") {
         void queryClientRef.current.invalidateQueries();
