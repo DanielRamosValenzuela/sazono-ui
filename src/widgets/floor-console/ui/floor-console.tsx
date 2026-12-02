@@ -78,6 +78,7 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
+import { useHistoryOverlay } from "@/shared/lib/use-history-overlay";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import {
   COUNTER_ROLES,
@@ -609,6 +610,17 @@ export function FloorConsole() {
       currentUser &&
       !focusedTableZone.staffUserIds.includes(currentUser.profileId)
   );
+
+  useHistoryOverlay(detailSheetOpen && Boolean(focusedTable), () =>
+    setDetailSheetOpen(false),
+  );
+  useHistoryOverlay(payOpen, () => setPayOpen(false));
+  useHistoryOverlay(discountOpen, () => setDiscountOpen(false));
+  useHistoryOverlay(splitBillOpen, () => setSplitBillOpen(false));
+  useHistoryOverlay(abandonOpen, () => setAbandonOpen(false));
+  useHistoryOverlay(openTableDialogOpen, () => setOpenTableDialogOpen(false));
+  useHistoryOverlay(manageZonesOpen, () => setManageZonesOpen(false));
+  useHistoryOverlay(qrPrintTableId !== undefined, () => setQrPrintTableId(undefined));
 
   const openTableDetail = (tableId: string) => {
     setFocusedTableId(tableId);

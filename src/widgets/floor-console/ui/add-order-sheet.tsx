@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CategoryHeading } from "@/shared/ui/category-heading";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search, UtensilsCrossed, X } from "lucide-react";
@@ -47,6 +47,12 @@ import {
   TextArea,
   TextInput,
 } from "@/shared/ui/form-controls";
+import {
+  clearOrderDraft,
+  readOrderDraft,
+  writeOrderDraft,
+} from "@/shared/lib/order-draft";
+import { useHistoryOverlay } from "@/shared/lib/use-history-overlay";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { ModifierGroupsPicker } from "@/shared/ui/modifier-groups-picker";
 
@@ -72,8 +78,9 @@ export function AddOrderSheet({
   const confirmingRef = useRef(false);
   const popupRef = useRef<HTMLDivElement>(null);
 
-  const [cart, setCart] = useState<CartLine[]>([]);
-  const [notes, setNotes] = useState("");
+  const [initialDraft] = useState(() => readOrderDraft(tableSessionId));
+  const [cart, setCart] = useState<CartLine[]>(() => initialDraft?.cart ?? []);
+  const [notes, setNotes] = useState(() => initialDraft?.notes ?? "");
   const [searchTerm, setSearchTerm] = useState("");
   const [modifierPickerItemId, setModifierPickerItemId] = useState<
     string | null
@@ -155,6 +162,12 @@ export function AddOrderSheet({
     );
   };
 
+  useEffect(() => {
+    writeOrderDraft(tableSessionId, { cart, notes });
+  }, [tableSessionId, cart, notes]);
+
+  useHistoryOverlay(true, onClose);
+
   const cartCount = getCartCount(cart);
   const cartTotal = getCartTotal(cart);
 
@@ -176,6 +189,7 @@ export function AddOrderSheet({
     });
     confirmingRef.current = false;
     if (ok) {
+      clearOrderDraft(tableSessionId);
       onClose();
     }
   };
@@ -194,6 +208,7 @@ export function AddOrderSheet({
         ...(notes.trim() ? { notes: notes.trim() } : {}),
       }),
     onSuccess: () => {
+      clearOrderDraft(tableSessionId);
       toast.success(t("addOrderSuccess"));
       void Promise.all([
         queryClient.invalidateQueries({
