@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { isApiTimeout } from "@/shared/api/http-client";
 import { qrApi } from "@/shared/api/qr-api";
+import { useIdempotencyAttempt } from "@/shared/lib/use-idempotency-attempt";
 import { formatMoney } from "@/shared/lib/format";
 import type { MenuItemDetail } from "@/shared/types/menu";
 import type { OrderResponse } from "@/shared/types/order";
@@ -49,9 +50,11 @@ export function CartSheet({
 
   const total = getCartTotal(cart);
 
+  const getIdempotencyKey = useIdempotencyAttempt();
+
   const createOrder = useMutation({
-    mutationFn: () =>
-      qrApi.createOrder(qrToken, {
+    mutationFn: () => {
+      const payload = {
         items: cart.map((line) => ({
           menuItemId: line.item.menuItemId,
           quantity: line.quantity,
@@ -60,7 +63,10 @@ export function CartSheet({
             : {}),
         })),
         notes: notes.trim() === "" ? undefined : notes.trim(),
-      }),
+      };
+
+      return qrApi.createOrder(qrToken, payload, getIdempotencyKey(payload));
+    },
     onSuccess: (order) => {
       onCreated(order);
     },

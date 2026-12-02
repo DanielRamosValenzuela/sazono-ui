@@ -20,6 +20,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { isApiTimeout } from "@/shared/api/http-client";
 import { menusApi } from "@/shared/api/menus-api";
+import { useIdempotencyAttempt } from "@/shared/lib/use-idempotency-attempt";
 import { ordersApi } from "@/shared/api/orders-api";
 import {
   getCartCount,
@@ -181,9 +182,11 @@ export function AddOrderSheet({
     }
   };
 
+  const getIdempotencyKey = useIdempotencyAttempt();
+
   const createOrderMutation = useMutation({
-    mutationFn: () =>
-      ordersApi.createWaiterOrder(accessToken, {
+    mutationFn: () => {
+      const payload = {
         tableSessionId,
         items: cart.map((line) => ({
           menuItemId: line.item.menuItemId,
@@ -193,7 +196,14 @@ export function AddOrderSheet({
             : {}),
         })),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
-      }),
+      };
+
+      return ordersApi.createWaiterOrder(
+        accessToken,
+        payload,
+        getIdempotencyKey(payload)
+      );
+    },
     onSuccess: () => {
       toast.success(t("addOrderSuccess"));
       void Promise.all([

@@ -42,12 +42,17 @@ export const qrApi = {
       `/qr/tables/${encodeURIComponent(qrToken)}/payment-config`
     );
   },
-  createOrder(qrToken: string, payload: CreateQrOrderRequest) {
+  createOrder(
+    qrToken: string,
+    payload: CreateQrOrderRequest,
+    idempotencyKey?: string
+  ) {
     return apiRequest<OrderResponse>(
       `/qr/tables/${encodeURIComponent(qrToken)}/orders`,
       {
         method: "POST",
         body: payload,
+        ...(idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : {}),
       }
     );
   },
