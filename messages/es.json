@@ -2836,7 +2836,8 @@
     "taxDocuments": "Boleta electrónica",
     "docType": {
       "BOLETA_AFECTA": "Boleta electrónica",
-      "NOTA_CREDITO": "Nota de crédito"
+      "NOTA_CREDITO": "Nota de crédito",
+      "BOLETA_EXENTA": "Boleta exenta electrónica"
     },
     "folio": "Folio {folio}",
     "downloadPdf": "Descargar PDF",

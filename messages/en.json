@@ -2836,7 +2836,8 @@
     "taxDocuments": "Electronic receipt",
     "docType": {
       "BOLETA_AFECTA": "Electronic receipt",
-      "NOTA_CREDITO": "Credit note"
+      "NOTA_CREDITO": "Credit note",
+      "BOLETA_EXENTA": "Electronic tax-exempt receipt"
     },
     "folio": "No. {folio}",
     "downloadPdf": "Download PDF",
