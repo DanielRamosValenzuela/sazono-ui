@@ -275,6 +275,25 @@ export function MenuStudio() {
     },
   });
 
+  const detailQueryKey = ["menus", "detail", accessToken, selectedMenuId];
+
+  const applyOptimisticReorder = async (
+    reorder: (detail: MenuDetail) => MenuDetail
+  ) => {
+    await queryClient.cancelQueries({ queryKey: detailQueryKey });
+    const snapshot = queryClient.getQueryData<MenuDetail>(detailQueryKey);
+    queryClient.setQueryData<MenuDetail>(detailQueryKey, (current) =>
+      current ? reorder(current) : current
+    );
+    return { snapshot };
+  };
+
+  const rollbackReorder = (context?: { snapshot?: MenuDetail }) => {
+    if (context?.snapshot) {
+      queryClient.setQueryData<MenuDetail>(detailQueryKey, context.snapshot);
+    }
+  };
+
   const reorderCategoriesMutation = useMutation({
     mutationFn: ({
       menuId,
@@ -283,12 +302,25 @@ export function MenuStudio() {
       menuId: string;
       payload: ReorderMenuCategoriesRequest;
     }) => menusApi.reorderMenuCategories(accessToken!, menuId, payload),
-    onSuccess: () => {
-      void invalidateMenus();
-    },
-    onError: (error) => {
+    onMutate: ({ payload }) =>
+      applyOptimisticReorder((detail) => {
+        const byId = new Map(
+          detail.categories.map((category) => [category.menuCategoryId, category])
+        );
+        const categories = payload.orderedCategoryIds.flatMap((id, sortOrder) => {
+          const category = byId.get(id);
+          return category ? [{ ...category, sortOrder }] : [];
+        });
+        return categories.length === detail.categories.length
+          ? { ...detail, categories }
+          : detail;
+      }),
+    onError: (error, _variables, context) => {
+      rollbackReorder(context);
       toast.error(error instanceof Error ? error.message : t("categoryReorderError"));
     },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: detailQueryKey }),
   });
 
   const reorderItemsMutation = useMutation({
@@ -299,12 +331,27 @@ export function MenuStudio() {
       menuCategoryId: string;
       payload: ReorderMenuItemsRequest;
     }) => menusApi.reorderMenuItems(accessToken!, menuCategoryId, payload),
-    onSuccess: () => {
-      void invalidateMenus();
-    },
-    onError: (error) => {
+    onMutate: ({ menuCategoryId, payload }) =>
+      applyOptimisticReorder((detail) => ({
+        ...detail,
+        categories: detail.categories.map((category) => {
+          if (category.menuCategoryId !== menuCategoryId) {
+            return category;
+          }
+          const byId = new Map(category.items.map((item) => [item.menuItemId, item]));
+          const items = payload.orderedItemIds.flatMap((id, sortOrder) => {
+            const item = byId.get(id);
+            return item ? [{ ...item, sortOrder }] : [];
+          });
+          return items.length === category.items.length ? { ...category, items } : category;
+        }),
+      })),
+    onError: (error, _variables, context) => {
+      rollbackReorder(context);
       toast.error(error instanceof Error ? error.message : t("itemReorderError"));
     },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: detailQueryKey }),
   });
 
   const uploadItemImageMutation = useMutation({
