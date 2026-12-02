@@ -56,8 +56,35 @@ export function ModifierSheet({
       : t("modifier_optional");
   };
 
+  const footer = (
+    <>
+      <Button
+        type="button"
+        size="lg"
+        className="w-full"
+        disabled={!canConfirm}
+        onClick={() => onConfirm(item, selectedIds)}
+      >
+        <Plus data-icon="inline-start" />
+        {t("modifier_add", { price: formatMoney(unitPrice, "CLP") })}
+      </Button>
+      {!canConfirm ? (
+        <p
+          role="status"
+          className="mt-2 text-center text-xs text-muted-foreground"
+        >
+          {t("modifier_completeRequired")}
+        </p>
+      ) : null}
+    </>
+  );
+
   return (
-    <BottomSheet onClose={onClose} labelledBy="qr-modifier-title">
+    <BottomSheet
+      onClose={onClose}
+      labelledBy="qr-modifier-title"
+      footer={footer}
+    >
       <h2
         id="qr-modifier-title"
         className="pr-8 font-heading text-2xl font-bold text-foreground"
@@ -84,27 +111,6 @@ export function ModifierSheet({
           missingLabel={t("modifier_missing")}
           describeGroup={describeGroup}
         />
-      </div>
-
-      <div className="sticky bottom-0 -mx-5 mt-5 border-t border-border/70 bg-card px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <Button
-          type="button"
-          size="lg"
-          className="w-full"
-          disabled={!canConfirm}
-          onClick={() => onConfirm(item, selectedIds)}
-        >
-          <Plus data-icon="inline-start" />
-          {t("modifier_add", { price: formatMoney(unitPrice, "CLP") })}
-        </Button>
-        {!canConfirm ? (
-          <p
-            role="status"
-            className="mt-2 text-center text-xs text-muted-foreground"
-          >
-            {t("modifier_completeRequired")}
-          </p>
-        ) : null}
       </div>
     </BottomSheet>
   );

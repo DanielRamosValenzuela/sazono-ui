@@ -418,38 +418,44 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                     {tq("pay_redirectDescription")}
                   </p>
                 </div>
-                <Button
-                  type="button"
-                  size="lg"
-                  className="w-full"
-                  disabled={startRedirect.isPending}
-                  onClick={() => startRedirect.mutate(activeOption.provider)}
-                >
-                  {startRedirect.isPending ? <Spinner /> : null}
-                  {startRedirect.isPending
-                    ? tq("pay_redirectPending")
-                    : tq("pay_redirectSubmit", {
-                        provider: tq(
-                          `pay_provider${getPaymentProviderLabelKey(activeOption.provider)}`
-                        ),
-                      })}
-                </Button>
               </div>
             ) : null}
           </div>
         ) : null}
 
-        {options.length === 0 ? (
-          <Button
-            type="button"
-            size="lg"
-            className="mt-6 w-full"
-            disabled={payMutation.isPending}
-            onClick={() => payMutation.mutate(tipAmount)}
-          >
-            {payMutation.isPending ? <Spinner /> : null}
-            {t("paySubmit")}
-          </Button>
+        {activeOption?.checkoutMode === "redirect" || options.length === 0 ? (
+          <div className="sticky bottom-0 z-10 -mx-5 mt-auto border-t border-border/70 bg-background px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            {activeOption?.checkoutMode === "redirect" ? (
+              <Button
+                type="button"
+                size="lg"
+                className="w-full"
+                disabled={startRedirect.isPending}
+                onClick={() => startRedirect.mutate(activeOption.provider)}
+              >
+                {startRedirect.isPending ? <Spinner /> : null}
+                {startRedirect.isPending
+                  ? tq("pay_redirectPending")
+                  : tq("pay_redirectSubmit", {
+                      provider: tq(
+                        `pay_provider${getPaymentProviderLabelKey(activeOption.provider)}`
+                      ),
+                    })}
+              </Button>
+            ) : null}
+            {options.length === 0 ? (
+            <Button
+              type="button"
+              size="lg"
+              className="w-full"
+              disabled={payMutation.isPending}
+              onClick={() => payMutation.mutate(tipAmount)}
+            >
+              {payMutation.isPending ? <Spinner /> : null}
+              {t("paySubmit")}
+            </Button>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </div>
