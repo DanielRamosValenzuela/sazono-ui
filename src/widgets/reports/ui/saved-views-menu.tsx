@@ -98,7 +98,7 @@ export function SavedViewsMenu({
     }
 
     const existing = views.find(
-      (view) => view.name.toLowerCase() === trimmed.toLowerCase()
+      (view) => view.name.toLowerCase() === trimmed.toLowerCase(),
     );
     const entry: SavedView = {
       id: existing?.id ?? createId(),
@@ -110,7 +110,7 @@ export function SavedViewsMenu({
     update(
       existing
         ? views.map((view) => (view.id === existing.id ? entry : view))
-        : [entry, ...views]
+        : [entry, ...views],
     );
     setName("");
   };
@@ -121,9 +121,12 @@ export function SavedViewsMenu({
     <Popover.Root open={open} onOpenChange={handleOpenChange}>
       <Popover.Trigger
         render={
-          <Button variant="outline" className="h-11 rounded-full sm:h-9">
+          <Button
+            variant="outline"
+            className="h-11 rounded-full max-sm:w-11 max-sm:px-0 sm:h-9"
+          >
             <Bookmark />
-            {t("views.title")}
+            <span className="sr-only sm:not-sr-only">{t("views.title")}</span>
           </Button>
         }
       />
@@ -184,7 +187,10 @@ export function SavedViewsMenu({
               )}
             </div>
 
-            <form onSubmit={save} className="space-y-2 border-t border-border pt-3">
+            <form
+              onSubmit={save}
+              className="space-y-2 border-t border-border pt-3"
+            >
               <label
                 htmlFor="reports-view-name"
                 className="px-1 text-xs font-semibold text-muted-foreground"
@@ -202,7 +208,15 @@ export function SavedViewsMenu({
                 <Button
                   type="submit"
                   className="h-11 shrink-0 rounded-xl"
-                  disabled={!name.trim() || !canSave || (limitReached && !views.some((view) => view.name.toLowerCase() === name.trim().toLowerCase()))}
+                  disabled={
+                    !name.trim() ||
+                    !canSave ||
+                    (limitReached &&
+                      !views.some(
+                        (view) =>
+                          view.name.toLowerCase() === name.trim().toLowerCase(),
+                      ))
+                  }
                 >
                   {t("views.saveButton")}
                 </Button>

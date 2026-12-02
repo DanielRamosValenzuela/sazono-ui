@@ -82,7 +82,7 @@ import { useReportFilterOptions } from "./use-report-filter-options";
 
 const PAGE_SIZE = 50;
 const PRINT_Z_ONLY_CSS =
-  "@media print{body header,body aside,body nav{display:none!important}}";
+  "@media print{body header,body aside,body nav{display:none!important}body *:has(>aside){display:block!important}}";
 const REPORT_ROLES = ["ADMIN", "SUPERVISOR", "CASHIER"] as const;
 const FULL_ROLES = ["ADMIN", "SUPERVISOR"] as const;
 
@@ -444,7 +444,7 @@ function ReportsContent() {
             {tab === "hierarchy" || tab === "dailyZ" ? null : (
               <Button
                 variant="outline"
-                className="ml-auto h-11 rounded-full sm:h-9"
+                className="ml-auto h-11 rounded-full max-sm:w-11 max-sm:px-0 sm:h-9"
                 disabled={!enabled || !csvRangeOk || exportMutation.isPending}
                 title={csvRangeOk ? undefined : t("exportRangeTooLong")}
                 aria-describedby={
@@ -453,7 +453,7 @@ function ReportsContent() {
                 onClick={() => exportMutation.mutate()}
               >
                 {exportMutation.isPending ? <Spinner /> : <Download />}
-                {t("exportCsv")}
+                <span className="sr-only sm:not-sr-only">{t("exportCsv")}</span>
               </Button>
             )}
           </div>
