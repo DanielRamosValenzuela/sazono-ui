@@ -2449,7 +2449,13 @@
       "cp437": "Inglés clásico (sin ñ)"
     },
     "autoCodeLive": "El código se asigna solo al imprimir la primera comanda (01, 02…).",
-    "printersNone": "Ninguna"
+    "printersNone": "Ninguna",
+    "filterKind": "Filtrar por tipo",
+    "allKinds": "Todos los tipos",
+    "filterFrom": "Desde (fecha)",
+    "filterTo": "Hasta (fecha)",
+    "jobsEmptyFiltered": "No hay impresiones con estos filtros.",
+    "stalePending": "Esta impresión sigue en cola porque ningún dispositivo la ha tomado. Revisa que la tablet de impresión esté abierta con el cliente de impresión activo, o que la impresora esté en línea."
   },
   "TaxInvoicing": {
     "pageTitle": "Facturación electrónica",

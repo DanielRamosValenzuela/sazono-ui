@@ -2449,7 +2449,13 @@
       "cp437": "Classic English (no ñ)"
     },
     "autoCodeLive": "The code is assigned automatically when the first ticket prints (01, 02…).",
-    "printersNone": "None"
+    "printersNone": "None",
+    "filterKind": "Filter by type",
+    "allKinds": "All types",
+    "filterFrom": "From (date)",
+    "filterTo": "To (date)",
+    "jobsEmptyFiltered": "No print jobs match these filters.",
+    "stalePending": "This job is still queued because no device has picked it up. Check that the print tablet is open with the print client running, or that the printer is online."
   },
   "TaxInvoicing": {
     "pageTitle": "Electronic invoicing",
