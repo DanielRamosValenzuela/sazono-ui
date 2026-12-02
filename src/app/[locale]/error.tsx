@@ -17,7 +17,7 @@ export default function LocaleError({ error, reset }: LocaleErrorProps) {
   }, [error]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6">
+    <main id="main-content" tabIndex={-1} className="flex min-h-screen items-center justify-center px-6">
       <div className="flex max-w-md flex-col items-center gap-4 rounded-3xl border border-border/70 bg-card p-8 text-center shadow-lg shadow-primary/8">
         <span className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
           <AlertTriangle className="size-6" />

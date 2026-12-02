@@ -259,7 +259,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
 
         <FieldGroup className="mt-8">
           <FieldLabel id="split-tip-label">{t("tipLabel")}</FieldLabel>
-          <div className="grid grid-cols-3 gap-2">
+          <div role="group" aria-labelledby="split-tip-label" className="grid grid-cols-3 gap-2">
             {TIP_PERCENTAGES.map((percentage) => {
               const selected = !useCustomTip && tipPercentage === percentage;
 
