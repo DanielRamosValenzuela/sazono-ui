@@ -2741,7 +2741,13 @@
       "cardType": "Tipo de tarjeta",
       "last4": "Últimos 4 dígitos",
       "resolveSubmit": "Confirmar resultado",
-      "resolveError": "No se pudo registrar el resultado."
+      "resolveError": "No se pudo registrar el resultado.",
+      "approvalTitle": "Requiere aprobación de un administrador",
+      "approvalDescription": "Para confirmar manualmente un cobro como pagado, un administrador debe ingresar su PIN.",
+      "approvalNoApprovers": "No hay administradores con PIN configurado en esta sucursal.",
+      "approverLabel": "Administrador",
+      "approverPlaceholder": "Elige quién aprueba",
+      "pinLabel": "PIN del administrador"
     },
     "errors": {
       "TERMINAL_BUSY": "El terminal ya tiene un cobro en curso.",
@@ -2749,7 +2755,11 @@
       "TERMINAL_CANCEL_REFUSED": "El terminal ya tomó el cobro. Cancélalo directamente en el terminal.",
       "TERMINAL_UNREACHABLE": "No hay comunicación con el terminal. Revísalo antes de reintentar.",
       "IDEMPOTENCY_KEY_REUSED": "Ese cobro ya se envió con otros datos. Vuelve a intentarlo.",
-      "TERMINAL_CHARGE_NOT_UNKNOWN": "Este cobro ya no está pendiente de resolver."
+      "TERMINAL_CHARGE_NOT_UNKNOWN": "Este cobro ya no está pendiente de resolver.",
+      "TERMINAL_RESOLVE_PIN_INVALID": "PIN inválido.",
+      "TERMINAL_RESOLVE_PIN_LOCKED": "PIN bloqueado temporalmente.",
+      "TERMINAL_RESOLVE_APPROVER_INVALID": "El aprobador no es un administrador activo con PIN.",
+      "TERMINAL_RESOLVE_APPROVAL_BLOCKED": "Demasiados intentos fallidos. Pide a un administrador que resuelva el cobro."
     },
     "admin": {
       "pageTitle": "Terminales de tarjeta",

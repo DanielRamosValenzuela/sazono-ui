@@ -2741,7 +2741,13 @@
       "cardType": "Card type",
       "last4": "Last 4 digits",
       "resolveSubmit": "Confirm result",
-      "resolveError": "Could not save the result."
+      "resolveError": "Could not save the result.",
+      "approvalTitle": "Administrator approval required",
+      "approvalDescription": "To manually confirm a charge as paid, an administrator must enter their PIN.",
+      "approvalNoApprovers": "There are no administrators with a PIN set up in this branch.",
+      "approverLabel": "Administrator",
+      "approverPlaceholder": "Choose who approves",
+      "pinLabel": "Administrator PIN"
     },
     "errors": {
       "TERMINAL_BUSY": "The terminal already has a charge in progress.",
@@ -2749,7 +2755,11 @@
       "TERMINAL_CANCEL_REFUSED": "The terminal already took the charge. Cancel it on the terminal itself.",
       "TERMINAL_UNREACHABLE": "Cannot reach the terminal. Check it before trying again.",
       "IDEMPOTENCY_KEY_REUSED": "That charge was already sent with different data. Try again.",
-      "TERMINAL_CHARGE_NOT_UNKNOWN": "This charge no longer needs to be resolved."
+      "TERMINAL_CHARGE_NOT_UNKNOWN": "This charge no longer needs to be resolved.",
+      "TERMINAL_RESOLVE_PIN_INVALID": "Invalid PIN.",
+      "TERMINAL_RESOLVE_PIN_LOCKED": "PIN temporarily locked.",
+      "TERMINAL_RESOLVE_APPROVER_INVALID": "The approver is not an active administrator with a PIN.",
+      "TERMINAL_RESOLVE_APPROVAL_BLOCKED": "Too many failed attempts. Ask an administrator to resolve the charge."
     },
     "admin": {
       "pageTitle": "Card terminals",
