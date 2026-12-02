@@ -599,7 +599,12 @@
     "modifierOptionNameLabel": "Option name",
     "modifierOptionPriceLabel": "Extra cost",
     "modifierOptionCreateSubmit": "Add",
-    "modifierOptionCreateError": "We couldn't add the option. Please try again."
+    "modifierOptionCreateError": "We couldn't add the option. Please try again.",
+    "dndInstructions": "To reorder, press space or Enter, move with the arrow keys and drop with space or Enter. Escape cancels.",
+    "dndPickedUp": "Item picked up",
+    "dndMoved": "Item moved",
+    "dndDropped": "Item dropped",
+    "dndCancelled": "Reordering cancelled"
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",

@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import Image from "next/image";
 import {
   DndContext,
+  KeyboardSensor,
   PointerSensor,
   closestCenter,
   useSensor,
@@ -16,6 +17,7 @@ import {
   SortableContext,
   arrayMove,
   rectSortingStrategy,
+  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
@@ -176,6 +178,20 @@ type MenuEditorPanelProps = {
   onPublish: (menuId: string) => Promise<unknown>;
 };
 
+function useDndAccessibility() {
+  const t = useTranslations("MenuStudio");
+
+  return {
+    screenReaderInstructions: { draggable: t("dndInstructions") },
+    announcements: {
+      onDragStart: () => t("dndPickedUp"),
+      onDragOver: () => t("dndMoved"),
+      onDragEnd: () => t("dndDropped"),
+      onDragCancel: () => t("dndCancelled"),
+    },
+  };
+}
+
 export function MenuEditorPanel({
   branchId,
   accessToken,
@@ -212,8 +228,12 @@ export function MenuEditorPanel({
   const tPublish = useTranslations("ConfirmActions.menu.menu-publish");
   const [pending, setPending] = useState<"publish" | "duplicate" | null>(null);
   const [isPreviewOpen, setPreviewOpen] = useState(false);
+  const dndAccessibility = useDndAccessibility();
   const categorySensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
   const targetLocale = menu?.defaultLanguage === "en" ? "es" : "en";
 
@@ -259,6 +279,7 @@ export function MenuEditorPanel({
   ): ReactNode => (
     <DndContext
       sensors={categorySensors}
+      accessibility={dndAccessibility}
       collisionDetection={closestCenter}
       onDragEnd={handleSiblingDragEnd(parentId)}
     >
@@ -627,8 +648,12 @@ function CategorySection({
     disabled: !canEdit || isDraggingDisabled,
   });
 
+  const dndAccessibility = useDndAccessibility();
   const itemSensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   const handleItemDragEnd = (event: DragEndEvent) => {
@@ -899,6 +924,7 @@ function CategorySection({
       {category.items.length ? (
         <DndContext
           sensors={itemSensors}
+          accessibility={dndAccessibility}
           collisionDetection={closestCenter}
           onDragEnd={handleItemDragEnd}
         >

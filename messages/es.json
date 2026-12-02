@@ -599,7 +599,12 @@
     "modifierOptionNameLabel": "Nombre de la opción",
     "modifierOptionPriceLabel": "Costo extra",
     "modifierOptionCreateSubmit": "Agregar",
-    "modifierOptionCreateError": "No pudimos agregar la opción. Inténtalo de nuevo."
+    "modifierOptionCreateError": "No pudimos agregar la opción. Inténtalo de nuevo.",
+    "dndInstructions": "Para reordenar, presiona espacio o Enter, mueve con las flechas y suelta con espacio o Enter. Escape cancela.",
+    "dndPickedUp": "Elemento seleccionado",
+    "dndMoved": "Elemento movido",
+    "dndDropped": "Elemento soltado",
+    "dndCancelled": "Reordenamiento cancelado"
   },
   "FloorConsole": {
     "preparing": "Preparando el espacio del salón...",
