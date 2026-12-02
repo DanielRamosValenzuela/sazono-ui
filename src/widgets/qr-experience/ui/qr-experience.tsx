@@ -12,7 +12,7 @@ import { ApiError } from "@/shared/api/http-client";
 import { qrApi } from "@/shared/api/qr-api";
 import { formatMoney } from "@/shared/lib/format";
 import type { MenuItemDetail } from "@/shared/types/menu";
-import type { OrderResponse } from "@/shared/types/order";
+import type { QrOrderResponse } from "@/shared/types/order";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import {
@@ -99,7 +99,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [modifierItem, setModifierItem] = useState<MenuItemDetail | null>(null);
-  const [payingOrder, setPayingOrder] = useState<OrderResponse | null>(null);
+  const [payingOrder, setPayingOrder] = useState<QrOrderResponse | null>(null);
   const [billSheetOpen, setBillSheetOpen] = useState(false);
 
   const menuQuery = useQuery({
@@ -196,7 +196,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
     setModifierItem(null);
   };
 
-  const handleOrderCreated = (order: OrderResponse) => {
+  const handleOrderCreated = (order: QrOrderResponse) => {
     setCart([]);
     setCartOpen(false);
     queryClient.invalidateQueries({ queryKey: ["qr-orders", qrToken] });

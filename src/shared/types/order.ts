@@ -90,6 +90,16 @@ export interface OrderResponse {
   stationTickets: OrderStationTicketSummary[];
 }
 
+export type QrOrderItemResponse = Pick<
+  OrderItemResponse,
+  "orderItemId" | "name" | "quantity" | "unitPrice" | "totalPrice" | "status" | "modifiers"
+>;
+
+export type QrOrderResponse = Pick<
+  OrderResponse,
+  "orderId" | "status" | "orderTotalAmount" | "createdAt"
+> & { items: QrOrderItemResponse[] };
+
 export interface CreateOrderItemRequest {
   menuItemId: string;
   quantity: number;

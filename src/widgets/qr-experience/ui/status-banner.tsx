@@ -3,7 +3,8 @@
 import { AlertTriangle, ChefHat, HandCoins } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { formatMoney } from "@/shared/lib/format";
-import type { OrderResponse, OrderStatus, PaymentBillSummary } from "@/shared/types/order";
+import { cn } from "@/lib/utils";
+import type { QrOrderResponse, OrderStatus, PaymentBillSummary } from "@/shared/types/order";
 
 const PAYABLE_STATUSES: OrderStatus[] = ["AWAITING_PAYMENT", "PAYMENT_FAILED"];
 
@@ -16,9 +17,9 @@ const IN_PRODUCTION_STATUS_PRIORITY: OrderStatus[] = [
 ];
 
 type StatusBannerProps = {
-  orders: OrderResponse[] | undefined;
+  orders: QrOrderResponse[] | undefined;
   bill: PaymentBillSummary | null | undefined;
-  onPayOrder: (order: OrderResponse) => void;
+  onPayOrder: (order: QrOrderResponse) => void;
   onOpenBill: () => void;
 };
 
@@ -30,48 +31,56 @@ export function StatusBanner({
 }: StatusBannerProps) {
   const t = useTranslations("QrPage");
 
-  const payableOrder = (orders ?? []).find((order) =>
+  const payableOrders = (orders ?? []).filter((order) =>
     PAYABLE_STATUSES.includes(order.status)
   );
   const remainingAmount = bill ? Number(bill.remainingAmount) : 0;
 
-  if (payableOrder?.status === "PAYMENT_FAILED") {
+  if (payableOrders.length > 0) {
     return (
-      <button
-        type="button"
-        onClick={() => onPayOrder(payableOrder)}
-        className="mt-5 flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-left transition-colors hover:bg-destructive/15"
-      >
-        <span className="flex items-center gap-2.5">
-          <AlertTriangle className="size-5 shrink-0 text-destructive" />
-          <span className="text-sm font-medium text-foreground">
-            {t("banner_paymentFailed_title")}
-          </span>
-        </span>
-        <span className="shrink-0 rounded-full bg-destructive px-3 py-1 text-xs font-semibold text-destructive-foreground">
-          {t("banner_paymentFailed_cta")}
-        </span>
-      </button>
-    );
-  }
+      <div className="mt-5 flex flex-col gap-2">
+        {payableOrders.map((order) => {
+          const failed = order.status === "PAYMENT_FAILED";
+          const Icon = failed ? AlertTriangle : HandCoins;
+          const count = order.items.reduce((total, item) => total + item.quantity, 0);
 
-  if (payableOrder) {
-    return (
-      <button
-        type="button"
-        onClick={() => onPayOrder(payableOrder)}
-        className="mt-5 flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-left transition-colors hover:bg-primary/15"
-      >
-        <span className="flex items-center gap-2.5">
-          <HandCoins className="size-5 shrink-0 text-primary" />
-          <span className="text-sm font-medium text-foreground">
-            {t("banner_payOrder_title")}
-          </span>
-        </span>
-        <span className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
-          {t("banner_payOrder_cta")}
-        </span>
-      </button>
+          return (
+            <button
+              key={order.orderId}
+              type="button"
+              onClick={() => onPayOrder(order)}
+              className={cn(
+                "flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-colors",
+                failed
+                  ? "border-destructive/30 bg-destructive/10 hover:bg-destructive/15"
+                  : "border-primary/30 bg-primary/10 hover:bg-primary/15"
+              )}
+            >
+              <span className="flex items-center gap-2.5">
+                <Icon
+                  className={cn("size-5 shrink-0", failed ? "text-destructive" : "text-primary")}
+                />
+                <span className="text-sm font-medium text-foreground">
+                  {t(failed ? "banner_paymentFailed_title" : "banner_payOrder_title", {
+                    count,
+                    amount: formatMoney(Number(order.orderTotalAmount), "CLP"),
+                  })}
+                </span>
+              </span>
+              <span
+                className={cn(
+                  "shrink-0 rounded-full px-3 py-1 text-xs font-semibold",
+                  failed
+                    ? "bg-destructive text-destructive-foreground"
+                    : "bg-primary text-primary-foreground"
+                )}
+              >
+                {t(failed ? "banner_paymentFailed_cta" : "banner_payOrder_cta")}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     );
   }
 

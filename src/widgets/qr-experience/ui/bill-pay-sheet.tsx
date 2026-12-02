@@ -17,7 +17,7 @@ import { getPaymentProviderLabelKey } from "@/shared/lib/payment-provider-label"
 import { PaymentProviderLogo } from "@/shared/ui/payment-provider-logo";
 import { setPaymentRedirectReturnPath } from "@/shared/lib/payment-redirect-return-path";
 import { submitRedirectPaymentForm } from "@/shared/lib/redirect-payment-form";
-import type { OrderResponse, PaymentBillSummary } from "@/shared/types/order";
+import type { QrOrderResponse, PaymentBillSummary } from "@/shared/types/order";
 import type {
   CardCheckoutFields,
   PaymentGatewayProvider,
@@ -34,7 +34,7 @@ const TIP_PERCENTAGES = [0, 5, 10] as const;
 type BillPaySheetProps = {
   qrToken: string;
   bill: PaymentBillSummary;
-  orders: OrderResponse[];
+  orders: QrOrderResponse[];
   onClose: () => void;
   onPaid: () => void;
 };

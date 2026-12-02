@@ -11,7 +11,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { qrApi } from "@/shared/api/qr-api";
 import { formatMoney } from "@/shared/lib/format";
 import type { MenuItemDetail } from "@/shared/types/menu";
-import type { OrderResponse } from "@/shared/types/order";
+import type { QrOrderResponse } from "@/shared/types/order";
 import {
   getCartTotal,
   getLineModifierSummary,
@@ -30,7 +30,7 @@ type CartSheetProps = {
     selectedModifierOptionIds: string[]
   ) => void;
   onClose: () => void;
-  onCreated: (order: OrderResponse) => void;
+  onCreated: (order: QrOrderResponse) => void;
 };
 
 export function CartSheet({

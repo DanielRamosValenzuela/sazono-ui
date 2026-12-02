@@ -17,7 +17,7 @@ import { getPaymentProviderLabelKey } from "@/shared/lib/payment-provider-label"
 import { PaymentProviderLogo } from "@/shared/ui/payment-provider-logo";
 import { setPaymentRedirectReturnPath } from "@/shared/lib/payment-redirect-return-path";
 import { submitRedirectPaymentForm } from "@/shared/lib/redirect-payment-form";
-import type { OrderResponse } from "@/shared/types/order";
+import type { QrOrderResponse } from "@/shared/types/order";
 import type {
   CardCheckoutFields,
   PaymentGatewayProvider,
@@ -34,7 +34,7 @@ const AWAITING_ORDER_STATUSES = ["AWAITING_PAYMENT", "PAYMENT_FAILED"];
 
 type PaymentSheetProps = {
   qrToken: string;
-  order: OrderResponse;
+  order: QrOrderResponse;
   onClose: () => void;
   onPaid: () => void;
 };
