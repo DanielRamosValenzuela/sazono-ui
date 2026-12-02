@@ -444,16 +444,68 @@ export function FloorConsole() {
     () => (readySummaryData ?? []).filter((entry) => !entry.isCounter),
     [readySummaryData]
   );
-  const visibleReadySummary = useMemo(() => {
-    if (!myTablesOnly || !currentUser) {
-      return readySummary;
+  const myReadySummary = useMemo(() => {
+    if (!currentUser) {
+      return [];
     }
     return readySummary.filter((entry) =>
       isTableAssignmentEnabled
         ? entry.assignedStaffUserId === currentUser.profileId
         : entry.openedByStaffUserId === currentUser.profileId
     );
-  }, [readySummary, myTablesOnly, currentUser, isTableAssignmentEnabled]);
+  }, [readySummary, currentUser, isTableAssignmentEnabled]);
+  const visibleReadySummary = myTablesOnly ? myReadySummary : readySummary;
+
+  const seenReadyRef = useRef<Map<string, number> | null>(null);
+  useEffect(() => {
+    if (!readySummaryData) {
+      return;
+    }
+    const next = new Map(
+      myReadySummary.map((entry) => [entry.tableSessionId, entry.readyUndeliveredCount]),
+    );
+    const previous = seenReadyRef.current;
+    seenReadyRef.current = next;
+    if (!previous) {
+      return;
+    }
+    const fresh = myReadySummary.filter(
+      (entry) => entry.readyUndeliveredCount > (previous.get(entry.tableSessionId) ?? 0),
+    );
+    if (!fresh.length) {
+      return;
+    }
+    try {
+      navigator.vibrate?.([120, 60, 120]);
+    } catch {}
+    for (const entry of fresh) {
+      toast(t("readyToast", { table: entry.tableCode }), {
+        duration: 8000,
+        action: {
+          label: t("readyToastOpen"),
+          onClick: () => {
+            setFocusedTableId(entry.tableId);
+            setDetailSheetOpen(true);
+          },
+        },
+      });
+    }
+  }, [readySummaryData, myReadySummary, t]);
+
+  const readyTotal = myReadySummary.reduce(
+    (total, entry) => total + entry.readyUndeliveredCount,
+    0,
+  );
+  useEffect(() => {
+    if (readyTotal === 0) {
+      return;
+    }
+    const baseTitle = document.title;
+    document.title = `(${readyTotal}) ${baseTitle}`;
+    return () => {
+      document.title = baseTitle;
+    };
+  }, [readyTotal]);
   const readySummaryByTableId = useMemo(() => {
     const map = new Map<string, BranchReadySummaryItem>();
     for (const entry of visibleReadySummary) {

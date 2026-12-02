@@ -822,7 +822,9 @@
     "qrScanToOrder": "Scan to order",
     "qrOriginWarning": "These codes point to {origin}. If that is not your app's final public address, do not print them yet.",
     "zoneFilterAll": "All zones",
-    "zoneNone": "No zone"
+    "zoneNone": "No zone",
+    "readyToast": "Table {table}: order ready to deliver",
+    "readyToastOpen": "Open table"
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",

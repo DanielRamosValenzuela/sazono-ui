@@ -704,7 +704,7 @@
     "tableQrToken": "Código QR",
     "tableOpenedAt": "Activa desde {openedAt}",
     "readyStripTitle": "Pendientes de entregar",
-    "readyBadge": "{count} listo(s)",
+    "readyBadge": "{count, plural, one {# listo} other {# listos}}",
     "tilesLegendLabel": "Leyenda",
     "tilesLegendReady": "Pedido listo",
     "tileAriaOpenSince": "abierta hace {elapsed}",
@@ -822,7 +822,9 @@
     "qrScanToOrder": "Escanea para pedir",
     "qrOriginWarning": "Estos códigos apuntan a {origin}. Si esa no es la dirección pública definitiva de tu app, no los imprimas todavía.",
     "zoneFilterAll": "Todas las zonas",
-    "zoneNone": "Sin zona"
+    "zoneNone": "Sin zona",
+    "readyToast": "Mesa {table}: pedido listo para entregar",
+    "readyToastOpen": "Abrir mesa"
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
