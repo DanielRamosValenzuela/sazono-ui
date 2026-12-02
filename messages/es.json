@@ -804,7 +804,10 @@
     "splitCreateSuccess": "Cuenta dividida correctamente.",
     "splitCreateError": "No pudimos dividir la cuenta. Revisa que las partes sumen el total exacto.",
     "billDiscount": "Descuento",
-    "discountAction": "Descuento"
+    "discountAction": "Descuento",
+    "billStatus_OPEN": "Abierta",
+    "billStatus_PAID": "Pagada",
+    "tableEyebrow": "Mesa"
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -1331,7 +1334,9 @@
   "AppError": {
     "title": "Algo salió mal",
     "description": "Tuvimos un problema al mostrar esta página. Puedes intentarlo de nuevo; si sigue pasando, avísanos.",
-    "retry": "Intentar de nuevo"
+    "retry": "Intentar de nuevo",
+    "home": "Volver al inicio",
+    "digest": "Código: {digest}"
   },
   "CounterBoard": {
     "tabsLabel": "Vista de servicio",

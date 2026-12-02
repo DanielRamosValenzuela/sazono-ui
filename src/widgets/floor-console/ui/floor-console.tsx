@@ -266,6 +266,7 @@ function isBillSettled(bill: CurrentBill | undefined) {
 
 export function FloorConsole() {
   const t = useTranslations("FloorConsole");
+  const tRoles = useTranslations("Shared.roles");
   const tAssign = useTranslations("ConfirmActions.floor.floor-assign-select");
   const tTake = useTranslations("ConfirmActions.floor.floor-take-table");
   const locale = useLocale();
@@ -751,7 +752,7 @@ export function FloorConsole() {
             <div className="flex flex-wrap gap-2">
               {selectedBranch?.roles.map((role) => (
                 <Badge key={role} variant="secondary">
-                  {role}
+                  {tRoles(role)}
                 </Badge>
               ))}
             </div>
@@ -1618,7 +1619,8 @@ function BillAndCloseCard({
 
       {bill ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <SessionDetailRow label={t("billStatus")} value={bill.status} />
+          <SessionDetailRow label={t("billStatus")}
+            value={t(`billStatus_${bill.status}`)} />
           <SessionDetailRow
             label={t("billRemaining")}
             value={formatMoney(bill.remainingAmount, "CLP")}
@@ -1832,7 +1834,7 @@ function TableDetailSheet({
       <div className="flex items-center gap-2 text-primary">
         <Sparkles className="size-4" />
         <p className="text-xs font-semibold uppercase tracking-[0.22em]">
-          {t("sessionEyebrow")}
+          {hasActiveSession ? t("sessionEyebrow") : t("tableEyebrow")}
         </p>
       </div>
 
