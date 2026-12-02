@@ -1071,7 +1071,14 @@
     "discountApprovalInvalid": "El porcentaje debe estar entre 0 y 100 y el monto debe ser un entero.",
     "membersError": "No pudimos cargar el equipo.",
     "membersRetry": "Reintentar",
-    "submitAdditional": "Crear sucursal"
+    "submitAdditional": "Crear sucursal",
+    "sectionGeneral": "General",
+    "sectionQr": "Pedidos por código QR",
+    "sectionService": "Servicio en sala",
+    "sectionCash": "Caja y reembolsos",
+    "sectionDiscounts": "Descuentos",
+    "businessDayLabel": "Hora en que empieza el día de negocio",
+    "businessDayHint": "Define desde qué hora cuenta el día para la numeración de comandas. Un local que cierra pasada la medianoche debería elegir una hora de la madrugada."
   },
   "AdminStaff": {
     "badge": "Gestión del equipo",

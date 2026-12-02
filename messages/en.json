@@ -1071,7 +1071,14 @@
     "discountApprovalInvalid": "The percent must be between 0 and 100 and the amount must be a whole number.",
     "membersError": "We could not load the team.",
     "membersRetry": "Retry",
-    "submitAdditional": "Create branch"
+    "submitAdditional": "Create branch",
+    "sectionGeneral": "General",
+    "sectionQr": "QR orders",
+    "sectionService": "Table service",
+    "sectionCash": "Cash drawer and refunds",
+    "sectionDiscounts": "Discounts",
+    "businessDayLabel": "Hour the business day starts",
+    "businessDayHint": "Sets the hour from which the day counts for ticket numbering. A venue that closes after midnight should pick an early-morning hour."
   },
   "AdminStaff": {
     "badge": "Team management",
