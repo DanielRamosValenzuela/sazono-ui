@@ -47,10 +47,15 @@ function PairForm() {
       toast.error(
         error instanceof ApiError && error.status === 429
           ? t("pairTooMany")
-          : t("pairError"),
+          : error instanceof ApiError &&
+              JSON.stringify(error.details ?? "").includes(
+                "DEVICE_KIND_MISMATCH",
+              )
+            ? t("pairKindMismatch")
+            : t("pairError"),
       ),
   });
-  const ready = /^\d{6}$/.test(code) && name.trim().length > 0;
+  const ready = /^\d{6}$/.test(code);
 
   return (
     <Section title={t("pairTitle")}>
@@ -90,6 +95,7 @@ function PairForm() {
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
+          <FieldHint>{t("nameOptionalHint")}</FieldHint>
         </FieldGroup>
         <Button
           type="submit"

@@ -873,7 +873,9 @@
     "toastPrinted": "Ticket {number} printed",
     "toastFailed": "Ticket {number} was not printed",
     "previewDialogTitle": "Ticket preview",
-    "previewDialogDescription": "{width} mm paper"
+    "previewDialogDescription": "{width} mm paper",
+    "pairKindMismatch": "This code is for a different kind of device (for example an Android tablet). Ask for a new one in Administration, Printing.",
+    "nameOptionalHint": "Optional: leave it empty to use the name the administrator chose."
   },
   "KitchenBoard": {
     "printerOfflineBanner": "Printer offline",
@@ -2281,7 +2283,7 @@
     "deleteConfirm": {
       "title": "Delete the printer {name}?",
       "description": "It will stop printing tickets and be removed from its stations and devices. Deleting a printer also deletes its entire print job history.",
-      "impact": "To keep the history, deactivate the printer instead of deleting it. Tickets still show on the kitchen board. This action cannot be undone.",
+      "impact": "A printer with comandas still waiting to print cannot be deleted: wait for them to print or deactivate it first. To keep the history, deactivate the printer instead of deleting it. Comandas still show on the kitchen board. This cannot be undone.",
       "confirm": "Delete printer"
     },
     "form": {

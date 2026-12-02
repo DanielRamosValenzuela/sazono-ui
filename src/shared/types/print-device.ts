@@ -14,7 +14,7 @@ export type PrintDevicePrinter = {
 
 export type PairDeviceRequest = {
   code: string;
-  name: string;
+  name?: string;
   kind: PrintDeviceKind;
   appVersion?: string;
 };

@@ -873,7 +873,9 @@
     "toastPrinted": "Comanda {number} impresa",
     "toastFailed": "No se imprimió la comanda {number}",
     "previewDialogTitle": "Vista previa de la comanda",
-    "previewDialogDescription": "Papel de {width} mm"
+    "previewDialogDescription": "Papel de {width} mm",
+    "pairKindMismatch": "Este código es para otro tipo de dispositivo (por ejemplo una tablet Android). Pide uno nuevo desde Administración, Impresión.",
+    "nameOptionalHint": "Opcional: déjalo vacío para usar el nombre que puso el administrador."
   },
   "KitchenBoard": {
     "printerOfflineBanner": "Impresora sin conexión",
@@ -2281,7 +2283,7 @@
     "deleteConfirm": {
       "title": "¿Eliminar la impresora {name}?",
       "description": "Dejará de imprimir comandas y se quitará de sus estaciones y dispositivos. Eliminar una impresora también borra todo su historial de trabajos de impresión.",
-      "impact": "Para conservar el historial, desactiva la impresora en lugar de eliminarla. Las comandas siguen apareciendo en el tablero de cocina. Esta acción no se puede deshacer.",
+      "impact": "Si tiene comandas pendientes por imprimir no se podrá eliminar: espera a que se impriman o desactívala primero. Para conservar el historial, desactiva la impresora en lugar de eliminarla. Las comandas siguen apareciendo en el tablero de cocina. Esta acción no se puede deshacer.",
       "confirm": "Eliminar impresora"
     },
     "form": {

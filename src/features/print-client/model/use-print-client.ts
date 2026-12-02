@@ -107,14 +107,20 @@ export function usePrintClientRunner() {
 export async function pairPrintDevice(code: string, name: string) {
   const response = await printDeviceApi.pair({
     code,
-    name,
+    ...(name ? { name } : {}),
     kind: Capacitor.isNativePlatform() ? "ANDROID_APP" : "BROWSER",
   });
+  const resolvedName =
+    name ||
+    (await printDeviceApi
+      .me(response.token)
+      .then((me) => me.name)
+      .catch(() => ""));
   const credentials = {
     deviceId: response.deviceId,
     token: response.token,
     branchId: response.branchId,
-    name,
+    name: resolvedName,
   };
 
   await saveCredentials(credentials);
