@@ -35,6 +35,7 @@ import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import type { LoginRequest } from "@/shared/types/auth";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { useAndroidBackButton } from "@/features/android-back/model/use-android-back-button";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
 import { PlatformLoginScreen } from "./platform-login-screen";
 
@@ -58,6 +59,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
   const [logoutOpen, setLogoutOpen] = useState(false);
   const tLogout = useTranslations("ConfirmActions.staff.staff-logout");
   usePushRegistration();
+  useAndroidBackButton();
 
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1024px)");
