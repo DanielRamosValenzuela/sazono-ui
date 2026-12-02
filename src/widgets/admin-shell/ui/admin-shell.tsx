@@ -62,6 +62,17 @@ export function AdminShell({ children, area }: AdminShellProps) {
   useAndroidBackButton();
 
   useEffect(() => {
+    if (area !== "staff") {
+      return;
+    }
+    const root = document.documentElement;
+    root.style.overscrollBehaviorY = "contain";
+    return () => {
+      root.style.overscrollBehaviorY = "";
+    };
+  }, [area]);
+
+  useEffect(() => {
     const query = window.matchMedia("(min-width: 1024px)");
     const closeOnDesktop = (event: MediaQueryListEvent) => {
       if (event.matches) {
@@ -268,11 +279,15 @@ export function AdminShell({ children, area }: AdminShellProps) {
 
   return (
     <div
-      className={
+      className={`${
         collapseToHeader
           ? "min-h-screen"
           : "min-h-screen lg:grid lg:grid-cols-[264px_minmax(0,1fr)]"
-      }
+      }${
+        area === "staff"
+          ? " select-none [-webkit-touch-callout:none] [&_input]:select-text [&_textarea]:select-text"
+          : ""
+      }`}
     >
       {!collapseToHeader ? (
         <aside className="sticky top-0 hidden h-screen flex-col border-r border-sidebar-border bg-sidebar pt-[env(safe-area-inset-top)] lg:flex">
