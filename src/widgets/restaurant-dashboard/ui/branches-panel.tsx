@@ -256,6 +256,7 @@ export function BranchesPanel() {
   );
   const branches = branchesQuery.data ?? [];
   const staffUsers = staffQuery.data ?? [];
+  const isListLoading = branchesQuery.isLoading || staffQuery.isLoading;
 
   return (
     <div className="space-y-8">
@@ -279,10 +280,10 @@ export function BranchesPanel() {
           {t("currentTitle")}
         </h2>
 
-        {branchesQuery.isLoading ? (
+        {isListLoading ? (
           <div className="grid gap-4 xl:grid-cols-2">
-            <Skeleton className="h-40 w-full rounded-3xl" />
-            <Skeleton className="h-40 w-full rounded-3xl" />
+            <Skeleton className="h-64 w-full rounded-3xl" />
+            <Skeleton className="h-64 w-full rounded-3xl" />
           </div>
         ) : (
           <ul className="grid gap-4 xl:grid-cols-2">
@@ -314,11 +315,13 @@ export function BranchesPanel() {
         )}
       </section>
 
-      <BranchForm
-        variant="additional"
-        isPending={createBranchMutation.isPending}
-        onSubmit={(values) => createBranchMutation.mutate(values)}
-      />
+      {isListLoading ? null : (
+        <BranchForm
+          variant="additional"
+          isPending={createBranchMutation.isPending}
+          onSubmit={(values) => createBranchMutation.mutate(values)}
+        />
+      )}
     </div>
   );
 }

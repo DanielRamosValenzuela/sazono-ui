@@ -144,7 +144,10 @@ export function CardTerminalsPanel() {
             description={t("listDescription")}
           >
             {listQuery.isLoading ? (
-              <Skeleton className="h-24 w-full rounded-2xl" />
+              <div className="grid gap-3">
+                <Skeleton className="h-[5.25rem] w-full rounded-2xl" />
+                <Skeleton className="h-[5.25rem] w-full rounded-2xl" />
+              </div>
             ) : listQuery.isError ? (
               <p role="alert" className="text-sm text-destructive">
                 {t("listError")}
@@ -201,104 +204,119 @@ export function CardTerminalsPanel() {
             )}
           </SectionCard>
 
-          <SectionCard title={t("addTitle")} description={t("addDescription")}>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FieldGroup>
-                <FieldLabel htmlFor="terminal-name">{t("name")}</FieldLabel>
-                <TextInput
-                  id="terminal-name"
-                  value={name}
-                  maxLength={60}
-                  placeholder={t("namePlaceholder")}
-                  onChange={(event) => setName(event.target.value)}
-                />
-              </FieldGroup>
-              <FieldGroup>
-                <FieldLabel htmlFor="terminal-adapter">
-                  {t("adapterLabel")}
-                </FieldLabel>
-                <SelectInput
-                  id="terminal-adapter"
-                  value={adapter}
-                  onChange={(event) =>
-                    setAdapter(event.target.value as CardTerminalAdapter)
-                  }
-                >
-                  <option value="SIMULATED">{t("adapter.SIMULATED")}</option>
-                  <option value="MERCADO_PAGO_POINT">
-                    {t("adapter.MERCADO_PAGO_POINT")}
-                  </option>
-                </SelectInput>
-              </FieldGroup>
-              {adapter === "SIMULATED" ? (
-                <FieldGroup>
-                  <FieldLabel htmlFor="terminal-delay">{t("delay")}</FieldLabel>
-                  <TextInput
-                    id="terminal-delay"
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    value={delay}
-                    onChange={(event) => setDelay(event.target.value)}
-                  />
-                  <FieldHint>{t("delayHint")}</FieldHint>
-                </FieldGroup>
-              ) : (
-                <>
+          {listQuery.isLoading ? null : (
+            <>
+              <SectionCard
+                title={t("addTitle")}
+                description={t("addDescription")}
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
                   <FieldGroup>
-                    <FieldLabel htmlFor="terminal-external">
-                      {t("externalId")}
-                    </FieldLabel>
+                    <FieldLabel htmlFor="terminal-name">{t("name")}</FieldLabel>
                     <TextInput
-                      id="terminal-external"
-                      value={externalId}
-                      maxLength={120}
-                      placeholder="NEWLAND_N950__SBX0000001"
-                      onChange={(event) => setExternalId(event.target.value)}
+                      id="terminal-name"
+                      value={name}
+                      maxLength={60}
+                      placeholder={t("namePlaceholder")}
+                      onChange={(event) => setName(event.target.value)}
                     />
-                    <FieldHint>{t("externalIdHint")}</FieldHint>
                   </FieldGroup>
-                  <label className="flex items-start gap-2 text-sm sm:col-span-2">
-                    <input
-                      type="checkbox"
-                      className="mt-1"
-                      checked={testMode}
-                      onChange={(event) => setTestMode(event.target.checked)}
-                    />
-                    <span>
-                      {t("testMode")}
-                      <span className="block text-xs text-muted-foreground">
-                        {t("testModeHint")}
-                      </span>
-                    </span>
-                  </label>
-                </>
-              )}
-            </div>
-            <Button
-              type="button"
-              className="h-11 rounded-full"
-              disabled={
-                !name.trim() ||
-                (adapter === "MERCADO_PAGO_POINT" && !externalId.trim()) ||
-                createMutation.isPending
-              }
-              onClick={() => createMutation.mutate()}
-            >
-              {createMutation.isPending ? <Spinner /> : <Plus />}
-              {t("add")}
-            </Button>
-          </SectionCard>
+                  <FieldGroup>
+                    <FieldLabel htmlFor="terminal-adapter">
+                      {t("adapterLabel")}
+                    </FieldLabel>
+                    <SelectInput
+                      id="terminal-adapter"
+                      value={adapter}
+                      onChange={(event) =>
+                        setAdapter(event.target.value as CardTerminalAdapter)
+                      }
+                    >
+                      <option value="SIMULATED">
+                        {t("adapter.SIMULATED")}
+                      </option>
+                      <option value="MERCADO_PAGO_POINT">
+                        {t("adapter.MERCADO_PAGO_POINT")}
+                      </option>
+                    </SelectInput>
+                  </FieldGroup>
+                  {adapter === "SIMULATED" ? (
+                    <FieldGroup>
+                      <FieldLabel htmlFor="terminal-delay">
+                        {t("delay")}
+                      </FieldLabel>
+                      <TextInput
+                        id="terminal-delay"
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        value={delay}
+                        onChange={(event) => setDelay(event.target.value)}
+                      />
+                      <FieldHint>{t("delayHint")}</FieldHint>
+                    </FieldGroup>
+                  ) : (
+                    <>
+                      <FieldGroup>
+                        <FieldLabel htmlFor="terminal-external">
+                          {t("externalId")}
+                        </FieldLabel>
+                        <TextInput
+                          id="terminal-external"
+                          value={externalId}
+                          maxLength={120}
+                          placeholder="NEWLAND_N950__SBX0000001"
+                          onChange={(event) =>
+                            setExternalId(event.target.value)
+                          }
+                        />
+                        <FieldHint>{t("externalIdHint")}</FieldHint>
+                      </FieldGroup>
+                      <label className="flex items-start gap-2 text-sm sm:col-span-2">
+                        <input
+                          type="checkbox"
+                          className="mt-1"
+                          checked={testMode}
+                          onChange={(event) =>
+                            setTestMode(event.target.checked)
+                          }
+                        />
+                        <span>
+                          {t("testMode")}
+                          <span className="block text-xs text-muted-foreground">
+                            {t("testModeHint")}
+                          </span>
+                        </span>
+                      </label>
+                    </>
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  className="h-11 rounded-full"
+                  disabled={
+                    !name.trim() ||
+                    (adapter === "MERCADO_PAGO_POINT" && !externalId.trim()) ||
+                    createMutation.isPending
+                  }
+                  onClick={() => createMutation.mutate()}
+                >
+                  {createMutation.isPending ? <Spinner /> : <Plus />}
+                  {t("add")}
+                </Button>
+              </SectionCard>
 
-          <SectionCard title={t("simTitle")}>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-              <li>{t("simApproved")}</li>
-              <li>{t("simDeclined")}</li>
-              <li>{t("simUnreachable")}</li>
-              <li>{t("simNeverPaid")}</li>
-              <li>{t("simNotCancellable")}</li>
-            </ul>
-          </SectionCard>
+              <SectionCard title={t("simTitle")}>
+                <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                  <li>{t("simApproved")}</li>
+                  <li>{t("simDeclined")}</li>
+                  <li>{t("simUnreachable")}</li>
+                  <li>{t("simNeverPaid")}</li>
+                  <li>{t("simNotCancellable")}</li>
+                </ul>
+              </SectionCard>
+            </>
+          )}
         </>
       )}
 
