@@ -51,7 +51,7 @@ import {
   hasBranchPermission,
   type BranchAccess,
 } from "@/shared/lib/branch-access";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, formatAppDateTime } from "@/shared/lib/format";
 import type { BranchRole } from "@/shared/types/auth";
 import type { BranchOpenBill, CurrentBill } from "@/shared/types/billing";
 import type {
@@ -238,10 +238,10 @@ function getTileStatusLabel(
 }
 
 function formatDateTime(locale: string, value: string) {
-  return new Intl.DateTimeFormat(locale, {
+  return formatAppDateTime(value, locale, {
     dateStyle: "medium",
     timeStyle: "short",
-  }).format(new Date(value));
+  });
 }
 
 function formatElapsedMinutes(openedAt: string, now: number) {

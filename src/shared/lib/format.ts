@@ -22,3 +22,20 @@ export function formatMoney(
     maximumFractionDigits: 0,
   }).format(Number(amount));
 }
+
+export const APP_TIME_ZONE = "America/Santiago";
+
+export function intlNumberLocale(locale: string) {
+  return locale === "es" ? "es-CL" : "en-US";
+}
+
+export function formatAppDateTime(
+  value: string | number | Date,
+  locale: string,
+  options: Intl.DateTimeFormatOptions
+) {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: APP_TIME_ZONE,
+    ...options,
+  }).format(new Date(value));
+}

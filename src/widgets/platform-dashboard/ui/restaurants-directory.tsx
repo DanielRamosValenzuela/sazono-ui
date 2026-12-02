@@ -15,6 +15,7 @@ import type { RestaurantSummary } from "@/shared/types/analytics";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { RegisterRestaurantForm } from "./register-restaurant-form";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { formatAppDateTime } from "@/shared/lib/format";
 
 export function RestaurantsDirectory() {
   const t = useTranslations("RestaurantsDirectory");
@@ -124,9 +125,9 @@ type RestaurantCardProps = {
 
 function RestaurantCard({ restaurant, locale }: RestaurantCardProps) {
   const t = useTranslations("RestaurantsDirectory");
-  const createdAt = new Intl.DateTimeFormat(locale, {
+  const createdAt = formatAppDateTime(restaurant.createdAt, locale, {
     dateStyle: "medium",
-  }).format(new Date(restaurant.createdAt));
+  });
 
   return (
     <li>

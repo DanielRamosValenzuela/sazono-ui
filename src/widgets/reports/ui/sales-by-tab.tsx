@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { reportsApi, retryReportRequest } from "@/shared/api/reports-api";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, intlNumberLocale } from "@/shared/lib/format";
 import { BarChart } from "@/shared/ui/charts";
 import {
   SALES_BY_VIEWS,
@@ -313,7 +313,7 @@ function TimeView({
   });
   const data = query.data;
   const totals = data?.totals;
-  const compact = new Intl.NumberFormat(locale, {
+  const compact = new Intl.NumberFormat(intlNumberLocale(locale), {
     notation: "compact",
     maximumFractionDigits: 1,
   });

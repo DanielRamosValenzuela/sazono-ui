@@ -1,4 +1,4 @@
-export const REPORT_TIME_ZONE = "America/Santiago";
+import { APP_TIME_ZONE } from "@/shared/lib/format";
 
 export const RANGE_PRESETS = [
   "today",
@@ -19,7 +19,7 @@ export function isRangePreset(value: string | null): value is RangePreset {
 
 export function todayKey(): string {
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: REPORT_TIME_ZONE,
+    timeZone: APP_TIME_ZONE,
   }).format(new Date());
 }
 
@@ -58,7 +58,7 @@ export function resolveRange(
 
 export function formatReportDateTime(iso: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
-    timeZone: REPORT_TIME_ZONE,
+    timeZone: APP_TIME_ZONE,
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(iso));

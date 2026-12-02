@@ -1,4 +1,5 @@
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { formatAppDateTime } from "@/shared/lib/format";
 
 export const DENOMINATIONS = [20000, 10000, 5000, 2000, 1000, 500, 100, 50, 10];
 
@@ -20,12 +21,12 @@ export function errorMessage(error: unknown, fallback: string) {
 }
 
 export function formatDateTime(value: string, locale: string) {
-  return new Intl.DateTimeFormat(locale, {
+  return formatAppDateTime(value, locale, {
     day: "2-digit",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
-  }).format(new Date(value));
+  });
 }
 
 export function sumDenominations(counts: Record<string, number>) {

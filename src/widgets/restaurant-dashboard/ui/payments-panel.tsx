@@ -40,6 +40,7 @@ import { FieldGroup, FieldLabel, SelectInput, TextInput } from "@/shared/ui/form
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { formatAppDateTime } from "@/shared/lib/format";
 
 const MERCADO_PAGO_QUERY_KEY = ["admin", "payment-accounts", "mercado-pago"];
 const TRANSBANK_QUERY_KEY = ["admin", "payment-accounts", "transbank"];
@@ -676,7 +677,10 @@ function PaymentProviderCard({
                 {t("connectedAtLabel")}
               </dt>
               <dd className="mt-1 text-sm font-medium">
-                {new Date(account.connectedAt).toLocaleString(locale)}
+                {formatAppDateTime(account.connectedAt, locale, {
+                  dateStyle: "short",
+                  timeStyle: "medium",
+                })}
               </dd>
             </div>
           ) : null}

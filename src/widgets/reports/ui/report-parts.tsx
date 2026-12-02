@@ -8,11 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, intlNumberLocale } from "@/shared/lib/format";
 
 export function ShareCell({ share }: { share: number }) {
   const locale = useLocale();
-  const label = new Intl.NumberFormat(locale, {
+  const label = new Intl.NumberFormat(intlNumberLocale(locale), {
     style: "percent",
     maximumFractionDigits: 1,
   }).format(share / 100);

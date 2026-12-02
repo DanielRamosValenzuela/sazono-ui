@@ -7,6 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
+import { formatAppDateTime } from "@/shared/lib/format";
 
 export function InlineError({
   title,
@@ -68,8 +69,8 @@ export function EmptyHint({ children }: { children: React.ReactNode }) {
 }
 
 export function formatDateTime(locale: string, value: string) {
-  return new Intl.DateTimeFormat(locale, {
+  return formatAppDateTime(value, locale, {
     dateStyle: "medium",
     timeStyle: "short",
-  }).format(new Date(value));
+  });
 }
