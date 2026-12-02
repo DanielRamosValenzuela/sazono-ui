@@ -23,6 +23,7 @@ import {
   ReportQueryState,
 } from "./report-parts";
 import { negativeClass } from "./report-format";
+import { useIsDesktop } from "./use-is-desktop";
 import { BodyCell, HeadCell, SelectableRow } from "./report-table";
 
 type PaymentsTabProps = {
@@ -43,6 +44,7 @@ export function PaymentsTab({
   onClearFilters,
 }: PaymentsTabProps) {
   const t = useTranslations("Reports");
+  const isDesktop = useIsDesktop();
   const locale = useLocale();
   const [selected, setSelected] = useState<PaymentsReportRow | null>(null);
   const [detail, setDetail] = useState<{ id: string; number: string | null } | null>(
@@ -132,120 +134,122 @@ export function PaymentsTab({
             </p>
           ) : null}
 
-          <div className="hidden max-h-[65vh] overflow-auto rounded-2xl border border-border/70 bg-card md:block">
-            <table className="w-full border-separate border-spacing-0 text-sm tabular-nums">
-              <thead>
-                <tr>
-                  <HeadCell>{t("colDate")}</HeadCell>
-                  <HeadCell>{t("colKind")}</HeadCell>
-                  <HeadCell>{t("colOrder")}</HeadCell>
-                  <HeadCell>{t("colTable")}</HeadCell>
-                  <HeadCell>{t("colMethod")}</HeadCell>
-                  <HeadCell>{t("colProvider")}</HeadCell>
-                  <HeadCell>{t("colStatus")}</HeadCell>
-                  <HeadCell align="right">{t("colAmount")}</HeadCell>
-                  <HeadCell align="right">{t("colTip")}</HeadCell>
-                  <HeadCell align="right">{t("colCharged")}</HeadCell>
-                  <HeadCell align="right">{t("colRefunded")}</HeadCell>
-                  <HeadCell>{t("colCaja")}</HeadCell>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <SelectableRow
-                    key={`${row.kind}-${row.id}`}
-                    onSelect={() => setSelected(row)}
-                  >
-                    <BodyCell>{formatReportDateTime(row.paidAt ?? row.createdAt, locale)}</BodyCell>
-                    <BodyCell>{t(`kinds.${row.kind}`)}</BodyCell>
-                    <BodyCell className="font-medium">
-                      {row.orderNumber && row.billId ? (
-                        <button
-                          type="button"
-                          className="cursor-pointer rounded-md underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            openDetail(row);
-                          }}
-                          onKeyDown={(event) => event.stopPropagation()}
-                        >
-                          #{row.orderNumber}
-                        </button>
-                      ) : row.orderNumber ? (
-                        `#${row.orderNumber}`
-                      ) : (
-                        "—"
-                      )}
-                    </BodyCell>
-                    <BodyCell>{row.table ?? "—"}</BodyCell>
-                    <BodyCell>{methodLabel(row)}</BodyCell>
-                    <BodyCell>{row.provider}</BodyCell>
-                    <BodyCell>
-                      <div className="flex items-center gap-1.5">
-                        {statusBadge(row)}
-                        <RefundBadge
-                          status={row.refundStatus}
-                          refunded={Number(row.refunded) + Number(row.refundedTip)}
-                        />
-                      </div>
-                    </BodyCell>
-                    <BodyCell align="right">{formatMoney(row.amount)}</BodyCell>
-                    <BodyCell align="right">{formatMoney(row.tip)}</BodyCell>
-                    <BodyCell align="right" className="font-medium">
-                      {formatMoney(row.total)}
-                    </BodyCell>
-                    <BodyCell align="right">
-                      {Number(row.refunded) + Number(row.refundedTip) === 0
-                        ? "—"
-                        : formatMoney(Number(row.refunded) + Number(row.refundedTip))}
-                    </BodyCell>
-                    <BodyCell>{row.caja}</BodyCell>
-                  </SelectableRow>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <ul className="space-y-3 md:hidden">
-            {rows.map((row) => (
-              <li key={`${row.kind}-${row.id}`}>
-                <button
-                  type="button"
-                  className="w-full cursor-pointer rounded-2xl border border-border/70 bg-card p-4 text-left shadow-sm"
-                  onClick={() => setSelected(row)}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="font-semibold">
-                        {row.orderNumber ? `#${row.orderNumber}` : t(`kinds.${row.kind}`)}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {formatReportDateTime(row.paidAt ?? row.createdAt, locale)}
-                      </p>
-                      <p className="mt-1 truncate text-xs text-muted-foreground">
-                        {methodLabel(row)} · {row.provider} · {row.caja}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-lg font-semibold tabular-nums">
+          {isDesktop ? (
+            <div className="max-h-[65vh] overflow-auto rounded-2xl border border-border/70 bg-card">
+              <table className="w-full border-separate border-spacing-0 text-sm tabular-nums">
+                <thead>
+                  <tr>
+                    <HeadCell>{t("colDate")}</HeadCell>
+                    <HeadCell>{t("colKind")}</HeadCell>
+                    <HeadCell>{t("colOrder")}</HeadCell>
+                    <HeadCell>{t("colTable")}</HeadCell>
+                    <HeadCell>{t("colMethod")}</HeadCell>
+                    <HeadCell>{t("colProvider")}</HeadCell>
+                    <HeadCell>{t("colStatus")}</HeadCell>
+                    <HeadCell align="right">{t("colAmount")}</HeadCell>
+                    <HeadCell align="right">{t("colTip")}</HeadCell>
+                    <HeadCell align="right">{t("colCharged")}</HeadCell>
+                    <HeadCell align="right">{t("colRefunded")}</HeadCell>
+                    <HeadCell>{t("colCaja")}</HeadCell>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <SelectableRow
+                      key={`${row.kind}-${row.id}`}
+                      onSelect={() => setSelected(row)}
+                    >
+                      <BodyCell>{formatReportDateTime(row.paidAt ?? row.createdAt, locale)}</BodyCell>
+                      <BodyCell>{t(`kinds.${row.kind}`)}</BodyCell>
+                      <BodyCell className="font-medium">
+                        {row.orderNumber && row.billId ? (
+                          <button
+                            type="button"
+                            className="cursor-pointer rounded-md underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              openDetail(row);
+                            }}
+                            onKeyDown={(event) => event.stopPropagation()}
+                          >
+                            #{row.orderNumber}
+                          </button>
+                        ) : row.orderNumber ? (
+                          `#${row.orderNumber}`
+                        ) : (
+                          "—"
+                        )}
+                      </BodyCell>
+                      <BodyCell>{row.table ?? "—"}</BodyCell>
+                      <BodyCell>{methodLabel(row)}</BodyCell>
+                      <BodyCell>{row.provider}</BodyCell>
+                      <BodyCell>
+                        <div className="flex items-center gap-1.5">
+                          {statusBadge(row)}
+                          <RefundBadge
+                            status={row.refundStatus}
+                            refunded={Number(row.refunded) + Number(row.refundedTip)}
+                          />
+                        </div>
+                      </BodyCell>
+                      <BodyCell align="right">{formatMoney(row.amount)}</BodyCell>
+                      <BodyCell align="right">{formatMoney(row.tip)}</BodyCell>
+                      <BodyCell align="right" className="font-medium">
                         {formatMoney(row.total)}
-                      </p>
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        {t("colTip")}: {formatMoney(row.tip)}
-                      </p>
+                      </BodyCell>
+                      <BodyCell align="right">
+                        {Number(row.refunded) + Number(row.refundedTip) === 0
+                          ? "—"
+                          : formatMoney(Number(row.refunded) + Number(row.refundedTip))}
+                      </BodyCell>
+                      <BodyCell>{row.caja}</BodyCell>
+                    </SelectableRow>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <ul className="space-y-3">
+              {rows.map((row) => (
+                <li key={`${row.kind}-${row.id}`}>
+                  <button
+                    type="button"
+                    className="w-full cursor-pointer rounded-2xl border border-border/70 bg-card p-4 text-left shadow-sm"
+                    onClick={() => setSelected(row)}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold">
+                          {row.orderNumber ? `#${row.orderNumber}` : t(`kinds.${row.kind}`)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatReportDateTime(row.paidAt ?? row.createdAt, locale)}
+                        </p>
+                        <p className="mt-1 truncate text-xs text-muted-foreground">
+                          {methodLabel(row)} · {row.provider} · {row.caja}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-lg font-semibold tabular-nums">
+                          {formatMoney(row.total)}
+                        </p>
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          {t("colTip")}: {formatMoney(row.tip)}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {statusBadge(row)}
-                    <RefundBadge
-                      status={row.refundStatus}
-                      refunded={Number(row.refunded) + Number(row.refundedTip)}
-                    />
-                  </div>
-                </button>
-              </li>
-            ))}
-          </ul>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {statusBadge(row)}
+                      <RefundBadge
+                        status={row.refundStatus}
+                        refunded={Number(row.refunded) + Number(row.refundedTip)}
+                      />
+                    </div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <LoadMore
             hasNextPage={Boolean(query.hasNextPage)}

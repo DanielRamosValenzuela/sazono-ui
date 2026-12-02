@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useSyncExternalStore } from "react";
+import { useId, useState } from "react";
 import { ListFilter, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,7 @@ import {
   type SavedView,
 } from "./report-filters";
 import { SavedViewsMenu } from "./saved-views-menu";
+import { useIsDesktop } from "./use-is-desktop";
 
 type FilterBarProps = {
   branchId: string;
@@ -51,23 +52,7 @@ type FilterBarProps = {
 
 type Chip = { id: string; label: string; patch: FilterPatch };
 
-const DESKTOP_QUERY = "(min-width: 768px)";
 const DESKTOP_DEBOUNCE_MS = 400;
-
-function subscribeDesktop(onChange: () => void) {
-  const media = window.matchMedia(DESKTOP_QUERY);
-  media.addEventListener("change", onChange);
-
-  return () => media.removeEventListener("change", onChange);
-}
-
-function useIsDesktop() {
-  return useSyncExternalStore(
-    subscribeDesktop,
-    () => window.matchMedia(DESKTOP_QUERY).matches,
-    () => false
-  );
-}
 
 export function ReportFilterBar({
   branchId,
