@@ -35,6 +35,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -56,6 +57,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/shared/lib/format";
+import {
+  resizeImageForUpload,
+  UPLOAD_IMAGE_MAX_BYTES,
+} from "@/shared/lib/resize-image";
 import {
   buildCategoryTree,
   hasPublishableContent as menuHasPublishableContent,
@@ -775,6 +780,8 @@ function CategorySection({
     },
   });
 
+  const { dirtyFields: categoryDirtyFields } = categoryEditForm.formState;
+
   return (
     <section
       ref={setNodeRef}
@@ -791,6 +798,7 @@ function CategorySection({
       {isEditingCategory ? (
         <form
           onSubmit={categoryEditForm.handleSubmit((values) => {
+            const dirty = categoryDirtyFields;
             const translatedName = values.translatedName.trim();
             let categoryDone = false;
             let translationDone = !translatedName && !existingCategoryTranslation;
@@ -800,22 +808,24 @@ function CategorySection({
               }
             };
 
-            onUpdateCategory(
-              category.menuCategoryId,
-              {
-                name: values.name.trim(),
-                status: values.status,
-                ...(values.parentId !== (category.parentId ?? "")
-                  ? { parentId: values.parentId || null }
-                  : {}),
-              },
-              {
+            const categoryPayload: UpdateMenuCategoryRequest = {
+              ...(dirty.name ? { name: values.name.trim() } : {}),
+              ...(dirty.status ? { status: values.status } : {}),
+              ...(values.parentId !== (category.parentId ?? "")
+                ? { parentId: values.parentId || null }
+                : {}),
+            };
+            if (Object.keys(categoryPayload).length === 0) {
+              categoryDone = true;
+              closeIfDone();
+            } else {
+              onUpdateCategory(category.menuCategoryId, categoryPayload, {
                 onSuccess: () => {
                   categoryDone = true;
                   closeIfDone();
                 },
-              },
-            );
+              });
+            }
 
             const translationCallbacks = {
               onSuccess: () => {
@@ -988,7 +998,15 @@ function CategorySection({
                 variant="ghost"
                 className="rounded-full"
                 aria-label={t("categoryEditAction")}
-                onClick={() => setEditingCategory(true)}
+                onClick={() => {
+                  categoryEditForm.reset({
+                    name: category.name,
+                    status: category.status,
+                    translatedName: existingCategoryTranslation?.name ?? "",
+                    parentId: category.parentId ?? "",
+                  });
+                  setEditingCategory(true);
+                }}
               >
                 <Pencil />
               </Button>
@@ -1498,7 +1516,8 @@ function EditItemDialog({
     },
   });
 
-  const { isDirty } = form.formState;
+  const { isDirty, dirtyFields } = form.formState;
+  const [isPreparingImage, setPreparingImage] = useState(false);
   const currentStationId = item.preparationStation.preparationStationId;
   const selectableStations = stations.filter(
     (station) =>
@@ -1578,10 +1597,19 @@ function EditItemDialog({
                   className="hidden"
                   onChange={(event) => {
                     const file = event.target.files?.[0];
-                    if (file) {
-                      onUploadImage(file);
-                    }
                     event.target.value = "";
+                    if (!file) {
+                      return;
+                    }
+                    setPreparingImage(true);
+                    void resizeImageForUpload(file).then((prepared) => {
+                      setPreparingImage(false);
+                      if (prepared.size > UPLOAD_IMAGE_MAX_BYTES) {
+                        toast.error(t("itemImageSizeError"));
+                        return;
+                      }
+                      onUploadImage(prepared);
+                    });
                   }}
                 />
                 <div className="flex flex-wrap gap-2">
@@ -1590,10 +1618,10 @@ function EditItemDialog({
                     size="sm"
                     variant="outline"
                     className="rounded-full"
-                    disabled={isUploadingImage}
+                    disabled={isUploadingImage || isPreparingImage}
                     onClick={() => imageInputRef.current?.click()}
                   >
-                    {isUploadingImage ? <Spinner /> : null}
+                    {isUploadingImage || isPreparingImage ? <Spinner /> : null}
                     {item.imageUrl
                       ? t("itemImageReplace")
                       : t("itemImageUpload")}
@@ -1619,29 +1647,40 @@ function EditItemDialog({
             <form
               id="edit-item-form"
               onSubmit={form.handleSubmit((values) => {
-                onSave({
-                  name: values.name.trim(),
-                  description: values.description.trim(),
-                  price: values.price.trim(),
-                  sku: values.sku.trim(),
-                  itemType: values.itemType,
-                  ...(values.preparationStationId !==
-                  item.preparationStation.preparationStationId
+                const payload: UpdateMenuItemRequest = {
+                  ...(dirtyFields.name ? { name: values.name.trim() } : {}),
+                  ...(dirtyFields.description
+                    ? { description: values.description.trim() }
+                    : {}),
+                  ...(dirtyFields.price ? { price: values.price.trim() } : {}),
+                  ...(dirtyFields.sku ? { sku: values.sku.trim() } : {}),
+                  ...(dirtyFields.itemType ? { itemType: values.itemType } : {}),
+                  ...(dirtyFields.preparationStationId
                     ? { preparationStationId: values.preparationStationId }
                     : {}),
-                  isAvailable: values.isAvailable,
-                });
+                  ...(dirtyFields.isAvailable
+                    ? { isAvailable: values.isAvailable }
+                    : {}),
+                };
 
-                const translatedName = values.translatedName.trim();
-                if (translatedName) {
-                  onUpsertTranslation(targetLocale, {
-                    name: translatedName,
-                    description:
-                      values.translatedDescription.trim() || undefined,
-                  });
-                } else if (existingTranslation) {
-                  onDeleteTranslation(targetLocale);
+                if (dirtyFields.translatedName || dirtyFields.translatedDescription) {
+                  const translatedName = values.translatedName.trim();
+                  if (translatedName) {
+                    onUpsertTranslation(targetLocale, {
+                      name: translatedName,
+                      description:
+                        values.translatedDescription.trim() || undefined,
+                    });
+                  } else if (existingTranslation) {
+                    onDeleteTranslation(targetLocale);
+                  }
                 }
+
+                if (Object.keys(payload).length === 0) {
+                  onClose();
+                  return;
+                }
+                onSave(payload);
               })}
               className="grid gap-4"
             >

@@ -13,8 +13,13 @@ import { cn } from "@/lib/utils";
 import { useMenuAvailability } from "@/features/menu-availability/model/use-menu-availability";
 import { AvailabilitySwitch } from "@/features/menu-availability/ui/availability-switch";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { ApiError } from "@/shared/api/http-client";
 import { menusApi } from "@/shared/api/menus-api";
 import { formatMoney } from "@/shared/lib/format";
+import {
+  resizeImageForUpload,
+  UPLOAD_IMAGE_MAX_BYTES,
+} from "@/shared/lib/resize-image";
 import type {
   MenuItemDetail,
   ModifierGroup,
@@ -39,7 +44,6 @@ type ModifierGroupsEditorProps = {
 
 const SELECTION_TYPES: ModifierSelectionType[] = ["ONE", "MANY"];
 const OPTION_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const OPTION_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const MODIFIER_MAX_DEPTH = 3;
 
 type NewGroupValues = {
@@ -292,6 +296,7 @@ function ModifierOptionRow({
   const tc = useTranslations("ConfirmActions.menu.menu-option-image-remove");
   const [removeOpen, setRemoveOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [isPreparing, setPreparing] = useState(false);
   const [showChildren, setShowChildren] = useState(false);
   const [showNewChild, setShowNewChild] = useState(false);
   const panelId = useId();
@@ -334,7 +339,11 @@ function ModifierOptionRow({
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("optionImageUploadError"),
+        error instanceof ApiError && error.status === 413
+          ? t("imageTooLargeError")
+          : error instanceof Error
+            ? error.message
+            : t("optionImageUploadError"),
       );
     },
   });
@@ -350,7 +359,7 @@ function ModifierOptionRow({
     },
   });
 
-  const handleFile = (file: File | undefined) => {
+  const handleFile = async (file: File | undefined) => {
     if (!file) {
       return;
     }
@@ -358,15 +367,19 @@ function ModifierOptionRow({
       toast.error(t("optionImageTypeError"));
       return;
     }
-    if (file.size > OPTION_IMAGE_MAX_BYTES) {
+    setPreparing(true);
+    const prepared = await resizeImageForUpload(file);
+    setPreparing(false);
+    if (prepared.size > UPLOAD_IMAGE_MAX_BYTES) {
       toast.error(t("optionImageSizeError"));
       return;
     }
-    uploadMutation.mutate(file);
+    uploadMutation.mutate(prepared);
   };
 
   const availability = useMenuAvailability(accessToken);
-  const busy = uploadMutation.isPending || removeMutation.isPending;
+  const busy =
+    isPreparing || uploadMutation.isPending || removeMutation.isPending;
   const hasImage = Boolean(option.imageUrl) && !failed;
 
   return (
@@ -416,7 +429,7 @@ function ModifierOptionRow({
             busy && "pointer-events-none opacity-50",
           )}
         >
-          {uploadMutation.isPending ? (
+          {isPreparing || uploadMutation.isPending ? (
             <Spinner />
           ) : option.imageUrl ? (
             t("optionImageReplace")

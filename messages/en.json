@@ -528,7 +528,7 @@
     "itemImageUpload": "Upload photo",
     "itemImageReplace": "Change photo",
     "itemImageRemove": "Remove photo",
-    "itemImageHint": "JPEG, PNG or WEBP, up to 5MB.",
+    "itemImageHint": "JPEG, PNG or WEBP. The photo is resized automatically before upload (max 4MB).",
     "itemImageUploadError": "We couldn't upload the image. Please try again.",
     "itemImageRemoveError": "We couldn't remove the image. Please try again.",
     "categoryTranslationError": "We couldn't save the category translation. Please try again.",
@@ -584,7 +584,7 @@
     "optionImageReplace": "Change",
     "optionImageRemove": "Remove",
     "optionImageTypeError": "Use a JPEG, PNG or WEBP image.",
-    "optionImageSizeError": "The image can't exceed 5MB.",
+    "optionImageSizeError": "The image is still over 4MB after resizing. Try another photo.",
     "optionImageUploadError": "We couldn't upload the photo. Please try again.",
     "optionImageRemoveError": "We couldn't remove the photo. Please try again.",
     "modifierOptionalLabel": "Optional",
@@ -628,7 +628,9 @@
     "stationReactivate": "Reactivate",
     "stationInUseTitle": "This station is in use",
     "stationInUseDescription": "Items on an inactive station disappear from the QR menu and cannot be ordered until you reactivate it.",
-    "stationInUseImpact": "{name} is used by {count, plural, one {# published item} other {# published items}}: {items}."
+    "stationInUseImpact": "{name} is used by {count, plural, one {# published item} other {# published items}}: {items}.",
+    "itemImageSizeError": "The image is still over 4MB after resizing. Try another photo.",
+    "imageTooLargeError": "The image is too large to upload. Try a smaller photo."
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",

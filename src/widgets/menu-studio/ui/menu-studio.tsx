@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { NotebookPen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { ApiError } from "@/shared/api/http-client";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -296,6 +297,9 @@ export function MenuStudio() {
       toast.success(t("itemUpdateSuccess", { name: item.name }));
     },
     onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) {
+        void invalidateMenus();
+      }
       toast.error(error instanceof Error ? error.message : t("itemUpdateError"));
     },
   });
@@ -344,7 +348,13 @@ export function MenuStudio() {
       void invalidateMenus();
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("itemImageUploadError"));
+      toast.error(
+        error instanceof ApiError && error.status === 413
+          ? t("imageTooLargeError")
+          : error instanceof Error
+            ? error.message
+            : t("itemImageUploadError"),
+      );
     },
   });
 
