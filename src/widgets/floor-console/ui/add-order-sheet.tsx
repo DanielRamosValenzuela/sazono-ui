@@ -2,7 +2,12 @@
 
 import { useMemo, useRef, useState } from "react";
 import { CategoryHeading } from "@/shared/ui/category-heading";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { Plus, Search, UtensilsCrossed, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -58,6 +63,49 @@ type AddOrderSheetProps = {
   onClose: () => void;
 };
 
+const ORDER_MENU_STALE_TIME = 5 * 60_000;
+
+const orderMenusKey = (accessToken: string, branchId: string) =>
+  ["orders", "publishable-menus", accessToken, branchId] as const;
+
+const orderMenuDetailKey = (
+  accessToken: string,
+  publishedMenuId: string | undefined,
+) =>
+  [
+    "orders",
+    "publishable-menu-detail",
+    accessToken,
+    publishedMenuId,
+  ] as const;
+
+export async function prefetchOrderMenu(
+  queryClient: QueryClient,
+  accessToken: string,
+  branchId: string,
+) {
+  try {
+    const menus = await queryClient.fetchQuery({
+      queryKey: orderMenusKey(accessToken, branchId),
+      queryFn: () => menusApi.listMenus(accessToken, branchId),
+      staleTime: ORDER_MENU_STALE_TIME,
+    });
+    const publishedMenuId = menus.find(
+      (menu) => menu.status === "PUBLISHED",
+    )?.menuId;
+
+    if (publishedMenuId) {
+      await queryClient.prefetchQuery({
+        queryKey: orderMenuDetailKey(accessToken, publishedMenuId),
+        queryFn: () => menusApi.getMenuDetail(accessToken, publishedMenuId),
+        staleTime: ORDER_MENU_STALE_TIME,
+      });
+    }
+  } catch {
+    return;
+  }
+}
+
 export function AddOrderSheet({
   accessToken,
   branchId,
@@ -81,8 +129,9 @@ export function AddOrderSheet({
   const [pendingSelection, setPendingSelection] = useState<string[]>([]);
 
   const menusQuery = useQuery({
-    queryKey: ["orders", "publishable-menus", accessToken, branchId],
+    queryKey: orderMenusKey(accessToken, branchId),
     queryFn: () => menusApi.listMenus(accessToken, branchId),
+    staleTime: ORDER_MENU_STALE_TIME,
   });
 
   const publishedMenuId = menusQuery.data?.find(
@@ -90,15 +139,11 @@ export function AddOrderSheet({
   )?.menuId;
 
   const menuDetailQuery = useQuery({
-    queryKey: [
-      "orders",
-      "publishable-menu-detail",
-      accessToken,
-      publishedMenuId,
-    ],
+    queryKey: orderMenuDetailKey(accessToken, publishedMenuId),
     queryFn: () =>
       menusApi.getMenuDetail(accessToken, publishedMenuId as string),
     enabled: Boolean(publishedMenuId),
+    staleTime: ORDER_MENU_STALE_TIME,
   });
 
   const normalizedSearch = searchTerm.trim().toLowerCase();

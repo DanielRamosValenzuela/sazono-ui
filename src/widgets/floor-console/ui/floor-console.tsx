@@ -76,7 +76,7 @@ import {
   type ServiceView,
 } from "@/widgets/counter-board";
 import { AbandonSessionDialog } from "./abandon-session-dialog";
-import { AddOrderSheet } from "./add-order-sheet";
+import { AddOrderSheet, prefetchOrderMenu } from "./add-order-sheet";
 import { ManageTableZonesDialog } from "./manage-table-zones-dialog";
 import { OpenTableDialog } from "./open-table-dialog";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
@@ -314,6 +314,12 @@ export function FloorConsole() {
   const showCounter = canUseCounter && serviceView === "counter";
   const canAddOrder = hasBranchPermission(selectedBranch, FLOOR_ORDER_ROLES);
   const canDeliver = hasBranchPermission(selectedBranch, FLOOR_DELIVER_ROLES);
+
+  useEffect(() => {
+    if (session.isClientReady && accessToken && selectedBranchId && canAddOrder) {
+      void prefetchOrderMenu(queryClient, accessToken, selectedBranchId);
+    }
+  }, [session.isClientReady, accessToken, selectedBranchId, canAddOrder, queryClient]);
   const canSplitBill = hasBranchPermission(
     selectedBranch,
     FLOOR_SPLIT_BILL_ROLES,
