@@ -835,7 +835,8 @@
     "cancelOrderRefundRequired": "Este pedido ya está pagado: primero haz el reembolso desde Caja o Reportes y luego avisa a cocina.",
     "billStatus_OPEN": "Abierta",
     "billStatus_PAID": "Pagada",
-    "closeReasonToggle": "Agregar motivo del cierre"
+    "closeReasonToggle": "Agregar motivo del cierre",
+    "billStatus_PARTIALLY_PAID": "Pago parcial"
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",

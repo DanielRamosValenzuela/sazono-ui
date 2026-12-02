@@ -983,7 +983,7 @@ export function FloorConsole() {
             />
           ) : (
           <>
-          <section className="grid gap-4 max-md:order-last md:grid-cols-3">
+          <section className="order-last grid gap-4 md:grid-cols-3">
             <MetricCard
               icon={UtensilsCrossed}
               label={t("metricTables")}
@@ -1878,7 +1878,7 @@ function BillSummary({
                   : "bg-primary/12 text-primary",
               )}
             >
-              {t(`billStatus_${bill.status}`)}
+              {t.has(`billStatus_${bill.status}`) ? t(`billStatus_${bill.status}`) : bill.status}
             </Badge>
           </div>
 

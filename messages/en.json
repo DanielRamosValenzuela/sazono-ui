@@ -835,7 +835,8 @@
     "cancelOrderRefundRequired": "This order is already paid: refund it from Cash or Reports first, then tell the kitchen.",
     "billStatus_OPEN": "Open",
     "billStatus_PAID": "Paid",
-    "closeReasonToggle": "Add a closing reason"
+    "closeReasonToggle": "Add a closing reason",
+    "billStatus_PARTIALLY_PAID": "Partially paid"
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
