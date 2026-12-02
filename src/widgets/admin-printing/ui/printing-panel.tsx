@@ -3,12 +3,12 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
-import { cn } from "@/lib/utils";
 import {
   getBranchAccessList,
   hasBranchPermission,
 } from "@/shared/lib/branch-access";
 import { SelectInput } from "@/shared/ui/form-controls";
+import { TabBar, tabId } from "@/shared/ui/tab-bar";
 import { DevicesTab } from "./devices-tab";
 import { JobsTab } from "./jobs-tab";
 import { PrintersTab } from "./printers-tab";
@@ -66,57 +66,20 @@ export function PrintingPanel() {
             </div>
           ) : null}
 
-          <div
-            role="tablist"
-            aria-label={t("pageTitle")}
-            className="grid grid-cols-2 gap-2 sm:grid-cols-4"
-          >
-            {TABS.map((entry) => (
-              <button
-                key={entry}
-                type="button"
-                role="tab"
-                id={`printing-tab-${entry}`}
-                aria-selected={tab === entry}
-                aria-controls="printing-tabpanel"
-                onClick={() => setTab(entry)}
-                tabIndex={tab === entry ? 0 : -1}
-                onKeyDown={(event) => {
-                  const step =
-                    event.key === "ArrowRight"
-                      ? 1
-                      : event.key === "ArrowLeft"
-                        ? -1
-                        : 0;
-
-                  if (step === 0) {
-                    return;
-                  }
-                  event.preventDefault();
-                  const next =
-                    TABS[
-                      (TABS.indexOf(entry) + step + TABS.length) % TABS.length
-                    ];
-
-                  setTab(next);
-                  document.getElementById(`printing-tab-${next}`)?.focus();
-                }}
-                className={cn(
-                  "h-11 cursor-pointer rounded-full border px-3 text-sm font-medium transition-colors",
-                  tab === entry
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card hover:bg-muted",
-                )}
-              >
-                {t(`tabs.${entry}`)}
-              </button>
-            ))}
-          </div>
+          <TabBar
+            tabs={TABS.map((entry) => ({ id: entry, label: t(`tabs.${entry}`) }))}
+            value={tab}
+            onChange={setTab}
+            label={t("pageTitle")}
+            idPrefix="printing"
+            panelId="printing-tabpanel"
+            className="grid grid-cols-2 overflow-visible sm:grid-cols-4"
+          />
 
           <div
             role="tabpanel"
             id="printing-tabpanel"
-            aria-labelledby={`printing-tab-${tab}`}
+            aria-labelledby={tabId("printing", tab)}
             key={`${tab}-${branch.branchId}`}
           >
             {tab === "printers" ? (

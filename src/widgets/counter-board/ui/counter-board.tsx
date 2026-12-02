@@ -23,6 +23,7 @@ import type {
   CounterSessionListItem,
 } from "@/shared/types/floor";
 import { TextInput } from "@/shared/ui/form-controls";
+import { TabBar } from "@/shared/ui/tab-bar";
 import { AbandonSessionDialog } from "@/widgets/floor-console/ui/abandon-session-dialog";
 import { AddOrderSheet } from "@/widgets/floor-console/ui/add-order-sheet";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
@@ -54,28 +55,17 @@ export function FloorCounterToggle({
   const views: ServiceView[] = ["floor", "counter"];
 
   return (
-    <div
-      role="group"
-      aria-label={t("tabsLabel")}
-      className="grid grid-cols-2 gap-1 rounded-full border border-border/70 bg-card/80 p-1"
-    >
-      {views.map((view) => (
-        <button
-          key={view}
-          type="button"
-          aria-pressed={value === view}
-          onClick={() => onChange(view)}
-          className={cn(
-            "min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold transition",
-            value === view
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {view === "floor" ? t("viewFloor") : t("viewCounter")}
-        </button>
-      ))}
-    </div>
+    <TabBar
+      variant="segmented"
+      tabs={views.map((view) => ({
+        id: view,
+        label: view === "floor" ? t("viewFloor") : t("viewCounter"),
+      }))}
+      value={value}
+      onChange={onChange}
+      label={t("tabsLabel")}
+      idPrefix="service-view"
+    />
   );
 }
 
