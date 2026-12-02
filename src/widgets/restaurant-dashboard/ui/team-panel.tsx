@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,8 @@ import {
 } from "@/shared/ui/form-controls";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+
+const MIN_PASSWORD_LENGTH = 8;
 
 const ROLE_OPTIONS: BranchRole[] = [
   "ADMIN",
@@ -114,6 +116,10 @@ export function TeamPanel() {
     },
   });
 
+  const passwordValue = useWatch({ control: form.control, name: "password" });
+  const passwordTooShort =
+    passwordValue !== "" && passwordValue.length < MIN_PASSWORD_LENGTH;
+
   const staffUsers = staffListQuery.data ?? [];
 
   return (
@@ -183,9 +189,16 @@ export function TeamPanel() {
               <FieldLabel htmlFor="staff-password">{t("password")}</FieldLabel>
               <PasswordInput
                 id="staff-password"
+                autoComplete="new-password"
+                aria-invalid={passwordTooShort}
                 {...form.register("password")}
               />
               <FieldHint>{t("passwordHint")}</FieldHint>
+              {passwordTooShort ? (
+                <p role="alert" className="text-xs text-destructive">
+                  {t("passwordTooShort", { min: MIN_PASSWORD_LENGTH })}
+                </p>
+              ) : null}
             </FieldGroup>
 
             <FieldGroup>
@@ -215,7 +228,7 @@ export function TeamPanel() {
             type="submit"
             size="lg"
             className="mt-7 w-full rounded-full sm:w-auto"
-            disabled={createStaffMutation.isPending}
+            disabled={createStaffMutation.isPending || passwordTooShort}
           >
             {createStaffMutation.isPending ? (
               <>

@@ -1078,7 +1078,7 @@
     "description": "Add the people on your team and assign them a role in each branch. If the email already has a Sazono account, that person keeps their usual password.",
     "email": "Email",
     "password": "Temporary password",
-    "passwordHint": "If the email already has a Sazono account, this field is optional: the person will keep using their current password.",
+    "passwordHint": "At least 8 characters. If the email already has a Sazono account, this field is optional: the person keeps using their current password.",
     "firstName": "First name",
     "lastName": "Last name",
     "branch": "Branch",
@@ -1086,7 +1086,7 @@
     "submit": "Add to the team",
     "submitting": "Adding...",
     "currentTitle": "Your team",
-    "currentDescription": "The list updates in real time.",
+    "currentDescription": "People with access to your restaurant.",
     "loading": "Loading...",
     "usersCount": "{count, plural, one {# person} other {# people}}",
     "hiddenEmail": "No visible email",
@@ -1109,7 +1109,8 @@
     "updateSuccess": "Changes saved.",
     "updateError": "We couldn't save the changes. Please try again.",
     "saveChanges": "Save changes",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "passwordTooShort": "The password must be at least {min} characters long."
   },
   "AdminPayments": {
     "pageTitle": "Payments",

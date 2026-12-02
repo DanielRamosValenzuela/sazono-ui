@@ -1078,7 +1078,7 @@
     "description": "Agrega a las personas de tu equipo y asígnales un rol en cada sucursal. Si el correo ya tiene una cuenta en Sazono, la persona conserva su contraseña de siempre.",
     "email": "Correo electrónico",
     "password": "Contraseña temporal",
-    "passwordHint": "Si el correo ya tiene una cuenta en Sazono, este campo es opcional: la persona seguirá usando su contraseña actual.",
+    "passwordHint": "Mínimo 8 caracteres. Si el correo ya tiene una cuenta en Sazono, este campo es opcional: la persona seguirá usando su contraseña actual.",
     "firstName": "Nombre",
     "lastName": "Apellido",
     "branch": "Sucursal",
@@ -1086,7 +1086,7 @@
     "submit": "Agregar al equipo",
     "submitting": "Agregando...",
     "currentTitle": "Tu equipo",
-    "currentDescription": "La lista se actualiza en tiempo real.",
+    "currentDescription": "Personas con acceso a tu restaurante.",
     "loading": "Cargando...",
     "usersCount": "{count, plural, one {# persona} other {# personas}}",
     "hiddenEmail": "Sin correo visible",
@@ -1109,7 +1109,8 @@
     "updateSuccess": "Cambios guardados.",
     "updateError": "No pudimos guardar los cambios. Inténtalo de nuevo.",
     "saveChanges": "Guardar cambios",
-    "saving": "Guardando…"
+    "saving": "Guardando…",
+    "passwordTooShort": "La contraseña debe tener al menos {min} caracteres."
   },
   "AdminPayments": {
     "pageTitle": "Pagos",
