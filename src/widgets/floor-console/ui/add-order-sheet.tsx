@@ -289,8 +289,8 @@ export function AddOrderSheet({
         </DialogHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <div className="grid min-w-0 content-start gap-3">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
             {!isMenuLoading && !hasMenuError && publishedMenuId ? (
               <div className="relative">
                 <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -508,7 +508,7 @@ export function AddOrderSheet({
               )}
             </div>
           </div>
-          <div className="grid min-w-0 content-start gap-4">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
             {notesOpen || notes ? null : (
               <Button
                 type="button"
