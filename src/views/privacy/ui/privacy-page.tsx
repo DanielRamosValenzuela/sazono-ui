@@ -12,7 +12,7 @@ import { PageShell } from "@/shared/ui/page-shell";
 import { Footer } from "@/widgets/footer";
 import { SiteHeader } from "@/widgets/site-header";
 
-const LAST_UPDATED = "2026-08-03";
+const LAST_UPDATED = "2026-12-01";
 
 type LegalSection = { heading: string; body: string[] };
 
@@ -41,7 +41,7 @@ function buildPrivacyEs(): LegalSection[] {
     {
       heading: "Marco legal aplicable",
       body: [
-        "Hoy, esta Política se rige por la Ley N° 19.628 sobre Protección de la Vida Privada. El 13 de diciembre de 2024 se publicó la Ley N° 21.719, que moderniza sustancialmente esta materia y crea la Agencia de Protección de Datos Personales; su articulado sustantivo entra en vigencia el 1 de diciembre de 2026. Sazono redactó esta Política anticipando los estándares más exigentes de la Ley N° 21.719 (bases de licitud claras, consentimiento libre e informado, derechos ampliados), aun cuando, a la fecha de esta versión, el régimen legal vigente es todavía el de la Ley N° 19.628 original, sin agencia fiscalizadora — los reclamos se tramitan hoy ante los tribunales civiles.",
+        "Esta Política se rige por la Ley N° 21.719 sobre protección de los datos personales, publicada el 13 de diciembre de 2024 y vigente en su articulado sustantivo desde el 1 de diciembre de 2026, que reemplaza el régimen de la Ley N° 19.628 sobre Protección de la Vida Privada y crea la Agencia de Protección de Datos Personales. Sazono redactó esta Política conforme a sus estándares (bases de licitud claras, consentimiento libre e informado, derechos ampliados).",
       ],
     },
     {
@@ -84,7 +84,7 @@ function buildPrivacyEs(): LegalSection[] {
     {
       heading: "Transferencias internacionales de datos",
       body: [
-        "Algunos de nuestros proveedores (Firebase/Google, Supabase) pueden procesar datos en centros de datos fuera de Chile. [Pendiente confirmar la región exacta de despliegue de nuestros proyectos de Supabase y Firebase.] Cuando corresponda, estas transferencias se realizan conforme a las garantías contractuales que ofrecen dichos proveedores (cláusulas contractuales tipo, acuerdos de procesamiento de datos), en línea con el estándar que exige la Ley N° 21.719 a partir de su entrada en vigencia.",
+        "Algunos de nuestros proveedores (Firebase/Google, Supabase) pueden procesar datos en centros de datos fuera de Chile. [Pendiente confirmar la región exacta de despliegue de nuestros proyectos de Supabase y Firebase.] Cuando corresponda, estas transferencias se realizan conforme a las garantías contractuales que ofrecen dichos proveedores (cláusulas contractuales tipo, acuerdos de procesamiento de datos), en línea con el estándar que exige la Ley N° 21.719.",
       ],
     },
     {
@@ -115,7 +115,7 @@ function buildPrivacyEs(): LegalSection[] {
     {
       heading: "Tus derechos",
       body: [
-        "Hoy, bajo la Ley N° 19.628, puedes ejercer tus derechos de acceso, rectificación, cancelación y bloqueo sobre tus datos personales. A partir del 1 de diciembre de 2026, con la entrada en vigencia de la Ley N° 21.719, estos derechos se amplían a un catálogo ARCOP: acceso, rectificación, cancelación/supresión, oposición, portabilidad y bloqueo, además del derecho a no ser objeto de decisiones basadas exclusivamente en tratamiento automatizado sin intervención humana.",
+        "Conforme a la Ley N° 21.719, puedes ejercer tus derechos ARCOP sobre tus datos personales: acceso, rectificación, cancelación/supresión, oposición, portabilidad y bloqueo, además del derecho a no ser objeto de decisiones basadas exclusivamente en tratamiento automatizado sin intervención humana.",
         `Para ejercer cualquiera de estos derechos, escríbenos a ${privacyEmail} indicando tu solicitud. Responderemos dentro de un plazo razonable y sin costo para ti.`,
       ],
     },
@@ -181,7 +181,7 @@ function buildPrivacyEn(): LegalSection[] {
     {
       heading: "Applicable legal framework",
       body: [
-        "Today, this Policy is governed by Law 19,628 on the Protection of Private Life. On December 13, 2024, Law 21,719 was published, substantially modernizing this area and creating a Data Protection Agency; its substantive provisions take effect on December 1, 2026. Sazono drafted this Policy anticipating the higher standards of Law 21,719 (clear lawful bases, free and informed consent, expanded rights), even though, as of this version, the legal regime currently in force is still the original Law 19,628, with no enforcement agency — claims are handled today through the civil courts.",
+        "This Policy is governed by Law 21,719 on the protection of personal data, published on December 13, 2024 and in force in its substantive provisions since December 1, 2026, which replaces the regime of Law 19,628 on the Protection of Private Life and creates the Data Protection Agency. Sazono drafted this Policy in line with its standards (clear lawful bases, free and informed consent, expanded rights).",
       ],
     },
     {
@@ -224,7 +224,7 @@ function buildPrivacyEn(): LegalSection[] {
     {
       heading: "International data transfers",
       body: [
-        "Some of our providers (Firebase/Google, Supabase) may process data in data centers outside Chile. [Pending confirmation of the exact hosting region for our Supabase and Firebase projects.] Where applicable, these transfers rely on the contractual safeguards those providers offer (standard contractual clauses, data processing agreements), consistent with the standard Law 21,719 requires once in force.",
+        "Some of our providers (Firebase/Google, Supabase) may process data in data centers outside Chile. [Pending confirmation of the exact hosting region for our Supabase and Firebase projects.] Where applicable, these transfers rely on the contractual safeguards those providers offer (standard contractual clauses, data processing agreements), consistent with the standard Law 21,719 requires.",
       ],
     },
     {
@@ -255,7 +255,7 @@ function buildPrivacyEn(): LegalSection[] {
     {
       heading: "Your rights",
       body: [
-        "Today, under Law 19,628, you can exercise rights of access, rectification, cancellation, and blocking over your personal data. From December 1, 2026, once Law 21,719 takes effect, these rights expand to an ARCOP catalog: access, rectification, cancellation/erasure, objection, portability, and blocking, plus the right not to be subject to decisions based solely on automated processing without human review.",
+        "Under Law 21,719, you can exercise your ARCOP rights over your personal data: access, rectification, cancellation/erasure, objection, portability, and blocking, plus the right not to be subject to decisions based solely on automated processing without human review.",
         `To exercise any of these rights, write to us at ${privacyEmail} stating your request. We will respond within a reasonable time and at no cost to you.`,
       ],
     },

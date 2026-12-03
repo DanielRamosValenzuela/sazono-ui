@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import QrEntryPage from "@/views/qr-entry";
+import { pageMetadata } from "@/shared/config/page-metadata";
 
 type LocalePageProps = {
   params: Promise<{
@@ -9,6 +10,8 @@ type LocalePageProps = {
     table?: string;
   }>;
 };
+
+export const generateMetadata = pageMetadata("qr");
 
 export default async function LocaleQrPage({
   params,
