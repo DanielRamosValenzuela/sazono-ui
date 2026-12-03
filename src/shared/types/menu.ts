@@ -109,6 +109,27 @@ export interface MenuPublishWarning {
   groupName: string;
 }
 
+export type PublishIssueCode =
+  | "NO_ORDERABLE_ITEMS"
+  | "ITEM_UNSATISFIABLE_GROUP"
+  | "ITEM_STATION_INACTIVE"
+  | "ITEM_PRICE_ZERO"
+  | "GROUP_EMPTY"
+  | "ITEM_PRICE_INVALID";
+
+export interface PublishIssue {
+  code: PublishIssueCode | (string & {});
+  message?: string;
+  itemName?: string;
+  groupName?: string;
+  optionName?: string;
+}
+
+export interface PublishCheck {
+  errors: PublishIssue[];
+  warnings: PublishIssue[];
+}
+
 export interface PublishedMenuDetail extends MenuDetail {
   warnings: MenuPublishWarning[];
 }
@@ -139,6 +160,19 @@ export interface CreatePreparationStationRequest {
   branchId: string;
   name: string;
   stationType: PreparationStationType;
+}
+
+export interface UpdatePreparationStationRequest {
+  name?: string;
+  stationType?: PreparationStationType;
+  status?: PreparationStationStatus;
+  confirm?: boolean;
+}
+
+export interface StationInUseDetails {
+  code: "STATION_IN_USE";
+  count: number;
+  items?: string[];
 }
 
 export interface CreateMenuRequest {
@@ -176,9 +210,9 @@ export interface UpdateMenuCategoryRequest {
 
 export interface UpdateMenuItemRequest {
   name?: string;
-  description?: string;
+  description?: string | null;
   price?: string;
-  sku?: string;
+  sku?: string | null;
   itemType?: MenuItemType;
   preparationStationId?: string;
   isAvailable?: boolean;

@@ -10,10 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { formatAppDateTime } from "@/shared/lib/format";
+import { isNotBlank, isValidPrice } from "./menu-validation";
 
 export function textRules(requiredMessage: string, maxMessage: string, max: number) {
   return {
-    validate: (value: string) => Boolean(value.trim()) || requiredMessage,
+    validate: (value: string) => isNotBlank(value) || requiredMessage,
     maxLength: { value: max, message: maxMessage },
   };
 }
@@ -21,25 +22,12 @@ export function textRules(requiredMessage: string, maxMessage: string, max: numb
 export function priceRules(requiredMessage: string, invalidMessage: string) {
   return {
     validate: (value: string) => {
-      const trimmed = value.trim();
-      if (!trimmed) {
+      if (!isNotBlank(value)) {
         return requiredMessage;
       }
-      return /^\d+$/.test(trimmed) || invalidMessage;
+      return isValidPrice(value) || invalidMessage;
     },
   };
-}
-
-export function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) {
-    return null;
-  }
-
-  return (
-    <p id={id} role="alert" className="text-xs leading-5 text-destructive">
-      {message}
-    </p>
-  );
 }
 
 export function InlineError({
@@ -121,4 +109,22 @@ export function formatDateTime(locale: string, value: string) {
     dateStyle: "medium",
     timeStyle: "short",
   });
+}
+
+export function FieldError({
+  id,
+  message,
+}: {
+  id?: string;
+  message?: string;
+}) {
+  if (!message) {
+    return null;
+  }
+
+  return (
+    <p id={id} role="alert" className="text-xs leading-6 text-destructive">
+      {message}
+    </p>
+  );
 }

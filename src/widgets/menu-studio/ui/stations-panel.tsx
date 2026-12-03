@@ -1,8 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { ChefHat, CupSoda, Coffee, Cake, Boxes, Flame } from "lucide-react";
+import {
+  ChefHat,
+  CupSoda,
+  Coffee,
+  Cake,
+  Boxes,
+  Flame,
+  Pencil,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
@@ -15,11 +25,15 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { ApiError } from "@/shared/api/http-client";
 import type {
   CreatePreparationStationRequest,
   PreparationStation,
   PreparationStationType,
+  StationInUseDetails,
+  UpdatePreparationStationRequest,
 } from "@/shared/types/menu";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import {
   FieldGroup,
   FieldHint,
@@ -58,11 +72,122 @@ type StationsPanelProps = {
   isLoading: boolean;
   isError: boolean;
   isCreating: boolean;
+  isUpdating: boolean;
   onCreate: (
     payload: CreatePreparationStationRequest,
     options?: { onSuccess?: () => void },
   ) => void;
+  onUpdate: (
+    preparationStationId: string,
+    payload: UpdatePreparationStationRequest,
+  ) => Promise<unknown>;
 };
+
+type InUsePrompt = {
+  station: PreparationStation;
+  count: number;
+  items: string[];
+};
+
+function readInUse(error: unknown): Omit<InUsePrompt, "station"> | null {
+  if (!(error instanceof ApiError) || error.status !== 409) {
+    return null;
+  }
+  const details = error.details as Partial<StationInUseDetails> | null;
+  if (!details || details.code !== "STATION_IN_USE") {
+    return null;
+  }
+  return { count: details.count ?? 0, items: details.items ?? [] };
+}
+
+function StationEditForm({
+  station,
+  isUpdating,
+  onSubmit,
+  onCancel,
+}: {
+  station: PreparationStation;
+  isUpdating: boolean;
+  onSubmit: (values: StationFormValues) => void;
+  onCancel: () => void;
+}) {
+  const t = useTranslations("MenuStudio");
+  const form = useForm<StationFormValues>({
+    defaultValues: { name: station.name, stationType: station.stationType },
+  });
+  const id = station.preparationStationId;
+
+  return (
+    <form
+      onSubmit={form.handleSubmit(onSubmit)}
+      className="grid w-full gap-3 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]"
+    >
+      <FieldGroup>
+        <FieldLabel htmlFor={`station-edit-name-${id}`}>
+          {t("stationNameLabel")}
+        </FieldLabel>
+        <TextInput
+          id={`station-edit-name-${id}`}
+          disabled={isUpdating}
+          maxLength={STATION_NAME_MAX_LENGTH}
+          aria-invalid={Boolean(form.formState.errors.name)}
+          aria-describedby={
+            form.formState.errors.name ? `station-edit-name-error-${id}` : undefined
+          }
+          {...form.register(
+            "name",
+            textRules(
+              t("fieldRequired"),
+              t("fieldMaxLength", { max: STATION_NAME_MAX_LENGTH }),
+              STATION_NAME_MAX_LENGTH,
+            ),
+          )}
+        />
+        <FieldError
+          id={`station-edit-name-error-${id}`}
+          message={form.formState.errors.name?.message}
+        />
+      </FieldGroup>
+      <FieldGroup>
+        <FieldLabel htmlFor={`station-edit-type-${id}`}>
+          {t("stationTypeLabel")}
+        </FieldLabel>
+        <SelectInput
+          id={`station-edit-type-${id}`}
+          disabled={isUpdating}
+          {...form.register("stationType")}
+        >
+          {STATION_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {t(`stationType_${type}`)}
+            </option>
+          ))}
+        </SelectInput>
+      </FieldGroup>
+      <div className="flex flex-wrap gap-2 sm:col-span-2">
+        <Button
+          type="submit"
+          size="sm"
+          className="min-h-11 sm:min-h-0"
+          disabled={isUpdating}
+        >
+          {isUpdating ? <Spinner /> : null}
+          {t("stationEditSave")}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="min-h-11 sm:min-h-0"
+          disabled={isUpdating}
+          onClick={onCancel}
+        >
+          {t("categoryEditCancel")}
+        </Button>
+      </div>
+    </form>
+  );
+}
 
 export function StationsPanel({
   branchId,
@@ -70,9 +195,38 @@ export function StationsPanel({
   isLoading,
   isError,
   isCreating,
+  isUpdating,
   onCreate,
+  onUpdate,
 }: StationsPanelProps) {
   const t = useTranslations("MenuStudio");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [inUse, setInUse] = useState<InUsePrompt | null>(null);
+
+  const runUpdate = async (
+    station: PreparationStation,
+    payload: UpdatePreparationStationRequest,
+  ) => {
+    setTogglingId(station.preparationStationId);
+    try {
+      await onUpdate(station.preparationStationId, payload);
+      setInUse(null);
+      setEditingId(null);
+    } catch (error) {
+      const usage = readInUse(error);
+      if (usage && !payload.confirm) {
+        setInUse({ station, ...usage });
+      } else {
+        toast.error(
+          error instanceof Error ? error.message : t("stationUpdateError"),
+        );
+        setInUse(null);
+      }
+    } finally {
+      setTogglingId(null);
+    }
+  };
   const form = useForm<StationFormValues>({
     defaultValues: {
       name: "",
@@ -111,22 +265,70 @@ export function StationsPanel({
               return (
                 <li
                   key={station.preparationStationId}
-                  className="flex items-center justify-between gap-3 rounded-3xl border border-border/70 bg-background/55 px-4 py-3"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-[1.4rem] border border-border/70 bg-background/55 px-4 py-3"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <Icon className="size-4" />
-                    </span>
-                    <div>
-                      <p className="font-medium">{station.name}</p>
-                      <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                        {t(`stationType_${station.stationType}`)}
-                      </p>
-                    </div>
-                  </div>
-                  <Badge variant={statusTone(station.status)}>
-                    {t(`stationStatus_${station.status}`)}
-                  </Badge>
+                  {editingId === station.preparationStationId ? (
+                    <StationEditForm
+                      station={station}
+                      isUpdating={isUpdating}
+                      onCancel={() => setEditingId(null)}
+                      onSubmit={(values) =>
+                        void runUpdate(station, {
+                          name: values.name.trim(),
+                          stationType: values.stationType,
+                        })
+                      }
+                    />
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-3">
+                        <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                          <Icon className="size-4" />
+                        </span>
+                        <div>
+                          <p className="font-medium">{station.name}</p>
+                          <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
+                            {t(`stationType_${station.stationType}`)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant={statusTone(station.status)}>
+                          {t(`stationStatus_${station.status}`)}
+                        </Badge>
+                        <Button
+                          type="button"
+                          size="icon-sm"
+                          variant="ghost"
+                          className="size-11 sm:size-8"
+                          aria-label={t("stationEditAction", { name: station.name })}
+                          onClick={() => setEditingId(station.preparationStationId)}
+                        >
+                          <Pencil />
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="min-h-11 sm:min-h-8"
+                          disabled={togglingId === station.preparationStationId}
+                          onClick={() =>
+                            void runUpdate(station, {
+                              status:
+                                station.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
+                            })
+                          }
+                        >
+                          {togglingId === station.preparationStationId ? (
+                            <Spinner />
+                          ) : null}
+                          {station.status === "ACTIVE"
+                            ? t("stationDeactivate")
+                            : t("stationReactivate")}
+                        </Button>
+                      </div>
+                    </>
+                  )}
                 </li>
               );
             })}
@@ -217,6 +419,27 @@ export function StationsPanel({
           </Button>
         </form>
       </CardContent>
+
+      <ConfirmDialog
+        open={Boolean(inUse)}
+        onOpenChange={(open) => !open && setInUse(null)}
+        tone="warning"
+        title={t("stationInUseTitle")}
+        description={t("stationInUseDescription")}
+        impact={
+          inUse
+            ? t("stationInUseImpact", {
+                name: inUse.station.name,
+                count: inUse.count,
+                items: inUse.items.join(", "),
+              })
+            : undefined
+        }
+        confirmLabel={t("stationDeactivate")}
+        onConfirm={() =>
+          inUse ? runUpdate(inUse.station, { status: "INACTIVE", confirm: true }) : undefined
+        }
+      />
     </Card>
   );
 }

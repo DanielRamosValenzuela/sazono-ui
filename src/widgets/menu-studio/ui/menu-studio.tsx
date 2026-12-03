@@ -11,6 +11,7 @@ import { NotebookPen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ApiError } from "@/shared/api/http-client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ import type {
   ReorderMenuItemsRequest,
   UpdateMenuCategoryRequest,
   UpdateMenuItemRequest,
+  UpdatePreparationStationRequest,
   UpsertCategoryTranslationRequest,
   UpsertItemTranslationRequest,
 } from "@/shared/types/menu";
@@ -36,6 +38,10 @@ import { FieldGroup, FieldLabel, SelectInput } from "@/shared/ui/form-controls";
 import { MenuEditorPanel } from "./menu-editor-panel";
 import { MenuVersionsPanel } from "./menu-versions-panel";
 import { StationsPanel } from "./stations-panel";
+import {
+  describePublishIssue,
+  extractPublishIssues,
+} from "./publish-check-panel";
 import { InlineError, NoticeCard } from "./studio-primitives";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
@@ -179,10 +185,7 @@ export function MenuStudio() {
       queryClient.invalidateQueries({ queryKey: ["menus", "list"] }),
       queryClient.invalidateQueries({ queryKey: ["menus", "detail"] }),
       queryClient.invalidateQueries({
-        queryKey: ["orders", "publishable-menus"],
-      }),
-      queryClient.invalidateQueries({
-        queryKey: ["orders", "publishable-menu-detail"],
+        queryKey: ["orders", "published-menu"],
       }),
     ]);
 
@@ -195,6 +198,26 @@ export function MenuStudio() {
     },
     onError: (error) => {
       toast.error(apiErrorMessage(error, t("stationCreateError")));
+    },
+  });
+
+  const updateStationMutation = useMutation({
+    mutationFn: ({
+      preparationStationId,
+      payload,
+    }: {
+      preparationStationId: string;
+      payload: UpdatePreparationStationRequest;
+    }) =>
+      menusApi.updatePreparationStation(
+        accessToken!,
+        preparationStationId,
+        payload
+      ),
+    onSuccess: (station) => {
+      void queryClient.invalidateQueries({ queryKey: ["menus", "stations"] });
+      void queryClient.invalidateQueries({ queryKey: ["menus", "detail"] });
+      toast.success(t("stationUpdateSuccess", { name: station.name }));
     },
   });
 
@@ -333,6 +356,9 @@ export function MenuStudio() {
       toast.success(t("itemUpdateSuccess", { name: item.name }));
     },
     onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) {
+        void invalidateMenus();
+      }
       toast.error(apiErrorMessage(error, t("itemUpdateError")));
     },
   });
@@ -382,7 +408,11 @@ export function MenuStudio() {
       void invalidateMenus();
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, t("itemImageUploadError")));
+      toast.error(
+        error instanceof ApiError && error.status === 413
+          ? t("imageTooLargeError")
+          : apiErrorMessage(error, t("itemImageUploadError")),
+      );
     },
   });
 
@@ -444,6 +474,47 @@ export function MenuStudio() {
     },
   });
 
+  const deleteItemTranslationMutation = useMutation({
+    mutationFn: ({
+      menuItemId,
+      locale,
+    }: {
+      menuItemId: string;
+      locale: string;
+    }) => menusApi.deleteMenuItemTranslation(accessToken!, menuItemId, locale),
+    onSuccess: () => {
+      void invalidateMenus();
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : t("itemTranslationError")
+      );
+    },
+  });
+
+  const deleteCategoryTranslationMutation = useMutation({
+    mutationFn: ({
+      menuCategoryId,
+      locale,
+    }: {
+      menuCategoryId: string;
+      locale: string;
+    }) =>
+      menusApi.deleteMenuCategoryTranslation(
+        accessToken!,
+        menuCategoryId,
+        locale
+      ),
+    onSuccess: () => {
+      void invalidateMenus();
+    },
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : t("categoryTranslationError")
+      );
+    },
+  });
+
   const publishMenuMutation = useMutation({
     mutationFn: (menuId: string) => menusApi.publishMenu(accessToken!, menuId),
     onSuccess: (menu) => {
@@ -465,7 +536,15 @@ export function MenuStudio() {
       }
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, t("publishError")));
+      const issues = extractPublishIssues(error);
+      toast.error(
+        issues.length
+          ? issues.map((issue) => describePublishIssue(t, issue)).join("\n")
+          : apiErrorMessage(error, t("publishError")),
+        issues.length
+          ? { duration: 15000, className: "whitespace-pre-line" }
+          : undefined
+      );
     },
   });
 
@@ -593,8 +672,15 @@ export function MenuStudio() {
                 isLoading={isStationsLoading}
                 isError={isStationsError}
                 isCreating={createStationMutation.isPending}
+                isUpdating={updateStationMutation.isPending}
                 onCreate={(payload, options) =>
                   createStationMutation.mutate(payload, options)
+                }
+                onUpdate={(preparationStationId, payload) =>
+                  updateStationMutation.mutateAsync({
+                    preparationStationId,
+                    payload,
+                  })
                 }
               />
             </div>
@@ -731,6 +817,15 @@ export function MenuStudio() {
             }
             onUpsertItemTranslation={(menuItemId, locale, payload) =>
               upsertItemTranslationMutation.mutate({ menuItemId, locale, payload })
+            }
+            onDeleteItemTranslation={(menuItemId, locale) =>
+              deleteItemTranslationMutation.mutate({ menuItemId, locale })
+            }
+            onDeleteCategoryTranslation={(menuCategoryId, locale, options) =>
+              deleteCategoryTranslationMutation.mutate(
+                { menuCategoryId, locale },
+                options
+              )
             }
             onPublish={(menuId) => publishMenuMutation.mutateAsync(menuId)}
           />

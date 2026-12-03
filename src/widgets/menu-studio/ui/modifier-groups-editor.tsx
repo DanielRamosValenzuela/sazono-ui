@@ -11,10 +11,17 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { useMenuAvailability } from "@/features/menu-availability/model/use-menu-availability";
+import { AvailabilitySwitch } from "@/features/menu-availability/ui/availability-switch";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { ApiError } from "@/shared/api/http-client";
 import { menusApi } from "@/shared/api/menus-api";
 import { formatMoney } from "@/shared/lib/format";
 import { validateImageFile } from "@/shared/lib/image-upload";
+import {
+  resizeImageForUpload,
+  UPLOAD_IMAGE_MAX_BYTES,
+} from "@/shared/lib/resize-image";
 import type {
   MenuItemDetail,
   ModifierGroup,
@@ -31,6 +38,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { FieldError } from "./studio-primitives";
+import { isValidPriceDelta } from "./menu-validation";
 
 type ModifierGroupsEditorProps = {
   branchId: string;
@@ -43,7 +51,6 @@ const MODIFIER_MAX_DEPTH = 3;
 const MODIFIER_NAME_MAX_LENGTH = 120;
 const SEARCH_THRESHOLD = 5;
 const WHOLE_NUMBER = /^\d+$/;
-const SIGNED_WHOLE_NUMBER = /^-?\d+$/;
 
 function toWholeAmount(value: string) {
   const parsed = Number(value);
@@ -383,7 +390,7 @@ function ModifierGroupBlock({
       nextErrors.name = t("fieldMaxLength", { max: MODIFIER_NAME_MAX_LENGTH });
     }
 
-    if (!SIGNED_WHOLE_NUMBER.test(trimmedPrice)) {
+    if (!isValidPriceDelta(trimmedPrice)) {
       nextErrors.price = t("modifierPriceInvalid");
     }
 
@@ -560,6 +567,7 @@ function ModifierOptionRow({
   const tc = useTranslations("ConfirmActions.menu.menu-option-image-remove");
   const [removeOpen, setRemoveOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [isPreparing, setPreparing] = useState(false);
   const [showChildren, setShowChildren] = useState(false);
   const [showNewChild, setShowNewChild] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -571,15 +579,12 @@ function ModifierOptionRow({
     name?: string;
     price?: string;
   }>({});
-  const [optimisticAvailable, setOptimisticAvailable] = useState<
-    boolean | null
-  >(null);
   const panelId = useId();
   const fieldId = useId();
   const isSaved = Boolean(option.modifierOptionId);
   const childGroups = option.childGroups ?? [];
   const canNest = depth < MODIFIER_MAX_DEPTH;
-  const isAvailable = optimisticAvailable ?? option.isAvailable;
+  const isAvailable = option.isAvailable;
 
   const createChildMutation = useMutation({
     mutationFn: (values: GroupFormValues) =>
@@ -615,7 +620,6 @@ function ModifierOptionRow({
     mutationFn: (payload: {
       name?: string;
       priceDelta?: string;
-      isAvailable?: boolean;
     }) =>
       menusApi.updateModifierOption(
         accessToken,
@@ -629,7 +633,6 @@ function ModifierOptionRow({
     onError: (error) => {
       toast.error(apiErrorMessage(error, t("modifierOptionUpdateError")));
     },
-    onSettled: () => setOptimisticAvailable(null),
   });
 
   const uploadMutation = useMutation({
@@ -645,7 +648,9 @@ function ModifierOptionRow({
     },
     onError: (error) => {
       toast.error(
-        apiErrorMessage(error, t("optionImageUploadError")),
+        error instanceof ApiError && error.status === 413
+          ? t("imageTooLargeError")
+          : apiErrorMessage(error, t("optionImageUploadError")),
       );
     },
   });
@@ -661,22 +666,22 @@ function ModifierOptionRow({
     },
   });
 
-  const handleFile = (file: File | undefined) => {
+  const handleFile = async (file: File | undefined) => {
     if (!file) {
       return;
     }
-    const imageError = validateImageFile(file);
-    if (imageError) {
-      toast.error(
-        t(
-          imageError === "type"
-            ? "optionImageTypeError"
-            : "optionImageSizeError",
-        ),
-      );
+    if (validateImageFile(file) === "type") {
+      toast.error(t("optionImageTypeError"));
       return;
     }
-    uploadMutation.mutate(file);
+    setPreparing(true);
+    const prepared = await resizeImageForUpload(file);
+    setPreparing(false);
+    if (prepared.size > UPLOAD_IMAGE_MAX_BYTES) {
+      toast.error(t("optionImageSizeError"));
+      return;
+    }
+    uploadMutation.mutate(prepared);
   };
 
   const saveEdit = () => {
@@ -690,7 +695,7 @@ function ModifierOptionRow({
       nextErrors.name = t("fieldMaxLength", { max: MODIFIER_NAME_MAX_LENGTH });
     }
 
-    if (!SIGNED_WHOLE_NUMBER.test(trimmedPrice)) {
+    if (!isValidPriceDelta(trimmedPrice)) {
       nextErrors.price = t("modifierPriceInvalid");
     }
 
@@ -704,7 +709,9 @@ function ModifierOptionRow({
     }
   };
 
-  const busy = uploadMutation.isPending || removeMutation.isPending;
+  const availability = useMenuAvailability(accessToken);
+  const busy =
+    isPreparing || uploadMutation.isPending || removeMutation.isPending;
   const hasImage = Boolean(option.imageUrl) && !failed;
 
   return (
@@ -833,33 +840,34 @@ function ModifierOptionRow({
             {t("modifierOptionEdit")}
           </Button>
         ) : null}
-        <label
-          className={cn(
-            "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border/70 px-3 py-1 font-medium text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",
-            updateOptionMutation.isPending && "pointer-events-none opacity-50",
-          )}
-        >
-          <input
-            type="checkbox"
-            className="cursor-pointer"
-            checked={isAvailable}
-            disabled={updateOptionMutation.isPending}
-            onChange={(event) => {
-              setOptimisticAvailable(event.target.checked);
-              updateOptionMutation.mutate({
-                isAvailable: event.target.checked,
-              });
-            }}
-          />
-          {t("modifierOptionAvailableLabel")}
-        </label>
+        {isSaved ? (
+          <span className="inline-flex min-h-11 items-center gap-2 font-medium text-foreground">
+            <AvailabilitySwitch
+              checked={option.isAvailable}
+              disabled={availability.pendingIds.has(option.modifierOptionId)}
+              label={t("optionAvailabilitySwitch", { name: option.name })}
+              onChange={(next) =>
+                void availability.toggleOption(
+                  option.modifierOptionId,
+                  option.name,
+                  next,
+                )
+              }
+            />
+            <span>
+              {option.isAvailable
+                ? t("itemAvailabilityOn")
+                : t("itemAvailabilityOff")}
+            </span>
+          </span>
+        ) : null}
         <label
           className={cn(
             "inline-flex min-h-11 cursor-pointer items-center rounded-full border border-border/70 px-3 py-1 font-medium text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",
             busy && "pointer-events-none opacity-50",
           )}
         >
-          {uploadMutation.isPending ? (
+          {isPreparing || uploadMutation.isPending ? (
             <Spinner />
           ) : option.imageUrl ? (
             t("optionImageReplace")

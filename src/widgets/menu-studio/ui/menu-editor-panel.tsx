@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { CategoryHeading } from "@/shared/ui/category-heading";
+import { useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { SafeImage } from "@/shared/ui/safe-image";
 import { toast } from "sonner";
@@ -50,6 +51,8 @@ import {
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -58,6 +61,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/shared/lib/format";
 import { validateImageFile } from "@/shared/lib/image-upload";
+import {
+  resizeImageForUpload,
+  UPLOAD_IMAGE_MAX_BYTES,
+} from "@/shared/lib/resize-image";
 import {
   buildCategoryTree,
   hasPublishableContent as menuHasPublishableContent,
@@ -92,6 +99,8 @@ import {
 } from "@/shared/ui/form-controls";
 import { ConfirmDialog, useConfirm } from "@/shared/ui/confirm-dialog";
 import { MenuView } from "@/widgets/qr-experience/ui/menu-view";
+import { useMenuAvailability } from "@/features/menu-availability/model/use-menu-availability";
+import { AvailabilitySwitch } from "@/features/menu-availability/ui/availability-switch";
 import {
   EmptyHint,
   FieldError,
@@ -99,6 +108,10 @@ import {
   priceRules,
   textRules,
 } from "./studio-primitives";
+import { OptionAvailabilityDialog } from "./option-availability-dialog";
+import { PublishIssueList } from "./publish-check-panel";
+import { menusApi } from "@/shared/api/menus-api";
+import { MAX_PRICE_DIGITS } from "./menu-validation";
 import { NameDialog } from "./menu-versions-panel";
 import { ModifierGroupsEditor } from "./modifier-groups-editor";
 import { EmptyState } from "@/shared/ui/empty-state";
@@ -197,6 +210,12 @@ type MenuEditorPanelProps = {
     locale: string,
     payload: UpsertItemTranslationRequest,
   ) => void;
+  onDeleteItemTranslation: (menuItemId: string, locale: string) => void;
+  onDeleteCategoryTranslation: (
+    menuCategoryId: string,
+    locale: string,
+    options?: MutationCallbacks,
+  ) => void;
   onPublish: (menuId: string) => Promise<unknown>;
 };
 
@@ -247,10 +266,14 @@ export function MenuEditorPanel({
   onRemoveItemImage,
   onUpsertCategoryTranslation,
   onUpsertItemTranslation,
+  onDeleteItemTranslation,
+  onDeleteCategoryTranslation,
   onPublish,
 }: MenuEditorPanelProps) {
   const t = useTranslations("MenuStudio");
   const tPublish = useTranslations("ConfirmActions.menu.menu-publish");
+  const availability = useMenuAvailability(accessToken);
+  const publishCheckMenuId = menu?.menuId;
   const [pending, setPending] = useState<"publish" | "duplicate" | null>(null);
   const [isPreviewOpen, setPreviewOpen] = useState(false);
   const dndAccessibility = useDndAccessibility();
@@ -264,6 +287,20 @@ export function MenuEditorPanel({
     }),
   );
   const targetLocale = menu?.defaultLanguage === "en" ? "es" : "en";
+
+  const publishCheckQuery = useQuery({
+    queryKey: ["menus", "publish-check", accessToken, publishCheckMenuId],
+    enabled: pending === "publish" && Boolean(publishCheckMenuId),
+    gcTime: 0,
+    staleTime: 0,
+    retry: false,
+    queryFn: () => menusApi.getPublishCheck(accessToken, publishCheckMenuId!),
+  });
+  const publishCheck = publishCheckQuery.isFetching
+    ? null
+    : (publishCheckQuery.data ?? null);
+  const publishErrors = publishCheck?.errors ?? [];
+  const publishWarnings = publishCheck?.warnings ?? [];
 
   const categoryForm = useForm<CategoryFormValues>({
     defaultValues: { name: "", parentId: "" },
@@ -338,8 +375,10 @@ export function MenuEditorPanel({
                 menu ? listParentOptions(menu.categories, category.menuCategoryId) : []
               }
               canEdit={isDraft}
+              availability={menu?.status === "PUBLISHED" ? availability : null}
               stations={activeStations}
               stationsFailed={stationsFailed}
+              allStations={stations}
               isAddingItem={isAddingItem}
               isUpdatingCategory={isUpdatingCategory}
               isUpdatingItem={isUpdatingItem}
@@ -358,6 +397,8 @@ export function MenuEditorPanel({
               onRemoveItemImage={onRemoveItemImage}
               onUpsertCategoryTranslation={onUpsertCategoryTranslation}
               onUpsertItemTranslation={onUpsertItemTranslation}
+              onDeleteItemTranslation={onDeleteItemTranslation}
+              onDeleteCategoryTranslation={onDeleteCategoryTranslation}
             >
               {category.children.length
                 ? renderCategoryTree(category.children, category.menuCategoryId, depth + 1)
@@ -405,27 +446,64 @@ export function MenuEditorPanel({
 
   return (
     <Card variant="hero">
-      <ConfirmDialog
-        open={pending === "publish"}
-        onOpenChange={(o) => !o && setPending(null)}
-        title={tPublish("title")}
-        description={tPublish("description")}
-        impact={tPublish(publishedMenu ? "impactWithPublished" : "impact", {
-          name: menu.name,
-          categories: menu.categories.length,
-          items: menu.categories.reduce((n, c) => n + c.items.length, 0),
-          published: publishedMenu?.name ?? "",
-          version: publishedMenu?.version ?? 0,
-        })}
-        confirmLabel={tPublish("confirm")}
-        isPending={isPublishing}
-        onConfirm={() =>
-          onPublish(menu.menuId).then(
-            () => setPending(null),
-            () => undefined,
-          )
-        }
-      />
+      {pending === "publish" && publishErrors.length ? (
+        <Dialog open onOpenChange={(o) => !o && setPending(null)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>{t("publishBlockedTitle")}</DialogTitle>
+              <DialogDescription>
+                {t("publishBlockedDescription")}
+              </DialogDescription>
+            </DialogHeader>
+            <PublishIssueList
+              errors={publishErrors}
+              warnings={publishWarnings}
+            />
+            <DialogFooter>
+              <Button
+                type="button"
+                size="lg"
+                variant="outline"
+                className="w-full sm:w-auto"
+                onClick={() => setPending(null)}
+              >
+                {t("publishBlockedClose")}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : (
+        <ConfirmDialog
+          open={pending === "publish"}
+          onOpenChange={(o) => !o && setPending(null)}
+          title={tPublish("title")}
+          description={tPublish("description")}
+          impact={
+            <div className="space-y-3">
+              <p>
+                {tPublish(publishedMenu ? "impactWithPublished" : "impact", {
+                  name: menu.name,
+                  categories: menu.categories.length,
+                  items: menu.categories.reduce((n, c) => n + c.items.length, 0),
+                  published: publishedMenu?.name ?? "",
+                  version: publishedMenu?.version ?? 0,
+                })}
+              </p>
+              {publishWarnings.length ? (
+                <PublishIssueList errors={[]} warnings={publishWarnings} />
+              ) : null}
+            </div>
+          }
+          confirmLabel={tPublish("confirm")}
+          isPending={isPublishing || publishCheckQuery.isFetching}
+          onConfirm={() =>
+            onPublish(menu.menuId).then(
+              () => setPending(null),
+              () => undefined,
+            )
+          }
+        />
+      )}
       {pending === "duplicate" ? (
         <NameDialog
           kind="duplicate"
@@ -635,8 +713,10 @@ type CategorySectionProps = {
   parentOptions: ParentOption[];
   children?: ReactNode;
   canEdit: boolean;
+  availability: ReturnType<typeof useMenuAvailability> | null;
   stations: PreparationStation[];
   stationsFailed: boolean;
+  allStations: PreparationStation[];
   isAddingItem: boolean;
   isUpdatingCategory: boolean;
   isUpdatingItem: boolean;
@@ -676,6 +756,12 @@ type CategorySectionProps = {
     locale: string,
     payload: UpsertItemTranslationRequest,
   ) => void;
+  onDeleteItemTranslation: (menuItemId: string, locale: string) => void;
+  onDeleteCategoryTranslation: (
+    menuCategoryId: string,
+    locale: string,
+    options?: MutationCallbacks,
+  ) => void;
 };
 
 function CategorySection({
@@ -688,8 +774,10 @@ function CategorySection({
   parentOptions,
   children,
   canEdit,
+  availability,
   stations,
   stationsFailed,
+  allStations,
   isAddingItem,
   isUpdatingCategory,
   isUpdatingItem,
@@ -708,6 +796,8 @@ function CategorySection({
   onRemoveItemImage,
   onUpsertCategoryTranslation,
   onUpsertItemTranslation,
+  onDeleteItemTranslation,
+  onDeleteCategoryTranslation,
 }: CategorySectionProps) {
   const t = useTranslations("MenuStudio");
   const [isFormOpen, setFormOpen] = useState(false);
@@ -785,6 +875,8 @@ function CategorySection({
     },
   });
 
+  const { dirtyFields: categoryDirtyFields } = categoryEditForm.formState;
+
   return (
     <section
       ref={setNodeRef}
@@ -802,43 +894,53 @@ function CategorySection({
         <form
           noValidate
           onSubmit={categoryEditForm.handleSubmit((values) => {
+            const dirty = categoryDirtyFields;
             const translatedName = values.translatedName.trim();
             let categoryDone = false;
-            let translationDone = !translatedName;
+            let translationDone = !translatedName && !existingCategoryTranslation;
             const closeIfDone = () => {
               if (categoryDone && translationDone) {
                 setEditingCategory(false);
               }
             };
 
-            onUpdateCategory(
-              category.menuCategoryId,
-              {
-                name: values.name.trim(),
-                status: values.status,
-                ...(values.parentId !== (category.parentId ?? "")
-                  ? { parentId: values.parentId || null }
-                  : {}),
-              },
-              {
+            const categoryPayload: UpdateMenuCategoryRequest = {
+              ...(dirty.name ? { name: values.name.trim() } : {}),
+              ...(dirty.status ? { status: values.status } : {}),
+              ...(values.parentId !== (category.parentId ?? "")
+                ? { parentId: values.parentId || null }
+                : {}),
+            };
+            if (Object.keys(categoryPayload).length === 0) {
+              categoryDone = true;
+              closeIfDone();
+            } else {
+              onUpdateCategory(category.menuCategoryId, categoryPayload, {
                 onSuccess: () => {
                   categoryDone = true;
                   closeIfDone();
                 },
-              },
-            );
+              });
+            }
 
+            const translationCallbacks = {
+              onSuccess: () => {
+                translationDone = true;
+                closeIfDone();
+              },
+            };
             if (translatedName) {
               onUpsertCategoryTranslation(
                 category.menuCategoryId,
                 targetLocale,
                 { name: translatedName },
-                {
-                  onSuccess: () => {
-                    translationDone = true;
-                    closeIfDone();
-                  },
-                },
+                translationCallbacks,
+              );
+            } else if (existingCategoryTranslation) {
+              onDeleteCategoryTranslation(
+                category.menuCategoryId,
+                targetLocale,
+                translationCallbacks,
               );
             }
           })}
@@ -1013,7 +1115,15 @@ function CategorySection({
                 size="icon-xs"
                 variant="ghost"
                 aria-label={t("categoryEditAction")}
-                onClick={() => setEditingCategory(true)}
+                onClick={() => {
+                  categoryEditForm.reset({
+                    name: category.name,
+                    status: category.status,
+                    translatedName: existingCategoryTranslation?.name ?? "",
+                    parentId: category.parentId ?? "",
+                  });
+                  setEditingCategory(true);
+                }}
               >
                 <Pencil />
               </Button>
@@ -1051,6 +1161,7 @@ function CategorySection({
                   key={item.menuItemId}
                   item={item}
                   canEdit={canEdit}
+                  availability={availability}
                   isDraggingDisabled={isReorderingItems}
                   onEdit={() => setEditingItem(item)}
                 />
@@ -1142,7 +1253,9 @@ function CategorySection({
                   <TextInput
                     id={`item-price-${category.menuCategoryId}`}
                     type="number"
+                    inputMode="numeric"
                     min={0}
+                    max={10 ** MAX_PRICE_DIGITS - 1}
                     step="1"
                     placeholder="5900"
                     disabled={isAddingItem}
@@ -1284,7 +1397,7 @@ function CategorySection({
             ) ?? editingItem
           }
           categoryName={category.name}
-          stations={stations}
+          stations={allStations}
           isUpdating={isUpdatingItem}
           isUploadingImage={isUploadingItemImage}
           isRemovingImage={isRemovingItemImage}
@@ -1303,6 +1416,9 @@ function CategorySection({
           onUpsertTranslation={(locale, payload) =>
             onUpsertItemTranslation(editingItem.menuItemId, locale, payload)
           }
+          onDeleteTranslation={(locale) =>
+            onDeleteItemTranslation(editingItem.menuItemId, locale)
+          }
         />
       ) : null}
 
@@ -1316,6 +1432,7 @@ function CategorySection({
 type SortableItemCardProps = {
   item: MenuItemDetail;
   canEdit: boolean;
+  availability: ReturnType<typeof useMenuAvailability> | null;
   isDraggingDisabled: boolean;
   onEdit: () => void;
 };
@@ -1323,10 +1440,12 @@ type SortableItemCardProps = {
 function SortableItemCard({
   item,
   canEdit,
+  availability,
   isDraggingDisabled,
   onEdit,
 }: SortableItemCardProps) {
   const t = useTranslations("MenuStudio");
+  const [isOptionsOpen, setOptionsOpen] = useState(false);
   const {
     attributes,
     listeners,
@@ -1411,6 +1530,42 @@ function SortableItemCard({
           </Badge>
         ) : null}
       </div>
+
+      {availability ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+          <span className="flex items-center gap-3 text-sm">
+            <AvailabilitySwitch
+              checked={item.isAvailable}
+              disabled={availability.pendingIds.has(item.menuItemId)}
+              label={t("itemAvailabilitySwitch", { name: item.name })}
+              onChange={(next) =>
+                void availability.toggleItem(item.menuItemId, item.name, next)
+              }
+            />
+            {item.isAvailable
+              ? t("itemAvailabilityOn")
+              : t("itemAvailabilityOff")}
+          </span>
+          {item.modifierGroups.length ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="min-h-11 rounded-full"
+              onClick={() => setOptionsOpen(true)}
+            >
+              {t("itemAvailabilityOptions")}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {availability && isOptionsOpen ? (
+        <OptionAvailabilityDialog
+          item={item}
+          availability={availability}
+          onClose={() => setOptionsOpen(false)}
+        />
+      ) : null}
     </li>
   );
 }
@@ -1446,6 +1601,7 @@ type EditItemDialogProps = {
     locale: string,
     payload: UpsertItemTranslationRequest,
   ) => void;
+  onDeleteTranslation: (locale: string) => void;
 };
 
 function EditItemDialog({
@@ -1464,6 +1620,7 @@ function EditItemDialog({
   onUploadImage,
   onRemoveImage,
   onUpsertTranslation,
+  onDeleteTranslation,
 }: EditItemDialogProps) {
   const t = useTranslations("MenuStudio");
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -1479,7 +1636,7 @@ function EditItemDialog({
     defaultValues: {
       name: item.name,
       description: item.description ?? "",
-      price: item.price,
+      price: item.price.replace(/\.0+$/, ""),
       sku: item.sku ?? "",
       itemType: item.itemType,
       translatedName: existingTranslation?.name ?? "",
@@ -1489,7 +1646,19 @@ function EditItemDialog({
     },
   });
 
-  const { isDirty } = form.formState;
+  const { isDirty, dirtyFields } = form.formState;
+  const [isPreparingImage, setPreparingImage] = useState(false);
+  const currentStationId = item.preparationStation.preparationStationId;
+  const selectableStations = stations.filter(
+    (station) =>
+      station.status === "ACTIVE" ||
+      station.preparationStationId === currentStationId,
+  );
+  const currentStationInactive = selectableStations.some(
+    (station) =>
+      station.preparationStationId === currentStationId &&
+      station.status !== "ACTIVE",
+  );
 
   const requestClose = async () => {
     if (isDirty) {
@@ -1558,19 +1727,23 @@ function EditItemDialog({
                   className="hidden"
                   onChange={(event) => {
                     const file = event.target.files?.[0];
-                    const imageError = file ? validateImageFile(file) : null;
-                    if (imageError) {
-                      toast.error(
-                        t(
-                          imageError === "type"
-                            ? "optionImageTypeError"
-                            : "optionImageSizeError",
-                        ),
-                      );
-                    } else if (file) {
-                      onUploadImage(file);
-                    }
                     event.target.value = "";
+                    if (!file) {
+                      return;
+                    }
+                    if (validateImageFile(file) === "type") {
+                      toast.error(t("optionImageTypeError"));
+                      return;
+                    }
+                    setPreparingImage(true);
+                    void resizeImageForUpload(file).then((prepared) => {
+                      setPreparingImage(false);
+                      if (prepared.size > UPLOAD_IMAGE_MAX_BYTES) {
+                        toast.error(t("itemImageSizeError"));
+                        return;
+                      }
+                      onUploadImage(prepared);
+                    });
                   }}
                 />
                 <div className="flex flex-wrap gap-2">
@@ -1578,10 +1751,10 @@ function EditItemDialog({
                     type="button"
                     size="sm"
                     variant="outline"
-                    disabled={isUploadingImage}
+                    disabled={isUploadingImage || isPreparingImage}
                     onClick={() => imageInputRef.current?.click()}
                   >
-                    {isUploadingImage ? <Spinner /> : null}
+                    {isUploadingImage || isPreparingImage ? <Spinner /> : null}
                     {item.imageUrl
                       ? t("itemImageReplace")
                       : t("itemImageUpload")}
@@ -1608,24 +1781,40 @@ function EditItemDialog({
               id="edit-item-form"
               noValidate
               onSubmit={form.handleSubmit((values) => {
-                onSave({
-                  name: values.name.trim(),
-                  description: values.description.trim() || undefined,
-                  price: values.price.trim(),
-                  sku: values.sku.trim() || undefined,
-                  itemType: values.itemType,
-                  preparationStationId: values.preparationStationId,
-                  isAvailable: values.isAvailable,
-                });
+                const payload: UpdateMenuItemRequest = {
+                  ...(dirtyFields.name ? { name: values.name.trim() } : {}),
+                  ...(dirtyFields.description
+                    ? { description: values.description.trim() }
+                    : {}),
+                  ...(dirtyFields.price ? { price: values.price.trim() } : {}),
+                  ...(dirtyFields.sku ? { sku: values.sku.trim() } : {}),
+                  ...(dirtyFields.itemType ? { itemType: values.itemType } : {}),
+                  ...(dirtyFields.preparationStationId
+                    ? { preparationStationId: values.preparationStationId }
+                    : {}),
+                  ...(dirtyFields.isAvailable
+                    ? { isAvailable: values.isAvailable }
+                    : {}),
+                };
 
-                const translatedName = values.translatedName.trim();
-                if (translatedName) {
-                  onUpsertTranslation(targetLocale, {
-                    name: translatedName,
-                    description:
-                      values.translatedDescription.trim() || undefined,
-                  });
+                if (dirtyFields.translatedName || dirtyFields.translatedDescription) {
+                  const translatedName = values.translatedName.trim();
+                  if (translatedName) {
+                    onUpsertTranslation(targetLocale, {
+                      name: translatedName,
+                      description:
+                        values.translatedDescription.trim() || undefined,
+                    });
+                  } else if (existingTranslation) {
+                    onDeleteTranslation(targetLocale);
+                  }
                 }
+
+                if (Object.keys(payload).length === 0) {
+                  onClose();
+                  return;
+                }
+                onSave(payload);
               })}
               className="grid gap-4"
             >
@@ -1666,7 +1855,9 @@ function EditItemDialog({
                   <TextInput
                     id="edit-item-price"
                     type="number"
+                    inputMode="numeric"
                     min={0}
+                    max={10 ** MAX_PRICE_DIGITS - 1}
                     step="1"
                     disabled={isUpdating}
                     aria-invalid={Boolean(form.formState.errors.price)}
@@ -1723,19 +1914,34 @@ function EditItemDialog({
                   <SelectInput
                     id="edit-item-station"
                     disabled={isUpdating || !stations.length}
+                    aria-invalid={Boolean(form.formState.errors.preparationStationId)}
                     {...form.register("preparationStationId", {
                       required: true,
                     })}
                   >
-                    {stations.map((station) => (
+                    {selectableStations.map((station) => (
                       <option
                         key={station.preparationStationId}
                         value={station.preparationStationId}
                       >
-                        {station.name}
+                        {station.status === "ACTIVE"
+                          ? station.name
+                          : t("itemStationInactiveOption", {
+                              name: station.name,
+                            })}
                       </option>
                     ))}
                   </SelectInput>
+                  <FieldError
+                    message={
+                      form.formState.errors.preparationStationId
+                        ? t("itemStationRequired")
+                        : undefined
+                    }
+                  />
+                  {currentStationInactive ? (
+                    <FieldHint>{t("itemStationInactiveHint")}</FieldHint>
+                  ) : null}
                 </FieldGroup>
               </div>
 
