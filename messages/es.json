@@ -1511,7 +1511,10 @@
     "cancelOrdersAction": "{count, plural, one {Anular orden y avisar a cocina} other {Anular # órdenes y avisar a cocina}}",
     "cancelOrdersReason": "Reembolso total del pago",
     "cancelOrdersDone": "Orden anulada. Cocina dejará de prepararla.",
-    "cancelOrdersError": "No pudimos anular la orden. Inténtalo de nuevo."
+    "cancelOrdersError": "No pudimos anular la orden. Inténtalo de nuevo.",
+    "cancelOrdersConfirmTitle": "¿Anular las órdenes activas?",
+    "cancelOrdersConfirmDescription": "{count, plural, one {Se anulará # orden activa de esta cuenta, aunque no sea la que reembolsaste, y cocina dejará de prepararla.} other {Se anularán # órdenes activas de esta cuenta, aunque no sean las que reembolsaste, y cocina dejará de prepararlas.}}",
+    "cancelOrdersConfirm": "Anular y avisar a cocina"
   },
   "Reports": {
     "tabDailyZ": "Z diario",

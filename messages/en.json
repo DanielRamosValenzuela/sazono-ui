@@ -1511,7 +1511,10 @@
     "cancelOrdersAction": "{count, plural, one {Cancel order and notify kitchen} other {Cancel # orders and notify kitchen}}",
     "cancelOrdersReason": "Full payment refund",
     "cancelOrdersDone": "Order cancelled. The kitchen will stop preparing it.",
-    "cancelOrdersError": "We could not cancel the order. Please try again."
+    "cancelOrdersError": "We could not cancel the order. Please try again.",
+    "cancelOrdersConfirmTitle": "Cancel the active orders?",
+    "cancelOrdersConfirmDescription": "{count, plural, one {# active order of this bill will be cancelled, even if it is not the one you refunded, and the kitchen will stop preparing it.} other {# active orders of this bill will be cancelled, even if they are not the ones you refunded, and the kitchen will stop preparing them.}}",
+    "cancelOrdersConfirm": "Cancel and notify kitchen"
   },
   "Reports": {
     "tabDailyZ": "Daily Z",
