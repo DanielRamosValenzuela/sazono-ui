@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 const loadAddOrderSheet = () => import("./add-order-sheet");
 const loadAbandonSessionDialog = () => import("./abandon-session-dialog");
 const loadManageTableZonesDialog = () => import("./manage-table-zones-dialog");
+const loadManageTablesDialog = () => import("./manage-tables-dialog");
 const loadOpenTableDialog = () => import("./open-table-dialog");
 const loadSplitBillDialog = () => import("./split-bill-dialog");
 const loadBillDiscountDialog = () => import("@/widgets/bill-discount");
@@ -23,6 +24,11 @@ export const ManageTableZonesDialog = dynamic(
     ),
   { ssr: false }
 );
+export const ManageTablesDialog = dynamic(
+  () =>
+    loadManageTablesDialog().then((module) => module.ManageTablesDialog),
+  { ssr: false }
+);
 export const OpenTableDialog = dynamic(
   () => loadOpenTableDialog().then((module) => module.OpenTableDialog),
   { ssr: false }
@@ -41,6 +47,7 @@ export function preloadFloorDialogs() {
     loadAddOrderSheet,
     loadAbandonSessionDialog,
     loadManageTableZonesDialog,
+    loadManageTablesDialog,
     loadOpenTableDialog,
     loadSplitBillDialog,
     loadBillDiscountDialog,

@@ -36,6 +36,13 @@ export interface CreateFloorTableRequest {
   capacity: number;
 }
 
+export interface UpdateFloorTableRequest {
+  code?: string;
+  name?: string;
+  capacity?: number;
+  status?: "AVAILABLE" | "DISABLED";
+}
+
 export interface OpenTableSessionRequest {
   tableId: string;
   openedBySource: TableSessionSource;

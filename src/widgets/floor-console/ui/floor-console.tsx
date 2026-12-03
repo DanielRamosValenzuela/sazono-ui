@@ -100,6 +100,7 @@ import {
   AddOrderSheet,
   BillDiscountDialog,
   ManageTableZonesDialog,
+  ManageTablesDialog,
   OpenTableDialog,
   SplitBillDialog,
   preloadFloorDialogs,
@@ -324,6 +325,7 @@ export function FloorConsole() {
   );
   const [openTableDialogOpen, setOpenTableDialogOpen] = useState(false);
   const [manageZonesOpen, setManageZonesOpen] = useState(false);
+  const [manageTablesOpen, setManageTablesOpen] = useState(false);
   const [serviceView, setServiceView] = useState<ServiceView>("floor");
 
   useEffect(() => {
@@ -351,6 +353,7 @@ export function FloorConsole() {
   const canReadFloor = hasBranchPermission(selectedBranch, FLOOR_READ_ROLES);
   const canReadOpenBills = hasBranchPermission(selectedBranch, FLOOR_OPEN_BILLS_ROLES);
   const canCreateTables = hasBranchPermission(selectedBranch, FLOOR_CREATE_ROLES);
+  const canAdminTables = hasBranchPermission(selectedBranch, ["ADMIN"]);
   const canUseCounter = hasBranchPermission(selectedBranch, COUNTER_ROLES);
   const showCounter = canUseCounter && serviceView === "counter";
   const canAddOrder = hasBranchPermission(selectedBranch, FLOOR_ORDER_ROLES);
@@ -653,6 +656,7 @@ export function FloorConsole() {
   useHistoryOverlay(abandonOpen, () => setAbandonOpen(false));
   useHistoryOverlay(openTableDialogOpen, () => setOpenTableDialogOpen(false));
   useHistoryOverlay(manageZonesOpen, () => setManageZonesOpen(false));
+  useHistoryOverlay(manageTablesOpen, () => setManageTablesOpen(false));
   useHistoryOverlay(qrPrintTableId !== undefined, () => setQrPrintTableId(undefined));
 
   const openTableDetail = (tableId: string) => {
@@ -1302,6 +1306,17 @@ export function FloorConsole() {
                       {t("zoneManageAction")}
                     </Button>
                   ) : null}
+                  {canCreateTables ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-10 sm:min-h-0"
+                      onClick={() => setManageTablesOpen(true)}
+                    >
+                      {t("manageTablesAction")}
+                    </Button>
+                  ) : null}
                 </div>
               </div>
 
@@ -1717,6 +1732,15 @@ export function FloorConsole() {
       ) : null}
 
       {actionConfirmDialog}
+
+      {manageTablesOpen ? (
+        <ManageTablesDialog
+          accessToken={accessToken!}
+          tables={allTables}
+          canAdmin={canAdminTables}
+          onClose={() => setManageTablesOpen(false)}
+        />
+      ) : null}
 
       {manageZonesOpen ? (
         <ManageTableZonesDialog

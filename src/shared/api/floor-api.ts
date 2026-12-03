@@ -17,6 +17,7 @@ import type {
   SetZoneStaffRequest,
   TableSessionDetail,
   TableZone,
+  UpdateFloorTableRequest,
 } from "@/shared/types/floor";
 
 export const floorApi = {
@@ -33,6 +34,29 @@ export const floorApi = {
       method: "POST",
       token,
       body: payload,
+    });
+  },
+  updateTable(
+    token: string,
+    tableId: string,
+    payload: UpdateFloorTableRequest
+  ) {
+    return apiRequest<FloorTable>(`/floor/tables/${tableId}`, {
+      method: "PATCH",
+      token,
+      body: payload,
+    });
+  },
+  rotateTableQr(token: string, tableId: string) {
+    return apiRequest<FloorTable>(`/floor/tables/${tableId}/rotate-qr`, {
+      method: "POST",
+      token,
+    });
+  },
+  deleteTable(token: string, tableId: string) {
+    return apiRequest<void>(`/floor/tables/${tableId}`, {
+      method: "DELETE",
+      token,
     });
   },
   openTableSession(token: string, payload: OpenTableSessionRequest) {
