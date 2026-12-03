@@ -193,7 +193,7 @@ export function CounterBoard({
   const hasSplitRole = hasBranchPermission(branchAccess, COUNTER_SPLIT_ROLES);
 
   const { data: branchesData } = useQuery({
-    queryKey: ["floor", "branch-settings", accessToken],
+    queryKey: ["floor", "branch-settings"],
     enabled: hasSplitRole,
     queryFn: () => adminApi.listBranches(accessToken),
   });
@@ -920,7 +920,7 @@ function CounterStationDeliveries({
   onDeliver,
 }: CounterStationDeliveriesProps) {
   const ordersQuery = useQuery({
-    queryKey: ["orders", "session", accessToken, tableSessionId],
+    queryKey: ["orders", "session", tableSessionId],
     queryFn: () => ordersApi.listSessionOrders(accessToken, tableSessionId),
   });
 

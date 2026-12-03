@@ -23,7 +23,7 @@ export function useCashGate(branchId: string | null | undefined) {
   const canOpen = hasBranchPermission(branch, CASH_OPEN_ROLES);
 
   const settingsQuery = useQuery({
-    queryKey: ["floor", "branch-settings", token],
+    queryKey: ["floor", "branch-settings"],
     enabled: ready,
     queryFn: () => adminApi.listBranches(token!),
   });

@@ -39,7 +39,7 @@ export function AttentionPanel({
 }: AttentionPanelProps) {
   const t = useTranslations("RestaurantOverview.attention");
   const query = useQuery({
-    queryKey: ["admin", "branch-attention", token, branchId],
+    queryKey: ["admin", "branch-attention", branchId],
     enabled: enabled && Boolean(token) && Boolean(branchId),
     retry: false,
     refetchInterval: REFETCH_MS,

@@ -292,7 +292,7 @@ export function MenuEditorPanel({
   const targetLocale = menu?.defaultLanguage === "en" ? "es" : "en";
 
   const publishCheckQuery = useQuery({
-    queryKey: ["menus", "publish-check", accessToken, publishCheckMenuId],
+    queryKey: ["menus", "publish-check", publishCheckMenuId],
     enabled: pending === "publish" && Boolean(publishCheckMenuId),
     gcTime: 0,
     staleTime: 0,
