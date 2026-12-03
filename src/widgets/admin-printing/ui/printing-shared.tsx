@@ -22,6 +22,7 @@ const KNOWN_ERROR_CODES = [
   "PRINTER_NAME_TAKEN",
   "PRINTER_INACTIVE",
   "PRINT_JOB_NOT_RETRYABLE",
+  "PRINTING_TCP_DISABLED",
 ] as const;
 
 type PrintingScope = "printers" | "stations" | "devices" | "jobs";

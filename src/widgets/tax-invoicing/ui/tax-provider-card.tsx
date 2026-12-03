@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -35,6 +35,7 @@ const KNOWN_ERRORS = [
   "TAX_PROVIDER_RUT_MISMATCH",
   "TAX_FISCAL_DATA_INCOMPLETE",
   "TAX_PROVIDER_UNAVAILABLE",
+  "TAX_PROVIDER_ENVIRONMENT_HAS_PENDING_DOCUMENTS",
 ] as const;
 
 export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
@@ -100,14 +101,34 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
     onError: (error) => toast.error(describeError(error)),
   });
 
+  const formErrorRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (formError) {
+      formErrorRef.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [formError]);
+
   const envChanged = Boolean(state?.environment) && state?.environment !== environment;
 
   const confirmEnvChange = async () => {
-    await connectMutation.mutateAsync().then(
-      () => setEnvConfirmOpen(false),
-      () => undefined,
-    );
+    await connectMutation.mutateAsync().catch(() => undefined);
+    setEnvConfirmOpen(false);
   };
+
+  const retryAllMutation = useMutation({
+    mutationFn: () => taxDocumentsApi.retryAll(token!, branchId),
+    onSuccess: (result) => {
+      toast.success(
+        t("retryAllSuccess", {
+          requeued: result.requeued,
+          needsReissue: result.needsReissue,
+        })
+      );
+      void queryClient.invalidateQueries({ queryKey });
+    },
+    onError: (error) => toast.error(describeError(error)),
+  });
 
   if (query.isLoading) {
     return <Skeleton className="h-[44rem] w-full rounded-3xl sm:h-[33rem]" />;
@@ -153,6 +174,18 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
               stuck: state.stuckDocuments,
             })}
           </p>
+          {state.stuckDocuments > 0 ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-2 h-11 w-full rounded-full sm:w-auto"
+              disabled={retryAllMutation.isPending}
+              onClick={() => retryAllMutation.mutate()}
+            >
+              {retryAllMutation.isPending ? <Spinner /> : null}
+              {t("retryAll")}
+            </Button>
+          ) : null}
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">{t("providerDescription")}</p>
@@ -229,7 +262,11 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
         </FieldGroup>
 
         {formError ? (
-          <p role="alert" className="text-sm break-words text-destructive">
+          <p
+            ref={formErrorRef}
+            role="alert"
+            className="text-sm break-words text-destructive"
+          >
             {formError}
           </p>
         ) : null}

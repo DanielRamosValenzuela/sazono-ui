@@ -63,6 +63,8 @@ export function DevicesTab({ token, branchId }: TabProps) {
   const [pairing, setPairing] = useState<PairingResult | null>(null);
   const [revoking, setRevoking] = useState<PrintDevice | null>(null);
   const [repairing, setRepairing] = useState<PrintDevice | null>(null);
+  const [showRevoked, setShowRevoked] = useState(false);
+  const [removing, setRemoving] = useState<PrintDevice | null>(null);
 
   const devicesQuery = useQuery({
     queryKey: ["printing", "devices", branchId],
@@ -77,6 +79,9 @@ export function DevicesTab({ token, branchId }: TabProps) {
   });
 
   const devices = (devicesQuery.data ?? []).filter((entry) => entry.active);
+  const revokedDevices = (devicesQuery.data ?? []).filter(
+    (entry) => !entry.active
+  );
   const printers = printersQuery.data ?? [];
 
   const revokeMutation = useMutation({
@@ -90,6 +95,20 @@ export function DevicesTab({ token, branchId }: TabProps) {
     onError: (error) => {
       setRevoking(null);
       toast.error(describeError(error, t("devices.revokeError")));
+    },
+  });
+
+  const removeMutation = useMutation({
+    mutationFn: (deviceId: string) =>
+      printingApi.revokeDevice(token!, branchId, deviceId),
+    onSuccess: () => {
+      toast.success(t("devices.removed"));
+      setRemoving(null);
+      void queryClient.invalidateQueries({ queryKey: ["printing"] });
+    },
+    onError: (error) => {
+      setRemoving(null);
+      toast.error(describeError(error, t("devices.removeError")));
     },
   });
 
@@ -231,6 +250,59 @@ export function DevicesTab({ token, branchId }: TabProps) {
         </ul>
       )}
 
+      {revokedDevices.length > 0 ? (
+        <div className="space-y-3">
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-11 rounded-full"
+            aria-expanded={showRevoked}
+            onClick={() => setShowRevoked((current) => !current)}
+          >
+            {showRevoked
+              ? t("devices.hideRevoked")
+              : t("devices.showRevoked", { count: revokedDevices.length })}
+          </Button>
+          {showRevoked ? (
+            <ul className="grid gap-2">
+              {revokedDevices.map((device) => (
+                <li
+                  key={device.id}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-border/70 px-4 py-2"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {device.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {t(`devices.kind.${device.kind}`)}
+                      {" · "}
+                      {device.lastSeenAt
+                        ? t("lastSeen", {
+                            date: formatReportDateTime(
+                              device.lastSeenAt,
+                              locale
+                            ),
+                          })
+                        : t("neverSeen")}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11 shrink-0 rounded-full text-destructive sm:h-10"
+                    onClick={() => setRemoving(device)}
+                  >
+                    <Trash2 />
+                    {t("devices.remove")}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
       <CreateDeviceDialog
         open={createOpen}
         onClose={() => setCreateOpen(false)}
@@ -243,7 +315,31 @@ export function DevicesTab({ token, branchId }: TabProps) {
         }}
       />
 
-      <PairingCodeDialog result={pairing} onClose={() => setPairing(null)} />
+      <PairingCodeDialog
+        result={pairing}
+        onClose={() => setPairing(null)}
+        onRegenerate={(deviceId) => codeMutation.mutate(deviceId)}
+        regenerating={codeMutation.isPending}
+      />
+
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRemoving(null);
+          }
+        }}
+        title={t("devices.removeConfirm.title", { name: removing?.name ?? "" })}
+        description={t("devices.removeConfirm.description")}
+        confirmLabel={t("devices.removeConfirm.confirm")}
+        tone="destructive"
+        isPending={removeMutation.isPending}
+        onConfirm={() => {
+          if (removing) {
+            removeMutation.mutate(removing.id);
+          }
+        }}
+      />
 
       <ConfirmDialog
         open={revoking !== null}
@@ -454,20 +550,39 @@ function CreateDeviceForm({
 function PairingCodeDialog({
   result,
   onClose,
+  onRegenerate,
+  regenerating,
 }: {
   result: PairingResult | null;
   onClose: () => void;
+  onRegenerate: (deviceId: string) => void;
+  regenerating: boolean;
 }) {
   return (
     <Dialog open={result !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
-        {result ? <PairingCodeBody key={result.pairingCode} result={result} /> : null}
+        {result ? (
+          <PairingCodeBody
+            key={result.pairingCode}
+            result={result}
+            onRegenerate={onRegenerate}
+            regenerating={regenerating}
+          />
+        ) : null}
       </DialogContent>
     </Dialog>
   );
 }
 
-function PairingCodeBody({ result }: { result: PairingResult }) {
+function PairingCodeBody({
+  result,
+  onRegenerate,
+  regenerating,
+}: {
+  result: PairingResult;
+  onRegenerate: (deviceId: string) => void;
+  regenerating: boolean;
+}) {
   const t = useTranslations("AdminPrinting");
   const [now, setNow] = useState(() => Date.now());
 
@@ -514,7 +629,19 @@ function PairingCodeBody({ result }: { result: PairingResult }) {
             ? t("devices.codeExpired")
             : t("devices.codeExpiresIn", { time: `${minutes}:${seconds}` })}
         </p>
-        <CopyButton value={result.pairingCode} label={t("devices.copyCode")} />
+        {remaining === 0 ? (
+          <Button
+            type="button"
+            className="h-11 rounded-full"
+            disabled={regenerating}
+            onClick={() => onRegenerate(result.device.id)}
+          >
+            {regenerating ? <Spinner /> : <KeyRound />}
+            {t("devices.regenerateCode")}
+          </Button>
+        ) : (
+          <CopyButton value={result.pairingCode} label={t("devices.copyCode")} />
+        )}
       </div>
 
       <FieldHint>{t("devices.codeHowTo")}</FieldHint>

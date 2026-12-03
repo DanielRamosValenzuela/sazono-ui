@@ -11,6 +11,7 @@ type BillTaxDocumentsProps = {
   billId: string;
   canRetry: boolean;
   onlyRefundId?: string;
+  awaitDocuments?: boolean;
 };
 
 export function BillTaxDocuments({
@@ -19,6 +20,7 @@ export function BillTaxDocuments({
   billId,
   canRetry,
   onlyRefundId,
+  awaitDocuments = false,
 }: BillTaxDocumentsProps) {
   const t = useTranslations("TaxInvoicing");
   const query = useQuery({
@@ -26,8 +28,17 @@ export function BillTaxDocuments({
     enabled: Boolean(token),
     staleTime: 15_000,
     retry: false,
-    refetchInterval: (q) =>
-      q.state.data?.some((doc) => doc.status === "PENDING") ? 5_000 : false,
+    refetchInterval: (q) => {
+      if (q.state.data?.some((doc) => doc.status === "PENDING")) {
+        return 5_000;
+      }
+
+      return awaitDocuments &&
+        (q.state.data?.length ?? 0) === 0 &&
+        q.state.dataUpdateCount < 8
+        ? 3_000
+        : false;
+    },
     queryFn: () => taxDocumentsApi.listForBill(token!, branchId, billId),
   });
   const docs = (query.data ?? []).filter((doc) =>
@@ -37,7 +48,11 @@ export function BillTaxDocuments({
   );
 
   if (docs.length === 0) {
-    return null;
+    return awaitDocuments ? (
+      <p className="rounded-2xl border border-dashed border-border/70 px-4 py-3 text-sm text-muted-foreground">
+        {t("billAwaiting")}
+      </p>
+    ) : null;
   }
 
   const list = (

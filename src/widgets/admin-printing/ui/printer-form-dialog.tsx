@@ -66,6 +66,7 @@ type PrinterFormDialogProps = {
   branchId: string;
   printer: Printer | null;
   stations: PrintStation[];
+  tcpEnabled: boolean;
 };
 
 export function PrinterFormDialog({
@@ -75,6 +76,7 @@ export function PrinterFormDialog({
   branchId,
   printer,
   stations,
+  tcpEnabled,
 }: PrinterFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -87,6 +89,7 @@ export function PrinterFormDialog({
             branchId={branchId}
             printer={printer}
             stations={stations}
+            tcpEnabled={tcpEnabled}
           />
         ) : null}
       </DialogContent>
@@ -100,6 +103,7 @@ function PrinterForm({
   branchId,
   printer,
   stations,
+  tcpEnabled,
 }: Omit<PrinterFormDialogProps, "open">) {
   const t = useTranslations("AdminPrinting");
   const queryClient = useQueryClient();
@@ -148,6 +152,11 @@ function PrinterForm({
   >(null);
   const [bluetoothSearching, setBluetoothSearching] = useState(false);
   const describePrintError = usePrintErrorText();
+
+  const tcpUnavailable = !tcpEnabled && transport === "TCP";
+  const transports = TRANSPORTS.filter(
+    (entry) => entry !== "TCP" || tcpEnabled || printer?.transport === "TCP"
+  );
 
   const usesNetwork =
     transport === "TCP" || (transport === "APP_BRIDGE" && via === "tcp");
@@ -357,13 +366,21 @@ function PrinterForm({
             setTransport(event.target.value as PrinterTransport)
           }
         >
-          {TRANSPORTS.map((entry) => (
+          {transports.map((entry) => (
             <option key={entry} value={entry}>
               {t(`transport.${entry}`)}
             </option>
           ))}
         </SelectInput>
         <FieldHint>{t(`transportHint.${transport}`)}</FieldHint>
+        {tcpUnavailable ? (
+          <p
+            role="alert"
+            className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
+          >
+            {t("tcpDisabledWarning")}
+          </p>
+        ) : null}
       </FieldGroup>
 
       {transport === "APP_BRIDGE" ? (

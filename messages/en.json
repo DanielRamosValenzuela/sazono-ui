@@ -388,7 +388,9 @@
     "orders_status_PARTIALLY_READY": "Partly ready",
     "orders_status_READY": "Ready",
     "orders_status_DELIVERED": "Delivered",
-    "orders_status_CANCELLED": "Cancelled"
+    "orders_status_CANCELLED": "Cancelled",
+    "receipt_link": "Your payment receipt",
+    "receipt_linkCta": "View"
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -1121,7 +1123,9 @@
       "CLOUDPRNT": "CloudPRNT"
     },
     "nativeTipsTitle": "Printing in the app",
-    "nativeTipsBody": "Keep the app open and the screen on while the kitchen prints. In the Android settings, turn off battery saving for Sazono so it does not stop."
+    "nativeTipsBody": "Keep the app open and the screen on while the kitchen prints. In the Android settings, turn off battery saving for Sazono so it does not stop.",
+    "pairKindMismatch": "This code is for a different kind of device (for example an Android tablet). Ask for a new one in Administration, Printing.",
+    "nameOptionalHint": "Optional: leave it empty to use the name the administrator chose."
   },
   "KitchenBoard": {
     "printerOfflineBanner": "Printer offline",
@@ -1786,7 +1790,12 @@
     "payErrorAmountExceeds": "The amount cannot exceed the pending balance ({amount}).",
     "payErrorTipExceeds": "The tip cannot exceed the amount being charged.",
     "payInProgress": "A payment is already in progress for this bill. Wait a few seconds and try again.",
-    "payUncertain": "We could not confirm whether the payment was recorded. Check the bill balance before retrying."
+    "payUncertain": "We could not confirm whether the payment was recorded. Check the bill balance before retrying.",
+    "payResultTitle": "Ticket #{ticket} paid",
+    "payResultComplete": "The ticket is fully paid.",
+    "payResultPartial": "Payment recorded. {amount} is still pending.",
+    "payDone": "Done",
+    "payResultTitleGeneric": "Payment recorded"
   },
   "Refunds": {
     "title": "Refund payment",
@@ -2607,7 +2616,9 @@
     "INVALID_ARGUMENT": "Invalid print data.",
     "TICKET_NOT_PENDING": "The ticket was no longer pending and was skipped.",
     "tcpHostNotAllowed": "The printer address is not allowed.",
-    "tcpPortRange": "The port must be between 9100 and 9110."
+    "tcpPortRange": "The port must be between 9100 and 9110.",
+    "EXPIRED_NO_CONSUMER": "No device could print this job in time. Check the printer and retry if it is still needed.",
+    "PRINTER_INACTIVE": "Cancelled because the printer was deactivated."
   },
   "AdminPrinting": {
     "codeCopied": "Code copied",
@@ -2630,7 +2641,8 @@
       "PRINT_JOB_NOT_RETRYABLE": "This print can no longer be retried.",
       "rateLimited": "Too many attempts. Wait a moment.",
       "conflict": "An item with these details already exists.",
-      "PRINTER_NAME_TAKEN": "You already have a printer with that name."
+      "PRINTER_NAME_TAKEN": "You already have a printer with that name.",
+      "PRINTING_TCP_DISABLED": "Direct network printing from the server is not enabled in this environment. Use Android tablet or Computer."
     },
     "printerStatus": {
       "UNKNOWN": "No data",
@@ -2702,7 +2714,7 @@
     "deleteConfirm": {
       "title": "Delete the printer {name}?",
       "description": "It will stop printing tickets and be removed from its stations and devices. Deleting a printer also deletes its entire print history.",
-      "impact": "To keep the history, deactivate the printer instead of deleting it. Tickets still show on the kitchen board. This action cannot be undone.",
+      "impact": "A printer with comandas still waiting to print cannot be deleted: wait for them to print or deactivate it first. To keep the history, deactivate the printer instead of deleting it. Comandas still show on the kitchen board. This cannot be undone.",
       "confirm": "Delete printer"
     },
     "form": {
@@ -2854,7 +2866,18 @@
       "codeExpired": "The code expired. Generate a new one.",
       "codeExpiresIn": "Expires in {time}",
       "copyCode": "Copy code",
-      "codeHowTo": "The code works only once and is not shown again."
+      "codeHowTo": "The code works only once and is not shown again.",
+      "showRevoked": "Show revoked devices ({count})",
+      "hideRevoked": "Hide revoked devices",
+      "remove": "Remove",
+      "removed": "Device removed from the list.",
+      "removeError": "We could not remove the device. Try again.",
+      "removeConfirm": {
+        "title": "Remove {name} from the list?",
+        "description": "The device is already revoked. Its record will be permanently deleted.",
+        "confirm": "Remove device"
+      },
+      "regenerateCode": "Generate new code"
     },
     "named": {
       "printTest": "Print test on {name}",
@@ -2877,7 +2900,8 @@
     "filterFrom": "From (date)",
     "filterTo": "To (date)",
     "jobsEmptyFiltered": "No print jobs match these filters.",
-    "stalePending": "This job is still queued because no device has picked it up. Check that the print tablet is open with the print client running, or that the printer is online."
+    "stalePending": "This job is still queued because no device has picked it up. Check that the print tablet is open with the print client running, or that the printer is online.",
+    "tcpDisabledWarning": "The server has direct network printing disabled: this printer will not print. Use Android tablet or Computer instead."
   },
   "TaxInvoicing": {
     "pageTitle": "Electronic invoicing",
@@ -2931,7 +2955,8 @@
       "TAX_DOCUMENT_PDF_UNAVAILABLE": "The PDF is unavailable right now. Try later.",
       "TAX_DOCUMENT_NOT_FOUND": "We could not find the document.",
       "TAX_DOCUMENT_NOT_REISSUABLE": "This document cannot be re-issued.",
-      "TAX_DOCUMENT_REQUIRES_MANUAL_REVIEW": "This document is too old to retry automatically. Check your OpenFactura panel to see if it already exists; if not, use Re-issue."
+      "TAX_DOCUMENT_REQUIRES_MANUAL_REVIEW": "This document is too old to retry automatically. Check your OpenFactura panel to see if it already exists; if not, use Re-issue.",
+      "TAX_PROVIDER_ENVIRONMENT_HAS_PENDING_DOCUMENTS": "There are pending documents in the current environment. Wait for them to be issued or retry them before switching environments."
     },
     "loadError": "We could not load the provider status.",
     "listTitle": "Tax documents",
@@ -2969,7 +2994,10 @@
       "economicActivityCodeInvalid": "The activity code must be a positive whole number of up to 6 digits.",
       "economicActivityCode": "Activity code (acteco)"
     },
-    "manualReviewNotice": "This document is too old to retry automatically. Check your OpenFactura panel to see if it already exists; if not, use Re-issue."
+    "manualReviewNotice": "This document is too old to retry automatically. Check your OpenFactura panel to see if it already exists; if not, use Re-issue.",
+    "retryAll": "Retry all",
+    "retryAllSuccess": "Retry scheduled: {requeued} queued, {needsReissue} need to be reissued.",
+    "billAwaiting": "If electronic invoicing is on, the receipt will appear here in a few seconds and you can open it to print it."
   },
   "ConfirmActions": {
     "money": {
@@ -3411,5 +3439,39 @@
     "optionSwitchLabel": "Availability of {name}",
     "optionsTitle": "Options of {name}",
     "optionsDescription": "Mark an option sold out when it runs out. It applies to every menu that uses it, right away."
+  },
+  "QrReceipt": {
+    "title": "Payment receipt",
+    "eyebrow": "Receipt",
+    "taxId": "Tax ID {taxId}",
+    "billNumber": "Bill No. {number}",
+    "subtotal": "Subtotal",
+    "tip": "Tip",
+    "total": "Total paid",
+    "payments": "Payments",
+    "methodOther": "Payment",
+    "method": {
+      "CASH": "Cash",
+      "CARD": "Card",
+      "ONLINE": "Online payment"
+    },
+    "taxDocuments": "Electronic receipt",
+    "docType": {
+      "BOLETA_AFECTA": "Electronic receipt",
+      "NOTA_CREDITO": "Credit note",
+      "BOLETA_EXENTA": "Electronic tax-exempt receipt"
+    },
+    "folio": "No. {folio}",
+    "downloadPdf": "Download PDF",
+    "docPending": "Your receipt is being issued",
+    "docRejected": "It could not be issued. Ask the restaurant for help.",
+    "noTaxDocument": "This restaurant has not issued an electronic receipt for this payment yet.",
+    "print": "Print receipt",
+    "back": "Back to the table",
+    "missingTitle": "Receipt missing",
+    "missingDescription": "Open the link from your table screen.",
+    "errorTitle": "We could not show the receipt",
+    "errorDescription": "Try again in a few minutes.",
+    "notFoundDescription": "The receipt appears once the payment is confirmed. If you already paid, try again in a few seconds."
   }
 }

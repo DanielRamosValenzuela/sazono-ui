@@ -1,9 +1,11 @@
 import { apiRequest } from "@/shared/api/http-client";
+import { publicEnv } from "@/shared/config/public-env";
 import type {
   BillSplitParticipantDetail,
   PayBillSplitParticipantRequest,
 } from "@/shared/types/billing";
 import type { MenuDetail } from "@/shared/types/menu";
+import type { QrReceipt } from "@/shared/types/qr-receipt";
 import type {
   CreateQrOrderRequest,
   OrderResponse,
@@ -36,6 +38,14 @@ export const qrApi = {
     return apiRequest<PaymentBillSummary | null>(
       `/qr/tables/${encodeURIComponent(qrToken)}/bill`
     );
+  },
+  getReceipt(qrToken: string, billId: string) {
+    return apiRequest<QrReceipt>(
+      `/qr/tables/${encodeURIComponent(qrToken)}/bills/${encodeURIComponent(billId)}/receipt`
+    );
+  },
+  receiptPdfUrl(qrToken: string, billId: string, documentId: string) {
+    return `${publicEnv.apiBaseUrl}/qr/tables/${encodeURIComponent(qrToken)}/bills/${encodeURIComponent(billId)}/tax-documents/${encodeURIComponent(documentId)}/pdf`;
   },
   getPaymentConfig(qrToken: string) {
     return apiRequest<QrPaymentConfigResponse>(

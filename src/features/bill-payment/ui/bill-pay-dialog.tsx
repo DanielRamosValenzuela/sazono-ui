@@ -25,7 +25,9 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { getApiErrorCode, getApiErrorField } from "@/shared/lib/api-error-code";
 import { formatMoney } from "@/shared/lib/format";
 import { newIdempotencyKey } from "@/shared/lib/idempotency";
+import type { PaymentResult } from "@/shared/types/order";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
+import { BillTaxDocuments } from "@/widgets/tax-invoicing/ui/bill-tax-documents";
 import {
   MANUAL_PAYMENT_METHODS,
   type ManualPaymentMethod,
@@ -113,6 +115,7 @@ export function BillPayDialog({
   );
   const [terminalStage, setTerminalStage] = useState(false);
   const [chargeInFlight, setChargeInFlight] = useState(false);
+  const [paid, setPaid] = useState<{ remaining: number | null } | null>(null);
   const resumed = useRef(false);
   const submittingRef = useRef(false);
   const keyRef = useRef<{ key: string; fingerprint: string } | null>(null);
@@ -207,7 +210,7 @@ export function BillPayDialog({
     onSettled: () => {
       submittingRef.current = false;
     },
-    onSuccess: async () => {
+    onSuccess: async (result: PaymentResult) => {
       keyRef.current = null;
       await Promise.all([
         queryClient.invalidateQueries({
@@ -219,8 +222,9 @@ export function BillPayDialog({
           queryKey: ["orders", "branch-ready-summary"],
         }),
       ]);
+      const left = Number(result?.bill?.remainingAmount);
       toast.success(t("paySuccess"));
-      onClose();
+      setPaid({ remaining: Number.isFinite(left) ? left : null });
     },
     onError: (error) => {
       const code = getApiErrorCode(error);
@@ -338,11 +342,34 @@ export function BillPayDialog({
     <Dialog open onOpenChange={(open) => !open && closeUnlessCharging()}>
       <DialogContent showCloseButton={!chargeInFlight}>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{t("payDescription")}</DialogDescription>
+          <DialogTitle>{paid ? t("payResultTitleGeneric") : title}</DialogTitle>
+          <DialogDescription>
+            {paid
+              ? paid.remaining !== null && paid.remaining > 0
+                ? t("payResultPartial", {
+                    amount: formatMoney(paid.remaining, "CLP"),
+                  })
+                : t("payResultComplete")
+              : t("payDescription")}
+          </DialogDescription>
         </DialogHeader>
 
-        {terminalStage ? (
+        {paid ? (
+          <>
+            <BillTaxDocuments
+              token={accessToken}
+              branchId={branchId}
+              billId={billId}
+              canRetry={false}
+              awaitDocuments
+            />
+            <DialogFooter>
+              <Button type="button" onClick={onClose}>
+                {t("payDone")}
+              </Button>
+            </DialogFooter>
+          </>
+        ) : terminalStage ? (
           <TerminalChargePanel
             accessToken={accessToken}
             branchId={branchId}
@@ -361,7 +388,7 @@ export function BillPayDialog({
                 }),
               ]);
               toast.success(t("paySuccess"));
-              onClose();
+              setPaid({ remaining: null });
             }}
           />
         ) : (

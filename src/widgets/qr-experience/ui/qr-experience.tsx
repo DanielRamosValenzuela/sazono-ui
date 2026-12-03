@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { QrCode, SearchX, WifiOff } from "lucide-react";
+import { FileText, QrCode, SearchX, WifiOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/shared/api/http-client";
 import { qrApi } from "@/shared/api/qr-api";
+import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/shared/lib/format";
 import { isTransientApiError } from "@/shared/lib/transient-api-error";
 import type { MenuItemDetail } from "@/shared/types/menu";
@@ -28,6 +29,7 @@ import {
   type CartLine,
   type CartReconciliation,
 } from "@/shared/lib/cart";
+import { readLastBillId, rememberLastBillId } from "../lib/last-bill";
 import { BillPaySheet } from "./bill-pay-sheet";
 import { OnlineStatusBanner } from "@/shared/ui/online-status-banner";
 import { CartSheet } from "./cart-sheet";
@@ -179,6 +181,22 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
     refetchInterval: BILL_REFETCH_INTERVAL,
   });
 
+  const liveBillId = billQuery.data?.billId ?? null;
+  useEffect(() => {
+    if (qrToken && liveBillId) {
+      rememberLastBillId(qrToken, liveBillId);
+    }
+  }, [qrToken, liveBillId]);
+
+  const receiptBillId =
+    liveBillId ?? (qrToken ? readLastBillId(qrToken) : null);
+  const receiptQuery = useQuery({
+    queryKey: ["qr-receipt", qrToken, receiptBillId],
+    queryFn: () => qrApi.getReceipt(qrToken as string, receiptBillId as string),
+    enabled: Boolean(qrToken) && Boolean(receiptBillId) && menuQuery.isSuccess,
+    retry: false,
+  });
+
   if (!qrToken) {
     return (
       <StatusScreen
@@ -288,12 +306,14 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
 
   const handlePaid = () => {
     setPayingOrder(null);
+    queryClient.invalidateQueries({ queryKey: ["qr-receipt", qrToken] });
     queryClient.invalidateQueries({ queryKey: ["qr-orders", qrToken] });
     queryClient.invalidateQueries({ queryKey: ["qr-bill", qrToken] });
   };
 
   const handleBillPaid = () => {
     setBillSheetOpen(false);
+    queryClient.invalidateQueries({ queryKey: ["qr-receipt", qrToken] });
     queryClient.invalidateQueries({ queryKey: ["qr-orders", qrToken] });
     queryClient.invalidateQueries({ queryKey: ["qr-bill", qrToken] });
   };
@@ -330,6 +350,21 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
             onOpenBill={() => setBillSheetOpen(true)}
           />
           <OrdersList orders={ordersQuery.data} />
+
+          {receiptQuery.isSuccess && receiptBillId ? (
+            <Link
+              href={`/qr/receipt?table=${encodeURIComponent(qrToken)}&bill=${encodeURIComponent(receiptBillId)}`}
+              className="mt-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card px-4 py-3 text-sm font-medium transition-colors hover:bg-muted"
+            >
+              <span className="flex items-center gap-2.5">
+                <FileText className="size-5 shrink-0 text-primary" />
+                {t("receipt_link")}
+              </span>
+              <span className="text-xs font-semibold text-primary">
+                {t("receipt_linkCta")}
+              </span>
+            </Link>
+          ) : null}
         </header>
 
         <main id="main-content" tabIndex={-1} className="flex-1 pb-10 pt-2">

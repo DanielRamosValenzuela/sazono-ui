@@ -66,23 +66,24 @@ export function usePushRegistration() {
   const accessTokenRef = useRef(accessToken);
   const staffProfileIdRef = useRef(staffProfileId);
   const fcmTokenRef = useRef<string | null>(null);
-  const registeredForProfileIdRef = useRef<string | null>(null);
+  const registeredKeyRef = useRef<string | null>(null);
 
   const registerDeviceTokenIfPending = () => {
     const currentAccessToken = accessTokenRef.current;
     const currentStaffProfileId = staffProfileIdRef.current;
     const currentFcmToken = fcmTokenRef.current;
 
-    if (
-      !currentAccessToken ||
-      !currentFcmToken ||
-      !currentStaffProfileId ||
-      registeredForProfileIdRef.current === currentStaffProfileId
-    ) {
+    if (!currentAccessToken || !currentFcmToken || !currentStaffProfileId) {
       return;
     }
 
-    registeredForProfileIdRef.current = currentStaffProfileId;
+    const registrationKey = `${currentStaffProfileId}:${currentFcmToken}`;
+
+    if (registeredKeyRef.current === registrationKey) {
+      return;
+    }
+
+    registeredKeyRef.current = registrationKey;
 
     void deviceTokensApi
       .register(
@@ -93,7 +94,7 @@ export function usePushRegistration() {
       .then(() => deviceTokensApi.getSound(currentAccessToken, currentFcmToken))
       .then((preference) => setPushSoundEnabled(preference.soundEnabled))
       .catch((error) => {
-        registeredForProfileIdRef.current = null;
+        registeredKeyRef.current = null;
         if (error instanceof ApiError && error.status === 401) {
           return;
         }
@@ -133,6 +134,11 @@ export function usePushRegistration() {
   useEffect(() => {
     accessTokenRef.current = accessToken;
     staffProfileIdRef.current = staffProfileId;
+
+    if (!staffProfileId) {
+      registeredKeyRef.current = null;
+    }
+
     registerDeviceTokenIfPending();
   }, [accessToken, staffProfileId]);
 

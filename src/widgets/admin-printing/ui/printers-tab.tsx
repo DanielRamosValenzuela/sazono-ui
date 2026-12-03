@@ -56,6 +56,15 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
     queryFn: () => printingApi.listStations(token!, branchId),
   });
 
+  const capabilitiesQuery = useQuery({
+    queryKey: ["printing", "capabilities", branchId],
+    enabled: Boolean(token),
+    retry: false,
+    staleTime: 5 * 60_000,
+    queryFn: () => printingApi.getCapabilities(token!, branchId),
+  });
+  const tcpEnabled = capabilitiesQuery.data?.tcpEnabled ?? true;
+
   const stations = stationsQuery.data ?? [];
   const printers = printersQuery.data ?? [];
 
@@ -170,6 +179,15 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
                 {stationNames(printer) || t("noStationsAssigned")}
               </p>
 
+              {printer.transport === "TCP" && !tcpEnabled ? (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
+                >
+                  {t("tcpDisabledWarning")}
+                </p>
+              ) : null}
+
               {printer.lastError ? (
                 <InlineAlert role="alert" className="rounded-xl px-3 py-2 text-xs break-words">
                   {describePrintError(printer.lastError)}
@@ -238,6 +256,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
         branchId={branchId}
         printer={editing}
         stations={stations}
+        tcpEnabled={tcpEnabled}
       />
 
       <ReceiptPreviewDialog

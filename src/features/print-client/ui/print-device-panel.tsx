@@ -42,7 +42,7 @@ function PairForm() {
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [failure, setFailure] = useState<
-    "pairTooMany" | "pairError" | "pairNetworkError" | null
+    "pairTooMany" | "pairKindMismatch" | "pairError" | "pairNetworkError" | null
   >(null);
   const revoked = usePrintClientStore((state) => state.revoked);
   const mutation = useMutation({
@@ -51,6 +51,11 @@ function PairForm() {
     onError: (error) => {
       if (error instanceof ApiError && error.status === 429) {
         setFailure("pairTooMany");
+      } else if (
+        error instanceof ApiError &&
+        JSON.stringify(error.details ?? "").includes("DEVICE_KIND_MISMATCH")
+      ) {
+        setFailure("pairKindMismatch");
       } else if (
         error instanceof ApiError &&
         error.status >= 400 &&
@@ -63,7 +68,7 @@ function PairForm() {
     },
     onMutate: () => setFailure(null),
   });
-  const ready = /^\d{6}$/.test(code) && name.trim().length > 0;
+  const ready = /^\d{6}$/.test(code);
 
   return (
     <Section title={t("pairTitle")}>
@@ -111,6 +116,7 @@ function PairForm() {
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
+          <FieldHint>{t("nameOptionalHint")}</FieldHint>
         </FieldGroup>
         {failure ? (
           <p role="alert" className="text-sm text-destructive">

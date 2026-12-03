@@ -388,7 +388,9 @@
     "orders_status_PARTIALLY_READY": "Parcialmente listo",
     "orders_status_READY": "Listo",
     "orders_status_DELIVERED": "Entregado",
-    "orders_status_CANCELLED": "Cancelado"
+    "orders_status_CANCELLED": "Cancelado",
+    "receipt_link": "Tu comprobante de pago",
+    "receipt_linkCta": "Ver"
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -1121,7 +1123,9 @@
       "CLOUDPRNT": "CloudPRNT"
     },
     "nativeTipsTitle": "Impresión en la app",
-    "nativeTipsBody": "Deja la app abierta y la pantalla encendida mientras la cocina imprime. En los ajustes de Android, desactiva el ahorro de batería para Sazono para que no se detenga."
+    "nativeTipsBody": "Deja la app abierta y la pantalla encendida mientras la cocina imprime. En los ajustes de Android, desactiva el ahorro de batería para Sazono para que no se detenga.",
+    "pairKindMismatch": "Este código es para otro tipo de dispositivo (por ejemplo una tablet Android). Pide uno nuevo desde Administración, Impresión.",
+    "nameOptionalHint": "Opcional: déjalo vacío para usar el nombre que puso el administrador."
   },
   "KitchenBoard": {
     "printerOfflineBanner": "Impresora sin conexión",
@@ -1786,7 +1790,12 @@
     "payErrorAmountExceeds": "El monto no puede superar el saldo pendiente ({amount}).",
     "payErrorTipExceeds": "La propina no puede superar el monto a cobrar.",
     "payInProgress": "Ya hay un cobro en curso para esta cuenta. Espera unos segundos e inténtalo de nuevo.",
-    "payUncertain": "No pudimos confirmar si el pago quedó registrado. Revisa el saldo de la cuenta antes de reintentar."
+    "payUncertain": "No pudimos confirmar si el pago quedó registrado. Revisa el saldo de la cuenta antes de reintentar.",
+    "payResultTitle": "Ticket #{ticket} cobrado",
+    "payResultComplete": "El ticket quedó pagado por completo.",
+    "payResultPartial": "Pago registrado. Aún queda pendiente {amount}.",
+    "payDone": "Listo",
+    "payResultTitleGeneric": "Pago registrado"
   },
   "Refunds": {
     "title": "Reembolsar pago",
@@ -2607,7 +2616,9 @@
     "INVALID_ARGUMENT": "Datos de impresión no válidos.",
     "TICKET_NOT_PENDING": "La comanda ya no estaba pendiente y se omitió.",
     "tcpHostNotAllowed": "La dirección de la impresora no está permitida.",
-    "tcpPortRange": "El puerto debe estar entre 9100 y 9110."
+    "tcpPortRange": "El puerto debe estar entre 9100 y 9110.",
+    "EXPIRED_NO_CONSUMER": "Ningún equipo pudo imprimir este trabajo a tiempo. Revisa la impresora y reintenta si aún hace falta.",
+    "PRINTER_INACTIVE": "Se canceló porque la impresora se desactivó."
   },
   "AdminPrinting": {
     "codeCopied": "Código copiado",
@@ -2630,7 +2641,8 @@
       "PRINT_JOB_NOT_RETRYABLE": "Esta impresión ya no se puede reintentar.",
       "rateLimited": "Demasiados intentos. Espera un momento.",
       "conflict": "Ya existe un elemento con esos datos.",
-      "PRINTER_NAME_TAKEN": "Ya tienes una impresora con ese nombre."
+      "PRINTER_NAME_TAKEN": "Ya tienes una impresora con ese nombre.",
+      "PRINTING_TCP_DISABLED": "La impresión por red directa desde el servidor no está habilitada en este entorno. Usa Tablet Android o Computador."
     },
     "printerStatus": {
       "UNKNOWN": "Sin datos",
@@ -2702,7 +2714,7 @@
     "deleteConfirm": {
       "title": "¿Eliminar la impresora {name}?",
       "description": "Dejará de imprimir comandas y se quitará de sus estaciones y dispositivos. Eliminar una impresora también borra todo su historial de impresión.",
-      "impact": "Para conservar el historial, desactiva la impresora en lugar de eliminarla. Las comandas siguen apareciendo en el tablero de cocina. Esta acción no se puede deshacer.",
+      "impact": "Si tiene comandas pendientes por imprimir no se podrá eliminar: espera a que se impriman o desactívala primero. Para conservar el historial, desactiva la impresora en lugar de eliminarla. Las comandas siguen apareciendo en el tablero de cocina. Esta acción no se puede deshacer.",
       "confirm": "Eliminar impresora"
     },
     "form": {
@@ -2854,7 +2866,18 @@
       "codeExpired": "El código venció. Genera uno nuevo.",
       "codeExpiresIn": "Vence en {time}",
       "copyCode": "Copiar código",
-      "codeHowTo": "El código sirve una sola vez y no se vuelve a mostrar."
+      "codeHowTo": "El código sirve una sola vez y no se vuelve a mostrar.",
+      "showRevoked": "Ver dispositivos revocados ({count})",
+      "hideRevoked": "Ocultar dispositivos revocados",
+      "remove": "Quitar",
+      "removed": "Dispositivo quitado de la lista.",
+      "removeError": "No pudimos quitar el dispositivo. Inténtalo de nuevo.",
+      "removeConfirm": {
+        "title": "¿Quitar {name} de la lista?",
+        "description": "El dispositivo ya está revocado. Se eliminará su registro de forma definitiva.",
+        "confirm": "Quitar dispositivo"
+      },
+      "regenerateCode": "Generar código nuevo"
     },
     "named": {
       "printTest": "Imprimir prueba en {name}",
@@ -2877,7 +2900,8 @@
     "filterFrom": "Desde (fecha)",
     "filterTo": "Hasta (fecha)",
     "jobsEmptyFiltered": "No hay impresiones con estos filtros.",
-    "stalePending": "Esta impresión sigue en cola porque ningún dispositivo la ha tomado. Revisa que la tablet de impresión esté abierta con el cliente de impresión activo, o que la impresora esté en línea."
+    "stalePending": "Esta impresión sigue en cola porque ningún dispositivo la ha tomado. Revisa que la tablet de impresión esté abierta con el cliente de impresión activo, o que la impresora esté en línea.",
+    "tcpDisabledWarning": "El servidor no tiene habilitada la impresión por red directa: esta impresora no imprimirá. Usa Tablet Android o Computador."
   },
   "TaxInvoicing": {
     "pageTitle": "Facturación electrónica",
@@ -2931,7 +2955,8 @@
       "TAX_DOCUMENT_PDF_UNAVAILABLE": "El PDF no está disponible por ahora. Intenta más tarde.",
       "TAX_DOCUMENT_NOT_FOUND": "No encontramos el documento.",
       "TAX_DOCUMENT_NOT_REISSUABLE": "Este documento no se puede volver a emitir.",
-      "TAX_DOCUMENT_REQUIRES_MANUAL_REVIEW": "Este documento es muy antiguo para reintentarse solo. Revisa en tu panel de OpenFactura si ya existe; si no existe, usa Volver a emitir."
+      "TAX_DOCUMENT_REQUIRES_MANUAL_REVIEW": "Este documento es muy antiguo para reintentarse solo. Revisa en tu panel de OpenFactura si ya existe; si no existe, usa Volver a emitir.",
+      "TAX_PROVIDER_ENVIRONMENT_HAS_PENDING_DOCUMENTS": "Hay boletas pendientes en el ambiente actual. Espera a que se emitan o reinténtalas antes de cambiar de ambiente."
     },
     "loadError": "No pudimos cargar el estado del proveedor.",
     "listTitle": "Documentos tributarios",
@@ -2969,7 +2994,10 @@
       "economicActivityCodeInvalid": "El código de actividad debe ser un número entero positivo de hasta 6 dígitos.",
       "economicActivityCode": "Código de actividad (acteco)"
     },
-    "manualReviewNotice": "Este documento es muy antiguo para reintentarse solo. Revisa en tu panel de OpenFactura si ya existe; si no existe, usa Volver a emitir."
+    "manualReviewNotice": "Este documento es muy antiguo para reintentarse solo. Revisa en tu panel de OpenFactura si ya existe; si no existe, usa Volver a emitir.",
+    "retryAll": "Reintentar todos",
+    "retryAllSuccess": "Reintento programado: {requeued} en cola, {needsReissue} requieren volver a emitir.",
+    "billAwaiting": "Si la facturación electrónica está activa, la boleta aparecerá aquí en unos segundos y podrás abrirla para imprimirla."
   },
   "ConfirmActions": {
     "money": {
@@ -3411,5 +3439,39 @@
     "optionSwitchLabel": "Disponibilidad de {name}",
     "optionsTitle": "Opciones de {name}",
     "optionsDescription": "Agota una opción cuando se acabe. El cambio vale para todas las cartas que la usan y se aplica de inmediato."
+  },
+  "QrReceipt": {
+    "title": "Comprobante de pago",
+    "eyebrow": "Comprobante",
+    "taxId": "RUT {taxId}",
+    "billNumber": "Cuenta N° {number}",
+    "subtotal": "Consumo",
+    "tip": "Propina",
+    "total": "Total pagado",
+    "payments": "Pagos",
+    "methodOther": "Pago",
+    "method": {
+      "CASH": "Efectivo",
+      "CARD": "Tarjeta",
+      "ONLINE": "Pago en línea"
+    },
+    "taxDocuments": "Boleta electrónica",
+    "docType": {
+      "BOLETA_AFECTA": "Boleta electrónica",
+      "NOTA_CREDITO": "Nota de crédito",
+      "BOLETA_EXENTA": "Boleta exenta electrónica"
+    },
+    "folio": "Folio {folio}",
+    "downloadPdf": "Descargar PDF",
+    "docPending": "Tu boleta se está emitiendo",
+    "docRejected": "No se pudo emitir. Pide ayuda al local.",
+    "noTaxDocument": "Este local aún no emite boleta electrónica para este pago.",
+    "print": "Imprimir comprobante",
+    "back": "Volver a la mesa",
+    "missingTitle": "Falta el comprobante",
+    "missingDescription": "Abre el enlace desde la pantalla de tu mesa.",
+    "errorTitle": "No pudimos mostrar el comprobante",
+    "errorDescription": "Intenta de nuevo en unos minutos.",
+    "notFoundDescription": "El comprobante aparece cuando el pago está confirmado. Si ya pagaste, vuelve a intentar en unos segundos."
   }
 }
