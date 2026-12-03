@@ -19,6 +19,7 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 const KNOWN_ERROR_CODES = [
   "PRINTER_HAS_OPEN_JOBS",
   "PRINT_CODE_TAKEN",
+  "PRINTER_NAME_TAKEN",
   "PRINTER_INACTIVE",
   "PRINT_JOB_NOT_RETRYABLE",
 ] as const;

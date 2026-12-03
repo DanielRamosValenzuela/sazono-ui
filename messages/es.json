@@ -1063,7 +1063,7 @@
     "namePlaceholder": "Tablet de cocina",
     "pairAction": "Emparejar",
     "pairedToast": "Equipo emparejado",
-    "pairError": "El código no es válido o ya venció.",
+    "pairError": "El código no es válido o ya venció. Pide uno nuevo al administrador.",
     "pairTooMany": "Demasiados intentos. Espera unos minutos.",
     "deviceTitle": "Estado de impresión",
     "deviceName": "Equipo",
@@ -1104,7 +1104,22 @@
     "toastPrinted": "Comanda {number} impresa",
     "toastFailed": "No se imprimió la comanda {number}",
     "previewDialogTitle": "Vista previa de la comanda",
-    "previewDialogDescription": "Papel de {width} mm"
+    "previewDialogDescription": "Papel de {width} mm",
+    "revokedNotice": "Un administrador desvinculó este equipo. Ya no imprime comandas. Pide un código nuevo para emparejarlo de nuevo.",
+    "revokedToast": "Este equipo fue desvinculado por un administrador y dejó de imprimir.",
+    "indicatorRevoked": "Equipo desvinculado: ya no imprime. Toca para emparejarlo de nuevo.",
+    "pairNetworkError": "No pudimos conectar con el servidor. Revisa tu internet e intenta de nuevo.",
+    "pairHint": "Escribe el código de 6 dígitos y el nombre del equipo para continuar.",
+    "transport": {
+      "SIMULATED": "Simulada",
+      "BROWSER": "Navegador",
+      "APP_BRIDGE": "Tablet Android",
+      "TCP": "Red",
+      "AGENT": "Agente de escritorio",
+      "CLOUDPRNT": "CloudPRNT"
+    },
+    "nativeTipsTitle": "Impresión en la app",
+    "nativeTipsBody": "Deja la app abierta y la pantalla encendida mientras la cocina imprime. En los ajustes de Android, desactiva el ahorro de batería para Sazono para que no se detenga."
   },
   "KitchenBoard": {
     "printerOfflineBanner": "Impresora sin conexión",
@@ -2597,7 +2612,7 @@
     "tabs": {
       "printers": "Impresoras",
       "stations": "Estaciones",
-      "jobs": "Trabajos",
+      "jobs": "Historial",
       "devices": "Dispositivos"
     },
     "copied": "Copiado",
@@ -2605,9 +2620,10 @@
       "PRINTER_HAS_OPEN_JOBS": "La impresora tiene comandas pendientes. Espera a que se impriman o desactívala.",
       "PRINT_CODE_TAKEN": "Ese código ya lo usa otra estación de la sucursal.",
       "PRINTER_INACTIVE": "La impresora está desactivada. Actívala para imprimir.",
-      "PRINT_JOB_NOT_RETRYABLE": "Este trabajo ya no se puede reintentar.",
+      "PRINT_JOB_NOT_RETRYABLE": "Esta impresión ya no se puede reintentar.",
       "rateLimited": "Demasiados intentos. Espera un momento.",
-      "conflict": "Ya existe un elemento con esos datos."
+      "conflict": "Ya existe un elemento con esos datos.",
+      "PRINTER_NAME_TAKEN": "Ya tienes una impresora con ese nombre."
     },
     "printerStatus": {
       "UNKNOWN": "Sin datos",
@@ -2631,7 +2647,7 @@
       "SIMULATED": "Simulada (sin papel)",
       "BROWSER": "Computador o navegador",
       "APP_BRIDGE": "Tablet Android",
-      "TCP": "Red directa desde el servidor",
+      "TCP": "Impresora de red (la conecta el servidor)",
       "AGENT": "Agente de escritorio",
       "CLOUDPRNT": "CloudPRNT"
     },
@@ -2639,7 +2655,7 @@
       "SIMULATED": "No imprime papel. Sirve para probar y ver cómo queda la comanda.",
       "BROWSER": "Un computador con la pantalla de cocina abierta imprime con la impresora predeterminada del equipo.",
       "APP_BRIDGE": "La tablet de cocina con la app Sazono imprime por red o por Bluetooth.",
-      "TCP": "El servidor se conecta a la impresora por la red local. Solo funciona si el servidor alcanza la impresora.",
+      "TCP": "Sazono se conecta directo a la impresora por tu red local. Solo sirve si el servidor de Sazono llega a esa red.",
       "AGENT": "Un agente instalado en un computador de la sucursal imprime en la impresora local.",
       "CLOUDPRNT": "La impresora consulta al servidor y descarga las comandas por sí sola."
     },
@@ -2678,13 +2694,13 @@
     "noStations": "No hay estaciones de preparación. Créalas en el menú de la sucursal.",
     "deleteConfirm": {
       "title": "¿Eliminar la impresora {name}?",
-      "description": "Dejará de imprimir comandas y se quitará de sus estaciones y dispositivos. Eliminar una impresora también borra todo su historial de trabajos de impresión.",
+      "description": "Dejará de imprimir comandas y se quitará de sus estaciones y dispositivos. Eliminar una impresora también borra todo su historial de impresión.",
       "impact": "Para conservar el historial, desactiva la impresora en lugar de eliminarla. Las comandas siguen apareciendo en el tablero de cocina. Esta acción no se puede deshacer.",
       "confirm": "Eliminar impresora"
     },
     "form": {
       "nameRequired": "Escribe un nombre para la impresora.",
-      "portHint": "Puertos permitidos 9100-9110",
+      "portHint": "9100-9110",
       "portInvalid": "El puerto debe ser un número entre 9100 y 9110.",
       "createTitle": "Agregar impresora",
       "editTitle": "Editar impresora",
@@ -2699,10 +2715,10 @@
       "port": "Puerto",
       "bluetoothAddress": "Dirección Bluetooth",
       "paperWidth": "Ancho de papel",
-      "columns": "Columnas",
-      "columnsHint": "58 mm suele ser 32 columnas y 80 mm suele ser 48. Algunos modelos usan 35 o 42.",
-      "codepage": "Juego de caracteres",
-      "codepageHint": "Si la ñ o las tildes salen mal, prueba otro juego de caracteres.",
+      "columns": "Caracteres por línea",
+      "columnsHint": "Se ajusta solo según el ancho de papel (58 mm: 32, 80 mm: 48). Cámbialo solo si tu modelo usa otro valor, como 35 o 42.",
+      "codepage": "Caracteres especiales (ñ y tildes)",
+      "codepageHint": "Si no sabes cuál elegir, deja el recomendado. Si la ñ o las tildes salen mal en el papel, prueba otra opción e imprime una prueba.",
       "copies": "Copias",
       "autoCut": "Cortar el papel automáticamente",
       "printVoidSlips": "Imprimir hoja de anulación",
@@ -2710,7 +2726,18 @@
       "stations": "Estaciones que imprime",
       "stationsHint": "Cada pedido imprime una comanda por estación.",
       "save": "Guardar",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "nameTaken": "Ya tienes una impresora con ese nombre.",
+      "hostHint": "Es la IP de la impresora en tu red, por ejemplo 192.168.1.50. La encuentras en la hoja de autodiagnóstico que imprime la propia impresora.",
+      "hostInvalid": "Usa la IP de la impresora en tu red, por ejemplo 192.168.1.50.",
+      "hostNotAllowed": "Esa dirección no está permitida. Usa una IP de tu red local: 192.168.x.x, 10.x.x.x o de 172.16.x.x a 172.31.x.x.",
+      "bluetoothInvalid": "La dirección Bluetooth debe verse así: AA:BB:CC:DD:EE:FF.",
+      "advanced": "Opciones avanzadas",
+      "partialSave": "Se guardaron los datos de la impresora, pero no sus estaciones. Intenta guardar de nuevo.",
+      "bluetoothSearch": "Buscar impresoras",
+      "bluetoothSearching": "Buscando…",
+      "bluetoothPick": "Elige una impresora emparejada",
+      "bluetoothNone": "No encontramos impresoras Bluetooth emparejadas. Empareja la impresora en los ajustes Bluetooth de la tablet y busca de nuevo."
     },
     "stationsTitle": "Estaciones y número de comanda",
     "stationsDescription": "Define el código de cada estación y en qué impresoras sale su comanda.",
@@ -2740,14 +2767,14 @@
       "hint": "El día de negocio va desde las {start} hasta justo antes de las {start} del día siguiente. Un local que cierra pasada la medianoche debería elegir una hora de la madrugada.",
       "save": "Guardar hora"
     },
-    "jobsTitle": "Trabajos de impresión",
+    "jobsTitle": "Historial de impresión",
     "jobsDescription": "Historial de comandas enviadas a imprimir.",
     "filterStatus": "Filtrar por estado",
     "allStatuses": "Todos los estados",
     "filterPrinter": "Filtrar por impresora",
     "allPrinters": "Todas las impresoras",
-    "jobsError": "No se pudieron cargar los trabajos.",
-    "jobsEmpty": "No hay trabajos de impresión.",
+    "jobsError": "No se pudo cargar el historial de impresión.",
+    "jobsEmpty": "Aún no hay impresiones registradas.",
     "noNumber": "Sin número",
     "reprintNumberBadge": "Reimpresión #{number}",
     "manualRetryBadge": "Reintento manual",
@@ -2759,7 +2786,7 @@
     "loadMore": "Ver más",
     "reprintQueued": "Reimpresión enviada a la cola.",
     "reprintError": "No se pudo reimprimir.",
-    "retryQueued": "Trabajo enviado de nuevo a la cola.",
+    "retryQueued": "Impresión enviada de nuevo a la cola.",
     "retryError": "No se pudo reintentar.",
     "reprintConfirm": {
       "title": "¿Reimprimir la comanda {number}?",
@@ -2829,7 +2856,21 @@
       "delete": "Eliminar impresora {name}",
       "newCode": "Nuevo código para {name}",
       "revoke": "Revocar dispositivo {name}"
-    }
+    },
+    "codepage": {
+      "cp858": "Español estándar (recomendado)",
+      "windows1252": "Windows Latin",
+      "cp850": "Europa occidental (DOS)",
+      "cp437": "Inglés clásico (sin ñ)"
+    },
+    "autoCodeLive": "El código se asigna solo al imprimir la primera comanda (01, 02…).",
+    "printersNone": "Ninguna",
+    "filterKind": "Filtrar por tipo",
+    "allKinds": "Todos los tipos",
+    "filterFrom": "Desde (fecha)",
+    "filterTo": "Hasta (fecha)",
+    "jobsEmptyFiltered": "No hay impresiones con estos filtros.",
+    "stalePending": "Esta impresión sigue en cola porque ningún dispositivo la ha tomado. Revisa que la tablet de impresión esté abierta con el cliente de impresión activo, o que la impresora esté en línea."
   },
   "TaxInvoicing": {
     "pageTitle": "Facturación electrónica",
@@ -2882,7 +2923,8 @@
       "TAX_PROVIDER_NOT_ACTIVE": "La facturación electrónica no está activa en esta sucursal.",
       "TAX_DOCUMENT_PDF_UNAVAILABLE": "El PDF no está disponible por ahora. Intenta más tarde.",
       "TAX_DOCUMENT_NOT_FOUND": "No encontramos el documento.",
-      "TAX_DOCUMENT_NOT_REISSUABLE": "Este documento no se puede volver a emitir."
+      "TAX_DOCUMENT_NOT_REISSUABLE": "Este documento no se puede volver a emitir.",
+      "TAX_DOCUMENT_REQUIRES_MANUAL_REVIEW": "Este documento es muy antiguo para reintentarse solo. Revisa en tu panel de OpenFactura si ya existe; si no existe, usa Volver a emitir."
     },
     "loadError": "No pudimos cargar el estado del proveedor.",
     "listTitle": "Documentos tributarios",
@@ -2919,7 +2961,8 @@
       "legalCity": "Ciudad",
       "economicActivityCodeInvalid": "El código de actividad debe ser un número entero positivo de hasta 6 dígitos.",
       "economicActivityCode": "Código de actividad (acteco)"
-    }
+    },
+    "manualReviewNotice": "Este documento es muy antiguo para reintentarse solo. Revisa en tu panel de OpenFactura si ya existe; si no existe, usa Volver a emitir."
   },
   "ConfirmActions": {
     "money": {
@@ -3169,7 +3212,7 @@
     },
     "admin": {
       "pageTitle": "Terminales de tarjeta",
-      "pageDescription": "Registra los terminales con los que el cajero cobra tarjetas. Por ahora solo existe el terminal simulado, para probar el flujo completo sin hardware.",
+      "pageDescription": "Registra los terminales con los que el cajero cobra tarjetas: simulados para probar o Mercado Pago Point para cobrar de verdad.",
       "noBranch": "No tienes sucursales donde administrar terminales.",
       "branch": "Sucursal",
       "listTitle": "Terminales",
@@ -3212,7 +3255,20 @@
       "testModeHint": "Usa el token de prueba del servidor. Sin esto, usa la cuenta de Mercado Pago conectada del restaurante y cobra de verdad.",
       "activateNamed": "Activar terminal {name}",
       "deactivateNamed": "Desactivar terminal {name}",
-      "deleteNamed": "Borrar terminal {name}"
+      "deleteNamed": "Borrar terminal {name}",
+      "edit": "Editar",
+      "editTitle": "Editar terminal",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "updated": "Terminal actualizado.",
+      "inactiveSection": "Inactivos ({count})",
+      "modeTest": "Pruebas",
+      "modeLive": "Real",
+      "delayShort": "Demora {seconds} s",
+      "liveWarning": "Este terminal cobrará dinero real a las tarjetas de tus clientes. Revisa que el ID sea el de tu terminal.",
+      "liveConfirmTitle": "Este terminal cobrará dinero real",
+      "liveConfirmDescription": "Con el modo de prueba apagado, cada cobro se hace en la cuenta de Mercado Pago conectada del restaurante. Un ID equivocado deja un terminal activo que no funciona.",
+      "liveConfirmAction": "Sí, cobrar de verdad"
     }
   },
   "NotFound": {

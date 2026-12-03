@@ -136,7 +136,9 @@ function StationRow({
         : [...current, id]
     );
 
-  const exampleCode = normalized || t("autoCodeExample");
+  const selectedNames = printers
+    .filter((printer) => printerIds.includes(printer.id))
+    .map((printer) => printer.name);
 
   return (
     <li className="space-y-3 rounded-2xl border border-border/70 p-4">
@@ -160,38 +162,58 @@ function StationRow({
           />
         </FieldGroup>
         <div className="pb-2">
-          <p className="text-xs text-muted-foreground">{t("liveExample")}</p>
-          <p
-            className="font-mono text-xl font-bold"
-            aria-label={t("liveExample")}
-          >
-            {`#${exampleCode}-023`}
-          </p>
+          {normalized ? (
+            <>
+              <p className="text-xs text-muted-foreground">
+                {t("liveExample")}
+              </p>
+              <p
+                className="font-mono text-xl font-bold"
+                aria-label={t("liveExample")}
+              >
+                {`#${normalized}-023`}
+              </p>
+            </>
+          ) : (
+            <p className="text-xs leading-5 text-muted-foreground">
+              {t("autoCodeLive")}
+            </p>
+          )}
         </div>
       </div>
       <FieldHint>{t("printCodeHint")}</FieldHint>
 
-      <fieldset className="grid gap-2">
-        <legend className="text-sm font-medium">{t("printsOn")}</legend>
-        {printers.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("printersEmpty")}</p>
-        ) : (
-          printers.map((printer) => (
-            <CheckboxRow key={printer.id} className="min-h-11">
-              <input
-                type="checkbox"
-                className="size-5"
-                checked={printerIds.includes(printer.id)}
-                onChange={() => toggle(printer.id)}
-              />
-              {printer.name}
-            </CheckboxRow>
-          ))
-        )}
-        {printerIds.length === 0 ? (
-          <FieldHint>{t("stationNoPrinter")}</FieldHint>
-        ) : null}
-      </fieldset>
+      {printers.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("printersEmpty")}</p>
+      ) : (
+        <details className="rounded-2xl border border-border/70 px-3">
+          <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 text-sm">
+            <span className="font-medium">{t("printsOn")}:</span>
+            <span className="min-w-0 break-words text-muted-foreground">
+              {selectedNames.length > 0
+                ? selectedNames.join(", ")
+                : t("printersNone")}
+            </span>
+          </summary>
+          <fieldset className="grid gap-2 pt-1 pb-3">
+            <legend className="sr-only">{t("printsOn")}</legend>
+            {printers.map((printer) => (
+              <CheckboxRow key={printer.id} className="min-h-11">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={printerIds.includes(printer.id)}
+                  onChange={() => toggle(printer.id)}
+                />
+                {printer.name}
+              </CheckboxRow>
+            ))}
+          </fieldset>
+        </details>
+      )}
+      {printers.length > 0 && printerIds.length === 0 ? (
+        <FieldHint>{t("stationNoPrinter")}</FieldHint>
+      ) : null}
 
       <Button
         type="button"

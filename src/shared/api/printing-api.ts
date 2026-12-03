@@ -96,6 +96,14 @@ export const printingApi = {
       query.set("printerId", filters.printerId);
     }
 
+    if (filters.from) {
+      query.set("from", filters.from);
+    }
+
+    if (filters.to) {
+      query.set("to", filters.to);
+    }
+
     if (filters.before) {
       query.set("before", filters.before);
     }

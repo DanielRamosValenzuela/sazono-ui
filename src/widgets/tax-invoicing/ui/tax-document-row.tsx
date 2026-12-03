@@ -31,8 +31,10 @@ const KNOWN_ERRORS = [
   "TAX_DOCUMENT_PDF_UNAVAILABLE",
   "TAX_DOCUMENT_NOT_FOUND",
   "TAX_DOCUMENT_NOT_REISSUABLE",
+  "TAX_DOCUMENT_REQUIRES_MANUAL_REVIEW",
 ] as const;
 
+const MANUAL_REVIEW_MARKER = "REQUIRES_MANUAL_REVIEW_DEDUPE_WINDOW";
 export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
   const t = useTranslations("TaxInvoicing");
   const locale = useLocale();
@@ -99,8 +101,15 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
     },
   });
 
+  const inManualReview =
+    doc.status === "PENDING" &&
+    doc.needsManualRetry &&
+    doc.lastError === MANUAL_REVIEW_MARKER;
   const canReissue =
-    canRetry && doc.status === "REJECTED" && doc.type === "BOLETA_AFECTA";
+    canRetry &&
+    doc.type === "BOLETA_AFECTA" &&
+    (doc.status === "REJECTED" || inManualReview);
+  const showRetry = canRetry && doc.canRetry && !inManualReview;
   const typeLabel = t.has(`types.${doc.type}`) ? t(`types.${doc.type}`) : doc.type;
   const statusLabel =
     doc.status === "PENDING" && doc.needsManualRetry
@@ -125,6 +134,7 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
             {[
               doc.folio ? t("folio", { folio: doc.folio }) : null,
               formatReportDateTime(doc.issuedAt ?? doc.createdAt, locale),
+              doc.billLabel,
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -137,11 +147,11 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
 
       {doc.lastError && doc.status !== "ISSUED" ? (
         <InlineAlert role="alert" className="rounded-xl px-3 py-2 text-xs break-words">
-          {doc.lastError}
+          {inManualReview ? t("manualReviewNotice") : doc.lastError}
         </InlineAlert>
       ) : null}
 
-      {doc.hasPdf || canReissue || (canRetry && doc.canRetry) ? (
+      {doc.hasPdf || canReissue || showRetry ? (
         <div className="flex flex-wrap gap-2">
           {doc.hasPdf ? (
             <Button
@@ -155,7 +165,7 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
               {doc.type === "NOTA_CREDITO" ? t("viewCreditNote") : t("viewReceipt")}
             </Button>
           ) : null}
-          {canRetry && doc.canRetry ? (
+          {showRetry ? (
             <Button
               size="sm"
               variant="outline"

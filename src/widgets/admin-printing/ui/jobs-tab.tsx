@@ -8,17 +8,21 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { Eye, RotateCw, Printer as PrinterIcon } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { printingApi } from "@/shared/api/printing-api";
-import type { PrintJob, PrintJobStatus } from "@/shared/types/printing";
+import type {
+  PrintJob,
+  PrintJobKind,
+  PrintJobStatus,
+} from "@/shared/types/printing";
 import { usePrintErrorText } from "@/shared/lib/print-error";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { SelectInput } from "@/shared/ui/form-controls";
+import { SelectInput, TextInput } from "@/shared/ui/form-controls";
 import { formatReportDateTime } from "@/widgets/reports/ui/report-range";
 import {
   JobStatusBadge,
@@ -34,6 +38,8 @@ import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const PAGE_SIZE = 30;
 const JOBS_POLL_INTERVAL = 30_000;
+const STALE_PENDING_MS = 2 * 60_000;
+const KINDS: PrintJobKind[] = ["COMANDA", "VOID", "TEST"];
 const STATUSES: PrintJobStatus[] = [
   "PENDING",
   "CLAIMED",
@@ -50,11 +56,15 @@ type JobsTabProps = {
 export function JobsTab({ token, branchId }: JobsTabProps) {
   const t = useTranslations("AdminPrinting");
   const locale = useLocale();
+  const format = useFormatter();
   const queryClient = useQueryClient();
   const describeError = usePrintingErrorMessage();
   const describePrintError = usePrintErrorText();
   const [status, setStatus] = useState<PrintJobStatus | "">("");
   const [printerId, setPrinterId] = useState("");
+  const [kind, setKind] = useState<PrintJobKind | "">("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [preview, setPreview] = useState<PreviewSource | null>(null);
   const [reprinting, setReprinting] = useState<PrintJob | null>(null);
 
@@ -65,7 +75,16 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
   });
 
   const jobsQuery = useInfiniteQuery({
-    queryKey: ["printing", "jobs", branchId, status, printerId],
+    queryKey: [
+      "printing",
+      "jobs",
+      branchId,
+      status,
+      printerId,
+      kind,
+      fromDate,
+      toDate,
+    ],
     enabled: Boolean(token),
     refetchInterval: (query: { state: { data?: { pages: unknown[] } } }) =>
       (query.state.data?.pages.length ?? 0) > 1 ? false : JOBS_POLL_INTERVAL,
@@ -74,6 +93,13 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
       printingApi.listJobs(token!, branchId, {
         status: status || undefined,
         printerId: printerId || undefined,
+        kind: kind || undefined,
+        from: fromDate
+          ? new Date(`${fromDate}T00:00:00`).toISOString()
+          : undefined,
+        to: toDate
+          ? new Date(`${toDate}T23:59:59.999`).toISOString()
+          : undefined,
         before: pageParam,
         limit: PAGE_SIZE,
       }),
@@ -100,7 +126,8 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
   });
 
   const retryMutation = useMutation({
-    mutationFn: (jobId: string) => printingApi.retryJob(token!, branchId, jobId),
+    mutationFn: (jobId: string) =>
+      printingApi.retryJob(token!, branchId, jobId),
     onSuccess: () => {
       toast.success(t("retryQueued"));
       invalidatePrinting(queryClient, branchId, ["jobs"]);
@@ -112,7 +139,7 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
 
   return (
     <SectionCard title={t("jobsTitle")} description={t("jobsDescription")}>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         <div>
           <label htmlFor="jobs-status" className="sr-only">
             {t("filterStatus")}
@@ -149,6 +176,49 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
             ))}
           </SelectInput>
         </div>
+        <div>
+          <label htmlFor="jobs-kind" className="sr-only">
+            {t("filterKind")}
+          </label>
+          <SelectInput
+            id="jobs-kind"
+            value={kind}
+            onChange={(event) =>
+              setKind(event.target.value as PrintJobKind | "")
+            }
+          >
+            <option value="">{t("allKinds")}</option>
+            {KINDS.map((entry) => (
+              <option key={entry} value={entry}>
+                {t(`jobKind.${entry}`)}
+              </option>
+            ))}
+          </SelectInput>
+        </div>
+        <div>
+          <label htmlFor="jobs-from" className="sr-only">
+            {t("filterFrom")}
+          </label>
+          <TextInput
+            id="jobs-from"
+            type="date"
+            value={fromDate}
+            max={toDate || undefined}
+            onChange={(event) => setFromDate(event.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="jobs-to" className="sr-only">
+            {t("filterTo")}
+          </label>
+          <TextInput
+            id="jobs-to"
+            type="date"
+            value={toDate}
+            min={fromDate || undefined}
+            onChange={(event) => setToDate(event.target.value)}
+          />
+        </div>
       </div>
 
       {jobsQuery.isLoading ? (
@@ -159,7 +229,9 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
         </p>
       ) : jobs.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
-          {t("jobsEmpty")}
+          {status || printerId || kind || fromDate || toDate
+            ? t("jobsEmptyFiltered")
+            : t("jobsEmpty")}
         </p>
       ) : (
         <ul className="divide-y divide-border/60 rounded-2xl border border-border/70">
@@ -173,12 +245,16 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
                     </p>
                     <JobStatusBadge status={job.status} />
                     {job.kind !== "COMANDA" ? (
-                      <Badge variant="outline">{t(`jobKind.${job.kind}`)}</Badge>
+                      <Badge variant="outline">
+                        {t(`jobKind.${job.kind}`)}
+                      </Badge>
                     ) : null}
                     {job.reprintOfId || job.reprintNumber ? (
                       <Badge variant="outline">
                         {job.reprintNumber
-                          ? t("reprintNumberBadge", { number: job.reprintNumber })
+                          ? t("reprintNumberBadge", {
+                              number: job.reprintNumber,
+                            })
                           : t("reprintBadge")}
                       </Badge>
                     ) : null}
@@ -187,12 +263,22 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
                     ) : null}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {[job.stationName, job.printerName]
+                    {[
+                      job.stationName !== job.printerName
+                        ? job.stationName
+                        : null,
+                      job.printerName,
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {formatReportDateTime(job.createdAt, locale)}
+                    {" · "}
+                    {format.relativeTime(
+                      new Date(job.createdAt),
+                      jobsQuery.dataUpdatedAt,
+                    )}
                     {" · "}
                     {t("attempts", { count: job.attempts })}
                     {job.duplicateAcks > 0
@@ -201,6 +287,14 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
                   </p>
                 </div>
               </div>
+
+              {job.status === "PENDING" &&
+              jobsQuery.dataUpdatedAt - new Date(job.createdAt).getTime() >
+                STALE_PENDING_MS ? (
+                <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+                  {t("stalePending")}
+                </p>
+              ) : null}
 
               {job.lastError ? (
                 <InlineAlert role="alert" className="rounded-xl px-3 py-2 text-xs break-words">

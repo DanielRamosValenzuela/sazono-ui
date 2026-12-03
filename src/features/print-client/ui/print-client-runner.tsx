@@ -16,6 +16,7 @@ import { usePrintClientRunner } from "../model/use-print-client";
 function PrintToasts() {
   const t = useTranslations("PrintClient");
   const lastJob = usePrintClientStore((state) => state.lastJob);
+  const revoked = usePrintClientStore((state) => state.revoked);
   const seen = useRef<number | null>(null);
 
   useEffect(() => {
@@ -36,6 +37,12 @@ function PrintToasts() {
       });
     }
   }, [lastJob, t]);
+
+  useEffect(() => {
+    if (revoked) {
+      toast.warning(t("revokedToast"), { duration: 10_000 });
+    }
+  }, [revoked, t]);
 
   return null;
 }

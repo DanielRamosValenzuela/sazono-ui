@@ -98,6 +98,8 @@ export type PrintJobFilters = {
   status?: PrintJobStatus;
   kind?: PrintJobKind;
   printerId?: string;
+  from?: string;
+  to?: string;
   limit?: number;
   before?: string;
 };

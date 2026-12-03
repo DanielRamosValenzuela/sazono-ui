@@ -16,32 +16,36 @@ export function PrintStatusIndicator() {
   const lastJob = usePrintClientStore((state) => state.lastJob);
   const queue = usePrintClientStore((state) => state.queue);
   const previewMode = usePrintClientStore((state) => state.previewMode);
+  const revoked = usePrintClientStore((state) => state.revoked);
 
   if (!hydrated) {
     return null;
   }
 
   const failing =
-    paired &&
-    (status === "error" ||
-      status === "offline" ||
-      (lastJob !== null && !lastJob.ok));
+    revoked ||
+    (paired &&
+      (status === "error" ||
+        status === "offline" ||
+        (lastJob !== null && !lastJob.ok)));
   const preview = paired && !failing && previewMode;
   const active = paired && !failing && !preview && status === "connected";
-  const label = !paired
-    ? t("indicatorSetup")
-    : preview
-      ? t("indicatorPreview")
-      : failing
-        ? t("indicatorError", {
-            detail:
-              lastJob && !lastJob.ok
-                ? lastJob.error
-                  ? describePrintError(lastJob.error)
-                  : t("statusError")
-                : t(`status.${status}`),
-          })
-        : t("indicatorOn", { status: t(`status.${status}`) });
+  const label = revoked
+    ? t("indicatorRevoked")
+    : !paired
+      ? t("indicatorSetup")
+      : preview
+        ? t("indicatorPreview")
+        : failing
+          ? t("indicatorError", {
+              detail:
+                lastJob && !lastJob.ok
+                  ? lastJob.error
+                    ? describePrintError(lastJob.error)
+                    : t("statusError")
+                  : t(`status.${status}`),
+            })
+          : t("indicatorOn", { status: t(`status.${status}`) });
 
   return (
     <Link
@@ -50,7 +54,7 @@ export function PrintStatusIndicator() {
       aria-label={label}
       className={cn(
         "relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-sm text-foreground transition-colors hover:bg-muted",
-        !paired && "text-muted-foreground",
+        !paired && !revoked && "text-muted-foreground",
         failing && "border-destructive/40 text-destructive",
         preview && "border-amber-500/60 text-amber-800 dark:text-amber-400",
       )}

@@ -1063,7 +1063,7 @@
     "namePlaceholder": "Kitchen tablet",
     "pairAction": "Pair",
     "pairedToast": "Device paired",
-    "pairError": "The code is invalid or has expired.",
+    "pairError": "The code is not valid or has expired. Ask the administrator for a new one.",
     "pairTooMany": "Too many attempts. Wait a few minutes.",
     "deviceTitle": "Printing status",
     "deviceName": "Device",
@@ -1104,7 +1104,22 @@
     "toastPrinted": "Ticket {number} printed",
     "toastFailed": "Ticket {number} was not printed",
     "previewDialogTitle": "Ticket preview",
-    "previewDialogDescription": "{width} mm paper"
+    "previewDialogDescription": "{width} mm paper",
+    "revokedNotice": "An administrator unpaired this device. It no longer prints tickets. Ask for a new code to pair it again.",
+    "revokedToast": "This device was unpaired by an administrator and stopped printing.",
+    "indicatorRevoked": "Device unpaired: it no longer prints. Tap to pair it again.",
+    "pairNetworkError": "We could not reach the server. Check your internet and try again.",
+    "pairHint": "Enter the 6-digit code and the device name to continue.",
+    "transport": {
+      "SIMULATED": "Simulated",
+      "BROWSER": "Browser",
+      "APP_BRIDGE": "Android tablet",
+      "TCP": "Network",
+      "AGENT": "Desktop agent",
+      "CLOUDPRNT": "CloudPRNT"
+    },
+    "nativeTipsTitle": "Printing in the app",
+    "nativeTipsBody": "Keep the app open and the screen on while the kitchen prints. In the Android settings, turn off battery saving for Sazono so it does not stop."
   },
   "KitchenBoard": {
     "printerOfflineBanner": "Printer offline",
@@ -2597,7 +2612,7 @@
     "tabs": {
       "printers": "Printers",
       "stations": "Stations",
-      "jobs": "Jobs",
+      "jobs": "History",
       "devices": "Devices"
     },
     "copied": "Copied",
@@ -2605,9 +2620,10 @@
       "PRINTER_HAS_OPEN_JOBS": "The printer has pending tickets. Wait for them to print or deactivate it.",
       "PRINT_CODE_TAKEN": "Another station in this branch already uses that code.",
       "PRINTER_INACTIVE": "The printer is deactivated. Activate it to print.",
-      "PRINT_JOB_NOT_RETRYABLE": "This job can no longer be retried.",
+      "PRINT_JOB_NOT_RETRYABLE": "This print can no longer be retried.",
       "rateLimited": "Too many attempts. Wait a moment.",
-      "conflict": "An item with these details already exists."
+      "conflict": "An item with these details already exists.",
+      "PRINTER_NAME_TAKEN": "You already have a printer with that name."
     },
     "printerStatus": {
       "UNKNOWN": "No data",
@@ -2631,7 +2647,7 @@
       "SIMULATED": "Simulated (no paper)",
       "BROWSER": "Computer or browser",
       "APP_BRIDGE": "Android tablet",
-      "TCP": "Direct network from the server",
+      "TCP": "Network printer (connected by the server)",
       "AGENT": "Desktop agent",
       "CLOUDPRNT": "CloudPRNT"
     },
@@ -2639,7 +2655,7 @@
       "SIMULATED": "Prints no paper. Useful to test and see how the ticket looks.",
       "BROWSER": "A computer with the kitchen screen open prints on the default printer of the machine.",
       "APP_BRIDGE": "The kitchen tablet running the Sazono app prints over the network or Bluetooth.",
-      "TCP": "The server connects to the printer over the local network. It only works if the server can reach the printer.",
+      "TCP": "Sazono connects straight to the printer over your local network. Only works if the Sazono server can reach that network.",
       "AGENT": "An agent installed on a branch computer prints on the local printer.",
       "CLOUDPRNT": "The printer polls the server and downloads tickets by itself."
     },
@@ -2678,13 +2694,13 @@
     "noStations": "There are no preparation stations. Create them in the branch menu.",
     "deleteConfirm": {
       "title": "Delete the printer {name}?",
-      "description": "It will stop printing tickets and be removed from its stations and devices. Deleting a printer also deletes its entire print job history.",
+      "description": "It will stop printing tickets and be removed from its stations and devices. Deleting a printer also deletes its entire print history.",
       "impact": "To keep the history, deactivate the printer instead of deleting it. Tickets still show on the kitchen board. This action cannot be undone.",
       "confirm": "Delete printer"
     },
     "form": {
       "nameRequired": "Enter a name for the printer.",
-      "portHint": "Allowed ports 9100-9110",
+      "portHint": "9100-9110",
       "portInvalid": "The port must be a number between 9100 and 9110.",
       "createTitle": "Add printer",
       "editTitle": "Edit printer",
@@ -2699,10 +2715,10 @@
       "port": "Port",
       "bluetoothAddress": "Bluetooth address",
       "paperWidth": "Paper width",
-      "columns": "Columns",
-      "columnsHint": "58 mm is usually 32 columns and 80 mm is usually 48. Some models use 35 or 42.",
-      "codepage": "Character set",
-      "codepageHint": "If the letter ñ or accents print wrong, try another character set.",
+      "columns": "Characters per line",
+      "columnsHint": "It adjusts by itself with the paper width (58 mm: 32, 80 mm: 48). Change it only if your model uses another value, such as 35 or 42.",
+      "codepage": "Special characters (ñ and accents)",
+      "codepageHint": "If you are not sure, keep the recommended one. If the ñ or accents print wrong, try another option and print a test.",
       "copies": "Copies",
       "autoCut": "Cut the paper automatically",
       "printVoidSlips": "Print a void slip",
@@ -2710,7 +2726,18 @@
       "stations": "Stations it prints",
       "stationsHint": "Each order prints one ticket per station.",
       "save": "Save",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "nameTaken": "You already have a printer with that name.",
+      "hostHint": "This is the printer's IP on your network, for example 192.168.1.50. You can find it on the self-test sheet the printer itself prints.",
+      "hostInvalid": "Use the printer's IP on your network, for example 192.168.1.50.",
+      "hostNotAllowed": "That address is not allowed. Use an IP from your local network: 192.168.x.x, 10.x.x.x or 172.16.x.x to 172.31.x.x.",
+      "bluetoothInvalid": "The Bluetooth address must look like this: AA:BB:CC:DD:EE:FF.",
+      "advanced": "Advanced options",
+      "partialSave": "The printer details were saved, but not its stations. Try saving again.",
+      "bluetoothSearch": "Find printers",
+      "bluetoothSearching": "Searching…",
+      "bluetoothPick": "Choose a paired printer",
+      "bluetoothNone": "We found no paired Bluetooth printers. Pair the printer in the tablet Bluetooth settings and search again."
     },
     "stationsTitle": "Stations and ticket number",
     "stationsDescription": "Set each station code and which printers its ticket comes out on.",
@@ -2740,14 +2767,14 @@
       "hint": "The business day runs from {start} until just before {start} the next day. A venue that closes after midnight should pick an early-morning hour.",
       "save": "Save hour"
     },
-    "jobsTitle": "Print jobs",
+    "jobsTitle": "Print history",
     "jobsDescription": "History of tickets sent to print.",
     "filterStatus": "Filter by status",
     "allStatuses": "All statuses",
     "filterPrinter": "Filter by printer",
     "allPrinters": "All printers",
-    "jobsError": "The jobs could not be loaded.",
-    "jobsEmpty": "There are no print jobs.",
+    "jobsError": "The print history could not be loaded.",
+    "jobsEmpty": "There is no print history yet.",
     "noNumber": "No number",
     "reprintNumberBadge": "Reprint #{number}",
     "manualRetryBadge": "Manual retry",
@@ -2759,7 +2786,7 @@
     "loadMore": "Load more",
     "reprintQueued": "Reprint sent to the queue.",
     "reprintError": "The ticket could not be reprinted.",
-    "retryQueued": "Job sent back to the queue.",
+    "retryQueued": "Print sent back to the queue.",
     "retryError": "The job could not be retried.",
     "reprintConfirm": {
       "title": "Reprint ticket {number}?",
@@ -2829,7 +2856,21 @@
       "delete": "Delete printer {name}",
       "newCode": "New code for {name}",
       "revoke": "Revoke device {name}"
-    }
+    },
+    "codepage": {
+      "cp858": "Spanish standard (recommended)",
+      "windows1252": "Windows Latin",
+      "cp850": "Western Europe (DOS)",
+      "cp437": "Classic English (no ñ)"
+    },
+    "autoCodeLive": "The code is assigned automatically when the first ticket prints (01, 02…).",
+    "printersNone": "None",
+    "filterKind": "Filter by type",
+    "allKinds": "All types",
+    "filterFrom": "From (date)",
+    "filterTo": "To (date)",
+    "jobsEmptyFiltered": "No print jobs match these filters.",
+    "stalePending": "This job is still queued because no device has picked it up. Check that the print tablet is open with the print client running, or that the printer is online."
   },
   "TaxInvoicing": {
     "pageTitle": "Electronic invoicing",
@@ -2882,7 +2923,8 @@
       "TAX_PROVIDER_NOT_ACTIVE": "Electronic invoicing is not active for this branch.",
       "TAX_DOCUMENT_PDF_UNAVAILABLE": "The PDF is unavailable right now. Try later.",
       "TAX_DOCUMENT_NOT_FOUND": "We could not find the document.",
-      "TAX_DOCUMENT_NOT_REISSUABLE": "This document cannot be re-issued."
+      "TAX_DOCUMENT_NOT_REISSUABLE": "This document cannot be re-issued.",
+      "TAX_DOCUMENT_REQUIRES_MANUAL_REVIEW": "This document is too old to retry automatically. Check your OpenFactura panel to see if it already exists; if not, use Re-issue."
     },
     "loadError": "We could not load the provider status.",
     "listTitle": "Tax documents",
@@ -2919,7 +2961,8 @@
       "legalCity": "City",
       "economicActivityCodeInvalid": "The activity code must be a positive whole number of up to 6 digits.",
       "economicActivityCode": "Activity code (acteco)"
-    }
+    },
+    "manualReviewNotice": "This document is too old to retry automatically. Check your OpenFactura panel to see if it already exists; if not, use Re-issue."
   },
   "ConfirmActions": {
     "money": {
@@ -3169,7 +3212,7 @@
     },
     "admin": {
       "pageTitle": "Card terminals",
-      "pageDescription": "Register the terminals the cashier uses to charge cards. For now only the simulated terminal exists, to test the whole flow without hardware.",
+      "pageDescription": "Register the terminals the cashier uses to charge cards: simulated ones to practice or Mercado Pago Point to charge for real.",
       "noBranch": "You have no branches where you can manage terminals.",
       "branch": "Branch",
       "listTitle": "Terminals",
@@ -3212,7 +3255,20 @@
       "testModeHint": "Uses the server test token. Without it, the restaurant connected Mercado Pago account is used and the card is really charged.",
       "activateNamed": "Activate terminal {name}",
       "deactivateNamed": "Deactivate terminal {name}",
-      "deleteNamed": "Delete terminal {name}"
+      "deleteNamed": "Delete terminal {name}",
+      "edit": "Edit",
+      "editTitle": "Edit terminal",
+      "save": "Save",
+      "cancel": "Cancel",
+      "updated": "Terminal updated.",
+      "inactiveSection": "Inactive ({count})",
+      "modeTest": "Test",
+      "modeLive": "Live",
+      "delayShort": "Delay {seconds} s",
+      "liveWarning": "This terminal will charge your customers' cards with real money. Check that the ID is your terminal's.",
+      "liveConfirmTitle": "This terminal will charge real money",
+      "liveConfirmDescription": "With test mode off, every charge goes through the restaurant's connected Mercado Pago account. A wrong ID leaves an active terminal that does not work.",
+      "liveConfirmAction": "Yes, charge for real"
     }
   },
   "NotFound": {

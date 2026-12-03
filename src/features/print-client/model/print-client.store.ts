@@ -30,11 +30,13 @@ type PrintClientState = {
   printedCount: number;
   previewMode: boolean;
   preview: PrintJob | null;
+  revoked: boolean;
   setHydrated(
     credentials: DeviceCredentials | null,
     previewMode: boolean,
   ): void;
   setCredentials(credentials: DeviceCredentials | null): void;
+  markRevoked(): void;
   setPrinters(printers: PrinterTarget[]): void;
   setStatus(status: PrintClientStatus, error?: string | null): void;
   setQueue(queue: number): void;
@@ -54,14 +56,29 @@ export const usePrintClientStore = create<PrintClientState>((set) => ({
   printedCount: 0,
   previewMode: false,
   preview: null,
+  revoked: false,
   setHydrated: (credentials, previewMode) =>
     set({ hydrated: true, credentials, previewMode }),
   setCredentials: (credentials) =>
     set(
       credentials
-        ? { credentials }
-        : { credentials: null, printers: [], status: "unpaired", queue: 0 },
+        ? { credentials, revoked: false }
+        : {
+            credentials: null,
+            printers: [],
+            status: "unpaired",
+            queue: 0,
+            revoked: false,
+          },
     ),
+  markRevoked: () =>
+    set({
+      credentials: null,
+      printers: [],
+      status: "unpaired",
+      queue: 0,
+      revoked: true,
+    }),
   setPrinters: (printers) => set({ printers }),
   setStatus: (status, error) =>
     set((state) => ({
