@@ -44,6 +44,7 @@ export interface OpenTableSessionRequest {
 
 export interface CloseTableSessionRequest {
   closeReason: string;
+  force?: boolean;
 }
 
 export interface AbandonTableSessionRequest {

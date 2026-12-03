@@ -804,7 +804,16 @@
     "splitCreateSuccess": "Bill split successfully.",
     "splitCreateError": "We couldn't split the bill. Check that the parts add up to the exact total.",
     "billDiscount": "Discount",
-    "discountAction": "Discount"
+    "discountAction": "Discount",
+    "closeUndeliveredTitle": "There are undelivered orders",
+    "closeUndeliveredDescription": "The table is paid, but it still has orders not marked as delivered. If you close it anyway, they will be marked as delivered and leave the kitchen.",
+    "closeUndeliveredConfirm": "Close anyway",
+    "abandonImpactRemaining": "Pending balance that will not be collected: {amount}",
+    "abandonImpactPaid": "Already collected (kept): {amount}",
+    "abandonImpactInProgress": "{count, plural, one {# order in preparation will be marked as delivered and its debt stays.} other {# orders in preparation will be marked as delivered and their debt stays.}}",
+    "takeConfirmTitle": "Take another waiter's table?",
+    "takeConfirmDescription": "Another waiter is already serving this table. If you take it, it will be assigned to you and the change will be recorded.",
+    "takeZoneWarning": "Also, this table is outside your usual zone."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",

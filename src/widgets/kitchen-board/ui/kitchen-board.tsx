@@ -120,6 +120,7 @@ export function KitchenBoard() {
     queryKey: ["kitchen", "stations", accessToken, selectedBranchId],
     queryFn: () => menusApi.listPreparationStations(accessToken!, selectedBranchId),
     enabled: session.isClientReady && Boolean(accessToken) && Boolean(selectedBranchId) && canReadKitchen,
+    retry: false,
   });
 
   const ticketsQuery = useQuery({
@@ -264,23 +265,25 @@ export function KitchenBoard() {
           </SelectInput>
         </div>
 
-        <div className="min-w-52">
-          <label className="mb-1.5 block text-sm font-medium text-foreground">
-            {t("stationLabel")}
-          </label>
-          <SelectInput
-            value={selectedStationId}
-            onChange={(event) => setSelectedStationId(event.target.value)}
-            disabled={!canReadKitchen}
-          >
-            <option value="">{t("stationAll")}</option>
-            {(stationsQuery.data ?? []).map((station) => (
-              <option key={station.preparationStationId} value={station.preparationStationId}>
-                {station.name}
-              </option>
-            ))}
-          </SelectInput>
-        </div>
+        {stationsQuery.isError ? null : (
+          <div className="min-w-52">
+            <label className="mb-1.5 block text-sm font-medium text-foreground">
+              {t("stationLabel")}
+            </label>
+            <SelectInput
+              value={selectedStationId}
+              onChange={(event) => setSelectedStationId(event.target.value)}
+              disabled={!canReadKitchen}
+            >
+              <option value="">{t("stationAll")}</option>
+              {(stationsQuery.data ?? []).map((station) => (
+                <option key={station.preparationStationId} value={station.preparationStationId}>
+                  {station.name}
+                </option>
+              ))}
+            </SelectInput>
+          </div>
+        )}
 
         <div className="ml-auto flex items-center gap-2">
           <PrintStatusIndicator />
