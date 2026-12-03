@@ -60,6 +60,14 @@ type AddOrderSheetProps = {
   onClose: () => void;
 };
 
+function findPlainLine(lines: CartLine[], menuItemId: string) {
+  return lines.find(
+    (line) =>
+      line.item.menuItemId === menuItemId &&
+      line.selectedModifierOptionIds.length === 0,
+  );
+}
+
 export function AddOrderSheet({
   accessToken,
   branchId,
@@ -120,7 +128,15 @@ export function AddOrderSheet({
   }, [menuDetailQuery.data, normalizedSearch]);
 
   const handleSetQuantity = (item: MenuItemDetail, quantity: number) => {
-    setCart((lines) => setCartQuantity(lines, item, quantity));
+    setCart((lines) =>
+      setCartQuantity(
+        lines,
+        item,
+        quantity,
+        [],
+        findPlainLine(lines, item.menuItemId)?.note,
+      ),
+    );
   };
 
   const openModifierPicker = (item: MenuItemDetail) => {
@@ -312,7 +328,8 @@ export function AddOrderSheet({
                           const hasModifiers = item.modifierGroups.length > 0;
                           const quantity = hasModifiers
                             ? getItemTotalQuantity(cart, item.menuItemId)
-                            : getCartQuantity(cart, item.menuItemId);
+                            : (findPlainLine(cart, item.menuItemId)?.quantity ??
+                              0);
                           const isPickerOpen =
                             modifierPickerItemId === item.menuItemId;
                           const canConfirm =
@@ -480,32 +497,32 @@ export function AddOrderSheet({
                           className="min-w-0 space-y-1.5 text-sm"
                         >
                           <div className="flex min-w-0 items-center justify-between gap-2">
-                          <span className="min-w-0 break-words">
-                            <span className="font-semibold tabular-nums">
-                              {line.quantity}×
-                            </span>{" "}
-                            {line.item.name}
-                            {modifierSummary ? (
-                              <span className="text-xs text-muted-foreground">
-                                {" "}
-                                ({modifierSummary})
-                              </span>
-                            ) : null}
-                          </span>
-                          <span className="flex shrink-0 items-center gap-2">
-                            {formatMoney(
-                              getLineUnitPrice(line) * line.quantity,
-                              "CLP",
-                            )}
-                            <button
-                              type="button"
-                              aria-label={t("addOrderRemoveLine")}
-                              onClick={() => removeCartLine(line)}
-                              className="-m-3 flex size-10 cursor-pointer items-center justify-center text-muted-foreground hover:text-destructive sm:m-0 sm:size-auto"
-                            >
-                              <X className="size-3.5" />
-                            </button>
-                          </span>
+                            <span className="min-w-0 break-words">
+                              <span className="font-semibold tabular-nums">
+                                {line.quantity}×
+                              </span>{" "}
+                              {line.item.name}
+                              {modifierSummary ? (
+                                <span className="text-xs text-muted-foreground">
+                                  {" "}
+                                  ({modifierSummary})
+                                </span>
+                              ) : null}
+                            </span>
+                            <span className="flex shrink-0 items-center gap-2">
+                              {formatMoney(
+                                getLineUnitPrice(line) * line.quantity,
+                                "CLP",
+                              )}
+                              <button
+                                type="button"
+                                aria-label={t("addOrderRemoveLine")}
+                                onClick={() => removeCartLine(line)}
+                                className="-m-3 flex size-10 cursor-pointer items-center justify-center text-muted-foreground hover:text-destructive sm:m-0 sm:size-auto"
+                              >
+                                <X className="size-3.5" />
+                              </button>
+                            </span>
                           </div>
                           <TextInput
                             value={line.note ?? ""}

@@ -20,7 +20,8 @@ export function OrdersList({ orders }: OrdersListProps) {
     .filter((order) => order.status !== "DRAFT")
     .sort(
       (left, right) =>
-        new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()
+        new Date(right.createdAt).getTime() -
+        new Date(left.createdAt).getTime(),
     );
 
   if (visibleOrders.length === 0) {

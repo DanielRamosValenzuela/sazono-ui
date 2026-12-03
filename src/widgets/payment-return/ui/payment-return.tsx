@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert, Clock3, XCircle } from "lucide-react";
@@ -34,13 +34,18 @@ export function PaymentReturn({
   const search = useSearchParams().toString();
   const [returnPath, setReturnPath] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const localeChecked = useRef(false);
   const hasParams = Boolean(tokenWs || tbkToken);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const target = readPaymentRedirectReturnTarget();
 
+      const alreadyChecked = localeChecked.current;
+      localeChecked.current = true;
+
       if (
+        !alreadyChecked &&
         target?.locale &&
         target.locale !== locale &&
         (routing.locales as readonly string[]).includes(target.locale)
@@ -156,11 +161,7 @@ type ResultStatusProps = {
   currency?: string;
 };
 
-function ResultStatus({
-  status,
-  amount,
-  currency,
-}: ResultStatusProps) {
+function ResultStatus({ status, amount, currency }: ResultStatusProps) {
   const t = useTranslations("PaymentReturn");
 
   if (status === "APPROVED") {

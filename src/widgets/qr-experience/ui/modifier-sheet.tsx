@@ -94,7 +94,9 @@ export function ModifierSheet({
       </div>
 
       <FieldGroup className="mt-5">
-        <FieldLabel htmlFor="qr-modifier-note">{t("modifier_noteLabel")}</FieldLabel>
+        <FieldLabel htmlFor="qr-modifier-note">
+          {t("modifier_noteLabel")}
+        </FieldLabel>
         <TextInput
           id="qr-modifier-note"
           value={note}
@@ -148,7 +150,9 @@ export function ModifierSheet({
             onClick={() => onConfirm(item, selectedIds, quantity, note.trim())}
           >
             <Plus data-icon="inline-start" />
-            {t("modifier_add", { price: formatMoney(unitPrice * quantity, "CLP") })}
+            {t("modifier_add", {
+              price: formatMoney(unitPrice * quantity, "CLP"),
+            })}
           </Button>
         </div>
         {!canConfirm ? (
