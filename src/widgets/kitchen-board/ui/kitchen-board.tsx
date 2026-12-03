@@ -1,7 +1,13 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
-import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+  type QueryKey,
+} from "@tanstack/react-query";
 import {
   DndContext,
   PointerSensor,
@@ -11,18 +17,24 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
+  type DragStartEvent,
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import {
   AlertCircle,
   Ban,
+  BellRing,
   CheckCircle2,
+  ChefHat,
   Clock3,
   Flame,
   GripVertical,
+  IceCreamCone,
   Soup,
   Undo2,
+  VolumeX,
   WifiOff,
+  Wine,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -51,8 +63,10 @@ import {
   type BranchAccess,
 } from "@/shared/lib/branch-access";
 import type { BranchRole } from "@/shared/types/auth";
+import type { PreparationStationType } from "@/shared/types/menu";
 import type { StationTicket, StationTicketStatus } from "@/shared/types/kitchen";
 import { SelectInput } from "@/shared/ui/form-controls";
+import { useNewTicketAlert } from "../model/use-new-ticket-alert";
 import { TicketPrintIcon, TicketReprintButton } from "./ticket-print-controls";
 
 const STATION_TICKET_STATUSES: StationTicketStatus[] = [
@@ -65,6 +79,22 @@ const STATION_TICKET_STATUSES: StationTicketStatus[] = [
 const KITCHEN_READ_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "KITCHEN", "BAR"];
 const KITCHEN_CANCEL_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const TICKETS_REFETCH_INTERVAL = 8_000;
+const TICKETS_KEY = ["kitchen", "tickets"] as const;
+const UPDATE_STATUS_KEY = ["kitchen", "update-status"] as const;
+const SETTLE_DELAY_MS = 500;
+const CLOCK_TICK_MS = 30_000;
+const WARN_MINUTES = 10;
+const LATE_MINUTES = 20;
+const COLUMN_HEADER_TOP = "top-[calc(4.2rem+var(--safe-top,0px))]";
+
+const STATION_ICONS: Partial<Record<PreparationStationType, typeof ChefHat>> = {
+  KITCHEN: ChefHat,
+  BAR: Wine,
+  DESSERT: IceCreamCone,
+};
+
+type MoveVariables = { stationTicketId: string; status: StationTicketStatus };
+type Urgency = "normal" | "warn" | "late";
 
 const BOARD_COLUMNS: {
   status: StationTicketStatus;
@@ -86,6 +116,46 @@ function formatTime(locale: string, value: string | null) {
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(value));
+}
+
+function allowedTargets(status: StationTicketStatus): StationTicketStatus[] {
+  const column = BOARD_COLUMNS.find((candidate) => candidate.status === status);
+
+  return [column?.nextStatus, column?.returnStatus].filter(
+    (target): target is StationTicketStatus => Boolean(target)
+  );
+}
+
+function minutesSince(now: number, value: string | null) {
+  if (!value) {
+    return null;
+  }
+
+  return Math.max(0, Math.floor((now - new Date(value).getTime()) / 60_000));
+}
+
+function urgencyOf(status: StationTicketStatus, minutes: number | null): Urgency {
+  if (status === "READY" || minutes === null) {
+    return "normal";
+  }
+
+  if (minutes >= LATE_MINUTES) {
+    return "late";
+  }
+
+  return minutes >= WARN_MINUTES ? "warn" : "normal";
+}
+
+function useNow(intervalMs: number) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), intervalMs);
+
+    return () => window.clearInterval(id);
+  }, [intervalMs]);
+
+  return now;
 }
 
 export function KitchenBoard() {
@@ -130,30 +200,72 @@ export function KitchenBoard() {
         ...(selectedStationId ? { preparationStationId: selectedStationId } : {}),
       }),
     enabled: session.isClientReady && Boolean(accessToken) && Boolean(selectedBranchId) && canReadKitchen,
-    refetchInterval: TICKETS_REFETCH_INTERVAL,
+    refetchInterval: () =>
+      queryClient.isMutating({ mutationKey: UPDATE_STATUS_KEY }) > 0
+        ? false
+        : TICKETS_REFETCH_INTERVAL,
+    refetchIntervalInBackground: true,
   });
 
   const updatingTicketIds = new Set(
     useMutationState({
-      filters: { mutationKey: ["kitchen", "update-status"], status: "pending" },
-      select: (m) => (m.state.variables as { stationTicketId: string }).stationTicketId,
+      filters: { mutationKey: UPDATE_STATUS_KEY, status: "pending" },
+      select: (m) => (m.state.variables as MoveVariables).stationTicketId,
     }),
   );
 
+  const returnToasts = useRef(new Map<string, string | number>());
+
   const updateStatusMutation = useMutation({
-    mutationKey: ["kitchen", "update-status"],
-    mutationFn: ({
-      stationTicketId,
-      status,
-    }: {
-      stationTicketId: string;
-      status: StationTicketStatus;
-    }) => kitchenApi.updateStationTicketStatus(accessToken!, stationTicketId, { status }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["kitchen", "tickets"] });
+    mutationKey: UPDATE_STATUS_KEY,
+    mutationFn: ({ stationTicketId, status }: MoveVariables) =>
+      kitchenApi.updateStationTicketStatus(accessToken!, stationTicketId, { status }),
+    onMutate: async ({ stationTicketId, status }) => {
+      await queryClient.cancelQueries({ queryKey: TICKETS_KEY });
+      const snapshots = queryClient.getQueriesData<StationTicket[]>({
+        queryKey: TICKETS_KEY,
+      });
+
+      queryClient.setQueriesData<StationTicket[]>({ queryKey: TICKETS_KEY }, (list) =>
+        list
+          ? status === "CANCELLED"
+            ? list.filter((ticket) => ticket.stationTicketId !== stationTicketId)
+            : list.map((ticket) =>
+                ticket.stationTicketId === stationTicketId ? { ...ticket, status } : ticket
+              )
+          : list
+      );
+
+      return { snapshots };
     },
-    onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey: ["kitchen", "tickets"] });
+    onSuccess: (updated) => {
+      queryClient.setQueriesData<StationTicket[]>({ queryKey: TICKETS_KEY }, (list) =>
+        list?.map((ticket) =>
+          ticket.stationTicketId === updated.stationTicketId
+            ? {
+                ...ticket,
+                status: updated.status,
+                startedAt: updated.startedAt,
+                completedAt: updated.completedAt,
+                print: updated.print ?? ticket.print,
+              }
+            : ticket
+        )
+      );
+    },
+    onError: (error, { stationTicketId }, context) => {
+      if (context && queryClient.isMutating({ mutationKey: UPDATE_STATUS_KEY }) <= 1) {
+        for (const [key, data] of context.snapshots as [QueryKey, StationTicket[] | undefined][]) {
+          queryClient.setQueryData(key, data);
+        }
+      }
+
+      const returnToast = returnToasts.current.get(stationTicketId);
+
+      if (returnToast !== undefined) {
+        toast.dismiss(returnToast);
+      }
+
       toast.error(
         error instanceof ApiError && error.status === 409
           ? t("conflictError")
@@ -162,25 +274,48 @@ export function KitchenBoard() {
             : t("updateError")
       );
     },
+    onSettled: (_data, _error, { stationTicketId }) => {
+      returnToasts.current.delete(stationTicketId);
+      window.setTimeout(() => {
+        if (queryClient.isMutating({ mutationKey: UPDATE_STATUS_KEY }) === 0) {
+          void queryClient.invalidateQueries({ queryKey: TICKETS_KEY });
+        }
+      }, SETTLE_DELAY_MS);
+    },
   });
 
+  const moveTicket = (variables: MoveVariables) => {
+    const busy =
+      queryClient.isMutating({
+        mutationKey: UPDATE_STATUS_KEY,
+        predicate: (mutation) =>
+          (mutation.state.variables as MoveVariables | undefined)?.stationTicketId ===
+          variables.stationTicketId,
+      }) > 0;
+
+    if (busy) {
+      return false;
+    }
+
+    updateStatusMutation.mutate(variables);
+
+    return true;
+  };
+
   const returnTicket = (ticket: StationTicket, target: StationTicketStatus) => {
-    updateStatusMutation.mutate(
-      { stationTicketId: ticket.stationTicketId, status: target },
-      {
-        onSuccess: () =>
-          toast(t(`returnedTo_${target}`), {
-            action: {
-              label: t("undo"),
-              onClick: () =>
-                updateStatusMutation.mutate({
-                  stationTicketId: ticket.stationTicketId,
-                  status: ticket.status,
-                }),
-            },
-          }),
-      }
-    );
+    if (!moveTicket({ stationTicketId: ticket.stationTicketId, status: target })) {
+      return;
+    }
+
+    const toastId = toast(t(`returnedTo_${target}`), {
+      action: {
+        label: t("undo"),
+        onClick: () =>
+          void moveTicket({ stationTicketId: ticket.stationTicketId, status: ticket.status }),
+      },
+    });
+
+    returnToasts.current.set(ticket.stationTicketId, toastId);
   };
 
   const tickets = useMemo(() => ticketsQuery.data ?? [], [ticketsQuery.data]);
@@ -202,12 +337,30 @@ export function KitchenBoard() {
     return grouped;
   }, [tickets]);
 
+  const now = useNow(CLOCK_TICK_MS);
+  const [draggingStatus, setDraggingStatus] = useState<StationTicketStatus | null>(null);
+
+  const alert = useNewTicketAlert({
+    tickets,
+    hasData: ticketsQuery.data !== undefined,
+    resetKey: `${selectedBranchId}|${selectedStationId}`,
+  });
+  const newIdSet = useMemo(() => new Set(alert.newIds), [alert.newIds]);
+
   const dragSensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } })
   );
 
+  const handleDragStart = (event: DragStartEvent) => {
+    const ticket = tickets.find((candidate) => candidate.stationTicketId === event.active.id);
+
+    setDraggingStatus(ticket?.status ?? null);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+
+    setDraggingStatus(null);
 
     if (!over) {
       return;
@@ -227,11 +380,31 @@ export function KitchenBoard() {
       return;
     }
 
-    updateStatusMutation.mutate({
-      stationTicketId: ticket.stationTicketId,
-      status: targetStatus,
-    });
+    if (!allowedTargets(ticket.status).includes(targetStatus)) {
+      toast.error(t("dragNotAllowed"));
+      return;
+    }
+
+    const column = BOARD_COLUMNS.find((candidate) => candidate.status === ticket.status);
+
+    if (column?.returnStatus === targetStatus) {
+      returnTicket(ticket, targetStatus);
+      return;
+    }
+
+    moveTicket({ stationTicketId: ticket.stationTicketId, status: targetStatus });
   };
+
+  const scrollToNewTicket = () => {
+    document
+      .getElementById(`kitchen-ticket-${alert.newIds[0]}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const formatElapsed = (minutes: number) =>
+    minutes >= 60
+      ? t("elapsedHours", { hours: Math.floor(minutes / 60), minutes: minutes % 60 })
+      : t("elapsedMinutes", { minutes });
 
   if (!session.isClientReady) {
     return <Skeleton className="h-96 w-full rounded-3xl" />;
@@ -245,14 +418,14 @@ export function KitchenBoard() {
     );
   }
 
+  const showStation = !selectedStationId;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-4">
         <div className="min-w-52">
-          <label className="mb-1.5 block text-sm font-medium text-foreground">
-            {t("branchLabel")}
-          </label>
           <SelectInput
+            aria-label={t("branchLabel")}
             value={selectedBranchId}
             onChange={(event) => setSelectedBranchId(event.target.value)}
           >
@@ -265,10 +438,8 @@ export function KitchenBoard() {
         </div>
 
         <div className="min-w-52">
-          <label className="mb-1.5 block text-sm font-medium text-foreground">
-            {t("stationLabel")}
-          </label>
           <SelectInput
+            aria-label={t("stationLabel")}
             value={selectedStationId}
             onChange={(event) => setSelectedStationId(event.target.value)}
             disabled={!canReadKitchen}
@@ -307,14 +478,25 @@ export function KitchenBoard() {
         <DndContext
           sensors={dragSensors}
           collisionDetection={closestCenter}
+          onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
+          onDragCancel={() => setDraggingStatus(null)}
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[repeat(3,minmax(0,1fr))]">
             {BOARD_COLUMNS.map((column) => {
               const columnTickets = ticketsByStatus.get(column.status) ?? [];
+              const dropAllowed =
+                draggingStatus === null ||
+                draggingStatus === column.status ||
+                allowedTargets(draggingStatus).includes(column.status);
 
               return (
-                <KitchenColumn key={column.status} column={column} count={columnTickets.length}>
+                <KitchenColumn
+                  key={column.status}
+                  column={column}
+                  count={columnTickets.length}
+                  dropAllowed={dropAllowed}
+                >
                   {ticketsQuery.isPending ? (
                     <>
                       <Skeleton className="h-28 w-full rounded-2xl" />
@@ -323,7 +505,7 @@ export function KitchenBoard() {
                   ) : null}
 
                   {!ticketsQuery.isPending && columnTickets.length === 0 ? (
-                    <p className="rounded-2xl border border-dashed border-border/70 bg-background/40 p-4 text-center text-xs text-muted-foreground">
+                    <p className="rounded-2xl border border-dashed border-border/70 bg-background/40 p-4 text-center text-sm text-muted-foreground">
                       {t("columnEmpty")}
                     </p>
                   ) : null}
@@ -331,59 +513,102 @@ export function KitchenBoard() {
                   {columnTickets.map((ticket) => {
                     const isUpdating = updatingTicketIds.has(ticket.stationTicketId);
                     const sentTime = formatTime(locale, ticket.sentAt);
+                    const waitMinutes = minutesSince(now, ticket.sentAt);
+                    const prepMinutes =
+                      ticket.status === "IN_PROGRESS" ? minutesSince(now, ticket.startedAt) : null;
+                    const urgency = urgencyOf(ticket.status, waitMinutes);
+                    const StationIcon = STATION_ICONS[ticket.stationType] ?? ChefHat;
+                    const mainLabel =
+                      ticket.displayNumber ??
+                      (ticket.isCounter ? `#${ticket.ticketNumber ?? ""}` : ticket.tableCode);
+                    const placeLabel = ticket.isCounter
+                      ? t("counterTag")
+                      : ticket.displayNumber
+                        ? ticket.tableCode
+                        : null;
 
                     return (
                       <DraggableTicketCard
                         key={ticket.stationTicketId}
                         ticket={ticket}
                         disabled={isUpdating}
+                        urgency={urgency}
+                        isNew={newIdSet.has(ticket.stationTicketId)}
                       >
-                        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                          {ticket.displayNumber ? (
-                            <span className="max-w-full font-mono text-base font-bold tabular-nums break-all">
-                              {ticket.displayNumber}
-                            </span>
+                        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="min-w-0 max-w-full font-mono text-xl font-bold tabular-nums break-all">
+                            {mainLabel}
+                          </span>
+                          {placeLabel ? (
+                            <Badge
+                              variant={ticket.isCounter ? "default" : "outline"}
+                              className="h-6 min-w-0 max-w-full px-2.5 text-sm"
+                            >
+                              <span className="min-w-0 truncate">{placeLabel}</span>
+                            </Badge>
                           ) : null}
-                          {ticket.isCounter ? (
-                            <Badge className="min-w-0 max-w-full bg-primary text-primary-foreground">
-                              <span className="min-w-0 truncate">
-                              {[t("counterBadge", { ticket: ticket.ticketNumber ?? "" }), ticket.customerLabel]
-                                .filter(Boolean)
-                                .join(" ")}
-                              </span>
-                            </Badge>
-                          ) : (
-                            <Badge variant="outline" className="min-w-0 max-w-full">
-                              <span className="min-w-0 truncate">{ticket.tableCode}</span>
-                            </Badge>
-                          )}
-                          <Badge variant="secondary" className="max-w-full shrink-0">
+                          <Badge variant="secondary" className="h-6 max-w-full shrink-0 px-2.5 text-sm">
                             {t(`source_${ticket.orderSource}`)}
                           </Badge>
+                          {showStation ? (
+                            <Badge variant="outline" className="h-6 min-w-0 max-w-full px-2.5 text-sm">
+                              <StationIcon aria-hidden="true" />
+                              <span className="min-w-0 truncate">{ticket.stationName}</span>
+                            </Badge>
+                          ) : null}
                           <span className="ml-auto flex shrink-0 items-center gap-1.5">
                             <TicketPrintIcon ticket={ticket} />
                             {sentTime ? (
-                              <span className="text-xs text-muted-foreground">
+                              <span className="text-sm text-muted-foreground tabular-nums">
                                 {sentTime}
                               </span>
                             ) : null}
                           </span>
                         </div>
 
-                        <ul className="mt-2.5 min-w-0 space-y-1 text-sm break-words">
+                        {ticket.customerLabel ? (
+                          <p className="mt-1 line-clamp-2 text-base font-medium break-words">
+                            {ticket.customerLabel}
+                          </p>
+                        ) : null}
+
+                        {ticket.status !== "READY" && waitMinutes !== null ? (
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-semibold tabular-nums",
+                                urgency === "late" &&
+                                  "bg-destructive/15 text-destructive",
+                                urgency === "warn" &&
+                                  "bg-amber-500/15 text-amber-800 dark:text-amber-300",
+                                urgency === "normal" && "bg-muted text-foreground"
+                              )}
+                            >
+                              <Clock3 className="size-3.5" aria-hidden="true" />
+                              {formatElapsed(waitMinutes)}
+                            </span>
+                            {prepMinutes !== null ? (
+                              <span className="text-sm text-muted-foreground tabular-nums">
+                                {t("inPrep", { time: formatElapsed(prepMinutes) })}
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : null}
+
+                        <ul className="mt-2.5 min-w-0 space-y-1.5 text-base break-words">
                           {ticket.items.map((item) => (
                             <li key={item.stationTicketItemId} className="min-w-0 text-foreground">
-                              <span className="font-semibold tabular-nums">
+                              <span className="font-bold tabular-nums">
                                 {item.quantity}×
                               </span>{" "}
                               {item.name}
                               {item.modifiers.length > 0 ? (
-                                <span className="block pl-4 text-xs font-medium text-primary">
+                                <span className="block pl-4 text-sm font-medium text-primary">
                                   {item.modifiers.join(", ")}
                                 </span>
                               ) : null}
                               {item.notes ? (
-                                <span className="block pl-4 text-xs text-muted-foreground">
+                                <span className="block pl-4 text-sm text-foreground/80">
                                   {item.notes}
                                 </span>
                               ) : null}
@@ -392,30 +617,30 @@ export function KitchenBoard() {
                         </ul>
 
                         {ticket.orderNotes ? (
-                          <p className="mt-2 rounded-lg bg-accent/25 px-2.5 py-1.5 text-xs leading-5 break-words text-accent-foreground">
+                          <p className="mt-2 rounded-lg bg-accent/25 px-2.5 py-1.5 text-sm leading-5 break-words text-accent-foreground">
                             {ticket.orderNotes}
                           </p>
                         ) : null}
 
-                        <div className="mt-3 flex min-w-0 items-center gap-1.5">
+                        <div className="mt-3 flex min-w-0 flex-wrap items-center gap-1.5">
                           {column.nextStatus ? (
                             <Button
                               type="button"
                               size="sm"
-                              className="min-h-11 flex-1 rounded-full sm:min-h-0"
+                              className="min-h-11 min-w-0 flex-[1_1_7.5rem] rounded-full text-base"
                               disabled={isUpdating}
                               onClick={() =>
-                                updateStatusMutation.mutate({
+                                moveTicket({
                                   stationTicketId: ticket.stationTicketId,
                                   status: column.nextStatus as StationTicketStatus,
                                 })
                               }
                             >
-                              {isUpdating ? <Spinner /> : <Flame className="size-3.5" />}
+                              {isUpdating ? <Spinner /> : <Flame className="size-4" />}
                               {t(`advanceTo_${column.nextStatus}`)}
                             </Button>
                           ) : (
-                            <span className="flex-1 text-center text-xs text-muted-foreground">
+                            <span className="min-w-0 flex-[1_1_7.5rem] text-center text-sm text-muted-foreground">
                               {t("readyHint")}
                             </span>
                           )}
@@ -432,7 +657,7 @@ export function KitchenBoard() {
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              className="size-11 rounded-full text-muted-foreground sm:size-8"
+                              className="size-11 rounded-full text-muted-foreground"
                               aria-label={t(`returnTo_${column.returnStatus}`)}
                               title={t(`returnTo_${column.returnStatus}`)}
                               disabled={isUpdating}
@@ -445,7 +670,7 @@ export function KitchenBoard() {
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              className="size-11 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive sm:size-8"
+                              className="size-11 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
                               aria-label={t("cancelTicket")}
                               title={t("cancelTicket")}
                               disabled={isUpdating}
@@ -466,12 +691,38 @@ export function KitchenBoard() {
         </>
       )}
 
+      {alert.newIds.length > 0 || alert.soundBlocked ? (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 flex flex-wrap justify-center gap-2 px-4">
+          {alert.newIds.length > 0 ? (
+            <Button
+              type="button"
+              className="pointer-events-auto min-h-11 rounded-full px-5 text-base shadow-lg"
+              onClick={scrollToNewTicket}
+            >
+              <BellRing className="size-4" aria-hidden="true" />
+              {t("newChip", { count: alert.newIds.length })}
+            </Button>
+          ) : null}
+          {alert.soundBlocked ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="pointer-events-auto min-h-11 rounded-full bg-background px-5 text-base shadow-lg"
+              onClick={() => void alert.unlock()}
+            >
+              <VolumeX className="size-4" aria-hidden="true" />
+              {t("tapToEnableSound")}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
       {cancelTarget ? (
         <CancelTicketDialog
           ticket={cancelTarget}
           onClose={() => setCancelTarget(null)}
           onConfirm={() => {
-            updateStatusMutation.mutate({
+            moveTicket({
               stationTicketId: cancelTarget.stationTicketId,
               status: "CANCELLED",
             });
@@ -538,10 +789,11 @@ function CancelTicketDialog({ ticket, onClose, onConfirm }: CancelTicketDialogPr
 type KitchenColumnProps = {
   column: (typeof BOARD_COLUMNS)[number];
   count: number;
+  dropAllowed: boolean;
   children: ReactNode;
 };
 
-function KitchenColumn({ column, count, children }: KitchenColumnProps) {
+function KitchenColumn({ column, count, dropAllowed, children }: KitchenColumnProps) {
   const tStatus = useTranslations("Shared.stationTicketStatus");
   const { setNodeRef, isOver } = useDroppable({ id: column.status });
   const Icon = column.icon;
@@ -550,18 +802,24 @@ function KitchenColumn({ column, count, children }: KitchenColumnProps) {
     <div
       ref={setNodeRef}
       className={cn(
-        "min-w-0 rounded-[1.7rem] border p-4 transition-colors",
-        isOver
+        "min-w-0 rounded-[1.7rem] border px-4 pb-4 transition-colors",
+        isOver && dropAllowed
           ? "border-primary/50 bg-primary/5"
-          : "border-border/70 bg-card/70"
+          : "border-border/70 bg-card/70",
+        !dropAllowed && "opacity-60"
       )}
     >
-      <div className="flex items-center gap-2 border-b border-border/60 pb-3">
-        <Icon className="size-4 text-primary" />
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground">
+      <div
+        className={cn(
+          "sticky z-10 -mx-4 flex items-center gap-2 rounded-t-[1.7rem] border-b border-border/60 bg-card px-4 pt-4 pb-3",
+          COLUMN_HEADER_TOP
+        )}
+      >
+        <Icon className="size-5 text-primary" />
+        <h2 className="text-sm leading-tight font-semibold uppercase tracking-wide text-foreground xl:text-base">
           {tStatus(column.status)}
         </h2>
-        <span className="ml-auto inline-flex size-5 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground">
+        <span className="ml-auto inline-flex size-7 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
           {count}
         </span>
       </div>
@@ -574,10 +832,18 @@ function KitchenColumn({ column, count, children }: KitchenColumnProps) {
 type DraggableTicketCardProps = {
   ticket: StationTicket;
   disabled: boolean;
+  urgency: Urgency;
+  isNew: boolean;
   children: ReactNode;
 };
 
-function DraggableTicketCard({ ticket, disabled, children }: DraggableTicketCardProps) {
+function DraggableTicketCard({
+  ticket,
+  disabled,
+  urgency,
+  isNew,
+  children,
+}: DraggableTicketCardProps) {
   const t = useTranslations("KitchenBoard");
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: ticket.stationTicketId,
@@ -587,12 +853,24 @@ function DraggableTicketCard({ ticket, disabled, children }: DraggableTicketCard
   return (
     <article
       ref={setNodeRef}
+      id={`kitchen-ticket-${ticket.stationTicketId}`}
       style={{
         transform: CSS.Translate.toString(transform),
         opacity: isDragging ? 0.6 : 1,
       }}
-      className="relative min-w-0 rounded-2xl border border-border/70 bg-background/70 p-3.5 pl-12 shadow-sm sm:pl-8"
+      className={cn(
+        "relative min-w-0 scroll-mt-48 rounded-2xl border bg-background/70 p-3.5 pl-12 shadow-sm sm:pl-8",
+        urgency === "late" && "border-destructive/70",
+        urgency === "warn" && "border-amber-500/70",
+        urgency === "normal" && "border-border/70",
+        isNew && "ring-2 ring-primary motion-safe:animate-pulse"
+      )}
     >
+      {isNew ? (
+        <Badge className="absolute -top-2.5 right-4 h-6 bg-primary px-2.5 text-sm text-primary-foreground">
+          {t("newBadge")}
+        </Badge>
+      ) : null}
       <button
         type="button"
         className="absolute top-1.5 left-0.5 flex size-11 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted sm:top-3.5 sm:left-1.5 sm:size-auto sm:p-1 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"

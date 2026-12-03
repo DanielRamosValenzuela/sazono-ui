@@ -924,7 +924,15 @@
     "source_MIXED": "Mixed",
     "advanceTo_IN_PROGRESS": "Start",
     "advanceTo_READY": "Mark ready",
-    "counterBadge": "Virtual table #{ticket}"
+    "counterBadge": "Virtual table #{ticket}",
+    "newBadge": "NEW",
+    "newChip": "New ({count})",
+    "tapToEnableSound": "Tap to enable sound",
+    "dragNotAllowed": "You cannot move the ticket to that column; use the card button.",
+    "counterTag": "Virtual table",
+    "elapsedMinutes": "{minutes} min",
+    "elapsedHours": "{hours} h {minutes} min",
+    "inPrep": "Preparing: {time}"
   },
   "AdminPage": {
     "eyebrow": "Admin",

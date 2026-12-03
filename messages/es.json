@@ -924,7 +924,15 @@
     "source_MIXED": "Mixto",
     "advanceTo_IN_PROGRESS": "Empezar",
     "advanceTo_READY": "Marcar listo",
-    "counterBadge": "Mesa virtual #{ticket}"
+    "counterBadge": "Mesa virtual #{ticket}",
+    "newBadge": "NUEVO",
+    "newChip": "Nuevos ({count})",
+    "tapToEnableSound": "Toca para activar el sonido",
+    "dragNotAllowed": "No puedes mover el ticket a esa columna; usa el botón de la tarjeta.",
+    "counterTag": "Mesa virtual",
+    "elapsedMinutes": "{minutes} min",
+    "elapsedHours": "{hours} h {minutes} min",
+    "inPrep": "En preparación: {time}"
   },
   "AdminPage": {
     "eyebrow": "Administración",
