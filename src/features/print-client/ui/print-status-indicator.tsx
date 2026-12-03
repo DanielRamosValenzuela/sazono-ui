@@ -25,27 +25,27 @@ export function PrintStatusIndicator() {
   const failing =
     revoked ||
     (paired &&
-    (status === "error" ||
-      status === "offline" ||
-      (lastJob !== null && !lastJob.ok)));
+      (status === "error" ||
+        status === "offline" ||
+        (lastJob !== null && !lastJob.ok)));
   const preview = paired && !failing && previewMode;
   const active = paired && !failing && !preview && status === "connected";
   const label = revoked
     ? t("indicatorRevoked")
     : !paired
-    ? t("indicatorSetup")
-    : preview
-      ? t("indicatorPreview")
-      : failing
-        ? t("indicatorError", {
-            detail:
-              lastJob && !lastJob.ok
-                ? lastJob.error
-                  ? describePrintError(lastJob.error)
-                  : t("statusError")
-                : t(`status.${status}`),
-          })
-        : t("indicatorOn", { status: t(`status.${status}`) });
+      ? t("indicatorSetup")
+      : preview
+        ? t("indicatorPreview")
+        : failing
+          ? t("indicatorError", {
+              detail:
+                lastJob && !lastJob.ok
+                  ? lastJob.error
+                    ? describePrintError(lastJob.error)
+                    : t("statusError")
+                  : t(`status.${status}`),
+            })
+          : t("indicatorOn", { status: t(`status.${status}`) });
 
   return (
     <Link
