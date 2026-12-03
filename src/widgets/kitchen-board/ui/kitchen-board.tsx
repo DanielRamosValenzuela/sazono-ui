@@ -258,6 +258,10 @@ export function KitchenBoard() {
       return { snapshots };
     },
     onSuccess: (updated) => {
+      if (updated.status === "CANCELLED" && updated.refundRequired) {
+        toast.warning(t("cancelRefundNotice"));
+      }
+
       queryClient.setQueriesData<StationTicket[]>({ queryKey: TICKETS_KEY }, (list) =>
         list?.map((ticket) =>
           ticket.stationTicketId === updated.stationTicketId
@@ -903,7 +907,13 @@ function CancelTicketDialog({ ticket, onClose, onConfirm }: CancelTicketDialogPr
         <DialogHeader>
           <DialogTitle>{t("cancelDialogTitle", { label })}</DialogTitle>
           <p className="rounded-lg bg-muted px-3 py-2 text-sm text-foreground">{summary}</p>
-          <DialogDescription>{t("cancelDialogDescription")}</DialogDescription>
+          <DialogDescription>
+            {ticket.paymentPolicy === "PREPAID"
+              ? t("cancelDialogDescriptionPaid")
+              : ticket.paymentPolicy === "POSTPAID"
+                ? t("cancelDialogDescriptionBill")
+                : t("cancelDialogDescription")}
+          </DialogDescription>
         </DialogHeader>
 
         <DialogFooter className="flex-col gap-4 sm:flex-row sm:justify-end sm:gap-6">

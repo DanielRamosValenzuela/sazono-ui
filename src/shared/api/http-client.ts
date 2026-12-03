@@ -120,9 +120,67 @@ function resolveTimeoutMs(
   return method === "GET" ? QUERY_TIMEOUT_MS : MUTATION_TIMEOUT_MS;
 }
 
+type UnauthorizedHandler = (
+  failedToken: string,
+  error: ApiError
+) => Promise<string | null>;
+
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null) {
+  unauthorizedHandler = handler;
+}
+
+const SESSION_RENEWED_MESSAGE =
+  "Tu sesión se renovó. Vuelve a intentar la acción.";
+
+function isReplayable({ method = "GET", headers }: RequestOptions) {
+  return (
+    method === "GET" ||
+    Object.keys(headers ?? {}).some(
+      (name) => name.toLowerCase() === "idempotency-key"
+    )
+  );
+}
+
 export async function apiRequest<T>(
   path: string,
-  { token, body, method = "GET", signal, headers, timeoutMs }: RequestOptions = {}
+  options: RequestOptions = {}
+): Promise<T> {
+  try {
+    return await sendRequest<T>(path, options);
+  } catch (error) {
+    const { token } = options;
+
+    if (
+      !(error instanceof ApiError) ||
+      error.status !== 401 ||
+      !token ||
+      !unauthorizedHandler ||
+      path.startsWith("/auth/")
+    ) {
+      throw error;
+    }
+
+    const renewedToken = await unauthorizedHandler(token, error);
+
+    if (!renewedToken) {
+      throw error;
+    }
+
+    if (!isReplayable(options)) {
+      throw new ApiError(SESSION_RENEWED_MESSAGE, 401, {
+        code: "SESSION_RENEWED",
+      });
+    }
+
+    return sendRequest<T>(path, { ...options, token: renewedToken });
+  }
+}
+
+async function sendRequest<T>(
+  path: string,
+  { token, body, method = "GET", signal, headers, timeoutMs }: RequestOptions
 ): Promise<T> {
   const isFormData = body instanceof FormData;
   const controller = new AbortController();

@@ -1198,7 +1198,10 @@
     "reportReasonPlaceholder": "Ej: pedido repetido, mesa ya cerrada o pagado por error",
     "reportConfirm": "Enviar aviso",
     "reportSuccess": "Avisamos a un supervisor.",
-    "reportError": "No pudimos enviar el aviso. Avisa a un supervisor en persona."
+    "reportError": "No pudimos enviar el aviso. Avisa a un supervisor en persona.",
+    "cancelDialogDescriptionPaid": "Este pedido ya está pagado: la cuenta no cambia. Se quitará del flujo de cocina y el reembolso lo hace Caja.",
+    "cancelDialogDescriptionBill": "Se quitará del flujo de cocina y sus productos se descontarán de la cuenta de la mesa.",
+    "cancelRefundNotice": "Ticket cancelado. El pedido estaba pagado: devuelve el dinero desde Caja."
   },
   "AdminPage": {
     "eyebrow": "Administración",
@@ -3439,7 +3442,8 @@
       "TAX_PROVIDER_RUT_MISMATCH": "La API key pertenece a otro RUT distinto al del restaurante.",
       "TAX_FISCAL_DATA_INCOMPLETE": "Completa los datos tributarios del restaurante antes de activar producción.",
       "RESTAURANT_INACTIVE": "Tu restaurante está suspendido. Contacta a Sazono para reactivarlo.",
-      "BRANCH_INACTIVE": "Esta sucursal está desactivada. Pide a un administrador que la reactive."
+      "BRANCH_INACTIVE": "Esta sucursal está desactivada. Pide a un administrador que la reactive.",
+      "SESSION_RENEWED": "Tu sesión se renovó. Vuelve a intentar la acción."
     }
   },
   "ChangePassword": {

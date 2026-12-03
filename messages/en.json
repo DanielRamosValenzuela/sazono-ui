@@ -1198,7 +1198,10 @@
     "reportReasonPlaceholder": "E.g. duplicate order, table already closed or paid by mistake",
     "reportConfirm": "Send report",
     "reportSuccess": "We notified a supervisor.",
-    "reportError": "We couldn't send the report. Tell a supervisor in person."
+    "reportError": "We couldn't send the report. Tell a supervisor in person.",
+    "cancelDialogDescriptionPaid": "This order is already paid: the bill does not change. It will leave the kitchen flow and the refund is done from the cash desk.",
+    "cancelDialogDescriptionBill": "It will leave the kitchen flow and its items will be removed from the table's bill.",
+    "cancelRefundNotice": "Ticket cancelled. The order was paid: refund the money from the cash desk."
   },
   "AdminPage": {
     "eyebrow": "Admin",
@@ -3439,7 +3442,8 @@
       "TAX_PROVIDER_RUT_MISMATCH": "The API key belongs to a different RUT than the restaurant's.",
       "TAX_FISCAL_DATA_INCOMPLETE": "Complete the restaurant's tax data before enabling production.",
       "RESTAURANT_INACTIVE": "Your restaurant is suspended. Contact Sazono to reactivate it.",
-      "BRANCH_INACTIVE": "This branch is deactivated. Ask an administrator to reactivate it."
+      "BRANCH_INACTIVE": "This branch is deactivated. Ask an administrator to reactivate it.",
+      "SESSION_RENEWED": "Your session was renewed. Please try the action again."
     }
   },
   "ChangePassword": {

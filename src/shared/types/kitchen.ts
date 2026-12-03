@@ -1,4 +1,9 @@
-import type { OrderItemStatus, OrderSource, StationTicketStatus } from "@/shared/types/order";
+import type {
+  OrderItemStatus,
+  OrderSource,
+  PaymentPolicy,
+  StationTicketStatus,
+} from "@/shared/types/order";
 import type { PreparationStationType } from "@/shared/types/menu";
 
 export type { StationTicketStatus };
@@ -30,6 +35,8 @@ export interface StationTicket {
   stationType: PreparationStationType;
   status: StationTicketStatus;
   orderSource: OrderSource;
+  paymentPolicy?: PaymentPolicy;
+  refundRequired?: boolean;
   tableCode: string;
   isCounter: boolean;
   ticketNumber: number | null;

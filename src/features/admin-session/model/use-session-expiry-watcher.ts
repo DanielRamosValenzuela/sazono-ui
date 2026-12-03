@@ -3,12 +3,14 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ApiError } from "@/shared/api/http-client";
+import { ApiError, setUnauthorizedHandler } from "@/shared/api/http-client";
+import { getApiErrorCode } from "@/shared/lib/api-error-code";
 import { useAdminSessionStore } from "./admin-session.store";
 import {
   expireStoredSession,
   isRestaurantInactiveError,
   refreshStoredSession,
+  renewSessionToken,
   sessionExpiredMessage,
 } from "./session-manager";
 
@@ -21,8 +23,18 @@ export function useSessionExpiryWatcher() {
   useEffect(() => {
     let lastHandledAt = 0;
 
+    const expire = (error?: unknown) =>
+      expireStoredSession(queryClient, sessionExpiredMessage(error, t));
+
+    setUnauthorizedHandler((failedToken, error) =>
+      renewSessionToken(failedToken, error, expire)
+    );
+
     const handleUnauthorized = (error: unknown) => {
-      if (!useAdminSessionStore.getState().accessToken) {
+      if (
+        !useAdminSessionStore.getState().accessToken ||
+        getApiErrorCode(error) === "SESSION_RENEWED"
+      ) {
         return;
       }
 
@@ -37,12 +49,7 @@ export function useSessionExpiryWatcher() {
       }
       lastHandledAt = now;
 
-      void refreshStoredSession((refreshError) =>
-        expireStoredSession(
-          queryClient,
-          sessionExpiredMessage(refreshError, t)
-        )
-      );
+      void refreshStoredSession(expire);
     };
 
     const unsubscribeQueries = queryClient.getQueryCache().subscribe((event) => {
@@ -70,6 +77,7 @@ export function useSessionExpiryWatcher() {
       });
 
     return () => {
+      setUnauthorizedHandler(null);
       unsubscribeQueries();
       unsubscribeMutations();
     };

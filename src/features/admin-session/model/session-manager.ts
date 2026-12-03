@@ -64,3 +64,24 @@ export function refreshStoredSession(
 
   return inFlightRefresh;
 }
+
+export async function renewSessionToken(
+  failedToken: string,
+  error: unknown,
+  onExpired: (error?: unknown) => void
+): Promise<string | null> {
+  if (isRestaurantInactiveError(error)) {
+    onExpired(error);
+    return null;
+  }
+
+  const current = useAdminSessionStore.getState().accessToken;
+
+  if (current && current !== failedToken) {
+    return current;
+  }
+
+  const renewed = await refreshStoredSession(onExpired);
+
+  return renewed ? useAdminSessionStore.getState().accessToken : null;
+}
