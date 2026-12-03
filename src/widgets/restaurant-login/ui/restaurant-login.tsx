@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Capacitor } from "@capacitor/core";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { authApi } from "@/shared/api/auth-api";
 import { ApiError } from "@/shared/api/http-client";
@@ -35,7 +35,6 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
   const t = useTranslations("RestaurantLoginScreen");
   const tShell = useTranslations("AdminShell");
   const tPin = useTranslations("PinLogin");
-  const locale = useLocale();
   const router = useRouter();
   const session = useAdminSession();
 
@@ -144,7 +143,9 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
 
       if (
         error instanceof ApiError &&
-        (error.code === "PIN_LOCKED" || error.status === 429)
+        (error.code === "PIN_LOCKED" ||
+          error.status === 429 ||
+          (!error.code && /bloqueado/i.test(error.message)))
       ) {
         const seconds =
           typeof details?.retryAfterSeconds === "number"
@@ -166,12 +167,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
       }
 
       setPinLoginError(
-        error instanceof ApiError &&
-          error.status === 401 &&
-          !error.code &&
-          locale === "es"
-          ? error.message
-          : apiErrorMessage(error, tPin("invalid"), { credentials: true })
+        apiErrorMessage(error, tPin("invalid"), { credentials: true })
       );
     },
   });
