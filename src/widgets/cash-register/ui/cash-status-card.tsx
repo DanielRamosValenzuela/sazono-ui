@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useCashGate } from "@/features/cash-gate/model/use-cash-gate";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { Link } from "@/i18n/navigation";
 import { cashApi } from "@/shared/api/cash-api";
@@ -27,6 +28,8 @@ export function CashStatusCard() {
     queryFn: () => cashApi.current(token!, branch!.branchId),
   });
 
+  const gate = useCashGate(branch?.branchId);
+
   if (!branch) {
     return null;
   }
@@ -45,7 +48,9 @@ export function CashStatusCard() {
           <span className="block text-xs text-muted-foreground">
             {current
               ? t("cardOpen", { label: current.registerLabel })
-              : t("cardClosed")}
+              : gate.requireOpen
+                ? t("cardClosedRequired")
+                : t("cardClosed")}
           </span>
         </span>
       </span>

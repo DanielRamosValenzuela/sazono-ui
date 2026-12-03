@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   LogOut,
   MapPin,
+  ClipboardList,
   Menu,
   FileText,
   KeyRound,
@@ -277,7 +278,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                   icon: session.canViewFullReports ? (
                     <BarChart3 className="size-4" />
                   ) : (
-                    <Wallet className="size-4" />
+                    <ClipboardList className="size-4" />
                   ),
                 },
               ]

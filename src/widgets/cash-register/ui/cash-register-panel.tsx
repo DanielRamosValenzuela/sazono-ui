@@ -30,9 +30,11 @@ import { CloseSheet, MovementSheet, Row } from "./cash-sheets";
 import { pollInterval } from "@/shared/lib/poll-interval";
 
 const CASH_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
-const OPEN_ROLES: BranchRole[] = ["ADMIN", "CASHIER"];
+const OPEN_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const MANAGER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const REFETCH_MS = 15_000;
+const MOVEMENTS_PREVIEW = 10;
+const HISTORY_PREVIEW = 5;
 
 export function CashRegisterPanel() {
   const t = useTranslations("CashRegister");
@@ -58,6 +60,8 @@ export function CashRegisterPanel() {
   const [label, setLabel] = useState("Caja 1");
   const [openingFloat, setOpeningFloat] = useState("");
   const [movementOpen, setMovementOpen] = useState(false);
+  const [showAllMovements, setShowAllMovements] = useState(false);
+  const [showAllHistory, setShowAllHistory] = useState(false);
   const [closeTarget, setCloseTarget] = useState<{
     session: CashSession;
     forced: boolean;
@@ -107,6 +111,12 @@ export function CashRegisterPanel() {
     (item) => item.id !== current?.id,
   );
 
+  const visibleHistory = showAllHistory
+    ? history
+    : history.filter(
+        (item, index) => index < HISTORY_PREVIEW || item.status === "OPEN",
+      );
+
   return (
     <div className="max-w-2xl space-y-5">
       <header className="space-y-1">
@@ -135,6 +145,20 @@ export function CashRegisterPanel() {
 
       {currentQuery.isLoading ? (
         <Skeleton className="h-56 w-full rounded-3xl" />
+      ) : currentQuery.isError ? (
+        <div
+          role="alert"
+          className="space-y-3 rounded-3xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive"
+        >
+          <p>{t("loadError")}</p>
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => currentQuery.refetch()}
+          >
+            {t("retry")}
+          </Button>
+        </div>
       ) : current ? (
         <section className="space-y-4 rounded-3xl border border-border/70 bg-card p-5 shadow-sm">
           <div className="flex items-start justify-between gap-3">
@@ -201,7 +225,10 @@ export function CashRegisterPanel() {
           </div>
           {movementsQuery.data && movementsQuery.data.movements.length > 0 ? (
             <ul className="divide-y divide-border/60 text-sm">
-              {movementsQuery.data.movements.map((movement) => (
+              {(showAllMovements
+                ? movementsQuery.data.movements
+                : movementsQuery.data.movements.slice(0, MOVEMENTS_PREVIEW)
+              ).map((movement) => (
                 <li
                   key={movement.id}
                   className="flex justify-between gap-3 py-2"
@@ -219,6 +246,19 @@ export function CashRegisterPanel() {
                 </li>
               ))}
             </ul>
+          ) : null}
+          {movementsQuery.data &&
+          movementsQuery.data.movements.length > MOVEMENTS_PREVIEW ? (
+            <Button
+              variant="ghost"
+              size="lg"
+              className="w-full"
+              onClick={() => setShowAllMovements((value) => !value)}
+            >
+              {showAllMovements
+                ? t("showLess")
+                : t("showAll", { count: movementsQuery.data.movements.length })}
+            </Button>
           ) : null}
         </section>
       ) : canOpen ? (
@@ -275,7 +315,7 @@ export function CashRegisterPanel() {
           <p className="text-sm text-muted-foreground">{t("historyEmpty")}</p>
         ) : (
           <ul className="space-y-2">
-            {history.map((item) => {
+            {visibleHistory.map((item) => {
               const difference = Number(item.difference ?? 0);
 
               return (
@@ -344,12 +384,25 @@ export function CashRegisterPanel() {
             })}
           </ul>
         )}
+        {history.length > visibleHistory.length || showAllHistory ? (
+          <Button
+            variant="ghost"
+            size="lg"
+            className="w-full"
+            onClick={() => setShowAllHistory((value) => !value)}
+          >
+            {showAllHistory
+              ? t("showLess")
+              : t("showAll", { count: history.length })}
+          </Button>
+        ) : null}
       </section>
 
       {movementOpen && token ? (
         <MovementSheet
           token={token}
           branchId={branchId}
+          expectedCash={current ? Number(current.expectedCash) : null}
           onClose={() => setMovementOpen(false)}
         />
       ) : null}

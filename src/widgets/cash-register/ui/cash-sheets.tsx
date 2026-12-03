@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cashApi } from "@/shared/api/cash-api";
+import { ApiError } from "@/shared/api/http-client";
 import { formatMoney, formatAppDateTime } from "@/shared/lib/format";
 import type { CashCloseResult, CashSession } from "@/shared/types/cash";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
@@ -33,7 +34,14 @@ type SheetBase = {
   onClose: () => void;
 };
 
-export function MovementSheet({ token, branchId, onClose }: SheetBase) {
+type MovementSheetProps = SheetBase & { expectedCash: number | null };
+
+export function MovementSheet({
+  token,
+  branchId,
+  expectedCash,
+  onClose,
+}: MovementSheetProps) {
   const t = useTranslations("CashRegister");
   const queryClient = useQueryClient();
   const [type, setType] = useState<"CASH_IN" | "CASH_OUT">("CASH_OUT");
@@ -53,10 +61,20 @@ export function MovementSheet({ token, branchId, onClose }: SheetBase) {
       await queryClient.invalidateQueries({ queryKey: ["cash"] });
       onClose();
     },
-    onError: (error) => toast.error(errorMessage(error, t("genericError"))),
+    onError: (error) =>
+      toast.error(
+        error instanceof ApiError &&
+          (error.details as { code?: unknown } | null)?.code ===
+            "CASH_OUT_EXCEEDS_DRAWER"
+          ? t("exceedsAvailable")
+          : errorMessage(error, t("genericError")),
+      ),
   });
 
-  const valid = Number(amount) > 0 && reason.trim().length >= 3;
+  const limited = type === "CASH_OUT" && expectedCash !== null;
+  const available = Math.max(expectedCash ?? 0, 0);
+  const exceeds = limited && Number(amount) > available;
+  const valid = Number(amount) > 0 && reason.trim().length >= 3 && !exceeds;
 
   return (
     <BottomSheet onClose={onClose} labelledBy="cash-movement-title">
@@ -87,7 +105,18 @@ export function MovementSheet({ token, branchId, onClose }: SheetBase) {
             value={amount}
             onChange={(event) => setAmount(digitsOnly(event.target.value))}
             placeholder="5000"
+            aria-invalid={exceeds || undefined}
           />
+          {limited ? (
+            <FieldHint>
+              {t("availableCash", { amount: formatMoney(available) })}
+            </FieldHint>
+          ) : null}
+          {exceeds ? (
+            <p role="alert" className="text-xs text-destructive">
+              {t("exceedsAvailable")}
+            </p>
+          ) : null}
         </FieldGroup>
         <FieldGroup>
           <FieldLabel htmlFor="cash-movement-reason">{t("reason")}</FieldLabel>
@@ -137,9 +166,10 @@ export function CloseSheet({
   const [result, setResult] = useState<CashCloseResult | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  const denominationsTotal = showDenominations ? sumDenominations(counts) : 0;
   const expected = Number(session.expectedCash);
   const difference = counted === "" ? null : Number(counted) - expected;
-  const noteRequired = !forced && (difference !== null && difference !== 0);
+  const noteRequired = !forced && difference !== null && difference !== 0;
 
   const setCount = (value: number, count: number) => {
     const next = { ...counts, [String(value)]: Math.max(0, count) };
@@ -252,11 +282,11 @@ export function CloseSheet({
             id="cash-counted"
             inputMode="numeric"
             value={counted}
-            readOnly={showDenominations}
+            readOnly={denominationsTotal > 0}
             onChange={(event) => setCounted(digitsOnly(event.target.value))}
             placeholder="0"
           />
-          {showDenominations ? (
+          {denominationsTotal > 0 ? (
             <p className="text-xs text-muted-foreground">
               {t("countedFromDenominations")}
             </p>
@@ -335,7 +365,9 @@ export function CloseSheet({
           tone="destructive"
           requireReason={forced}
           isPending={mutation.isPending}
-          title={tc(forced ? "cash-force-close.title" : "cash-close-register.title")}
+          title={tc(
+            forced ? "cash-force-close.title" : "cash-close-register.title",
+          )}
           description={tc(
             forced
               ? "cash-force-close.description"

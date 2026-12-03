@@ -443,7 +443,7 @@ export function CounterBoard({
       ) : null}
 
       {sessionsQuery.isError ? (
-        <p className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {apiErrorMessage(sessionsQuery.error, t("loadError"))}
         </p>
       ) : null}
