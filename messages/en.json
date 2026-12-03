@@ -1611,7 +1611,18 @@
     "linkTeamDescription": "Invite waiters, kitchen, bar, and cashiers, and assign their roles.",
     "operationalTitle": "Your account is operational",
     "operationalDescription": "This dashboard is for administrators. With your role you can work the floor, kitchen, or register from the tables view.",
-    "goToTables": "Go to tables"
+    "goToTables": "Go to tables",
+    "attention": {
+      "title": "Needs attention",
+      "kinds": {
+        "TAX_DOCUMENTS_FAILED": "{count, plural, one {# tax document failed or needs review} other {# tax documents failed or need review}}",
+        "PRINTERS_OFFLINE": "{count, plural, one {# printer offline or with failed jobs} other {# printers offline or with failed jobs}}",
+        "TERMINAL_CHARGES_UNKNOWN": "{count, plural, one {# terminal charge with unknown result} other {# terminal charges with unknown result}}",
+        "PAYMENT_ACCOUNT_ERROR": "{count, plural, one {# payment account with problems} other {# payment accounts with problems}}",
+        "STALE_TABLES": "{count, plural, one {# table open for too long} other {# tables open for too long}}",
+        "UNAVAILABLE_MENU_ITEMS": "{count, plural, one {# menu item sold out} other {# menu items sold out}}"
+      }
+    }
   },
   "RestaurantDetail": {
     "backToList": "Back to restaurants",
@@ -1872,7 +1883,9 @@
     "cancelOrdersError": "We could not cancel the order. Please try again.",
     "cancelOrdersConfirmTitle": "Cancel the active orders?",
     "cancelOrdersConfirmDescription": "{count, plural, one {# active order of this bill will be cancelled, even if it is not the one you refunded, and the kitchen will stop preparing it.} other {# active orders of this bill will be cancelled, even if they are not the ones you refunded, and the kitchen will stop preparing them.}}",
-    "cancelOrdersConfirm": "Cancel and notify kitchen"
+    "cancelOrdersConfirm": "Cancel and notify kitchen",
+    "dailyLimitRemaining": "You have {remaining} left of your daily refund limit ({limit}).",
+    "dailyLimitExceeded": "This refund exceeds what is left of your daily limit ({remaining}): it will need an administrator PIN."
   },
   "Reports": {
     "tabDailyZ": "Daily Z",
@@ -2361,7 +2374,13 @@
       "notFound": "We could not find this bill or you do not have access to it.",
       "itemDiscount": "Discount: {amount}",
       "discount": "Discount"
-    }
+    },
+    "colDiscount": "Discount",
+    "discountsTotalsHint": "Totals include fully discounted bills with no payment that are not listed.",
+    "errorValidation": "The range or filters are not valid. Adjust them and try again.",
+    "exportRangeTooLong": "CSV export supports up to 92 days. Narrow the range to export.",
+    "kpiShowAll": "Show all metrics",
+    "kpiShowLess": "Show less"
   },
   "CashRegister": {
     "title": "Cash register",

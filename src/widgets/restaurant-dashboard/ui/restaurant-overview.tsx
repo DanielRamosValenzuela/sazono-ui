@@ -21,6 +21,7 @@ import { StatCard } from "@/shared/ui/stat-card";
 import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { AttentionPanel } from "./attention-panel";
 import { FirstBranchWelcome } from "./branches-panel";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 
@@ -231,6 +232,12 @@ export function RestaurantOverview() {
           {t("loadError")}
         </InlineAlert>
       ) : null}
+
+      <AttentionPanel
+        token={session.accessToken ?? null}
+        branchId={branchId}
+        enabled={session.isClientReady}
+      />
 
       <section
         aria-label={t("statsAria")}

@@ -15,7 +15,7 @@ import type {
   TipWaiterRow,
 } from "@/shared/types/reports";
 import { DataList, type DataColumn } from "./data-list";
-import { formatDateKey, formatPercent } from "./report-format";
+import { dayTick, formatDateKey, formatPercent } from "./report-format";
 import { ReportQueryState } from "./report-parts";
 import type { DateRange } from "./report-range";
 
@@ -48,6 +48,10 @@ export function TipsTab({
     queryFn: () => reportsApi.getTips(token!, branchId, { ...range, filters }),
   });
   const data = query.data;
+  const dayDates = data?.byDay.map((row) => row.date) ?? [];
+  const spansMonths =
+    dayDates.length > 0 &&
+    dayDates[0].slice(0, 7) !== dayDates[dayDates.length - 1].slice(0, 7);
   const compact = new Intl.NumberFormat(intlNumberLocale(locale), {
     notation: "compact",
     maximumFractionDigits: 1,
@@ -61,7 +65,12 @@ export function TipsTab({
 
   const waiterColumns: DataColumn<TipWaiterRow>[] = [
     { id: "name", label: t("colWaiter"), cell: (row) => row.name },
-    { id: "bills", label: t("colBills"), align: "right", cell: (row) => row.bills },
+    {
+      id: "bills",
+      label: t("colBills"),
+      align: "right",
+      cell: (row) => row.bills,
+    },
     {
       id: "sales",
       label: t("colSales"),
@@ -150,7 +159,12 @@ export function TipsTab({
       label: t("colDate"),
       cell: (row) => formatDateKey(row.date, locale),
     },
-    { id: "bills", label: t("colBills"), align: "right", cell: (row) => row.bills },
+    {
+      id: "bills",
+      label: t("colBills"),
+      align: "right",
+      cell: (row) => row.bills,
+    },
     {
       id: "sales",
       label: t("colSales"),
@@ -181,6 +195,7 @@ export function TipsTab({
     <ReportQueryState
       isLoading={query.isLoading}
       isError={query.isError}
+      error={query.error}
       isEmpty={isEmpty}
       isRefreshing={query.isPlaceholderData}
       isFiltered={isFiltered}
@@ -193,11 +208,16 @@ export function TipsTab({
             aria-label={t("tipsSummary")}
             className="grid grid-cols-2 gap-4 xl:grid-cols-4"
           >
-            <StatCard label={t("tipTotal")} value={formatMoney(data.totals.tip)} />
+            <StatCard
+              label={t("tipTotal")}
+              value={formatMoney(data.totals.tip)}
+            />
             <StatCard
               label={t("tipOverSales")}
               value={formatPercent(data.totals.tipPercent, locale)}
-              hint={t("tipOverSalesHint", { sales: formatMoney(data.totals.sales) })}
+              hint={t("tipOverSalesHint", {
+                sales: formatMoney(data.totals.sales),
+              })}
             />
             <StatCard
               label={t("tipReturned")}
@@ -217,7 +237,9 @@ export function TipsTab({
               <h3 className="text-sm font-semibold">{t("tipPayoutTitle")}</h3>
               {data.payout.overdueWaiters > 0 ? (
                 <Badge variant="destructive">
-                  {t("tipOverdueWaiters", { count: data.payout.overdueWaiters })}
+                  {t("tipOverdueWaiters", {
+                    count: data.payout.overdueWaiters,
+                  })}
                 </Badge>
               ) : null}
             </div>
@@ -240,7 +262,10 @@ export function TipsTab({
               </div>
             </dl>
             <p className="flex items-start gap-2 text-xs leading-5 text-muted-foreground">
-              <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+              <CircleAlert
+                className="mt-0.5 size-3.5 shrink-0"
+                aria-hidden="true"
+              />
               {t("tipPayoutNote", {
                 days: data.payout.businessDays,
                 date: formatDateKey(data.payout.asOf, locale),
@@ -251,7 +276,9 @@ export function TipsTab({
           <section className="space-y-2">
             <h3 className="text-sm font-semibold">{t("tipByWaiter")}</h3>
             {data.byWaiter.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("emptyDescription")}</p>
+              <p className="text-sm text-muted-foreground">
+                {t("emptyDescription")}
+              </p>
             ) : (
               <DataList
                 label={t("tipByWaiter")}
@@ -271,8 +298,9 @@ export function TipsTab({
             <h3 className="text-sm font-semibold">{t("tipByDay")}</h3>
             <div className="rounded-2xl border border-border/70 bg-card p-4">
               <BarChart
+                className="pt-3"
                 data={data.byDay.map((row) => ({
-                  label: row.date.slice(8),
+                  label: dayTick(row.date, spansMonths),
                   hint: `${formatDateKey(row.date, locale)} · ${formatPercent(row.tipPercent, locale)}`,
                   value: Math.max(0, Number(row.tip)),
                 }))}

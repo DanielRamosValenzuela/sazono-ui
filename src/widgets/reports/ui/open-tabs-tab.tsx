@@ -183,6 +183,7 @@ export function OpenTabsTab({
       <ReportQueryState
         isLoading={query.isLoading}
         isError={query.isError}
+        error={query.error}
         isEmpty={(data?.rows.length ?? 0) === 0}
         isRefreshing={query.isPlaceholderData}
         isFiltered={isFiltered}

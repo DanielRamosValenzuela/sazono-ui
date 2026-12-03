@@ -270,6 +270,7 @@ export function RefundsTab({
         <ReportQueryState
           isLoading={query.isLoading}
           isError={query.isError}
+          error={query.error}
           isEmpty={rows.length === 0}
           isRefreshing={query.isPlaceholderData}
           isFiltered={isFiltered || chipsActive}

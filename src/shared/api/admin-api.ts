@@ -14,6 +14,7 @@ import type {
 import type {
   BranchAnalyticsRange,
   BranchAnalyticsSummary,
+  BranchAttention,
   PlatformMetrics,
   RestaurantDetail,
   RestaurantSummary,
@@ -68,6 +69,12 @@ export const adminApi = {
     return apiRequest<PlatformMetrics>("/restaurants/platform-metrics", {
       token,
     });
+  },
+  getBranchAttention(token: string, branchId: string) {
+    return apiRequest<BranchAttention>(
+      `/analytics/branches/${branchId}/attention`,
+      { token }
+    );
   },
   getBranchAnalytics(
     token: string,

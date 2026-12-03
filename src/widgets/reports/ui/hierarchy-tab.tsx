@@ -20,7 +20,7 @@ import {
 import { downloadBlob } from "./download-blob";
 import { ReportQueryState, ShareCell } from "./report-parts";
 import type { DateRange } from "./report-range";
-import { BodyCell, FootCell, HeadCell } from "./report-table";
+import { TableScroller, BodyCell, FootCell, HeadCell } from "./report-table";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type SortKey = "amount" | "quantity";
@@ -50,7 +50,7 @@ const INDENT_PX = 16;
 function useHierarchy(
   scope: HierarchyScope,
   parentId: string | null,
-  enabled: boolean
+  enabled: boolean,
 ) {
   return useQuery({
     queryKey: [
@@ -81,7 +81,7 @@ function useHierarchy(
 function sortNodes(nodes: HierarchyNode[], sortBy: SortKey) {
   return [...nodes].sort(
     (a, b) =>
-      Number(b[sortBy]) - Number(a[sortBy]) || a.name.localeCompare(b.name)
+      Number(b[sortBy]) - Number(a[sortBy]) || a.name.localeCompare(b.name),
   );
 }
 
@@ -91,7 +91,12 @@ type RowsProps = {
   onDrill: (node: HierarchyNode) => void;
 };
 
-function NodeRows({ node, scope, depth, onDrill }: RowsProps & { node: HierarchyNode }) {
+function NodeRows({
+  node,
+  scope,
+  depth,
+  onDrill,
+}: RowsProps & { node: HierarchyNode }) {
   const t = useTranslations("Reports");
   const [open, setOpen] = useState(false);
   const expandable = node.hasChildren;
@@ -115,7 +120,10 @@ function NodeRows({ node, scope, depth, onDrill }: RowsProps & { node: Hierarchy
                 onClick={() => setOpen((current) => !current)}
               >
                 <ChevronRight
-                  className={cn("size-4 transition-transform", open && "rotate-90")}
+                  className={cn(
+                    "size-4 transition-transform",
+                    open && "rotate-90",
+                  )}
                 />
               </button>
             ) : (
@@ -186,7 +194,10 @@ function ChildRows({
           className="px-3 py-2"
           style={{ paddingLeft: depth * INDENT_PX + 40 }}
         >
-          <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-3 text-sm"
+          >
             <span className="text-destructive">{t("errorTitle")}</span>
             <Button
               size="sm"
@@ -254,11 +265,11 @@ export function HierarchyTab({
         branchId,
         "sales-by-hierarchy",
         { ...range, filters },
-        { groupBy, includeModifiers, parentId: parentId ?? undefined }
+        { groupBy, includeModifiers, parentId: parentId ?? undefined },
       );
       downloadBlob(
         blob,
-        `jerarquia-ventas_${branchId}_${range.from}_${range.to}.csv`
+        `jerarquia-ventas_${branchId}_${range.from}_${range.to}.csv`,
       );
     },
     onError: (error) => {
@@ -356,7 +367,10 @@ export function HierarchyTab({
                     aria-hidden="true"
                   />
                   {isLast ? (
-                    <span aria-current="page" className="px-1.5 py-1 font-semibold">
+                    <span
+                      aria-current="page"
+                      className="px-1.5 py-1 font-semibold"
+                    >
                       {entry.name}
                     </span>
                   ) : (
@@ -378,13 +392,14 @@ export function HierarchyTab({
       <ReportQueryState
         isLoading={query.isLoading}
         isError={query.isError}
+        error={query.error}
         isEmpty={nodes.length === 0}
         isRefreshing={query.isPlaceholderData}
         isFiltered={isFiltered}
         onClearFilters={onClearFilters}
         onRetry={() => void query.refetch()}
       >
-        <div className="max-h-[65vh] overflow-auto rounded-2xl border border-border/70 bg-card">
+        <TableScroller>
           <table
             aria-label={t("hierarchyTableLabel")}
             className="w-full border-separate border-spacing-0 text-sm tabular-nums"
@@ -423,13 +438,13 @@ export function HierarchyTab({
               </tfoot>
             ) : null}
           </table>
-        </div>
+        </TableScroller>
         {data && Number(data.refunds.consumption) !== 0 ? (
           <p className="rounded-xl bg-muted px-3 py-2 text-sm tabular-nums">
             {t("hierarchyRefunds", {
               refunded: formatMoney(data.refunds.consumption),
               net: formatMoney(
-                Number(data.totals.amount) - Number(data.refunds.consumption)
+                Number(data.totals.amount) - Number(data.refunds.consumption),
               ),
             })}
           </p>

@@ -1611,7 +1611,18 @@
     "linkTeamDescription": "Invita a meseros, cocina, barra y cajeros, y asigna sus roles.",
     "operationalTitle": "Tu cuenta es de operación",
     "operationalDescription": "Este panel es para administradores. Con tu rol puedes trabajar en la sala, la cocina o la caja desde la vista de mesas.",
-    "goToTables": "Ir a las mesas"
+    "goToTables": "Ir a las mesas",
+    "attention": {
+      "title": "Requiere atención",
+      "kinds": {
+        "TAX_DOCUMENTS_FAILED": "{count, plural, one {# boleta con error o por revisar} other {# boletas con error o por revisar}}",
+        "PRINTERS_OFFLINE": "{count, plural, one {# impresora sin conexión o con trabajos fallidos} other {# impresoras sin conexión o con trabajos fallidos}}",
+        "TERMINAL_CHARGES_UNKNOWN": "{count, plural, one {# cobro con terminal sin resultado claro} other {# cobros con terminal sin resultado claro}}",
+        "PAYMENT_ACCOUNT_ERROR": "{count, plural, one {# cuenta de pago con problemas} other {# cuentas de pago con problemas}}",
+        "STALE_TABLES": "{count, plural, one {# mesa abierta hace demasiado tiempo} other {# mesas abiertas hace demasiado tiempo}}",
+        "UNAVAILABLE_MENU_ITEMS": "{count, plural, one {# producto agotado en el menú} other {# productos agotados en el menú}}"
+      }
+    }
   },
   "RestaurantDetail": {
     "backToList": "Volver a restaurantes",
@@ -1872,7 +1883,9 @@
     "cancelOrdersError": "No pudimos anular la orden. Inténtalo de nuevo.",
     "cancelOrdersConfirmTitle": "¿Anular las órdenes activas?",
     "cancelOrdersConfirmDescription": "{count, plural, one {Se anulará # orden activa de esta cuenta, aunque no sea la que reembolsaste, y cocina dejará de prepararla.} other {Se anularán # órdenes activas de esta cuenta, aunque no sean las que reembolsaste, y cocina dejará de prepararlas.}}",
-    "cancelOrdersConfirm": "Anular y avisar a cocina"
+    "cancelOrdersConfirm": "Anular y avisar a cocina",
+    "dailyLimitRemaining": "Te quedan {remaining} de tu tope diario de reembolsos ({limit}).",
+    "dailyLimitExceeded": "Este reembolso supera lo que te queda del tope diario ({remaining}): necesitará el PIN de un administrador."
   },
   "Reports": {
     "tabDailyZ": "Z diario",
@@ -2361,7 +2374,13 @@
       "notFound": "No encontramos esta cuenta o no tienes acceso a ella.",
       "itemDiscount": "Descuento: {amount}",
       "discount": "Descuento"
-    }
+    },
+    "colDiscount": "Descuento",
+    "discountsTotalsHint": "Los totales incluyen cuentas 100% descontadas sin cobro que no aparecen en la lista.",
+    "errorValidation": "El rango o los filtros no son válidos. Ajústalos e inténtalo de nuevo.",
+    "exportRangeTooLong": "El CSV admite hasta 92 días. Acota el rango para exportar.",
+    "kpiShowAll": "Ver todos los indicadores",
+    "kpiShowLess": "Ver menos"
   },
   "CashRegister": {
     "title": "Caja",

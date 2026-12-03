@@ -18,7 +18,7 @@ const sizeClasses = {
     card: "p-3 sm:p-4",
     label: "text-xs leading-tight sm:text-sm",
     icon: "max-sm:hidden",
-    value: "mt-1 text-2xl",
+    value: "mt-1 text-xl sm:mt-1.5 sm:text-2xl",
     skeleton: "mt-2 h-8 w-16",
   },
   sm: { card: "p-4", label: "text-sm", icon: "", value: "mt-1.5 text-2xl", skeleton: "mt-3 h-8 w-24" },

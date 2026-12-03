@@ -2,7 +2,8 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { StatCard } from "@/shared/ui/stat-card";
-import { ArrowDown, ArrowUp, CircleAlert, Minus } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, CircleAlert, Minus } from "lucide-react";
+import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,7 +34,11 @@ type KpiDefinition = {
 };
 
 const KPI_DEFINITIONS: KpiDefinition[] = [
-  { key: "netSales", label: "cardNetSales", format: (b) => formatMoney(b.netSales) },
+  {
+    key: "netSales",
+    label: "cardNetSales",
+    format: (b) => formatMoney(b.netSales),
+  },
   { key: "tips", label: "cardTips", format: (b) => formatMoney(b.tips) },
   { key: "bills", label: "cardBills", format: (b) => String(b.bills) },
   {
@@ -69,7 +74,7 @@ function Delta({
       ? formatPercent(delta.percent, locale, true)
       : money
         ? `${direction > 0 ? "+" : direction < 0 ? "-" : ""}${formatMoney(
-            Math.abs(Number(delta.absolute))
+            Math.abs(Number(delta.absolute)),
           )}`
         : new Intl.NumberFormat(intlNumberLocale(locale), {
             signDisplay: "exceptZero",
@@ -81,7 +86,7 @@ function Delta({
         "inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums",
         direction > 0 && "text-emerald-700 dark:text-emerald-400",
         direction < 0 && "text-destructive",
-        direction === 0 && "text-muted-foreground"
+        direction === 0 && "text-muted-foreground",
       )}
     >
       <Icon className="size-3.5" aria-hidden="true" />
@@ -100,6 +105,7 @@ export function KpiStrip({
 }: KpiStripProps) {
   const t = useTranslations("Reports");
   const locale = useLocale();
+  const [showAll, setShowAll] = useState(false);
   const query = useQuery({
     queryKey: ["reports", "kpis", branchId, range.from, range.to, filters],
     enabled: enabled && Boolean(token),
@@ -140,8 +146,14 @@ export function KpiStrip({
         aria-busy="true"
         className="grid grid-cols-2 gap-4 xl:grid-cols-3"
       >
-        {KPI_DEFINITIONS.map((definition) => (
-          <Skeleton key={definition.key} className="h-28 w-full rounded-3xl" />
+        {KPI_DEFINITIONS.map((definition, index) => (
+          <Skeleton
+            key={definition.key}
+            className={cn(
+              "h-28 w-full rounded-3xl",
+              index >= 2 && "hidden sm:block",
+            )}
+          />
         ))}
       </section>
     );
@@ -155,19 +167,20 @@ export function KpiStrip({
         aria-label={t("statsAria")}
         aria-busy={query.isPlaceholderData}
         className={cn(
-          "grid grid-cols-2 gap-4 transition-opacity xl:grid-cols-3",
-          query.isPlaceholderData && "opacity-60"
+          "grid grid-cols-2 gap-3 transition-opacity sm:gap-4 xl:grid-cols-3",
+          query.isPlaceholderData && "opacity-60",
         )}
       >
-        {KPI_DEFINITIONS.map((definition) => {
+        {KPI_DEFINITIONS.map((definition, index) => {
           const keyDelta = delta?.[definition.key] ?? null;
           const hasRefunds =
             definition.key === "netSales" && Number(current.refunded) !== 0;
 
           return (
             <StatCard
-              size="sm"
+              size="xs"
               key={definition.key}
+              className={cn(index >= 2 && !showAll && "hidden sm:block")}
               label={t(definition.label)}
               value={definition.format(current, locale)}
               footer={
@@ -175,10 +188,10 @@ export function KpiStrip({
                   {keyDelta && previous ? (
                     <div className="flex flex-wrap items-center gap-x-2">
                       <Delta
-                          delta={keyDelta}
-                          locale={locale}
-                          money={MONEY_KPI_KEYS.includes(definition.key)}
-                        />
+                        delta={keyDelta}
+                        locale={locale}
+                        money={MONEY_KPI_KEYS.includes(definition.key)}
+                      />
                       <span>
                         {t("kpiPrevious", {
                           value: definition.format(previous, locale),
@@ -200,6 +213,19 @@ export function KpiStrip({
           );
         })}
       </section>
+      <Button
+        variant="outline"
+        size="sm"
+        className="h-10 w-full rounded-full sm:hidden"
+        aria-expanded={showAll}
+        onClick={() => setShowAll((open) => !open)}
+      >
+        {showAll ? t("kpiShowLess") : t("kpiShowAll")}
+        <ChevronDown
+          className={cn("transition-transform", showAll && "rotate-180")}
+          aria-hidden="true"
+        />
+      </Button>
       {previousRange ? (
         <p className="text-xs text-muted-foreground">
           {t("kpiCompareCaption", {
