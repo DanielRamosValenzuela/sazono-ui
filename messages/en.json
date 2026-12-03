@@ -371,7 +371,22 @@
     "pay_inProgressToast": "A payment is already in progress. Wait a few seconds and try again.",
     "pay_billChangedToast": "The bill changed while you were paying. Check the updated balance.",
     "pay_activeChargeToast": "The staff is collecting this bill right now. Wait a few seconds and try again.",
-    "pay_tipTooHighToast": "The tip cannot exceed the amount being paid."
+    "pay_tipTooHighToast": "The tip cannot exceed the amount being paid.",
+    "pay_configError": "We couldn't load the payment methods.",
+    "modifier_noteLabel": "Note for this dish (optional)",
+    "modifier_notePlaceholder": "E.g. no salt on the meat only",
+    "banner_dismiss": "Dismiss notice",
+    "orders_title": "Your orders ({count})",
+    "orders_status_DRAFT": "Saving",
+    "orders_status_AWAITING_PAYMENT": "Awaiting payment",
+    "orders_status_PAYMENT_FAILED": "Payment failed",
+    "orders_status_CONFIRMED": "Received",
+    "orders_status_ROUTED": "In the kitchen",
+    "orders_status_IN_PREPARATION": "Preparing",
+    "orders_status_PARTIALLY_READY": "Partly ready",
+    "orders_status_READY": "Ready",
+    "orders_status_DELIVERED": "Delivered",
+    "orders_status_CANCELLED": "Cancelled"
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -388,7 +403,10 @@
     "timeoutTitle": "Session expired",
     "timeoutDescription": "The payment session expired before finishing. You can try again from your table.",
     "backToTableButton": "Back to your table",
-    "backHomeButton": "Go home"
+    "backHomeButton": "Go home",
+    "noInfoTitle": "No payment information",
+    "noInfoDescription": "This link has no payment data. If you paid, check with your waiter.",
+    "scanToReturnHint": "Scan the QR code on your table to go back to your order."
   },
   "SplitPayment": {
     "noToken_title": "Missing payment link",
@@ -942,7 +960,9 @@
     "splitCancelSuccess": "Split cancelled. You can create a new one now.",
     "splitCancelError": "We could not cancel the split. Try again.",
     "splitOutOfSync": "The split no longer matches the bill balance ({amount}). Cancel it and create a new one.",
-    "addOrderUncertain": "We could not confirm whether the order was sent. Check the table's orders before retrying."
+    "addOrderUncertain": "We could not confirm whether the order was sent. Check the table's orders before retrying.",
+    "addOrderLineNotePlaceholder": "Note for this dish (optional)",
+    "addOrderLineNoteLabel": "Note for {name}"
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
@@ -2854,9 +2874,9 @@
     "qr": {
       "qr-place-order": {
         "title": "Send order",
-        "description": "Your order will go straight to the kitchen and you will not be able to cancel it from here.",
-        "confirm": "Send order",
-        "impact": "Your order will be sent to the kitchen: {count, plural, one {# item} other {# items}} for {total}."
+        "description": "After you send it we will ask for payment. The kitchen starts preparing it once the payment is confirmed.",
+        "confirm": "Send and pay",
+        "impact": "Order of {count, plural, one {# item} other {# items}} for {total}."
       },
       "qr-pay-offline": {
         "title": "Confirm payment",

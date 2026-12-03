@@ -17,6 +17,7 @@ import type { OrderResponse } from "@/shared/types/order";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import {
+  CART_LINE_MAX_QUANTITY,
   getCartCount,
   getCartQuantity,
   getCartTotal,
@@ -30,6 +31,7 @@ import {
 import { BillPaySheet } from "./bill-pay-sheet";
 import { OnlineStatusBanner } from "@/shared/ui/online-status-banner";
 import { CartSheet } from "./cart-sheet";
+import { OrdersList } from "./orders-list";
 import { ModifierSheet } from "./modifier-sheet";
 import { MenuView } from "./menu-view";
 import { PaymentSheet } from "./payment-sheet";
@@ -235,23 +237,31 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
   const handleSetQuantity = (
     item: MenuItemDetail,
     quantity: number,
-    selectedModifierOptionIds: string[] = []
+    selectedModifierOptionIds: string[] = [],
+    note = ""
   ) => {
     setCart((lines) =>
-      setCartQuantity(lines, item, quantity, selectedModifierOptionIds)
+      setCartQuantity(lines, item, quantity, selectedModifierOptionIds, note)
     );
   };
 
   const handleConfirmModifiers = (
     item: MenuItemDetail,
-    selectedModifierOptionIds: string[]
+    selectedModifierOptionIds: string[],
+    quantity: number,
+    note: string
   ) => {
     setCart((lines) =>
       setCartQuantity(
         lines,
         item,
-        getCartQuantity(lines, item.menuItemId, selectedModifierOptionIds) + 1,
-        selectedModifierOptionIds
+        Math.min(
+          CART_LINE_MAX_QUANTITY,
+          getCartQuantity(lines, item.menuItemId, selectedModifierOptionIds, note) +
+            quantity
+        ),
+        selectedModifierOptionIds,
+        note
       )
     );
     setModifierItem(null);
@@ -319,6 +329,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
             onPayOrder={(order) => setPayingOrder(order)}
             onOpenBill={() => setBillSheetOpen(true)}
           />
+          <OrdersList orders={ordersQuery.data} />
         </header>
 
         <main id="main-content" tabIndex={-1} className="flex-1 pb-10 pt-2">

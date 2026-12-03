@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertTriangle, ChefHat, HandCoins } from "lucide-react";
+import { useState } from "react";
+import { AlertTriangle, ChefHat, HandCoins, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { formatMoney } from "@/shared/lib/format";
 import type { OrderResponse, OrderStatus, PaymentBillSummary } from "@/shared/types/order";
@@ -22,7 +23,55 @@ type StatusBannerProps = {
   onOpenBill: () => void;
 };
 
-export function StatusBanner({
+export function StatusBanner(props: StatusBannerProps) {
+  return (
+    <>
+      <CancelledNotice orders={props.orders} />
+      <MainBanner {...props} />
+    </>
+  );
+}
+
+function CancelledNotice({ orders }: { orders: OrderResponse[] | undefined }) {
+  const t = useTranslations("QrPage");
+  const [dismissedIds, setDismissedIds] = useState<string[]>([]);
+
+  const cancelledOrders = (orders ?? []).filter(
+    (order) =>
+      order.status === "CANCELLED" && !dismissedIds.includes(order.orderId)
+  );
+
+  if (cancelledOrders.length === 0) {
+    return null;
+  }
+
+  return (
+    <div
+      role="status"
+      className="mt-5 flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3"
+    >
+      <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" />
+      <span className="flex-1 text-sm font-medium text-foreground">
+        {t("orderHint_CANCELLED")}
+      </span>
+      <button
+        type="button"
+        aria-label={t("banner_dismiss")}
+        onClick={() =>
+          setDismissedIds((current) => [
+            ...current,
+            ...cancelledOrders.map((order) => order.orderId),
+          ])
+        }
+        className="-m-2 flex size-10 shrink-0 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
+      >
+        <X className="size-4" />
+      </button>
+    </div>
+  );
+}
+
+function MainBanner({
   orders,
   bill,
   onPayOrder,

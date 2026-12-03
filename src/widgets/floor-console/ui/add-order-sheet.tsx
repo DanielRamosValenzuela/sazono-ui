@@ -36,6 +36,8 @@ import {
   getSelectionUnitPrice,
   isModifierSelectionValid,
   toggleModifierOption as toggleModifierOptionInSelection,
+  CART_LINE_NOTE_MAX_LENGTH,
+  setCartLineNote,
   setCartQuantity,
   ORDER_MAX_LINES,
   ORDER_MAX_NOTES,
@@ -86,6 +88,14 @@ type AddOrderSheetProps = {
   counterTicketNumber?: number;
   onClose: () => void;
 };
+
+function findPlainLine(lines: CartLine[], menuItemId: string) {
+  return lines.find(
+    (line) =>
+      line.item.menuItemId === menuItemId &&
+      line.selectedModifierOptionIds.length === 0,
+  );
+}
 
 export function AddOrderSheet({
   accessToken,
@@ -140,7 +150,15 @@ export function AddOrderSheet({
   }, [menuDetailQuery.data, normalizedSearch]);
 
   const handleSetQuantity = (item: MenuItemDetail, quantity: number) => {
-    setCart((lines) => setCartQuantity(lines, item, quantity));
+    setCart((lines) =>
+      setCartQuantity(
+        lines,
+        item,
+        quantity,
+        [],
+        findPlainLine(lines, item.menuItemId)?.note,
+      ),
+    );
   };
 
   const openModifierPicker = (item: MenuItemDetail) => {
@@ -173,7 +191,13 @@ export function AddOrderSheet({
 
   const removeCartLine = (line: CartLine) => {
     setCart((lines) =>
-      setCartQuantity(lines, line.item, 0, line.selectedModifierOptionIds),
+      setCartQuantity(
+        lines,
+        line.item,
+        0,
+        line.selectedModifierOptionIds,
+        line.note,
+      ),
     );
   };
 
@@ -222,6 +246,7 @@ export function AddOrderSheet({
           ...(line.selectedModifierOptionIds.length
             ? { modifierOptionIds: line.selectedModifierOptionIds }
             : {}),
+          ...(line.note?.trim() ? { notes: line.note.trim() } : {}),
         })),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
       };
@@ -401,7 +426,8 @@ export function AddOrderSheet({
                           const hasModifiers = item.modifierGroups.length > 0;
                           const quantity = hasModifiers
                             ? getItemTotalQuantity(cart, item.menuItemId)
-                            : getCartQuantity(cart, item.menuItemId);
+                            : (findPlainLine(cart, item.menuItemId)?.quantity ??
+                              0);
                           const isPickerOpen =
                             modifierPickerItemId === item.menuItemId;
                           const canConfirm =
@@ -590,40 +616,56 @@ export function AddOrderSheet({
                   </p>
 
                   <ul className="space-y-1.5">
-                    {cart.map((line) => {
+                    {cart.map((line, index) => {
                       const modifierSummary = getLineModifierSummary(line);
 
                       return (
                         <li
-                          key={`${line.item.menuItemId}-${line.selectedModifierOptionIds.join(",")}`}
-                          className="flex min-w-0 items-center justify-between gap-2 text-sm"
+                          key={`${line.item.menuItemId}-${line.selectedModifierOptionIds.join(",")}-${index}`}
+                          className="min-w-0 space-y-1.5 text-sm"
                         >
-                          <span className="min-w-0 break-words">
-                            <span className="font-semibold tabular-nums">
-                              {line.quantity}×
-                            </span>{" "}
-                            {line.item.name}
-                            {modifierSummary ? (
-                              <span className="text-xs text-muted-foreground">
-                                {" "}
-                                ({modifierSummary})
-                              </span>
-                            ) : null}
-                          </span>
-                          <span className="flex shrink-0 items-center gap-2">
-                            {formatMoney(
-                              getLineUnitPrice(line) * line.quantity,
-                              "CLP",
-                            )}
-                            <button
-                              type="button"
-                              aria-label={t("addOrderRemoveLine")}
-                              onClick={() => removeCartLine(line)}
-                              className="-m-3.5 flex size-11 cursor-pointer items-center justify-center text-muted-foreground hover:text-destructive pointer-fine:m-0 pointer-fine:size-auto"
-                            >
-                              <X className="size-3.5" />
-                            </button>
-                          </span>
+                          <div className="flex min-w-0 items-center justify-between gap-2">
+                            <span className="min-w-0 break-words">
+                              <span className="font-semibold tabular-nums">
+                                {line.quantity}×
+                              </span>{" "}
+                              {line.item.name}
+                              {modifierSummary ? (
+                                <span className="text-xs text-muted-foreground">
+                                  {" "}
+                                  ({modifierSummary})
+                                </span>
+                              ) : null}
+                            </span>
+                            <span className="flex shrink-0 items-center gap-2">
+                              {formatMoney(
+                                getLineUnitPrice(line) * line.quantity,
+                                "CLP",
+                              )}
+                              <button
+                                type="button"
+                                aria-label={t("addOrderRemoveLine")}
+                                onClick={() => removeCartLine(line)}
+                                className="-m-3.5 flex size-11 cursor-pointer items-center justify-center text-muted-foreground hover:text-destructive pointer-fine:m-0 pointer-fine:size-auto"
+                              >
+                                <X className="size-3.5" />
+                              </button>
+                            </span>
+                          </div>
+                          <TextInput
+                            value={line.note ?? ""}
+                            maxLength={CART_LINE_NOTE_MAX_LENGTH}
+                            placeholder={t("addOrderLineNotePlaceholder")}
+                            aria-label={t("addOrderLineNoteLabel", {
+                              name: line.item.name,
+                            })}
+                            onChange={(event) =>
+                              setCart((lines) =>
+                                setCartLineNote(lines, line, event.target.value),
+                              )
+                            }
+                            className="h-10 text-xs"
+                          />
                         </li>
                       );
                     })}

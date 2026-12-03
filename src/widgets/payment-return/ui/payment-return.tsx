@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert, Clock3, XCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { routing } from "@/i18n/routing";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { paymentAccountsApi } from "@/shared/api/payment-accounts-api";
 import { formatMoney } from "@/shared/lib/format";
-import { consumePaymentRedirectReturnPath } from "@/shared/lib/payment-redirect-return-path";
+import { readPaymentRedirectReturnTarget } from "@/shared/lib/payment-redirect-return-path";
 import { Spinner } from "@/components/ui/spinner";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
@@ -26,15 +28,40 @@ export function PaymentReturn({
   tbkIdSesion,
 }: PaymentReturnProps) {
   const t = useTranslations("PaymentReturn");
+  const locale = useLocale();
+  const pathname = usePathname();
+  const router = useRouter();
+  const search = useSearchParams().toString();
   const [returnPath, setReturnPath] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const localeChecked = useRef(false);
+  const hasParams = Boolean(tokenWs || tbkToken);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      setReturnPath(consumePaymentRedirectReturnPath());
+      const target = readPaymentRedirectReturnTarget();
+
+      const alreadyChecked = localeChecked.current;
+      localeChecked.current = true;
+
+      if (
+        !alreadyChecked &&
+        target?.locale &&
+        target.locale !== locale &&
+        (routing.locales as readonly string[]).includes(target.locale)
+      ) {
+        router.replace(search ? `${pathname}?${search}` : pathname, {
+          locale: target.locale as (typeof routing.locales)[number],
+        });
+        return;
+      }
+
+      setReturnPath(target?.path ?? null);
+      setReady(true);
     });
 
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [locale, pathname, router, search]);
 
   const confirmQuery = useQuery({
     queryKey: [
@@ -51,6 +78,7 @@ export function PaymentReturn({
         TBK_ORDEN_COMPRA: tbkOrdenCompra,
         TBK_ID_SESION: tbkIdSesion,
       }),
+    enabled: ready && hasParams,
     retry: false,
   });
 
@@ -63,7 +91,13 @@ export function PaymentReturn({
         </div>
 
         <div className="flex flex-1 flex-col items-center justify-center gap-4 pb-16 text-center">
-          {confirmQuery.isPending ? (
+          {!hasParams ? (
+            <ReturnStatus
+              icon={<CircleAlert className="size-7" />}
+              title={t("noInfoTitle")}
+              description={t("noInfoDescription")}
+            />
+          ) : confirmQuery.isPending ? (
             <ReturnStatus
               icon={<Spinner className="size-7" />}
               title={t("loadingTitle")}
@@ -78,18 +112,23 @@ export function PaymentReturn({
           ) : (
             <ResultStatus
               status={confirmQuery.data.status}
-              failureReason={confirmQuery.data.failureReason}
               amount={confirmQuery.data.payment?.amount}
               currency={confirmQuery.data.payment?.currency}
             />
           )}
 
-          <Link
-            href={returnPath ?? "/qr"}
-            className="mt-2 inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
-          >
-            {returnPath ? t("backToTableButton") : t("backHomeButton")}
-          </Link>
+          {returnPath ? (
+            <Link
+              href={returnPath}
+              className="mt-2 inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
+            >
+              {t("backToTableButton")}
+            </Link>
+          ) : ready ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t("scanToReturnHint")}
+            </p>
+          ) : null}
         </div>
       </div>
     </main>
@@ -118,17 +157,11 @@ function ReturnStatus({
 
 type ResultStatusProps = {
   status: "APPROVED" | "REJECTED" | "ABORTED" | "TIMEOUT";
-  failureReason?: string;
   amount?: string;
   currency?: string;
 };
 
-function ResultStatus({
-  status,
-  failureReason,
-  amount,
-  currency,
-}: ResultStatusProps) {
+function ResultStatus({ status, amount, currency }: ResultStatusProps) {
   const t = useTranslations("PaymentReturn");
 
   if (status === "APPROVED") {
@@ -171,7 +204,7 @@ function ResultStatus({
     <ReturnStatus
       icon={<CircleAlert className="size-7" />}
       title={t("rejectedTitle")}
-      description={failureReason || t("rejectedDescription")}
+      description={t("rejectedDescription")}
     />
   );
 }

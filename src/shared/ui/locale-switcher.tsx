@@ -1,15 +1,18 @@
 "use client";
 
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-export function LocaleSwitcher() {
+function LocaleSwitcherView({ search }: { search: string }) {
   const t = useTranslations("Shared");
   const locale = useLocale();
   const pathname = usePathname();
+  const href = search ? `${pathname}?${search}` : pathname;
 
   return (
     <div
@@ -23,7 +26,7 @@ export function LocaleSwitcher() {
       {routing.locales.map((nextLocale) => (
         <Link
           key={nextLocale}
-          href={pathname}
+          href={href}
           locale={nextLocale}
           lang={nextLocale}
           aria-current={locale === nextLocale ? "true" : undefined}
@@ -38,5 +41,19 @@ export function LocaleSwitcher() {
         </Link>
       ))}
     </div>
+  );
+}
+
+function LocaleSwitcherWithQuery() {
+  const search = useSearchParams().toString();
+
+  return <LocaleSwitcherView search={search} />;
+}
+
+export function LocaleSwitcher() {
+  return (
+    <Suspense fallback={<LocaleSwitcherView search="" />}>
+      <LocaleSwitcherWithQuery />
+    </Suspense>
   );
 }

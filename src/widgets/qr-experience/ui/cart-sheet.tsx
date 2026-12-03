@@ -16,6 +16,7 @@ import type { MenuItemDetail } from "@/shared/types/menu";
 import type { OrderResponse } from "@/shared/types/order";
 import {
   MAX_LINE_QUANTITY,
+  getCartLineKey,
   getCartTotal,
   getLineModifierSummary,
   getLineUnitPrice,
@@ -33,7 +34,8 @@ type CartSheetProps = {
   onSetQuantity: (
     item: MenuItemDetail,
     quantity: number,
-    selectedModifierOptionIds: string[]
+    selectedModifierOptionIds: string[],
+    note?: string
   ) => void;
   onClose: () => void;
   onCreated: (order: OrderResponse) => void;
@@ -67,6 +69,7 @@ export function CartSheet({
           ...(line.selectedModifierOptionIds.length
             ? { modifierOptionIds: line.selectedModifierOptionIds }
             : {}),
+          ...(line.note ? { notes: line.note } : {}),
         })),
         notes: notes.trim() === "" ? undefined : notes.trim(),
       };
@@ -121,7 +124,7 @@ export function CartSheet({
 
               return (
               <li
-                key={`${line.item.menuItemId}::${[...line.selectedModifierOptionIds].sort().join(",")}`}
+                key={getCartLineKey(line)}
                 className="flex items-center gap-3 py-3"
               >
                 <div className="min-w-0 flex-1">
@@ -131,6 +134,11 @@ export function CartSheet({
                   {modifierSummary ? (
                     <p className="break-words text-xs text-muted-foreground">
                       {modifierSummary}
+                    </p>
+                  ) : null}
+                  {line.note ? (
+                    <p className="break-words text-xs italic text-muted-foreground">
+                      {line.note}
                     </p>
                   ) : null}
                   <p className="text-xs text-muted-foreground">
@@ -149,7 +157,8 @@ export function CartSheet({
                       onSetQuantity(
                         line.item,
                         line.quantity - 1,
-                        line.selectedModifierOptionIds
+                        line.selectedModifierOptionIds,
+                        line.note
                       )
                     }
                   >
@@ -169,7 +178,8 @@ export function CartSheet({
                       onSetQuantity(
                         line.item,
                         line.quantity + 1,
-                        line.selectedModifierOptionIds
+                        line.selectedModifierOptionIds,
+                        line.note
                       )
                     }
                   >

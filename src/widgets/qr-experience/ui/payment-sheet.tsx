@@ -6,6 +6,7 @@ import { AlertTriangle, HandCoins } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { CardPaymentBrick } from "@/features/mercado-pago-checkout/ui/card-payment-brick";
 import { useCardCheckoutPayment } from "@/features/mercado-pago-checkout/model/use-card-checkout-payment";
@@ -68,6 +69,7 @@ export function PaymentSheet({
   const paymentConfigQuery = useQuery({
     queryKey: ["qr-payment-config", qrToken],
     queryFn: () => qrApi.getPaymentConfig(qrToken),
+    retry: 1,
   });
 
   const options = paymentConfigQuery.data?.options ?? [];
@@ -190,14 +192,27 @@ export function PaymentSheet({
 
   const handleSelectOption = (option: QrPaymentConfigOption) => {
     setChosenProvider(option.provider);
-
-    if (option.checkoutMode === "redirect") {
-      void startRedirectConfirmed(option.provider);
-    }
   };
 
   const footer = (
     <div className="space-y-2">
+      {paymentConfigQuery.isPending ? (
+        <Skeleton className="h-11 w-full rounded-xl" />
+      ) : null}
+      {paymentConfigQuery.isError ? (
+        <InlineAlert className="space-y-2">
+          <p>{t("pay_configError")}</p>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={paymentConfigQuery.isFetching}
+            onClick={() => void paymentConfigQuery.refetch()}
+          >
+            {t("error_retry")}
+          </Button>
+        </InlineAlert>
+      ) : null}
       {activeOption?.checkoutMode === "redirect" ? (
         <Button
           type="button"
@@ -216,7 +231,7 @@ export function PaymentSheet({
               })}
         </Button>
       ) : null}
-      {options.length === 0 ? (
+      {paymentConfigQuery.isSuccess && options.length === 0 ? (
         <Button
           type="button"
           size="lg"
