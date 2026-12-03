@@ -26,7 +26,10 @@ export function useQrPayErrorText() {
       return t("pay_activeChargeToast");
     }
 
-    if (error instanceof ApiError && error.status === 409) {
+    if (
+      code === "PAYMENT_REJECTED" ||
+      (error instanceof ApiError && error.status === 409)
+    ) {
       return t("pay_offlineUnavailableToast");
     }
 

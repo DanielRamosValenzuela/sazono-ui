@@ -413,7 +413,9 @@
     "assist_sentToast_WAITER": "We let the staff know. A waiter will come to your table.",
     "assist_sentToast_BILL": "We asked the staff for your bill. They will bring it to your table.",
     "assist_already": "We already notified the staff a moment ago. Wait a few seconds before asking again.",
-    "assist_error": "We could not notify the staff. Please try again."
+    "assist_error": "We could not notify the staff. Please try again.",
+    "pay_noGatewayBill": "This venue does not accept QR payments yet. Ask staff for the bill to pay.",
+    "pay_noGatewayOrder": "This venue does not accept QR payments yet. Staff will confirm your order and let you know; you do not need to pay from here."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -475,7 +477,8 @@
     "payOutOfSyncToast": "The bill changed. Ask the staff for a new payment link.",
     "payInProgressToast": "A payment for your share is already in progress. Wait a few seconds.",
     "payUnavailableToast": "This venue does not accept QR payments yet. Ask the staff to collect your share.",
-    "payTipTooHighToast": "The tip cannot exceed your share."
+    "payTipTooHighToast": "The tip cannot exceed your share.",
+    "payNoGateway": "This venue does not accept QR payments yet. Ask staff to collect your share."
   },
   "StaffPage": {
     "eyebrow": "Floor",
@@ -1289,7 +1292,10 @@
     "reportReasonPlaceholder": "E.g. duplicate order, table already closed or paid by mistake",
     "reportConfirm": "Send report",
     "reportSuccess": "We notified a supervisor.",
-    "reportError": "We couldn't send the report. Tell a supervisor in person."
+    "reportError": "We couldn't send the report. Tell a supervisor in person.",
+    "cancelDialogDescriptionPaid": "This order is already paid: the bill does not change. It will leave the kitchen flow and the refund is done from the cash desk.",
+    "cancelDialogDescriptionBill": "It will leave the kitchen flow and its items will be removed from the table's bill.",
+    "cancelRefundNotice": "Ticket cancelled. The order was paid: refund the money from the cash desk."
   },
   "AdminPage": {
     "eyebrow": "Admin",
@@ -1456,7 +1462,8 @@
     "tipPresetsLabel": "Tip buttons (%)",
     "tipDefaultLabel": "Suggested tip (%)",
     "tipConfigHint": "Percentages diners see when paying, separated by commas (0 to 30, up to 6). The suggested tip comes preselected.",
-    "tipConfigInvalid": "Check the percentages: whole numbers from 0 to 30, up to 6 buttons."
+    "tipConfigInvalid": "Check the percentages: whole numbers from 0 to 30, up to 6 buttons.",
+    "ownerOnlyNotice": "Only the restaurant owner (administrator of every branch) can create new branches. You can manage the branches where you are an administrator."
   },
   "AdminStaff": {
     "badge": "Team management",
@@ -1600,7 +1607,8 @@
     "statusUnknown": "We could not verify this account's status. Retry before connecting or changing anything.",
     "statusRetry": "Retry",
     "notConnectedHintTransbank": "You have not connected your Transbank commerce code yet. Without it, your customers cannot pay with Webpay through the QR code.",
-    "childCommerceCodeHint": "12 digits, no spaces or dashes."
+    "childCommerceCodeHint": "12 digits, no spaces or dashes.",
+    "ownerOnlyNotice": "Only the restaurant owner (administrator of every branch) can connect, pause or disconnect payment accounts. You can see the status but not change it."
   },
   "AdminConsole": {
     "preparing": "Preparing the admin panel...",
@@ -1658,7 +1666,10 @@
     "changePassword": "Change password",
     "accountDisabled": "Your account was deactivated. Talk to your restaurant administrator.",
     "helpLabel": "Help",
-    "navActivity": "Activity"
+    "navActivity": "Activity",
+    "inactiveBranchesTitle": "Your branches are deactivated",
+    "inactiveBranchesDescription": "The branches where you work are deactivated. Ask an administrator to reactivate them.",
+    "restaurantSuspended": "Your restaurant is suspended. Contact Sazono to reactivate it."
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -3533,7 +3544,10 @@
       "TAX_FISCAL_DATA_INCOMPLETE": "Complete the restaurant's tax data before enabling production.",
       "MODIFIER_OPTION_REQUIRED": "The group is required in the published menu and would be left with no options. Add another option before deleting this one, or mark it as sold out.",
       "CATEGORY_HAS_CHILDREN": "The category has subcategories. Delete or move them first.",
-      "CATEGORY_HAS_ITEMS": "The category changed and now has products. Review the menu and try again."
+      "CATEGORY_HAS_ITEMS": "The category changed and now has products. Review the menu and try again.",
+      "RESTAURANT_INACTIVE": "Your restaurant is suspended. Contact Sazono to reactivate it.",
+      "BRANCH_INACTIVE": "This branch is deactivated. Ask an administrator to reactivate it.",
+      "SESSION_RENEWED": "Your session was renewed. Please try the action again."
     }
   },
   "ChangePassword": {

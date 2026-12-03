@@ -335,6 +335,12 @@ export function PaymentsPanel() {
         </InlineAlert>
       ) : null}
 
+      {session.isRestaurantOwner ? null : (
+        <InlineAlert tone="warning" className="rounded-2xl px-4 py-3 text-sm">
+          {t("ownerOnlyNotice")}
+        </InlineAlert>
+      )}
+
       <div className="space-y-6">
         {mercadoPagoQuery.isLoading ? (
           <Skeleton className="h-56 w-full rounded-3xl" />
@@ -350,6 +356,7 @@ export function PaymentsPanel() {
             title={t("mercadoPagoTitle")}
             description={t("mercadoPagoDescription")}
             account={mercadoPagoAccount}
+            canManage={session.isRestaurantOwner}
             isPreferred={isPreferred(mercadoPagoAccount)}
             isPausing={
               pauseMutation.isPending &&
@@ -396,6 +403,7 @@ export function PaymentsPanel() {
             title={t("transbankTitle")}
             description={t("transbankDescription")}
             account={transbankAccount}
+            canManage={session.isRestaurantOwner}
             isPreferred={isPreferred(transbankAccount)}
             isPausing={
               pauseMutation.isPending &&
@@ -612,6 +620,7 @@ type PaymentProviderCardProps = {
   title: string;
   description: string;
   account: PaymentAccountStatusResponse | null;
+  canManage: boolean;
   isPreferred: boolean;
   isPausing: boolean;
   isResuming: boolean;
@@ -629,6 +638,7 @@ function PaymentProviderCard({
   title,
   description,
   account,
+  canManage,
   isPreferred,
   isPausing,
   isResuming,
@@ -734,7 +744,7 @@ function PaymentProviderCard({
       )}
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
-        {isActive ? (
+        {!canManage ? null : isActive ? (
           <>
             {account?.status === "CONNECTED" ? (
               <Button

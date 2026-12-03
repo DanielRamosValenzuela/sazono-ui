@@ -358,7 +358,11 @@ export function BranchesPanel() {
         )}
       </section>
 
-      {isListLoading ? null : (
+      {isListLoading ? null : !session.isRestaurantOwner ? (
+        <InlineAlert tone="warning" className="rounded-2xl px-4 py-3 text-sm">
+          {t("ownerOnlyNotice")}
+        </InlineAlert>
+      ) : (
         <BranchForm
           variant="additional"
           isPending={createBranchMutation.isPending}

@@ -8,7 +8,6 @@ import { formatMoney } from "@/shared/lib/format";
 const HIGH_TIP_PERCENT = 30;
 
 export function usePayConfirm(base: number, tip: number, isCustomTip: boolean) {
-  const tOffline = useTranslations("ConfirmActions.qr.qr-pay-offline");
   const tTip = useTranslations("ConfirmActions.qr.qr-tip-custom");
   const { confirm, dialog } = useConfirm();
   const [asking, setAsking] = useState(false);
@@ -42,19 +41,5 @@ export function usePayConfirm(base: number, tip: number, isCustomTip: boolean) {
     });
   };
 
-  const confirmOffline = async () => {
-    if (!(await confirmTip())) {
-      return false;
-    }
-
-    return ask({
-      title: tOffline("title"),
-      description: tOffline("description"),
-      confirmLabel: tOffline("confirm"),
-      tone: "warning",
-      impact: tOffline("impact", { total: formatMoney(base + tip, "CLP") }),
-    });
-  };
-
-  return { dialog, asking, confirmTip, confirmOffline };
+  return { dialog, asking, confirmTip };
 }

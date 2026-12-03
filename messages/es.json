@@ -413,7 +413,9 @@
     "assist_sentToast_WAITER": "Avisamos al personal. Un mesero irá a tu mesa.",
     "assist_sentToast_BILL": "Pedimos tu cuenta al personal. Te la llevarán a la mesa.",
     "assist_already": "Ya avisamos al personal hace un momento. Espera unos segundos antes de volver a avisar.",
-    "assist_error": "No pudimos avisar al personal. Intenta de nuevo."
+    "assist_error": "No pudimos avisar al personal. Intenta de nuevo.",
+    "pay_noGatewayBill": "Este local aún no recibe pagos por QR. Pide la cuenta al personal para pagar.",
+    "pay_noGatewayOrder": "Este local aún no recibe pagos por QR. El personal confirmará tu pedido y te avisará; no necesitas pagar desde aquí."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -475,7 +477,8 @@
     "payOutOfSyncToast": "La cuenta cambió. Pide un nuevo enlace de pago al personal.",
     "payInProgressToast": "Ya hay un pago en curso para tu parte. Espera unos segundos.",
     "payUnavailableToast": "Este local aún no recibe pagos por QR. Pídele al personal que cobre tu parte.",
-    "payTipTooHighToast": "La propina no puede superar tu parte."
+    "payTipTooHighToast": "La propina no puede superar tu parte.",
+    "payNoGateway": "Este local aún no recibe pagos por QR. Pídele al personal que cobre tu parte."
   },
   "StaffPage": {
     "eyebrow": "Salón",
@@ -1289,7 +1292,10 @@
     "reportReasonPlaceholder": "Ej: pedido repetido, mesa ya cerrada o pagado por error",
     "reportConfirm": "Enviar aviso",
     "reportSuccess": "Avisamos a un supervisor.",
-    "reportError": "No pudimos enviar el aviso. Avisa a un supervisor en persona."
+    "reportError": "No pudimos enviar el aviso. Avisa a un supervisor en persona.",
+    "cancelDialogDescriptionPaid": "Este pedido ya está pagado: la cuenta no cambia. Se quitará del flujo de cocina y el reembolso lo hace Caja.",
+    "cancelDialogDescriptionBill": "Se quitará del flujo de cocina y sus productos se descontarán de la cuenta de la mesa.",
+    "cancelRefundNotice": "Ticket cancelado. El pedido estaba pagado: devuelve el dinero desde Caja."
   },
   "AdminPage": {
     "eyebrow": "Administración",
@@ -1456,7 +1462,8 @@
     "tipPresetsLabel": "Botones de propina (%)",
     "tipDefaultLabel": "Propina sugerida (%)",
     "tipConfigHint": "Porcentajes que ven los clientes al pagar, separados por coma (0 a 30, hasta 6). La propina sugerida viene preseleccionada.",
-    "tipConfigInvalid": "Revisa los porcentajes: números enteros entre 0 y 30, hasta 6 botones."
+    "tipConfigInvalid": "Revisa los porcentajes: números enteros entre 0 y 30, hasta 6 botones.",
+    "ownerOnlyNotice": "Solo el dueño del restaurante (administrador de todas las sucursales) puede crear nuevas sucursales. Puedes administrar las sucursales donde eres administrador."
   },
   "AdminStaff": {
     "badge": "Gestión del equipo",
@@ -1600,7 +1607,8 @@
     "statusUnknown": "No pudimos verificar el estado de esta cuenta. Reintenta antes de conectar o cambiar nada.",
     "statusRetry": "Reintentar",
     "notConnectedHintTransbank": "Todavía no has conectado tu código de comercio de Transbank. Sin conectarlo, tus clientes no podrán pagar con Webpay por código QR.",
-    "childCommerceCodeHint": "Son 12 dígitos, sin espacios ni guiones."
+    "childCommerceCodeHint": "Son 12 dígitos, sin espacios ni guiones.",
+    "ownerOnlyNotice": "Solo el dueño del restaurante (administrador de todas las sucursales) puede conectar, pausar o desconectar cuentas de pago. Puedes ver el estado, pero no modificarlo."
   },
   "AdminConsole": {
     "preparing": "Preparando el panel de administración...",
@@ -1658,7 +1666,10 @@
     "changePassword": "Cambiar contraseña",
     "accountDisabled": "Tu cuenta fue desactivada. Habla con el administrador de tu restaurante.",
     "helpLabel": "Ayuda",
-    "navActivity": "Actividad"
+    "navActivity": "Actividad",
+    "inactiveBranchesTitle": "Tus sucursales están desactivadas",
+    "inactiveBranchesDescription": "Las sucursales donde trabajas están desactivadas. Pide a un administrador que las reactive.",
+    "restaurantSuspended": "Tu restaurante está suspendido. Contacta a Sazono para reactivarlo."
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -3533,7 +3544,10 @@
       "TAX_FISCAL_DATA_INCOMPLETE": "Completa los datos tributarios del restaurante antes de activar producción.",
       "MODIFIER_OPTION_REQUIRED": "El grupo es obligatorio en la carta publicada y quedaría sin opciones. Agrega otra opción antes de eliminar esta, o márcala como agotada.",
       "CATEGORY_HAS_CHILDREN": "La categoría tiene subcategorías. Elimínalas o muévelas primero.",
-      "CATEGORY_HAS_ITEMS": "La categoría cambió y ahora tiene productos. Revisa la carta e inténtalo de nuevo."
+      "CATEGORY_HAS_ITEMS": "La categoría cambió y ahora tiene productos. Revisa la carta e inténtalo de nuevo.",
+      "RESTAURANT_INACTIVE": "Tu restaurante está suspendido. Contacta a Sazono para reactivarlo.",
+      "BRANCH_INACTIVE": "Esta sucursal está desactivada. Pide a un administrador que la reactive.",
+      "SESSION_RENEWED": "Tu sesión se renovó. Vuelve a intentar la acción."
     }
   },
   "ChangePassword": {

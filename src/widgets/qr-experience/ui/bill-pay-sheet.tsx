@@ -30,7 +30,6 @@ import { resolveTipConfig } from "@/shared/lib/tip-config";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { usePayConfirm } from "../lib/use-pay-confirm";
 import { InlineAlert } from "@/shared/ui/inline-alert";
-import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { useQrPayErrorText } from "../lib/use-qr-pay-error-text";
 
 type BillPaySheetProps = {
@@ -78,27 +77,13 @@ export function BillPaySheet({
   const submittedRemainingRef = useRef(remainingAmount);
 
   const options = paymentConfigQuery.data?.options ?? [];
+  const noGateway = paymentConfigQuery.isSuccess && options.length === 0;
   const showPicker = options.length > 1;
   const activeOption: QrPaymentConfigOption | null = chosenProvider
     ? (options.find((option) => option.provider === chosenProvider) ?? null)
     : options.length === 1
       ? options[0]
       : null;
-
-  const payBill = useMutation({
-    mutationFn: () =>
-      qrApi.payBill(qrToken, {
-        amount: bill.remainingAmount,
-        ...(tipAmount > 0 ? { tipAmount: String(tipAmount) } : {}),
-      }),
-    onSuccess: () => {
-      toast.success(t("pay_successToast"));
-      onPaid();
-    },
-    onError: (error) => {
-      toast.error(describePayError(error));
-    },
-  });
 
   const startRedirect = useMutation({
     mutationFn: (provider: PaymentGatewayProvider) =>
@@ -116,9 +101,7 @@ export function BillPaySheet({
       );
     },
     onError: (error) => {
-      toast.error(
-        apiErrorMessage(error, t("pay_redirectErrorToast"))
-      );
+      toast.error(describePayError(error));
     },
   });
 
@@ -170,12 +153,6 @@ export function BillPaySheet({
     }
   };
 
-  const payManualConfirmed = async () => {
-    if (await payConfirm.confirmOffline()) {
-      payBill.mutate();
-    }
-  };
-
   const handleBrickSubmit = async (checkout: CardCheckoutFields) => {
     if (!(await payConfirm.confirmTip())) {
       throw new Error("tip-not-confirmed");
@@ -223,18 +200,6 @@ export function BillPaySheet({
                   `pay_provider${getPaymentProviderLabelKey(activeOption.provider)}`
                 ),
               })}
-        </Button>
-      ) : null}
-      {paymentConfigQuery.isSuccess && options.length === 0 ? (
-        <Button
-          type="button"
-          size="lg"
-          className="w-full"
-          disabled={payBill.isPending || payConfirm.asking}
-          onClick={() => void payManualConfirmed()}
-        >
-          {payBill.isPending ? <Spinner /> : null}
-          {t("pay_submit")}
         </Button>
       ) : null}
       <Button
@@ -368,6 +333,12 @@ export function BillPaySheet({
           </dd>
         </div>
       </dl>
+
+      {noGateway ? (
+        <InlineAlert tone="warning" className="mt-6 rounded-xl px-3.5 py-3 text-sm">
+          {t("pay_noGatewayBill")}
+        </InlineAlert>
+      ) : null}
 
       {options.length > 0 ? (
         <div className="mt-6 space-y-3">

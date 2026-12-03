@@ -30,7 +30,6 @@ import { resolveTipConfig } from "@/shared/lib/tip-config";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { usePayConfirm } from "../lib/use-pay-confirm";
 import { InlineAlert } from "@/shared/ui/inline-alert";
-import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { useQrPayErrorText } from "../lib/use-qr-pay-error-text";
 
 const AWAITING_ORDER_STATUSES = ["AWAITING_PAYMENT", "PAYMENT_FAILED"];
@@ -75,28 +74,13 @@ export function PaymentSheet({
   const payConfirm = usePayConfirm(orderTotal, tipAmount, useCustomTip);
 
   const options = paymentConfigQuery.data?.options ?? [];
+  const noGateway = paymentConfigQuery.isSuccess && options.length === 0;
   const showPicker = options.length > 1;
   const activeOption: QrPaymentConfigOption | null = chosenProvider
     ? (options.find((option) => option.provider === chosenProvider) ?? null)
     : options.length === 1
       ? options[0]
       : null;
-
-  const payOrder = useMutation({
-    mutationFn: () =>
-      qrApi.payOrder(
-        qrToken,
-        order.orderId,
-        tipAmount > 0 ? { tipAmount: String(tipAmount) } : {}
-      ),
-    onSuccess: () => {
-      toast.success(t("pay_successToast"));
-      onPaid();
-    },
-    onError: (error) => {
-      toast.error(describePayError(error));
-    },
-  });
 
   const startRedirect = useMutation({
     mutationFn: (provider: PaymentGatewayProvider) =>
@@ -113,9 +97,7 @@ export function PaymentSheet({
       );
     },
     onError: (error) => {
-      toast.error(
-        apiErrorMessage(error, t("pay_redirectErrorToast"))
-      );
+      toast.error(describePayError(error));
     },
   });
 
@@ -179,12 +161,6 @@ export function PaymentSheet({
     }
   };
 
-  const payManualConfirmed = async () => {
-    if (await payConfirm.confirmOffline()) {
-      payOrder.mutate();
-    }
-  };
-
   const handleBrickSubmit = async (checkout: CardCheckoutFields) => {
     if (!(await payConfirm.confirmTip())) {
       throw new Error("tip-not-confirmed");
@@ -233,18 +209,6 @@ export function PaymentSheet({
               })}
         </Button>
       ) : null}
-      {paymentConfigQuery.isSuccess && options.length === 0 ? (
-        <Button
-          type="button"
-          size="lg"
-          className="w-full"
-          disabled={payOrder.isPending || payConfirm.asking}
-          onClick={() => void payManualConfirmed()}
-        >
-          {payOrder.isPending ? <Spinner /> : null}
-          {isRetry ? t("pay_retrySubmit") : t("pay_submit")}
-        </Button>
-      ) : null}
       <Button
         type="button"
         size="lg"
@@ -284,7 +248,7 @@ export function PaymentSheet({
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
             {isRetry
               ? t("pay_retryDescription")
-              : paymentConfigQuery.isSuccess && options.length === 0
+              : noGateway
                 ? t("pay_descriptionOffline")
                 : t("pay_description")}
           </p>
@@ -364,6 +328,12 @@ export function PaymentSheet({
           </dd>
         </div>
       </dl>
+
+      {noGateway ? (
+        <InlineAlert tone="warning" className="mt-6 rounded-xl px-3.5 py-3 text-sm">
+          {t("pay_noGatewayOrder")}
+        </InlineAlert>
+      ) : null}
 
       {options.length > 0 ? (
         <div className="mt-6 space-y-3">

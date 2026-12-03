@@ -216,32 +216,15 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       return t("payTipTooHighToast");
     }
 
-    if (error instanceof ApiError && error.status === 409 && options.length === 0) {
+    if (
+      getApiErrorCode(error) === "PAYMENT_REJECTED" ||
+      (error instanceof ApiError && error.status === 409 && options.length === 0)
+    ) {
       return t("payUnavailableToast");
     }
 
     return t("payErrorToast");
   };
-
-  const payMutation = useMutation({
-    mutationFn: (tipAmountToPay: number) =>
-      qrApi.payBillSplitParticipant(participantToken as string, {
-        ...(tipAmountToPay > 0 ? { tipAmount: String(tipAmountToPay) } : {}),
-      }),
-    onSuccess: () => {
-      toast.success(t("paySuccessToast"));
-      void participantQuery.refetch();
-    },
-    onError: async (error) => {
-      const result = await participantQuery.refetch();
-
-      if (result.data && getParticipantView(result.data) !== "payable") {
-        return;
-      }
-
-      toast.error(describePayError(error));
-    },
-  });
 
   const startRedirect = useMutation({
     mutationFn: (provider: PaymentGatewayProvider) =>
@@ -656,16 +639,9 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
               </Button>
             ) : null}
             {options.length === 0 ? (
-              <Button
-                type="button"
-                size="lg"
-                className="w-full"
-                disabled={payMutation.isPending}
-                onClick={() => payMutation.mutate(tipAmount)}
-              >
-                {payMutation.isPending ? <Spinner /> : null}
-                {t("paySubmit")}
-              </Button>
+              <InlineAlert tone="warning" className="rounded-xl px-3.5 py-3 text-sm">
+                {t("payNoGateway")}
+              </InlineAlert>
             ) : null}
           </div>
         ) : null}
