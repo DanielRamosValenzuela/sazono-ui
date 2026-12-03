@@ -23,6 +23,8 @@ export type AuthenticatedProfile = {
   firstName: string;
   lastName: string;
   restaurantId: string | null;
+  restaurantSlug?: string | null;
+  isRestaurantOwner?: boolean;
   branchRoles: StaffBranchRole[];
 };
 

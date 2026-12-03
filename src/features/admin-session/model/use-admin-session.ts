@@ -189,6 +189,7 @@ export function useAdminSession() {
     userError: currentUserQuery.isError ? currentUserQuery.error : null,
     isPlatformAdmin,
     isRestaurantAdmin: adminBranches.length > 0,
+    isRestaurantOwner: user?.isRestaurantOwner !== false,
     hasNoBranchRoles:
       user?.profileType === "staff" && user.branchRoles.length === 0,
     adminBranches,

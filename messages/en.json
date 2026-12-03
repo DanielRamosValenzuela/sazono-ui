@@ -1362,7 +1362,8 @@
     "tipPresetsLabel": "Tip buttons (%)",
     "tipDefaultLabel": "Suggested tip (%)",
     "tipConfigHint": "Percentages diners see when paying, separated by commas (0 to 30, up to 6). The suggested tip comes preselected.",
-    "tipConfigInvalid": "Check the percentages: whole numbers from 0 to 30, up to 6 buttons."
+    "tipConfigInvalid": "Check the percentages: whole numbers from 0 to 30, up to 6 buttons.",
+    "ownerOnlyNotice": "Only the restaurant owner (administrator of every branch) can create new branches. You can manage the branches where you are an administrator."
   },
   "AdminStaff": {
     "badge": "Team management",
@@ -1506,7 +1507,8 @@
     "statusUnknown": "We could not verify this account's status. Retry before connecting or changing anything.",
     "statusRetry": "Retry",
     "notConnectedHintTransbank": "You have not connected your Transbank commerce code yet. Without it, your customers cannot pay with Webpay through the QR code.",
-    "childCommerceCodeHint": "12 digits, no spaces or dashes."
+    "childCommerceCodeHint": "12 digits, no spaces or dashes.",
+    "ownerOnlyNotice": "Only the restaurant owner (administrator of every branch) can connect, pause or disconnect payment accounts. You can see the status but not change it."
   },
   "AdminConsole": {
     "preparing": "Preparing the admin panel...",

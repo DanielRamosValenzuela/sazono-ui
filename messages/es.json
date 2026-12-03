@@ -1362,7 +1362,8 @@
     "tipPresetsLabel": "Botones de propina (%)",
     "tipDefaultLabel": "Propina sugerida (%)",
     "tipConfigHint": "Porcentajes que ven los clientes al pagar, separados por coma (0 a 30, hasta 6). La propina sugerida viene preseleccionada.",
-    "tipConfigInvalid": "Revisa los porcentajes: números enteros entre 0 y 30, hasta 6 botones."
+    "tipConfigInvalid": "Revisa los porcentajes: números enteros entre 0 y 30, hasta 6 botones.",
+    "ownerOnlyNotice": "Solo el dueño del restaurante (administrador de todas las sucursales) puede crear nuevas sucursales. Puedes administrar las sucursales donde eres administrador."
   },
   "AdminStaff": {
     "badge": "Gestión del equipo",
@@ -1506,7 +1507,8 @@
     "statusUnknown": "No pudimos verificar el estado de esta cuenta. Reintenta antes de conectar o cambiar nada.",
     "statusRetry": "Reintentar",
     "notConnectedHintTransbank": "Todavía no has conectado tu código de comercio de Transbank. Sin conectarlo, tus clientes no podrán pagar con Webpay por código QR.",
-    "childCommerceCodeHint": "Son 12 dígitos, sin espacios ni guiones."
+    "childCommerceCodeHint": "Son 12 dígitos, sin espacios ni guiones.",
+    "ownerOnlyNotice": "Solo el dueño del restaurante (administrador de todas las sucursales) puede conectar, pausar o desconectar cuentas de pago. Puedes ver el estado, pero no modificarlo."
   },
   "AdminConsole": {
     "preparing": "Preparando el panel de administración...",
