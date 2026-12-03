@@ -50,7 +50,8 @@ export interface SalesByOrderRow {
   waiter: string | null;
   cashier: string | null;
   guests: number | null;
-  paymentStatus: "Pagado" | "Mixto";
+  paymentStatus: "Pagado" | "Mixto" | "Parcial" | "Abandonada con pago";
+  billStatus?: string;
   total: string;
   discounts: string;
   payable: string;

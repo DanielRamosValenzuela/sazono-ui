@@ -1772,7 +1772,9 @@
     "emptyDescription": "There are no results for this period.",
     "salesStatus": {
       "paid": "Paid",
-      "mixed": "Mixed"
+      "mixed": "Mixed",
+      "partial": "Partial",
+      "abandonedPaid": "Abandoned with payment"
     },
     "methods": {
       "CASH": "Cash",

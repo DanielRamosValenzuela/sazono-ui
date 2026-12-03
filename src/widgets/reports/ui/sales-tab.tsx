@@ -33,7 +33,15 @@ type SalesTabProps = {
   onClearFilters: () => void;
 };
 
-const STATUS_KEYS = { Pagado: "paid", Mixto: "mixed" } as const;
+const STATUS_KEYS: Record<string, string> = {
+  Pagado: "paid",
+  Mixto: "mixed",
+  Parcial: "partial",
+  "Abandonada con pago": "abandonedPaid",
+};
+
+const statusVariant = (row: SalesByOrderRow) =>
+  row.paymentStatus === "Pagado" ? "outline" : "secondary";
 
 function amountOf(methods: ReportMethodAmount[], key: ReportMethodKey) {
   return methods.find((entry) => entry.method === key)?.amount ?? "0";
@@ -80,7 +88,9 @@ export function SalesTab({
     }));
 
   const statusLabel = (row: SalesByOrderRow) =>
-    t(`salesStatus.${STATUS_KEYS[row.paymentStatus]}`);
+    STATUS_KEYS[row.paymentStatus]
+      ? t(`salesStatus.${STATUS_KEYS[row.paymentStatus]}`)
+      : row.paymentStatus;
 
   return (
     <>
@@ -171,11 +181,7 @@ export function SalesTab({
                     <BodyCell>{row.table ?? "—"}</BodyCell>
                     <BodyCell>
                       <div className="flex items-center gap-1.5">
-                        <Badge
-                          variant={
-                            row.paymentStatus === "Mixto" ? "secondary" : "outline"
-                          }
-                        >
+                        <Badge variant={statusVariant(row)}>
                           {statusLabel(row)}
                         </Badge>
                         <RefundBadge
@@ -300,11 +306,7 @@ export function SalesTab({
                     </div>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    <Badge
-                      variant={
-                        row.paymentStatus === "Mixto" ? "secondary" : "outline"
-                      }
-                    >
+                    <Badge variant={statusVariant(row)}>
                       {statusLabel(row)}
                     </Badge>
                     <RefundBadge
