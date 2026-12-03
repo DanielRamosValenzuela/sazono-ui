@@ -16,17 +16,26 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { floorApi } from "@/shared/api/floor-api";
+import { formatMoney } from "@/shared/lib/format";
 import { FieldGroup, FieldLabel, TextArea } from "@/shared/ui/form-controls";
+
+export type AbandonSessionSummary = {
+  remaining: number;
+  paid: number;
+  inProgressOrders: number;
+};
 
 type AbandonSessionDialogProps = {
   accessToken: string;
   tableSessionId: string;
+  summary?: AbandonSessionSummary;
   onClose: () => void;
 };
 
 export function AbandonSessionDialog({
   accessToken,
   tableSessionId,
+  summary,
   onClose,
 }: AbandonSessionDialogProps) {
   const t = useTranslations("FloorConsole");
@@ -40,12 +49,13 @@ export function AbandonSessionDialog({
       }),
     onSuccess: async () => {
       toast.success(t("abandonSuccess"));
+      await queryClient.invalidateQueries({ queryKey: ["floor", "tables"] });
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["floor", "tables"] }),
         queryClient.invalidateQueries({ queryKey: ["floor", "counter-sessions"] }),
         queryClient.invalidateQueries({ queryKey: ["billing", "open-bills"] }),
         queryClient.invalidateQueries({ queryKey: ["floor", "current-session"] }),
         queryClient.invalidateQueries({ queryKey: ["billing", "current-bill"] }),
+        queryClient.invalidateQueries({ queryKey: ["orders"] }),
       ]);
       onClose();
     },
@@ -70,6 +80,18 @@ export function AbandonSessionDialog({
             </div>
           </div>
         </DialogHeader>
+
+        {summary ? (
+          <ul className="space-y-1 rounded-lg bg-muted/60 p-3 text-sm leading-6 text-foreground">
+            <li>{t("abandonImpactRemaining", { amount: formatMoney(summary.remaining, "CLP") })}</li>
+            {summary.paid > 0 ? (
+              <li>{t("abandonImpactPaid", { amount: formatMoney(summary.paid, "CLP") })}</li>
+            ) : null}
+            {summary.inProgressOrders > 0 ? (
+              <li>{t("abandonImpactInProgress", { count: summary.inProgressOrders })}</li>
+            ) : null}
+          </ul>
+        ) : null}
 
         <FieldGroup>
           <FieldLabel htmlFor="abandon-reason">{t("abandonReasonLabel")}</FieldLabel>

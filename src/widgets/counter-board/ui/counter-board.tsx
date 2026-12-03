@@ -168,6 +168,19 @@ export function CounterBoard({
     },
   });
 
+  const abandonItem = sessionsQuery.data?.find(
+    (item) => item.tableSessionId === abandonSessionId,
+  );
+  const abandonSummary = abandonItem
+    ? {
+        remaining: Number(abandonItem.bill.remaining),
+        paid: Number(abandonItem.bill.paid),
+        inProgressOrders: abandonItem.orders.filter((order) =>
+          ["IN_PREPARATION", "PARTIALLY_READY", "READY"].includes(order.status),
+        ).length,
+      }
+    : undefined;
+
   const refreshCounter = () =>
     Promise.all([
       queryClient.invalidateQueries({
@@ -384,6 +397,7 @@ export function CounterBoard({
         <AbandonSessionDialog
           accessToken={accessToken}
           tableSessionId={abandonSessionId}
+          summary={abandonSummary}
           onClose={() => setAbandonSessionId(null)}
         />
       ) : null}

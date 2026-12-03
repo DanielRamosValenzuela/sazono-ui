@@ -30,7 +30,7 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 
-const QR_PAYMENT_MODES = ["prepaid_order", "postpaid_bill"] as const;
+const QR_PAYMENT_MODES = ["prepaid_order"] as const;
 const MAX_REFUND_LIMIT = 9_999_999_999;
 const REFUND_LIMIT_PATTERN = /^\d{1,10}$/;
 
@@ -38,7 +38,6 @@ type BranchFormValues = {
   name: string;
   address: string;
   qrOrderingEnabled: boolean;
-  qrPaymentMode: string;
   splitBillEnabled: boolean;
   partialDeliveryEnabled: boolean;
 };
@@ -60,7 +59,6 @@ function BranchForm({
       name: "",
       address: "",
       qrOrderingEnabled: true,
-      qrPaymentMode: "prepaid_order",
       splitBillEnabled: true,
       partialDeliveryEnabled: true,
     },
@@ -74,7 +72,7 @@ function BranchForm({
           address: values.address || undefined,
           settings: {
             qrOrderingEnabled: values.qrOrderingEnabled,
-            qrPaymentMode: values.qrPaymentMode,
+            qrPaymentMode: QR_PAYMENT_MODES[0],
             splitBillEnabled: values.splitBillEnabled,
             partialDeliveryEnabled: values.partialDeliveryEnabled,
           },
@@ -103,17 +101,7 @@ function BranchForm({
           </FieldGroup>
         </div>
 
-        <FieldGroup>
-          <FieldLabel htmlFor="branch-payment-mode">{t("paymentMode")}</FieldLabel>
-          <SelectInput id="branch-payment-mode" {...form.register("qrPaymentMode")}>
-            {QR_PAYMENT_MODES.map((mode) => (
-              <option key={mode} value={mode}>
-                {t(`paymentModes.${mode}`)}
-              </option>
-            ))}
-          </SelectInput>
-          <FieldHint>{t("paymentHint")}</FieldHint>
-        </FieldGroup>
+        <FieldHint>{t("paymentHint")}</FieldHint>
 
         <div className="grid gap-3 md:grid-cols-2">
           <CheckboxRow>
@@ -387,13 +375,7 @@ function BranchCard({
 
       {branch.settings ? (
         <div className="mt-4 flex flex-wrap gap-2">
-          <Badge variant="secondary">
-            {(QR_PAYMENT_MODES as readonly string[]).includes(
-              branch.settings.qrPaymentMode
-            )
-              ? t(`paymentModes.${branch.settings.qrPaymentMode}`)
-              : branch.settings.qrPaymentMode}
-          </Badge>
+          <Badge variant="secondary">{t(`paymentModes.${QR_PAYMENT_MODES[0]}`)}</Badge>
           {branch.settings.qrOrderingEnabled ? (
             <Badge variant="outline">{t("qrOrdering")}</Badge>
           ) : null}
@@ -467,9 +449,6 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
   const [qrOrderingEnabled, setQrOrderingEnabled] = useState(
     branch.settings?.qrOrderingEnabled ?? true
   );
-  const [qrPaymentMode, setQrPaymentMode] = useState(
-    branch.settings?.qrPaymentMode ?? "prepaid_order"
-  );
   const [splitBillEnabled, setSplitBillEnabled] = useState(
     branch.settings?.splitBillEnabled ?? true
   );
@@ -524,7 +503,7 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
     status,
     settings: {
       qrOrderingEnabled,
-      qrPaymentMode,
+      qrPaymentMode: QR_PAYMENT_MODES[0],
       splitBillEnabled,
       partialDeliveryEnabled,
       autoDeliverAfterMinutes: autoDeliverEnabled ? autoDeliverMinutes : null,
@@ -554,11 +533,6 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
       from !== null && (to === null || to > from);
     const statusName = (value: string) =>
       value === "ACTIVE" ? t("statusActive") : t("statusInactive");
-    const modeName = (value: string) =>
-      (QR_PAYMENT_MODES as readonly string[]).includes(value)
-        ? t(`paymentModes.${value}`)
-        : value;
-
     if (branch.status === "ACTIVE" && payload.status === "INACTIVE") {
       lines.push(
         tConfirm("branch-save-risky.status", {
@@ -576,15 +550,6 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
         tConfirm("branch-save-risky.qr", {
           from: onOff(qrBefore),
           to: onOff(Boolean(after.qrOrderingEnabled)),
-        })
-      );
-    }
-    const modeBefore = before?.qrPaymentMode ?? "prepaid_order";
-    if (modeBefore !== after.qrPaymentMode) {
-      lines.push(
-        tConfirm("branch-save-risky.paymentMode", {
-          from: modeName(modeBefore),
-          to: modeName(String(after.qrPaymentMode)),
         })
       );
     }
@@ -710,22 +675,6 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
           >
             <option value="ACTIVE">{t("statusActive")}</option>
             <option value="INACTIVE">{t("statusInactive")}</option>
-          </SelectInput>
-        </FieldGroup>
-        <FieldGroup>
-          <FieldLabel htmlFor={`branch-edit-payment-${branch.branchId}`}>
-            {t("paymentMode")}
-          </FieldLabel>
-          <SelectInput
-            id={`branch-edit-payment-${branch.branchId}`}
-            value={qrPaymentMode}
-            onChange={(event) => setQrPaymentMode(event.target.value)}
-          >
-            {QR_PAYMENT_MODES.map((mode) => (
-              <option key={mode} value={mode}>
-                {t(`paymentModes.${mode}`)}
-              </option>
-            ))}
           </SelectInput>
         </FieldGroup>
       </div>

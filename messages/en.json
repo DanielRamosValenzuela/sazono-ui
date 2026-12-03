@@ -841,7 +841,16 @@
     "splitCreateSuccess": "Bill split successfully.",
     "splitCreateError": "We couldn't split the bill. Check that the parts add up to the exact total.",
     "billDiscount": "Discount",
-    "discountAction": "Discount"
+    "discountAction": "Discount",
+    "closeUndeliveredTitle": "There are undelivered orders",
+    "closeUndeliveredDescription": "The table is paid, but it still has orders not marked as delivered. If you close it anyway, they will be marked as delivered and leave the kitchen.",
+    "closeUndeliveredConfirm": "Close anyway",
+    "abandonImpactRemaining": "Pending balance that will not be collected: {amount}",
+    "abandonImpactPaid": "Already collected (kept): {amount}",
+    "abandonImpactInProgress": "{count, plural, one {# order in preparation will be marked as delivered and its debt stays.} other {# orders in preparation will be marked as delivered and their debt stays.}}",
+    "takeConfirmTitle": "Take another waiter's table?",
+    "takeConfirmDescription": "Another waiter is already serving this table. If you take it, it will be assigned to you and the change will be recorded.",
+    "takeZoneWarning": "Also, this table is outside your usual zone."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
@@ -1537,7 +1546,14 @@
       "SUCCEEDED": "Completed",
       "FAILED": "Failed",
       "REQUIRES_MANUAL_REVIEW": "Manual review"
-    }
+    },
+    "cancelOrdersAction": "{count, plural, one {Cancel order and notify kitchen} other {Cancel # orders and notify kitchen}}",
+    "cancelOrdersReason": "Full payment refund",
+    "cancelOrdersDone": "Order cancelled. The kitchen will stop preparing it.",
+    "cancelOrdersError": "We could not cancel the order. Please try again.",
+    "cancelOrdersConfirmTitle": "Cancel the active orders?",
+    "cancelOrdersConfirmDescription": "{count, plural, one {# active order of this bill will be cancelled, even if it is not the one you refunded, and the kitchen will stop preparing it.} other {# active orders of this bill will be cancelled, even if they are not the ones you refunded, and the kitchen will stop preparing them.}}",
+    "cancelOrdersConfirm": "Cancel and notify kitchen"
   },
   "Reports": {
     "tabDailyZ": "Daily Z",

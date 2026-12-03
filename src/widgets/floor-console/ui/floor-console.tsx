@@ -48,6 +48,7 @@ import { useAdminSession } from "@/features/admin-session/model/use-admin-sessio
 import { adminApi } from "@/shared/api/admin-api";
 import { billingApi } from "@/shared/api/billing-api";
 import { floorApi } from "@/shared/api/floor-api";
+import { ApiError } from "@/shared/api/http-client";
 import { ordersApi } from "@/shared/api/orders-api";
 import {
   getBranchAccessList,
@@ -72,6 +73,7 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
+import { useConfirm } from "@/shared/ui/confirm-dialog";
 import {
   COUNTER_ROLES,
   CounterBoard,
@@ -105,6 +107,7 @@ const LIVE_TIMER_TICK_INTERVAL = 30_000;
 const TABLE_FILTERS: TableFilter[] = ["all", "available", "occupied", "pending", "stale"];
 
 const FLOOR_READ_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "WAITER", "CASHIER", "KITCHEN"];
+const FLOOR_OPEN_BILLS_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_CREATE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const FLOOR_MULTI_SOURCE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const FLOOR_ORDER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "WAITER", "CASHIER", "KITCHEN"];
@@ -300,6 +303,7 @@ export function FloorConsole() {
     : availableOpenSources[0] ?? "WAITER";
 
   const canReadFloor = hasBranchPermission(selectedBranch, FLOOR_READ_ROLES);
+  const canReadOpenBills = hasBranchPermission(selectedBranch, FLOOR_OPEN_BILLS_ROLES);
   const canCreateTables = hasBranchPermission(selectedBranch, FLOOR_CREATE_ROLES);
   const canUseCounter = hasBranchPermission(selectedBranch, COUNTER_ROLES);
   const showCounter = canUseCounter && serviceView === "counter";
@@ -390,7 +394,8 @@ export function FloorConsole() {
       session.isClientReady &&
       Boolean(accessToken) &&
       Boolean(selectedBranchId) &&
-      canReadFloor,
+      canReadOpenBills,
+    retry: false,
     refetchInterval: 15_000,
     queryFn: () => billingApi.listBranchOpenBills(accessToken!, selectedBranchId),
   });
@@ -608,37 +613,76 @@ export function FloorConsole() {
     },
   });
 
+  const { confirm: confirmAction, dialog: actionConfirmDialog } = useConfirm();
+
   const closeTableMutation = useMutation({
     mutationFn: ({
       sessionId,
       values,
+      force,
     }: {
       sessionId: string;
       values: CloseSessionFormValues;
+      force?: boolean;
     }) =>
       floorApi.closeTableSession(accessToken!, sessionId, {
         closeReason: values.closeReason.trim() || t("closeReasonDefault"),
+        ...(force ? { force: true } : {}),
       }),
     onSuccess: async (closedSession) => {
       closeSessionForm.reset({
         closeReason: "",
       });
+      await queryClient.invalidateQueries({
+        queryKey: ["floor", "tables"],
+      });
       await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["floor", "tables"],
-        }),
         queryClient.invalidateQueries({
           queryKey: ["floor", "current-session"],
         }),
         queryClient.invalidateQueries({
           queryKey: ["billing", "current-bill"],
         }),
+        queryClient.invalidateQueries({
+          queryKey: ["orders", "session"],
+        }),
       ]);
       setFocusedTableId(closedSession.tableId);
       setDetailSheetOpen(false);
       toast.success(t("closeSuccess"));
     },
-    onError: (error) => {
+    onError: async (error, variables) => {
+      const details =
+        error instanceof ApiError
+          ? (error.details as { code?: string; items?: unknown } | null)
+          : null;
+      if (
+        error instanceof ApiError &&
+        error.status === 409 &&
+        details?.code === "ORDERS_NOT_DELIVERED"
+      ) {
+        const items = Array.isArray(details.items)
+          ? details.items.filter((item): item is string => typeof item === "string")
+          : [];
+        const confirmed = await confirmAction({
+          title: t("closeUndeliveredTitle"),
+          description: t("closeUndeliveredDescription"),
+          impact:
+            items.length > 0 ? (
+              <ul className="list-disc pl-5">
+                {items.map((item, index) => (
+                  <li key={`${item}-${index}`}>{item}</li>
+                ))}
+              </ul>
+            ) : undefined,
+          confirmLabel: t("closeUndeliveredConfirm"),
+          tone: "warning",
+        });
+        if (confirmed) {
+          closeTableMutation.mutate({ ...variables, force: true });
+        }
+        return;
+      }
       toast.error(error instanceof Error ? error.message : t("closeError"));
     },
   });
@@ -973,7 +1017,9 @@ export function FloorConsole() {
               <TileLegend t={t} className="mt-4 hidden md:flex" showLabel />
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {TABLE_FILTERS.map((filter) => (
+                {TABLE_FILTERS.filter(
+                  (filter) => filter !== "pending" || canReadOpenBills,
+                ).map((filter) => (
                   <button
                     key={filter}
                     type="button"
@@ -1147,12 +1193,27 @@ export function FloorConsole() {
           assignableStaffOptions={assignableStaffOptions}
           isStaffListLoading={isStaffListLoading}
           isAssigning={assignTableMutation.isPending}
-          onAssign={(staffUserId) => {
+          onAssign={async (staffUserId) => {
             if (!activeSessionId) {
               return;
             }
             const previousStaffUserId = focusedAssignedStaffUserId;
             const sessionId = activeSessionId;
+            if (
+              !staffUserId &&
+              previousStaffUserId &&
+              previousStaffUserId !== currentUser.profileId
+            ) {
+              const confirmed = await confirmAction({
+                title: t("takeConfirmTitle"),
+                description: t("takeConfirmDescription"),
+                impact: showZoneWarning ? t("takeZoneWarning") : undefined,
+                confirmLabel: t("takeTableAction"),
+              });
+              if (!confirmed) {
+                return;
+              }
+            }
             assignTableMutation.mutate(
               { sessionId, staffUserId },
               {
@@ -1228,6 +1289,22 @@ export function FloorConsole() {
         <AbandonSessionDialog
           accessToken={accessToken!}
           tableSessionId={activeSessionId}
+          summary={
+            currentBill
+              ? {
+                  remaining: Number(currentBill.remainingAmount),
+                  paid: Math.max(
+                    0,
+                    Number(currentBill.totalAmount) - Number(currentBill.remainingAmount),
+                  ),
+                  inProgressOrders: sessionOrders.filter((order) =>
+                    ["IN_PREPARATION", "PARTIALLY_READY", "READY"].includes(
+                      order.status,
+                    ),
+                  ).length,
+                }
+              : undefined
+          }
           onClose={() => setAbandonOpen(false)}
         />
       ) : null}
@@ -1271,6 +1348,8 @@ export function FloorConsole() {
           onClose={() => setOpenTableDialogOpen(false)}
         />
       ) : null}
+
+      {actionConfirmDialog}
 
       {manageZonesOpen ? (
         <ManageTableZonesDialog
@@ -1729,7 +1808,7 @@ interface TableDetailSheetProps {
   assignableStaffOptions: { staffUserId: string; name: string }[];
   isStaffListLoading: boolean;
   isAssigning: boolean;
-  onAssign: (staffUserId?: string) => void;
+  onAssign: (staffUserId?: string) => void | Promise<void>;
   closeForm: ReturnType<typeof useForm<CloseSessionFormValues>>;
   isClosing: boolean;
   isLoadingBill: boolean;

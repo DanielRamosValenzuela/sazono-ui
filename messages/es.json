@@ -841,7 +841,16 @@
     "splitCreateSuccess": "Cuenta dividida correctamente.",
     "splitCreateError": "No pudimos dividir la cuenta. Revisa que las partes sumen el total exacto.",
     "billDiscount": "Descuento",
-    "discountAction": "Descuento"
+    "discountAction": "Descuento",
+    "closeUndeliveredTitle": "Hay pedidos sin entregar",
+    "closeUndeliveredDescription": "La mesa está pagada, pero aún tiene pedidos sin marcar como entregados. Si la cierras igual, se marcarán como entregados y saldrán de cocina.",
+    "closeUndeliveredConfirm": "Cerrar igual",
+    "abandonImpactRemaining": "Saldo pendiente que no se cobrará: {amount}",
+    "abandonImpactPaid": "Ya cobrado (se mantiene): {amount}",
+    "abandonImpactInProgress": "{count, plural, one {# pedido en preparación se marcará como entregado y su deuda se mantiene.} other {# pedidos en preparación se marcarán como entregados y su deuda se mantiene.}}",
+    "takeConfirmTitle": "¿Tomar la mesa de otro mesero?",
+    "takeConfirmDescription": "Esta mesa ya la atiende otro mesero. Si la tomas, pasará a tu nombre y se registrará el cambio.",
+    "takeZoneWarning": "Además, esta mesa no es parte de tu zona habitual."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -1537,7 +1546,14 @@
       "SUCCEEDED": "Realizado",
       "FAILED": "Fallido",
       "REQUIRES_MANUAL_REVIEW": "Revisión manual"
-    }
+    },
+    "cancelOrdersAction": "{count, plural, one {Anular orden y avisar a cocina} other {Anular # órdenes y avisar a cocina}}",
+    "cancelOrdersReason": "Reembolso total del pago",
+    "cancelOrdersDone": "Orden anulada. Cocina dejará de prepararla.",
+    "cancelOrdersError": "No pudimos anular la orden. Inténtalo de nuevo.",
+    "cancelOrdersConfirmTitle": "¿Anular las órdenes activas?",
+    "cancelOrdersConfirmDescription": "{count, plural, one {Se anulará # orden activa de esta cuenta, aunque no sea la que reembolsaste, y cocina dejará de prepararla.} other {Se anularán # órdenes activas de esta cuenta, aunque no sean las que reembolsaste, y cocina dejará de prepararlas.}}",
+    "cancelOrdersConfirm": "Anular y avisar a cocina"
   },
   "Reports": {
     "tabDailyZ": "Z diario",
