@@ -40,6 +40,7 @@ type BranchFormValues = {
   qrPaymentMode: string;
   splitBillEnabled: boolean;
   partialDeliveryEnabled: boolean;
+  requireOpenCashSession: boolean;
 };
 
 type BranchFormProps = {
@@ -62,6 +63,7 @@ function BranchForm({
       qrPaymentMode: "prepaid_order",
       splitBillEnabled: true,
       partialDeliveryEnabled: true,
+      requireOpenCashSession: true,
     },
   });
 
@@ -76,6 +78,9 @@ function BranchForm({
             qrPaymentMode: values.qrPaymentMode,
             splitBillEnabled: values.splitBillEnabled,
             partialDeliveryEnabled: values.partialDeliveryEnabled,
+            ...(values.requireOpenCashSession
+              ? {}
+              : { requireOpenCashSession: false }),
           },
         });
         form.reset();
@@ -141,6 +146,18 @@ function BranchForm({
             />
             <span>{t("partialDelivery")}</span>
           </CheckboxRow>
+
+          <CheckboxRow className="md:col-span-2">
+            <input
+              type="checkbox"
+              className="cursor-pointer"
+              {...form.register("requireOpenCashSession")}
+            />
+            <span>{t("requireOpenCashSession")}</span>
+          </CheckboxRow>
+          <FieldHint className="md:col-span-2">
+            {t("requireOpenCashSessionHint")}
+          </FieldHint>
         </div>
       </div>
 

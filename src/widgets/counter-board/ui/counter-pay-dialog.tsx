@@ -14,8 +14,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { useCashGate } from "@/features/cash-gate/model/use-cash-gate";
 import { TerminalChargePanel } from "@/features/terminal-charge/ui/terminal-charge-panel";
+import { Link } from "@/i18n/navigation";
 import { cardTerminalsApi } from "@/shared/api/card-terminals-api";
+import { ApiError } from "@/shared/api/http-client";
 import { paymentsApi } from "@/shared/api/payments-api";
 import { formatMoney } from "@/shared/lib/format";
 import {
@@ -64,6 +67,26 @@ export function CounterPayDialog({
   });
   const terminals = terminalsQuery.data ?? [];
   const viaTerminal = method === "TERMINAL";
+  const gate = useCashGate(branchId);
+  const [serverCashCode, setServerCashCode] = useState<string | null>(null);
+  const isCash = method === "CASH";
+  const missingSession = gate.canOpen && gate.hasOpenSession === false;
+  const cashBlock: "role" | "open" | null = !isCash
+    ? null
+    : gate.requireOpen && !gate.canOpen
+      ? "role"
+      : gate.requireOpen && missingSession
+        ? "open"
+        : serverCashCode === "CASH_SESSION_ROLE_CANNOT_OPEN"
+          ? "role"
+          : serverCashCode === "CASH_SESSION_REQUIRED"
+            ? gate.canOpen
+              ? "open"
+              : "role"
+            : null;
+  const clientBlocked =
+    isCash && gate.requireOpen && (!gate.canOpen || missingSession);
+  const showNoCajaNote = isCash && !gate.requireOpen && missingSession;
 
   const amountNumber = Number(amount);
   const tipNumber = Number(tip || 0);
@@ -92,6 +115,22 @@ export function CounterPayDialog({
       onClose();
     },
     onError: (error) => {
+      const code =
+        error instanceof ApiError &&
+        error.details &&
+        typeof error.details === "object" &&
+        "code" in error.details
+          ? String((error.details as { code: unknown }).code)
+          : null;
+
+      if (
+        code === "CASH_SESSION_REQUIRED" ||
+        code === "CASH_SESSION_ROLE_CANNOT_OPEN"
+      ) {
+        setServerCashCode(code);
+        return;
+      }
+
       toast.error(error instanceof Error ? error.message : t("payError"));
     },
   });
@@ -158,11 +197,12 @@ export function CounterPayDialog({
               <SelectInput
                 id="counter-pay-method"
                 value={method}
-                onChange={(event) =>
+                onChange={(event) => {
+                  setServerCashCode(null);
                   setMethod(
                     event.target.value as ManualPaymentMethod | "TERMINAL",
-                  )
-                }
+                  );
+                }}
               >
                 {MANUAL_PAYMENT_METHODS.map((key) => (
                   <option key={key} value={key}>
@@ -174,6 +214,37 @@ export function CounterPayDialog({
                 ) : null}
               </SelectInput>
             </FieldGroup>
+
+            {cashBlock ? (
+              <div
+                role="alert"
+                className="space-y-2 rounded-xl bg-amber-500/12 p-3 text-sm text-amber-800 dark:text-amber-200"
+              >
+                <p>
+                  {cashBlock === "open"
+                    ? t("payCajaRequired")
+                    : t("payCashRoleBlocked")}
+                </p>
+                {cashBlock === "open" ? (
+                  <Link
+                    href="/staff/caja"
+                    className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+                  >
+                    {t("payOpenCaja")}
+                  </Link>
+                ) : null}
+              </div>
+            ) : showNoCajaNote ? (
+              <div className="space-y-1 rounded-xl bg-amber-500/12 p-3 text-sm text-amber-800 dark:text-amber-200">
+                <p>{t("payNoCajaNote")}</p>
+                <Link
+                  href="/staff/caja"
+                  className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+                >
+                  {t("payOpenCaja")}
+                </Link>
+              </div>
+            ) : null}
 
             <FieldGroup>
               <FieldLabel htmlFor="counter-pay-tip">{t("payTip")}</FieldLabel>
@@ -199,7 +270,7 @@ export function CounterPayDialog({
               <Button
                 type="button"
                 className="rounded-full"
-                disabled={!canSubmit || payMutation.isPending}
+                disabled={!canSubmit || clientBlocked || payMutation.isPending}
                 onClick={() =>
                   viaTerminal ? setTerminalStage(true) : payMutation.mutate()
                 }

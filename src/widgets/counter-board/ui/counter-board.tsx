@@ -298,7 +298,7 @@ export function CounterBoard({
       ) : null}
 
       {sessionsQuery.isError ? (
-        <p className="text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {sessionsQuery.error instanceof Error
             ? sessionsQuery.error.message
             : t("loadError")}
