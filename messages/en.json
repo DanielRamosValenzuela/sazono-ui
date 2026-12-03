@@ -1703,7 +1703,7 @@
     "openTabsCount": "Tabs",
     "openTabsAlerts": "Over {hours} h",
     "openTabsAlert": "Alert: open for a long time",
-    "openTabsTruncated": "Showing the first {count} tabs. Narrow with filters to see the rest.",
+    "openTabsTruncated": "Showing the first {count} of {total} accounts. Narrow with filters to see the rest.",
     "ageHours": "{hours} h {minutes} min",
     "ageMinutes": "{minutes} min",
     "kpiGuests": "Guests",

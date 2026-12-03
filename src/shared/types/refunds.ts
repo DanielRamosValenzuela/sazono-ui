@@ -181,6 +181,7 @@ export interface RefundApprovalRequirement {
 export interface RefundsReportRow {
   refundId: string;
   completedAt: string | null;
+  createdAt?: string;
   billId: string;
   orderNumber: string;
   table: string | null;

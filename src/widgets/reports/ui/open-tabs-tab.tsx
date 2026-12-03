@@ -214,7 +214,10 @@ export function OpenTabsTab({
             </section>
             {data.truncated ? (
               <p role="status" className="text-sm text-muted-foreground">
-                {t("openTabsTruncated", { count: data.rows.length })}
+                {t("openTabsTruncated", {
+                  count: data.rows.length,
+                  total: Math.max(data.totals.count, data.rows.length),
+                })}
               </p>
             ) : null}
             <DataList
