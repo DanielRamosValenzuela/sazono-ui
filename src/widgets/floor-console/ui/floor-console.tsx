@@ -1619,8 +1619,10 @@ function BillAndCloseCard({
 
       {bill ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <SessionDetailRow label={t("billStatus")}
-            value={t(`billStatus_${bill.status}`)} />
+          <SessionDetailRow
+            label={t("billStatus")}
+            value={t(`billStatus_${bill.status}`)}
+          />
           <SessionDetailRow
             label={t("billRemaining")}
             value={formatMoney(bill.remainingAmount, "CLP")}

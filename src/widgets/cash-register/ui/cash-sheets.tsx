@@ -351,9 +351,9 @@ export function CloseSheet({
                 ? tc("cash-force-close.impact", {
                     name: session.cashierName ?? "-",
                     openedAt: formatAppDateTime(session.openedAt, locale, {
-              dateStyle: "short",
-              timeStyle: "medium",
-            }),
+                      dateStyle: "short",
+                      timeStyle: "medium",
+                    }),
                     expected: formatMoney(expected),
                     counted: formatMoney(counted),
                     difference: formatMoney(difference),

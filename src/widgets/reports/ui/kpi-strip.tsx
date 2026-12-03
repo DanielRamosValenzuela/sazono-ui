@@ -71,9 +71,9 @@ function Delta({
         ? `${direction > 0 ? "+" : direction < 0 ? "-" : ""}${formatMoney(
             Math.abs(Number(delta.absolute))
           )}`
-        : new Intl.NumberFormat(intlNumberLocale(locale), { signDisplay: "exceptZero" }).format(
-            Number(delta.absolute)
-          );
+        : new Intl.NumberFormat(intlNumberLocale(locale), {
+            signDisplay: "exceptZero",
+          }).format(Number(delta.absolute));
 
   return (
     <span
