@@ -8,7 +8,8 @@ function getContext(): AudioContext | null {
   }
 
   if (!context) {
-    const Ctor = window.AudioContext ?? (window as AudioWindow).webkitAudioContext;
+    const Ctor =
+      window.AudioContext ?? (window as AudioWindow).webkitAudioContext;
 
     if (!Ctor) {
       return null;

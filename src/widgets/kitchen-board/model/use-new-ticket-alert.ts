@@ -12,7 +12,11 @@ type AlertState = {
   soundBlocked: boolean;
 };
 
-const EMPTY_STATE: AlertState = { newIds: [], unseenCount: 0, soundBlocked: false };
+const EMPTY_STATE: AlertState = {
+  newIds: [],
+  unseenCount: 0,
+  soundBlocked: false,
+};
 
 function createAlertStore() {
   let state = EMPTY_STATE;
@@ -43,7 +47,9 @@ function createAlertStore() {
         initialized = false;
       }
 
-      const fresh = tickets.filter((ticket) => !seen.has(ticket.stationTicketId));
+      const fresh = tickets.filter(
+        (ticket) => !seen.has(ticket.stationTicketId),
+      );
 
       for (const ticket of fresh) {
         seen.add(ticket.stationTicketId);
@@ -67,7 +73,9 @@ function createAlertStore() {
       navigator.vibrate?.(VIBRATION_PATTERN);
       update({
         newIds: [...state.newIds, ...arrivals],
-        unseenCount: document.hidden ? state.unseenCount + arrivals.length : state.unseenCount,
+        unseenCount: document.hidden
+          ? state.unseenCount + arrivals.length
+          : state.unseenCount,
         soundBlocked: blocked || state.soundBlocked,
       });
 
@@ -106,7 +114,7 @@ export function useNewTicketAlert({ tickets, hasData, resetKey }: Options) {
   const { newIds, unseenCount, soundBlocked } = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
-    () => EMPTY_STATE
+    () => EMPTY_STATE,
   );
 
   useEffect(() => {

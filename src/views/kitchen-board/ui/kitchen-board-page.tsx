@@ -10,9 +10,7 @@ export function KitchenBoardPage() {
         <h1 className="font-heading text-2xl font-bold tracking-tight">
           {t("pageTitle")}
         </h1>
-        <p className="sr-only">
-          {t("pageDescription")}
-        </p>
+        <p className="sr-only">{t("pageDescription")}</p>
       </header>
 
       <KitchenBoard />
