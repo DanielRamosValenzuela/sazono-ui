@@ -3729,6 +3729,7 @@
       "WAITER": "Mesero",
       "KITCHEN": "Cocina",
       "BAR": "Barra"
-    }
+    },
+    "filtersTitle": "Filtros"
   }
 }

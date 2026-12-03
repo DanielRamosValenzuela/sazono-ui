@@ -298,7 +298,7 @@ export function ActivityLogPanel() {
             </div>
           ) : null}
 
-          <SectionCard title={t("pageTitle")}>
+          <SectionCard title={t("filtersTitle")}>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <FieldGroup>
                 <FieldLabel htmlFor="activity-action">
