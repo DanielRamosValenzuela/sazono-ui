@@ -391,7 +391,9 @@
     "orders_status_CANCELLED": "Cancelado",
     "receipt_link": "Tu comprobante de pago",
     "receipt_linkCta": "Ver",
-    "pay_descriptionOffline": "Tu pedido queda registrado. Paga en caja o con el personal del local."
+    "pay_descriptionOffline": "Tu pedido queda registrado. Paga en caja o con el personal del local.",
+    "pay_noGatewayBill": "Este local aún no recibe pagos por QR. Pide la cuenta al personal para pagar.",
+    "pay_noGatewayOrder": "Este local aún no recibe pagos por QR. El personal confirmará tu pedido y te avisará; no necesitas pagar desde aquí."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -453,7 +455,8 @@
     "payOutOfSyncToast": "La cuenta cambió. Pide un nuevo enlace de pago al personal.",
     "payInProgressToast": "Ya hay un pago en curso para tu parte. Espera unos segundos.",
     "payUnavailableToast": "Este local aún no recibe pagos por QR. Pídele al personal que cobre tu parte.",
-    "payTipTooHighToast": "La propina no puede superar tu parte."
+    "payTipTooHighToast": "La propina no puede superar tu parte.",
+    "payNoGateway": "Este local aún no recibe pagos por QR. Pídele al personal que cobre tu parte."
   },
   "StaffPage": {
     "eyebrow": "Salón",

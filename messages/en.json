@@ -391,7 +391,9 @@
     "orders_status_CANCELLED": "Cancelled",
     "receipt_link": "Your payment receipt",
     "receipt_linkCta": "View",
-    "pay_descriptionOffline": "Your order is registered. Pay at the counter or with the staff."
+    "pay_descriptionOffline": "Your order is registered. Pay at the counter or with the staff.",
+    "pay_noGatewayBill": "This venue does not accept QR payments yet. Ask staff for the bill to pay.",
+    "pay_noGatewayOrder": "This venue does not accept QR payments yet. Staff will confirm your order and let you know; you do not need to pay from here."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -453,7 +455,8 @@
     "payOutOfSyncToast": "The bill changed. Ask the staff for a new payment link.",
     "payInProgressToast": "A payment for your share is already in progress. Wait a few seconds.",
     "payUnavailableToast": "This venue does not accept QR payments yet. Ask the staff to collect your share.",
-    "payTipTooHighToast": "The tip cannot exceed your share."
+    "payTipTooHighToast": "The tip cannot exceed your share.",
+    "payNoGateway": "This venue does not accept QR payments yet. Ask staff to collect your share."
   },
   "StaffPage": {
     "eyebrow": "Floor",
