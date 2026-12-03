@@ -1622,7 +1622,10 @@
         "STALE_TABLES": "{count, plural, one {# table open for too long} other {# tables open for too long}}",
         "UNAVAILABLE_MENU_ITEMS": "{count, plural, one {# menu item sold out} other {# menu items sold out}}"
       }
-    }
+    },
+    "rangeTooLong": "The maximum range is {days} days. Shorten the period to see the data.",
+    "rangeIncomplete": "Pick both From and To dates to see the custom period.",
+    "rangeInvalid": "The From date cannot be later than To."
   },
   "RestaurantDetail": {
     "backToList": "Back to restaurants",
@@ -2088,7 +2091,7 @@
     "openTabsCount": "Tabs",
     "openTabsAlerts": "Over {hours} h",
     "openTabsAlert": "Alert: open for a long time",
-    "openTabsTruncated": "Showing the first {count, plural, one {# bill} other {# bills}}. Narrow with filters to see the rest.",
+    "openTabsTruncated": "Showing the first {count} of {total} accounts. Narrow with filters to see the rest.",
     "ageHours": "{hours} h {minutes} min",
     "ageMinutes": "{minutes} min",
     "kpiGuests": "Guests",
@@ -2157,7 +2160,9 @@
     "emptyDescription": "There are no results for this period.",
     "salesStatus": {
       "paid": "Paid",
-      "mixed": "Mixed"
+      "mixed": "Mixed",
+      "partial": "Partial",
+      "abandonedPaid": "Abandoned with payment"
     },
     "methods": {
       "CASH": "Cash",
@@ -2380,7 +2385,9 @@
     "errorValidation": "The range or filters are not valid. Adjust them and try again.",
     "exportRangeTooLong": "CSV export supports up to 92 days. Narrow the range to export.",
     "kpiShowAll": "Show all metrics",
-    "kpiShowLess": "Show less"
+    "kpiShowLess": "Show less",
+    "businessDayCaption": "Business day from {from} to {to}: late-night sales count toward the previous day.",
+    "zStraddleNote": "A bill paid in parts across midnight is assigned in full to the day of its last payment; expected cash is calculated by the time of each payment."
   },
   "CashRegister": {
     "title": "Cash register",

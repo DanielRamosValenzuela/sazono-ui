@@ -1622,7 +1622,10 @@
         "STALE_TABLES": "{count, plural, one {# mesa abierta hace demasiado tiempo} other {# mesas abiertas hace demasiado tiempo}}",
         "UNAVAILABLE_MENU_ITEMS": "{count, plural, one {# producto agotado en el menú} other {# productos agotados en el menú}}"
       }
-    }
+    },
+    "rangeTooLong": "El rango máximo es de {days} días. Acorta el período para ver los datos.",
+    "rangeIncomplete": "Elige las fechas Desde y Hasta para ver el período personalizado.",
+    "rangeInvalid": "La fecha Desde no puede ser posterior a Hasta."
   },
   "RestaurantDetail": {
     "backToList": "Volver a restaurantes",
@@ -2088,7 +2091,7 @@
     "openTabsCount": "Cuentas",
     "openTabsAlerts": "Con más de {hours} h",
     "openTabsAlert": "Alerta: lleva mucho tiempo abierta",
-    "openTabsTruncated": "Mostrando las primeras {count, plural, one {# cuenta} other {# cuentas}}. Acota con filtros para ver el resto.",
+    "openTabsTruncated": "Mostrando las primeras {count} de {total} cuentas. Acota con filtros para ver el resto.",
     "ageHours": "{hours} h {minutes} min",
     "ageMinutes": "{minutes} min",
     "kpiGuests": "Comensales",
@@ -2157,7 +2160,9 @@
     "emptyDescription": "No hay resultados para este período.",
     "salesStatus": {
       "paid": "Pagado",
-      "mixed": "Mixto"
+      "mixed": "Mixto",
+      "partial": "Parcial",
+      "abandonedPaid": "Abandonada con pago"
     },
     "methods": {
       "CASH": "Efectivo",
@@ -2380,7 +2385,9 @@
     "errorValidation": "El rango o los filtros no son válidos. Ajústalos e inténtalo de nuevo.",
     "exportRangeTooLong": "El CSV admite hasta 92 días. Acota el rango para exportar.",
     "kpiShowAll": "Ver todos los indicadores",
-    "kpiShowLess": "Ver menos"
+    "kpiShowLess": "Ver menos",
+    "businessDayCaption": "Día de negocio de {from} a {to}: las ventas de madrugada cuentan en el día anterior.",
+    "zStraddleNote": "Una cuenta pagada en partes que cruza la medianoche se asigna completa al día de su último pago; el efectivo esperado se calcula por la hora de cada pago."
   },
   "CashRegister": {
     "title": "Caja",

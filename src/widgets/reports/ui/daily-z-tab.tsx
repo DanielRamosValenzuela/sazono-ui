@@ -22,6 +22,7 @@ type DailyZTabProps = {
   branchId: string;
   fullAccess: boolean;
   enabled: boolean;
+  startHour?: number;
 };
 
 type Translate = (key: string, values?: Record<string, string | number>) => string;
@@ -167,10 +168,18 @@ function SectionTable({
   );
 }
 
-export function DailyZTab({ token, branchId, fullAccess, enabled }: DailyZTabProps) {
+export function DailyZTab({
+  token,
+  branchId,
+  fullAccess,
+  enabled,
+  startHour = 0,
+}: DailyZTabProps) {
   const t = useTranslations("Reports");
   const tDiscounts = useTranslations("Discounts");
-  const [date, setDate] = useState(todayKey);
+  const [pickedDate, setDate] = useState<string | null>(null);
+  const currentDay = todayKey(startHour);
+  const date = pickedDate ?? currentDay;
   const validDate = DATE_PATTERN.test(date);
 
   const query = useQuery({
@@ -208,7 +217,7 @@ export function DailyZTab({ token, branchId, fullAccess, enabled }: DailyZTabPro
               id="daily-z-date"
               type="date"
               value={date}
-              max={todayKey()}
+              max={currentDay}
               onChange={(event) => setDate(event.target.value)}
             />
           </div>
@@ -491,6 +500,9 @@ export function DailyZTab({ token, branchId, fullAccess, enabled }: DailyZTabPro
             </tfoot>
           </SectionTable>
           <p className="text-xs text-muted-foreground">{t("zCashNote")}</p>
+          {data.sales ? (
+            <p className="text-xs text-muted-foreground">{t("zStraddleNote")}</p>
+          ) : null}
         </div>
       )}
     </div>

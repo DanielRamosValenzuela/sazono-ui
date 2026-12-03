@@ -111,8 +111,10 @@ export function RefundsTab({
     {
       id: "date",
       label: t("colDate"),
-      cell: (row) =>
-        row.completedAt ? formatReportDateTime(row.completedAt, locale) : "—",
+      cell: (row) => {
+        const moment = row.completedAt ?? row.createdAt;
+        return moment ? formatReportDateTime(moment, locale) : "—";
+      },
       foot: t("refundsTotalRow", { count: totals?.count ?? 0 }),
     },
     {

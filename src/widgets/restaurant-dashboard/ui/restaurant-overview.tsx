@@ -20,6 +20,7 @@ import { SelectInput, TextInput } from "@/shared/ui/form-controls";
 import { StatCard } from "@/shared/ui/stat-card";
 import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import { Link } from "@/i18n/navigation";
+import { addDays, todayKey } from "@/widgets/reports/ui/report-range";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { AttentionPanel } from "./attention-panel";
 import { FirstBranchWelcome } from "./branches-panel";
@@ -30,15 +31,14 @@ type RangePreset = "7d" | "30d" | "custom";
 function formatDayLabel(date: string, locale: string) {
   const [year, month, day] = date.split("-").map(Number);
   return new Intl.DateTimeFormat(locale, { weekday: "short" }).format(
-    new Date(year, month - 1, day)
+    new Date(year, month - 1, day),
   );
 }
 
-function toDateKey(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+const MAX_RANGE_DAYS = 92;
+
+function spanDays(from: string, to: string): number {
+  return (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
 }
 
 export function RestaurantOverview() {
@@ -64,26 +64,46 @@ export function RestaurantOverview() {
   const [customTo, setCustomTo] = useState("");
 
   const resolvedRange = useMemo(() => {
-    if (rangePreset === "30d") {
-      const to = new Date();
-      const from = new Date();
-      from.setDate(from.getDate() - 29);
-      return { from: toDateKey(from), to: toDateKey(to) };
+    const today = todayKey();
+
+    if (rangePreset === "custom") {
+      return customFrom && customTo
+        ? { from: customFrom, to: customTo }
+        : undefined;
     }
 
-    if (rangePreset === "custom" && customFrom && customTo) {
-      return { from: customFrom, to: customTo };
-    }
-
-    return undefined;
+    return {
+      from: addDays(today, rangePreset === "30d" ? -29 : -6),
+      to: today,
+    };
   }, [rangePreset, customFrom, customTo]);
+
+  const rangeIssue =
+    rangePreset !== "custom"
+      ? null
+      : !resolvedRange
+        ? "rangeIncomplete"
+        : spanDays(resolvedRange.from, resolvedRange.to) < 1
+          ? "rangeInvalid"
+          : spanDays(resolvedRange.from, resolvedRange.to) > MAX_RANGE_DAYS
+            ? "rangeTooLong"
+            : null;
 
   const analyticsQuery = useQuery({
     queryKey: ["admin", "branch-analytics", branchId, resolvedRange?.from, resolvedRange?.to],
     enabled:
-      session.isClientReady && Boolean(session.accessToken) && Boolean(branchId),
+      session.isClientReady &&
+      Boolean(session.accessToken) &&
+      Boolean(branchId) &&
+      !rangeIssue,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[3] === branchId ? previous : undefined,
     queryFn: () =>
-      adminApi.getBranchAnalytics(session.accessToken!, branchId!, resolvedRange),
+      adminApi.getBranchAnalytics(
+        session.accessToken!,
+        branchId!,
+        resolvedRange,
+      ),
   });
 
   const summary = analyticsQuery.data;
@@ -207,6 +227,9 @@ export function RestaurantOverview() {
                   type="date"
                   value={customFrom}
                   max={customTo || undefined}
+                  min={
+                    customTo ? addDays(customTo, 1 - MAX_RANGE_DAYS) : undefined
+                  }
                   onChange={(event) => setCustomFrom(event.target.value)}
                 />
               </div>
@@ -219,6 +242,11 @@ export function RestaurantOverview() {
                   type="date"
                   value={customTo}
                   min={customFrom || undefined}
+                  max={
+                    customFrom
+                      ? addDays(customFrom, MAX_RANGE_DAYS - 1)
+                      : undefined
+                  }
                   onChange={(event) => setCustomTo(event.target.value)}
                 />
               </div>
@@ -227,7 +255,13 @@ export function RestaurantOverview() {
         </div>
       </header>
 
-      {analyticsQuery.isError ? (
+      {rangeIssue ? (
+        <InlineAlert tone="info" className="rounded-2xl px-4 py-3 text-sm">
+          {t(rangeIssue, { days: MAX_RANGE_DAYS })}
+        </InlineAlert>
+      ) : null}
+
+      {analyticsQuery.isError && !rangeIssue ? (
         <InlineAlert className="rounded-2xl px-4 py-3 text-sm">
           {t("loadError")}
         </InlineAlert>
@@ -368,7 +402,10 @@ export function RestaurantOverview() {
         </div>
       </section>
 
-      <section aria-label={t("quickLinksAria")} className="grid gap-4 md:grid-cols-3">
+      <section
+        aria-label={t("quickLinksAria")}
+        className="grid gap-4 md:grid-cols-3"
+      >
         {quickLinks.map((link) => (
           <Link
             key={link.href}
