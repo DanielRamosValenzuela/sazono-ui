@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Capacitor,
   registerPlugin,
@@ -9,19 +10,26 @@ import {
 import { usePathname, useRouter } from "@/i18n/navigation";
 
 type BackButtonEvent = { canGoBack: boolean };
+type AppStateEvent = { isActive: boolean };
 
 interface AppPlugin {
   addListener(
     eventName: "backButton",
-    listener: (event: BackButtonEvent) => void
+    listener: (event: BackButtonEvent) => void,
+  ): Promise<PluginListenerHandle>;
+  addListener(
+    eventName: "appStateChange",
+    listener: (event: AppStateEvent) => void,
   ): Promise<PluginListenerHandle>;
   minimizeApp(): Promise<void>;
 }
 
 const NativeApp = registerPlugin<AppPlugin>("App");
 
+const ANDROID_BACK_EVENT = "sazono:android-back";
 const ROOT_PATHS = ["/staff", "/admin"];
 const OVERLAY_SELECTOR = '[role="dialog"],[role="alertdialog"]';
+const RESUME_REFETCH_AFTER_MS = 20_000;
 
 function closeTopOverlay() {
   const overlays = document.querySelectorAll<HTMLElement>(OVERLAY_SELECTOR);
@@ -37,7 +45,7 @@ function closeTopOverlay() {
       code: "Escape",
       bubbles: true,
       cancelable: true,
-    })
+    }),
   );
 
   return true;
@@ -46,6 +54,7 @@ function closeTopOverlay() {
 export function useAndroidBackButton() {
   const pathname = usePathname();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const pathnameRef = useRef(pathname);
   const routerRef = useRef(router);
 
@@ -55,44 +64,100 @@ export function useAndroidBackButton() {
   }, [pathname, router]);
 
   useEffect(() => {
-    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable("App")) {
-      return;
-    }
+    const onNativePlatform = Capacitor.isNativePlatform();
+    const pluginAvailable =
+      onNativePlatform && Capacitor.isPluginAvailable("App");
+    let hiddenAt: number | null = null;
 
-    let handle: PluginListenerHandle | undefined;
-    let cancelled = false;
-
-    NativeApp.addListener("backButton", ({ canGoBack }) => {
+    const handleBack = (canGoBack: boolean) => {
       if (closeTopOverlay()) {
-        return;
+        return true;
       }
 
       if (ROOT_PATHS.includes(pathnameRef.current)) {
-        void NativeApp.minimizeApp().catch(() => undefined);
-        return;
+        return false;
       }
 
       if (canGoBack) {
         window.history.back();
-        return;
+        return true;
       }
 
       routerRef.current.replace(
-        pathnameRef.current.startsWith("/admin") ? "/admin" : "/staff"
+        pathnameRef.current.startsWith("/admin") ? "/admin" : "/staff",
       );
-    })
-      .then((listener) => {
-        if (cancelled) {
-          void listener.remove();
-          return;
-        }
-        handle = listener;
-      })
-      .catch(() => undefined);
+      return true;
+    };
+
+    const onAndroidBack = (event: Event) => {
+      if (handleBack(window.history.length > 1)) {
+        event.preventDefault();
+      }
+    };
+
+    const onResume = () => {
+      if (
+        hiddenAt !== null &&
+        Date.now() - hiddenAt >= RESUME_REFETCH_AFTER_MS
+      ) {
+        void queryClient.invalidateQueries({ refetchType: "active" });
+      }
+      hiddenAt = null;
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        hiddenAt = Date.now();
+      } else {
+        onResume();
+      }
+    };
+
+    window.addEventListener(ANDROID_BACK_EVENT, onAndroidBack);
+
+    if (onNativePlatform) {
+      document.addEventListener("visibilitychange", onVisibilityChange);
+    }
+
+    const handles: PluginListenerHandle[] = [];
+    let cancelled = false;
+
+    const track = (promise: Promise<PluginListenerHandle>) => {
+      promise
+        .then((listener) => {
+          if (cancelled) {
+            void listener.remove();
+            return;
+          }
+          handles.push(listener);
+        })
+        .catch(() => undefined);
+    };
+
+    if (pluginAvailable) {
+      track(
+        NativeApp.addListener("backButton", ({ canGoBack }) => {
+          if (!handleBack(canGoBack)) {
+            void NativeApp.minimizeApp().catch(() => undefined);
+          }
+        }),
+      );
+      track(
+        NativeApp.addListener("appStateChange", ({ isActive }) => {
+          if (!isActive) {
+            hiddenAt = Date.now();
+          } else {
+            onResume();
+          }
+        }),
+      );
+    }
 
     return () => {
       cancelled = true;
-      void handle?.remove();
+      window.removeEventListener(ANDROID_BACK_EVENT, onAndroidBack);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      handles.forEach((handle) => void handle.remove());
     };
-  }, []);
+  }, [queryClient]);
 }
