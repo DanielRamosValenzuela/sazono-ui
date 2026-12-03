@@ -253,7 +253,10 @@
     "statusWaived": "Waived",
     "statusVoid": "Void",
     "finalizeNotAvailable": "Available once the month has ended",
-    "restaurantInactive": "Inactive"
+    "restaurantInactive": "Inactive",
+    "reissue": "Reissue",
+    "reissueSuccess": "Statement reissued.",
+    "reissueError": "We could not reissue the statement."
   },
   "AdminLeads": {
     "pageTitle": "Leads",
@@ -270,7 +273,18 @@
     "statusContacted": "Contacted",
     "statusClosed": "Closed",
     "empty": "No leads yet.",
-    "loadError": "We couldn't load the leads. Try again."
+    "loadError": "We couldn't load the leads. Try again.",
+    "filterLabel": "Filter by status",
+    "filterAll": "All",
+    "emptyFiltered": "There are no leads with this status.",
+    "retry": "Retry",
+    "changeStatusFor": "Change the status of {name}",
+    "statusUpdateSuccess": "Status updated.",
+    "statusUpdateError": "We could not update the lead status.",
+    "paginationLabel": "Leads pagination",
+    "paginationRange": "Showing {from}–{to} of {total}",
+    "previous": "Previous",
+    "next": "Next"
   },
   "QrPage": {
     "noTable_title": "Scan the QR code on your table",
@@ -3048,7 +3062,7 @@
       },
       "platform-void": {
         "title": "Void statement",
-        "description": "The statement will be voided, even if it was paid or waived. This is final and cannot be reverted.",
+        "description": "The statement will be voided, even if it was paid or waived. You can reissue it later with current figures.",
         "confirm": "Void",
         "impact": "Restaurant: {name}. Period: {period}. Amount: {amount}. Current status: {status}."
       },
@@ -3062,6 +3076,12 @@
         "description": "The figures of every restaurant will be frozen as issued. This action cannot be undone.",
         "confirm": "Finalize month",
         "impact": "{count, plural, one {# restaurant} other {# restaurants}}. Total fee: {amount}."
+      },
+      "platform-reissue": {
+        "title": "Reissue statement",
+        "description": "The figures will be recalculated from current data and the status will go back to Issued, without the previous payment or notes.",
+        "confirm": "Reissue",
+        "impact": "Restaurant: {name}. Period: {period}."
       }
     },
     "qr": {

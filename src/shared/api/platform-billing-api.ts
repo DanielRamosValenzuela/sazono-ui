@@ -38,6 +38,12 @@ export const platformBillingApi = {
       { method: "PATCH", token, body: payload }
     );
   },
+  reissue(token: string, restaurantId: string, period: string) {
+    return apiRequest<StatementRow>(
+      `/platform/statements/${restaurantId}/${encodeURIComponent(period)}/reissue`,
+      { method: "POST", token }
+    );
+  },
   async downloadCsv(token: string, period: string) {
     const response = await fetchOk(
       `${publicEnv.apiBaseUrl}/platform/statements/export?period=${encodeURIComponent(period)}&format=csv`,

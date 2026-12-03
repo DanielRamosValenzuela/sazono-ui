@@ -253,7 +253,10 @@
     "statusWaived": "Exonerado",
     "statusVoid": "Anulado",
     "finalizeNotAvailable": "Disponible cuando termine el mes",
-    "restaurantInactive": "Inactivo"
+    "restaurantInactive": "Inactivo",
+    "reissue": "Reemitir",
+    "reissueSuccess": "Estado de cuenta reemitido.",
+    "reissueError": "No pudimos reemitir el estado de cuenta."
   },
   "AdminLeads": {
     "pageTitle": "Leads",
@@ -270,7 +273,18 @@
     "statusContacted": "Contactado",
     "statusClosed": "Cerrado",
     "empty": "Todavía no hay leads registrados.",
-    "loadError": "No pudimos cargar los leads. Intenta de nuevo."
+    "loadError": "No pudimos cargar los leads. Intenta de nuevo.",
+    "filterLabel": "Filtrar por estado",
+    "filterAll": "Todos",
+    "emptyFiltered": "No hay leads con este estado.",
+    "retry": "Reintentar",
+    "changeStatusFor": "Cambiar el estado de {name}",
+    "statusUpdateSuccess": "Estado actualizado.",
+    "statusUpdateError": "No pudimos actualizar el estado del lead.",
+    "paginationLabel": "Paginación de leads",
+    "paginationRange": "Mostrando {from}–{to} de {total}",
+    "previous": "Anterior",
+    "next": "Siguiente"
   },
   "QrPage": {
     "noTable_title": "Escanea el código QR de tu mesa",
@@ -3048,7 +3062,7 @@
       },
       "platform-void": {
         "title": "Anular estado de cuenta",
-        "description": "El estado de cuenta quedará anulado, incluso si estaba pagado o exonerado. Es definitivo y no se puede revertir.",
+        "description": "El estado de cuenta quedará anulado, incluso si estaba pagado o exonerado. Después podrás reemitirlo con las cifras actuales.",
         "confirm": "Anular",
         "impact": "Restaurante: {name}. Período: {period}. Monto: {amount}. Estado actual: {status}."
       },
@@ -3062,6 +3076,12 @@
         "description": "Se congelarán las cifras de todos los restaurantes como emitidas. Esta acción no se puede deshacer.",
         "confirm": "Finalizar mes",
         "impact": "{count, plural, one {# restaurante} other {# restaurantes}}. Comisión total: {amount}."
+      },
+      "platform-reissue": {
+        "title": "Reemitir estado de cuenta",
+        "description": "Se recalcularán las cifras con los datos actuales y el estado volverá a Emitido, sin pago ni notas anteriores.",
+        "confirm": "Reemitir",
+        "impact": "Restaurante: {name}. Período: {period}."
       }
     },
     "qr": {

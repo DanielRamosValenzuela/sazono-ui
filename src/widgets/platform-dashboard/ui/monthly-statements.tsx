@@ -419,6 +419,7 @@ function StatementDetailView({ row, period, token, onChanged }: DetailProps) {
   const [pending, setPending] = useState<"PAID" | "WAIVED" | "VOID" | null>(
     null,
   );
+  const [reissueOpen, setReissueOpen] = useState(false);
 
   const detailQuery = useQuery({
     queryKey: ["admin", "statement-detail", row.restaurantId, period, row.status],
@@ -435,6 +436,18 @@ function StatementDetailView({ row, period, token, onChanged }: DetailProps) {
     },
     onError: (error) => {
       toast.error(apiErrorMessage(error, t("statusUpdateError")));
+    },
+  });
+
+  const reissueMutation = useMutation({
+    mutationFn: () =>
+      platformBillingApi.reissue(token, row.restaurantId, period),
+    onSuccess: () => {
+      void onChanged();
+      toast.success(t("reissueSuccess"));
+    },
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, t("reissueError")));
     },
   });
 
@@ -464,6 +477,8 @@ function StatementDetailView({ row, period, token, onChanged }: DetailProps) {
   const actionable = row.status === "ISSUED";
   const canVoid =
     row.status === "ISSUED" || row.status === "PAID" || row.status === "WAIVED";
+
+  const canReissue = row.status === "VOID";
 
   return (
     <div className="grid min-w-0 gap-4">
@@ -518,7 +533,7 @@ function StatementDetailView({ row, period, token, onChanged }: DetailProps) {
         <p className="text-sm text-muted-foreground">{row.notes}</p>
       ) : null}
 
-      {actionable || canVoid ? (
+      {actionable || canVoid || canReissue ? (
         <div className="flex flex-wrap gap-2 border-t border-border/70 pt-4">
           {actionable ? (
             <Button
@@ -549,8 +564,36 @@ function StatementDetailView({ row, period, token, onChanged }: DetailProps) {
               {t("void")}
             </Button>
           ) : null}
+          {canReissue ? (
+            <Button
+              className="max-sm:h-11"
+              disabled={reissueMutation.isPending}
+              onClick={() => setReissueOpen(true)}
+            >
+              {t("reissue")}
+            </Button>
+          ) : null}
         </div>
       ) : null}
+      <ConfirmDialog
+        open={reissueOpen}
+        onOpenChange={setReissueOpen}
+        tone="warning"
+        isPending={reissueMutation.isPending}
+        title={tc("platform-reissue.title")}
+        description={tc("platform-reissue.description")}
+        confirmLabel={tc("platform-reissue.confirm")}
+        impact={tc("platform-reissue.impact", {
+          name: row.restaurantName,
+          period,
+        })}
+        onConfirm={() =>
+          reissueMutation
+            .mutateAsync()
+            .then(() => setReissueOpen(false))
+            .catch(() => undefined)
+        }
+      />
       <ConfirmDialog
         open={pending !== null}
         onOpenChange={(open) => {
