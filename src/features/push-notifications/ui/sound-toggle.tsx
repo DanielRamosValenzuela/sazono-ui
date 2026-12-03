@@ -10,6 +10,7 @@ import { deviceTokensApi } from "@/shared/api/device-tokens-api";
 import {
   setPushSoundEnabled,
   useCurrentFcmToken,
+  usePushPermission,
 } from "../model/device-token-registry";
 
 const STORAGE_KEY = "sazono.pushSoundEnabled";
@@ -35,6 +36,8 @@ export function SoundToggle() {
   const t = useTranslations("KitchenBoard");
   const accessToken = useAdminSession().accessToken;
   const fcmToken = useCurrentFcmToken();
+  const permission = usePushPermission();
+  const permissionDenied = permission === "denied";
   const [enabled, setEnabled] = useState(readStoredValue);
   const [busy, setBusy] = useState(false);
   const available = Boolean(accessToken && fcmToken);
@@ -61,6 +64,10 @@ export function SoundToggle() {
   }, [accessToken, fcmToken]);
 
   const toggle = async () => {
+    if (permissionDenied) {
+      toast.warning(t("soundPermissionDenied"));
+      return;
+    }
     if (!accessToken || !fcmToken || busy) {
       return;
     }
@@ -79,10 +86,13 @@ export function SoundToggle() {
     }
   };
 
-  const label = !available
-    ? t("soundUnavailable")
-    : t(enabled ? "soundOn" : "soundOff");
-  const Icon = available && !enabled ? VolumeOff : Volume2;
+  const label = permissionDenied
+    ? t("soundPermissionDenied")
+    : !available
+      ? t("soundUnavailable")
+      : t(enabled ? "soundOn" : "soundOff");
+  const Icon =
+    permissionDenied || (available && !enabled) ? VolumeOff : Volume2;
 
   return (
     <Button
@@ -91,7 +101,7 @@ export function SoundToggle() {
       className="size-11 p-0"
       title={label}
       aria-label={label}
-      disabled={!available || busy}
+      disabled={(!available && !permissionDenied) || busy}
       onClick={() => void toggle()}
     >
       <Icon className="size-5" />

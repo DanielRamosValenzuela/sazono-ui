@@ -31,3 +31,28 @@ export function isPushSoundEnabled(): boolean {
 export function useCurrentFcmToken(): string | null {
   return useSyncExternalStore(subscribe, getCurrentFcmToken, () => null);
 }
+
+export type PushPermission = "unknown" | "granted" | "denied";
+
+let pushPermission: PushPermission = "unknown";
+const permissionListeners = new Set<() => void>();
+
+const subscribePermission = (listener: () => void) => {
+  permissionListeners.add(listener);
+  return () => {
+    permissionListeners.delete(listener);
+  };
+};
+
+export function setPushPermission(value: PushPermission) {
+  pushPermission = value;
+  permissionListeners.forEach((listener) => listener());
+}
+
+export function usePushPermission(): PushPermission {
+  return useSyncExternalStore(
+    subscribePermission,
+    () => pushPermission,
+    () => "unknown"
+  );
+}

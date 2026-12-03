@@ -1,6 +1,9 @@
 import { NextRequest } from "next/server";
 import { serverEnv } from "@/shared/config/server-env";
 
+export const maxDuration = 60;
+export const dynamic = "force-dynamic";
+
 type RouteContext = {
   params: Promise<{
     path: string[];

@@ -7,6 +7,8 @@ import {
   PushNotifications,
   type PushNotificationSchema,
 } from "@capacitor/push-notifications";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   deviceTokensApi,
@@ -14,9 +16,11 @@ import {
 } from "@/shared/api/device-tokens-api";
 import { useAdminSessionStore } from "@/features/admin-session/model/admin-session.store";
 import { ApiError } from "@/shared/api/http-client";
+import { useRouter } from "@/i18n/navigation";
 import {
   isPushSoundEnabled,
   setCurrentFcmToken,
+  setPushPermission,
   setPushSoundEnabled,
 } from "./device-token-registry";
 
@@ -29,7 +33,35 @@ function resolveNotificationText(notification: PushNotificationSchema) {
   return { title, body };
 }
 
+function invalidateForPush(queryClient: QueryClient, type: unknown) {
+  if (type === "order.created") {
+    void queryClient.invalidateQueries({ queryKey: ["kitchen", "tickets"] });
+  } else if (type === "station-ticket.ready") {
+    void queryClient.invalidateQueries({ queryKey: ["floor"] });
+    void queryClient.invalidateQueries({
+      queryKey: ["orders", "branch-ready-summary"],
+    });
+    void queryClient.invalidateQueries({ queryKey: ["orders", "session"] });
+  }
+}
+
+function resolveNotificationRoute(type: unknown) {
+  if (type === "order.created") {
+    return "/staff/kitchen";
+  }
+  if (type === "station-ticket.ready") {
+    return "/staff";
+  }
+  return null;
+}
+
 export function usePushRegistration() {
+  const t = useTranslations("KitchenBoard");
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const tRef = useRef(t);
+  const queryClientRef = useRef(queryClient);
+  const routerRef = useRef(router);
   const accessToken = useAdminSessionStore((state) => state.accessToken);
   const staffProfileId = useAdminSessionStore((state) =>
     state.user?.profileType === "staff" ? state.user.profileId : null
@@ -74,13 +106,42 @@ export function usePushRegistration() {
   };
 
   useEffect(() => {
+    tRef.current = t;
+    queryClientRef.current = queryClient;
+    routerRef.current = router;
+  }, [t, queryClient, router]);
+
+  const hasStaffProfile = Boolean(staffProfileId);
+
+  useEffect(() => {
+    const installed =
+      Capacitor.isNativePlatform() ||
+      window.matchMedia("(display-mode: standalone)").matches;
+
+    if (!installed) {
+      return;
+    }
+
+    const refreshOnResume = () => {
+      if (document.visibilityState === "visible") {
+        void queryClientRef.current.invalidateQueries();
+      }
+    };
+
+    document.addEventListener("visibilitychange", refreshOnResume);
+
+    return () =>
+      document.removeEventListener("visibilitychange", refreshOnResume);
+  }, []);
+
+  useEffect(() => {
     accessTokenRef.current = accessToken;
     staffProfileIdRef.current = staffProfileId;
     registerDeviceTokenIfPending();
   }, [accessToken, staffProfileId]);
 
   useEffect(() => {
-    if (!Capacitor.isNativePlatform()) {
+    if (!Capacitor.isNativePlatform() || !hasStaffProfile) {
       return;
     }
 
@@ -88,6 +149,14 @@ export function usePushRegistration() {
     let cancelled = false;
 
     const setup = async () => {
+      const openFromNotification = (type: unknown) => {
+        invalidateForPush(queryClientRef.current, type);
+        const route = resolveNotificationRoute(type);
+        if (route) {
+          routerRef.current.push(route);
+        }
+      };
+
       const registrationListener = await PushNotifications.addListener(
         "registration",
         (token) => {
@@ -108,9 +177,7 @@ export function usePushRegistration() {
         "registrationError",
         (error) => {
           console.error("[push] registration error:", error);
-          toast.error("Error registrando push", {
-            description: JSON.stringify(error),
-          });
+          toast.error(tRef.current("pushRegistrationError"));
         }
       );
 
@@ -120,6 +187,8 @@ export function usePushRegistration() {
           console.log("[push] notification received:", notification);
 
           const pushType = notification.data?.type;
+
+          invalidateForPush(queryClientRef.current, pushType);
 
           if (pushType === "PRINT_WAKE" || pushType === "order.created") {
             window.dispatchEvent(new CustomEvent("sazono:print-wake"));
@@ -152,7 +221,14 @@ export function usePushRegistration() {
       const actionListener = await PushNotifications.addListener(
         "pushNotificationActionPerformed",
         (notification) => {
-          console.log("[push] notification action performed:", notification);
+          openFromNotification(notification.notification.data?.type);
+        }
+      );
+
+      const localActionListener = await LocalNotifications.addListener(
+        "localNotificationActionPerformed",
+        (event) => {
+          openFromNotification(event.notification.extra?.type);
         }
       );
 
@@ -161,6 +237,7 @@ export function usePushRegistration() {
         registrationErrorListener.remove();
         receivedListener.remove();
         actionListener.remove();
+        localActionListener.remove();
         return;
       }
 
@@ -169,6 +246,7 @@ export function usePushRegistration() {
         registrationErrorListener.remove();
         receivedListener.remove();
         actionListener.remove();
+        localActionListener.remove();
       };
 
       let permStatus = await PushNotifications.checkPermissions();
@@ -179,8 +257,10 @@ export function usePushRegistration() {
 
       if (permStatus.receive !== "granted") {
         console.warn("[push] permission not granted:", permStatus.receive);
+        setPushPermission("denied");
         return;
       }
+      setPushPermission("granted");
 
       let localPermStatus = await LocalNotifications.checkPermissions();
 
@@ -189,6 +269,7 @@ export function usePushRegistration() {
       }
 
       if (localPermStatus.display !== "granted") {
+        setPushPermission("denied");
         console.warn(
           "[push] local notification permission not granted:",
           localPermStatus.display
@@ -223,5 +304,5 @@ export function usePushRegistration() {
       cancelled = true;
       cleanup?.();
     };
-  }, []);
+  }, [hasStaffProfile]);
 }

@@ -35,6 +35,7 @@ import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import type { LoginRequest } from "@/shared/types/auth";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { useAndroidBackButton } from "@/features/android-back/model/use-android-back-button";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
 import { PlatformLoginScreen } from "./platform-login-screen";
 import { InlineAlert } from "@/shared/ui/inline-alert";
@@ -59,6 +60,18 @@ export function AdminShell({ children, area }: AdminShellProps) {
   const [logoutOpen, setLogoutOpen] = useState(false);
   const tLogout = useTranslations("ConfirmActions.staff.staff-logout");
   usePushRegistration();
+  useAndroidBackButton();
+
+  useEffect(() => {
+    if (area !== "staff") {
+      return;
+    }
+    const root = document.documentElement;
+    root.style.overscrollBehaviorY = "contain";
+    return () => {
+      root.style.overscrollBehaviorY = "";
+    };
+  }, [area]);
 
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1024px)");
@@ -267,11 +280,15 @@ export function AdminShell({ children, area }: AdminShellProps) {
 
   return (
     <div
-      className={
+      className={`${
         collapseToHeader
           ? "min-h-screen"
           : "min-h-screen lg:grid lg:grid-cols-[264px_minmax(0,1fr)]"
-      }
+      }${
+        area === "staff"
+          ? " select-none [-webkit-touch-callout:none] [&_input]:select-text [&_textarea]:select-text"
+          : ""
+      }`}
     >
       {!collapseToHeader ? (
         <aside className="sticky top-0 hidden h-screen flex-col border-r border-sidebar-border bg-sidebar pt-[var(--safe-top)] lg:flex">

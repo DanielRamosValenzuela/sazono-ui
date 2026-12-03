@@ -6,11 +6,17 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Sazono",
     description:
       "Operacion de salon, cocina y cuenta compartida para restaurantes.",
-    start_url: "/",
+    id: "/staff",
+    scope: "/",
+    lang: "es",
+    start_url: "/staff?source=pwa",
     display: "standalone",
     background_color: "#a83c28",
     theme_color: "#a83c28",
-    orientation: "portrait-primary",
+    shortcuts: [
+      { name: "Cocina", url: "/staff/kitchen" },
+      { name: "Caja", url: "/staff/caja" },
+    ],
     icons: [
       {
         src: "/icon-192.png",

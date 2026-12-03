@@ -39,6 +39,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { useKeepAwake } from "@/features/print-client/native/keep-awake";
 import { PrintStatusIndicator } from "@/features/print-client/ui/print-status-indicator";
 import { SoundToggle } from "@/features/push-notifications/ui/sound-toggle";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
@@ -91,6 +92,7 @@ function formatTime(locale: string, value: string | null) {
 }
 
 export function KitchenBoard() {
+  useKeepAwake(true);
   const t = useTranslations("KitchenBoard");
   const locale = useLocale();
   const queryClient = useQueryClient();
