@@ -1290,7 +1290,9 @@
     "linkTeamDescription": "Invite waiters, kitchen, bar, and cashiers, and assign their roles.",
     "operationalTitle": "Your account is operational",
     "operationalDescription": "This dashboard is for administrators. With your role you can work the floor, kitchen, or register from the tables view.",
-    "goToTables": "Go to tables"
+    "goToTables": "Go to tables",
+    "rangeTooLong": "The maximum range is {days} days. Shorten the period to see the data.",
+    "rangeIncomplete": "Pick both From and To dates to see the custom period."
   },
   "RestaurantDetail": {
     "backToList": "Back to restaurants",
