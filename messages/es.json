@@ -973,7 +973,7 @@
     "setupSkip": "Ahora no",
     "invalid": "PIN incorrecto.",
     "invalidAttempts": "PIN incorrecto. {count, plural, one {Te queda # intento} other {Te quedan # intentos}}.",
-    "locked": "PIN bloqueado por demasiados intentos. Podrás intentarlo de nuevo en {time}, o entra con tu correo y contraseña."
+    "locked": "PIN bloqueado por demasiados intentos. Reintenta en {time} o entra con tu contraseña."
   },
   "AdminBootstrap": {
     "badge": "Administración de Sazono",

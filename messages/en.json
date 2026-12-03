@@ -973,7 +973,7 @@
     "setupSkip": "Not now",
     "invalid": "Incorrect PIN.",
     "invalidAttempts": "Incorrect PIN. {count, plural, one {# attempt left} other {# attempts left}}.",
-    "locked": "PIN locked after too many attempts. You can try again in {time}, or sign in with your email and password."
+    "locked": "PIN locked after too many attempts. Try again in {time} or sign in with your password."
   },
   "AdminBootstrap": {
     "badge": "Sazono admin",
