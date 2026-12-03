@@ -1989,7 +1989,9 @@
       "notFound": "No encontramos esta comanda o no tienes acceso a ella.",
       "itemDiscount": "Descuento: {amount}",
       "discount": "Descuento"
-    }
+    },
+    "businessDayCaption": "Día de negocio de {from} a {to}: las ventas de madrugada cuentan en el día anterior.",
+    "zStraddleNote": "Una cuenta pagada en partes que cruza la medianoche se asigna completa al día de su último pago; el efectivo esperado se calcula por la hora de cada pago."
   },
   "CashRegister": {
     "title": "Caja",

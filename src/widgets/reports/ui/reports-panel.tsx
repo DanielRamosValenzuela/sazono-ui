@@ -33,6 +33,8 @@ import { downloadBlob } from "./download-blob";
 import { ReportFilterBar } from "./filter-bar";
 import { DailyZTab } from "./daily-z-tab";
 import { HierarchyTab } from "./hierarchy-tab";
+import { formatBusinessHour } from "./report-format";
+import { useBusinessDayStart } from "./use-business-day-start";
 import { KpiStrip } from "./kpi-strip";
 import { OpenTabsTab } from "./open-tabs-tab";
 import { PaymentsTab } from "./payments-tab";
@@ -115,10 +117,15 @@ function ReportsContent() {
   const presetParam = searchParams.get("preset");
   const preset: RangePreset =
     fullAccess && isRangePreset(presetParam) ? presetParam : "today";
-  const range = resolveRange(preset, {
-    from: searchParams.get("from") ?? undefined,
-    to: searchParams.get("to") ?? undefined,
-  });
+  const businessDay = useBusinessDayStart(session.accessToken ?? null, branchId);
+  const range = resolveRange(
+    preset,
+    {
+      from: searchParams.get("from") ?? undefined,
+      to: searchParams.get("to") ?? undefined,
+    },
+    businessDay.hour
+  );
   const rangeIsOrdered = range.from <= range.to;
   const rangeIsTooLong =
     rangeIsOrdered &&
@@ -222,6 +229,7 @@ function ReportsContent() {
     Boolean(session.accessToken) &&
     Boolean(branchId) &&
     rangeIsValid &&
+    businessDay.ready &&
     validationError === null;
 
   const optionsQuery = useReportFilterOptions(
@@ -429,6 +437,14 @@ function ReportsContent() {
             </Button>
           )}
         </div>
+        {businessDay.hour > 0 ? (
+          <p className="text-xs text-muted-foreground">
+            {t("businessDayCaption", {
+              from: formatBusinessHour(businessDay.hour),
+              to: formatBusinessHour(businessDay.hour - 1, 59),
+            })}
+          </p>
+        ) : null}
       </div>
 
       {tab === "dailyZ" ? null : fullAccess ? (
@@ -504,7 +520,12 @@ function ReportsContent() {
           token={session.accessToken ?? null}
           branchId={branch.branchId}
           fullAccess={fullAccess}
-          enabled={session.isClientReady && Boolean(session.accessToken)}
+          enabled={
+            session.isClientReady &&
+            Boolean(session.accessToken) &&
+            businessDay.ready
+          }
+          startHour={businessDay.hour}
         />
       ) : !rangeIsValid ? (
         <div role="alert" className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">

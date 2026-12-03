@@ -1989,7 +1989,9 @@
       "notFound": "We could not find this order or you do not have access to it.",
       "itemDiscount": "Discount: {amount}",
       "discount": "Discount"
-    }
+    },
+    "businessDayCaption": "Business day from {from} to {to}: late-night sales count toward the previous day.",
+    "zStraddleNote": "A bill paid in parts across midnight is assigned in full to the day of its last payment; expected cash is calculated by the time of each payment."
   },
   "CashRegister": {
     "title": "Cash register",

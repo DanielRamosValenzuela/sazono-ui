@@ -17,10 +17,10 @@ export function isRangePreset(value: string | null): value is RangePreset {
   return RANGE_PRESETS.some((preset) => preset === value);
 }
 
-export function todayKey(): string {
+export function todayKey(startHour = 0): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: REPORT_TIME_ZONE,
-  }).format(new Date());
+  }).format(new Date(Date.now() - startHour * 3_600_000));
 }
 
 export function addDays(key: string, days: number): string {
@@ -32,9 +32,10 @@ export function addDays(key: string, days: number): string {
 
 export function resolveRange(
   preset: RangePreset,
-  custom: Partial<DateRange>
+  custom: Partial<DateRange>,
+  startHour = 0
 ): DateRange {
-  const today = todayKey();
+  const today = todayKey(startHour);
 
   switch (preset) {
     case "yesterday": {

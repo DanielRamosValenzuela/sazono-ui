@@ -23,3 +23,8 @@ export function formatDateKey(key: string, locale: string) {
 export function negativeClass(value: string | number) {
   return Number(value) < 0 ? "text-destructive" : undefined;
 }
+
+export function formatBusinessHour(hour: number, minute = 0) {
+  const normalized = (hour + 24) % 24;
+  return `${String(normalized).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
