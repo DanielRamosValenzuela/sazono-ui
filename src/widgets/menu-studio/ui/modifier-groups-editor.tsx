@@ -304,7 +304,7 @@ function ModifierGroupBlock({
   depth: number;
   branchId: string;
   accessToken: string;
-  onChanged: () => void;
+  onChanged: () => unknown;
 }) {
   const t = useTranslations("MenuStudio");
   const [isAddingOption, setIsAddingOption] = useState(false);
@@ -552,7 +552,7 @@ function ModifierOptionRow({
   depth: number;
   branchId: string;
   accessToken: string;
-  onChanged: () => void;
+  onChanged: () => unknown;
 }) {
   const t = useTranslations("MenuStudio");
   const tc = useTranslations("ConfirmActions.menu.menu-option-image-remove");
@@ -618,9 +618,9 @@ function ModifierOptionRow({
         option.modifierOptionId,
         payload,
       ),
-    onSuccess: () => {
+    onSuccess: async () => {
       setIsEditing(false);
-      onChanged();
+      await onChanged();
     },
     onError: (error) => {
       toast.error(getErrorMessage(error, t("modifierOptionUpdateError")));
@@ -1230,7 +1230,7 @@ export function ModifierGroupsEditor({
                     depth={1}
                     branchId={branchId}
                     accessToken={accessToken}
-                    onChanged={() => void invalidateAll()}
+                    onChanged={invalidateAll}
                   />
                 </div>
               ) : null}
