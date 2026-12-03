@@ -143,7 +143,7 @@ function HeroSection({
       <div className="min-w-0 max-w-3xl">
         <Badge
           variant="outline"
-          className="border-primary/20 bg-card/70 px-3 py-1 text-[0.7rem] uppercase tracking-[0.28em] text-primary"
+          className="h-auto max-w-full whitespace-normal border-primary/20 bg-card/70 px-3 py-1 text-[0.7rem] uppercase tracking-[0.28em] text-primary"
         >
           {t("badge")}
         </Badge>
