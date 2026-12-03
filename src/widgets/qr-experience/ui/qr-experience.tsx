@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { QrCode, SearchX } from "lucide-react";
+import { QrCode, SearchX, WifiOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { ApiError } from "@/shared/api/http-client";
 import { qrApi } from "@/shared/api/qr-api";
 import { formatMoney } from "@/shared/lib/format";
+import { isTransientApiError } from "@/shared/lib/transient-api-error";
 import type { MenuItemDetail } from "@/shared/types/menu";
 import type { OrderResponse } from "@/shared/types/order";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
@@ -19,8 +20,12 @@ import {
   getCartCount,
   getCartQuantity,
   getCartTotal,
+  loadStoredCart,
+  reconcileCart,
+  saveStoredCart,
   setCartQuantity,
   type CartLine,
+  type CartReconciliation,
 } from "@/shared/lib/cart";
 import { BillPaySheet } from "./bill-pay-sheet";
 import { CartSheet } from "./cart-sheet";
@@ -31,6 +36,7 @@ import { StatusBanner } from "./status-banner";
 
 const ORDERS_REFETCH_INTERVAL = 10_000;
 const BILL_REFETCH_INTERVAL = 10_000;
+const MENU_REFETCH_INTERVAL = 5 * 60_000;
 
 type QrExperienceProps = {
   qrToken?: string;
@@ -96,7 +102,12 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
   const locale = useLocale();
   const queryClient = useQueryClient();
 
-  const [cart, setCart] = useState<CartLine[]>([]);
+  const [cart, setCart] = useState<CartLine[]>(
+    () => (qrToken ? loadStoredCart(qrToken).lines : [])
+  );
+  const [notes, setNotes] = useState(
+    () => (qrToken ? loadStoredCart(qrToken).notes : "")
+  );
   const [cartOpen, setCartOpen] = useState(false);
   const [modifierItem, setModifierItem] = useState<MenuItemDetail | null>(null);
   const [payingOrder, setPayingOrder] = useState<OrderResponse | null>(null);
@@ -106,11 +117,50 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
     queryKey: ["qr-menu", qrToken, locale],
     queryFn: () => qrApi.getMenu(qrToken as string, locale),
     enabled: Boolean(qrToken),
+    refetchOnWindowFocus: true,
+    refetchInterval: MENU_REFETCH_INTERVAL,
     retry: (failureCount, error) =>
       error instanceof ApiError && error.status === 404
         ? false
         : failureCount < 1,
   });
+
+  const menuData = menuQuery.data;
+
+  useEffect(() => {
+    if (qrToken) {
+      saveStoredCart(qrToken, { lines: cart, notes });
+    }
+  }, [qrToken, cart, notes]);
+
+  const [reconciledMenu, setReconciledMenu] = useState(menuData);
+  const [cartNotice, setCartNotice] = useState<CartReconciliation | null>(null);
+
+  if (menuData && menuData !== reconciledMenu) {
+    setReconciledMenu(menuData);
+    const result = reconcileCart(cart, menuData);
+
+    if (result.changed) {
+      setCart(result.lines);
+      setCartNotice(result);
+    }
+  }
+
+  useEffect(() => {
+    if (!cartNotice) {
+      return;
+    }
+
+    if (cartNotice.removedNames.length > 0) {
+      toast.warning(
+        t("cart_removedUnavailable", {
+          names: cartNotice.removedNames.join(", "),
+        })
+      );
+    } else if (cartNotice.priceChanged) {
+      toast.info(t("cart_pricesChanged"));
+    }
+  }, [cartNotice, t]);
 
   const ordersQuery = useQuery({
     queryKey: ["qr-orders", qrToken],
@@ -140,12 +190,22 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
     return <MenuSkeleton />;
   }
 
-  if (menuQuery.isError) {
+  if (!menuData) {
+    const isNetworkError = isTransientApiError(menuQuery.error);
+
     return (
       <StatusScreen
-        icon={<SearchX className="size-7" />}
-        title={t("error_title")}
-        description={t("error_description")}
+        icon={
+          isNetworkError ? (
+            <WifiOff className="size-7" />
+          ) : (
+            <SearchX className="size-7" />
+          )
+        }
+        title={isNetworkError ? t("network_title") : t("error_title")}
+        description={
+          isNetworkError ? t("network_description") : t("error_description")
+        }
         action={
           <Button
             type="button"
@@ -160,7 +220,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
     );
   }
 
-  const menu = menuQuery.data;
+  const menu = menuData;
   const orderingDisabled = menu.qrOrderingEnabled === false;
   const cartCount = getCartCount(cart);
   const cartTotal = getCartTotal(cart);
@@ -196,8 +256,14 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
     setModifierItem(null);
   };
 
+  const handleStaleMenu = () => {
+    toast.warning(t("cart_menuChanged"));
+    void queryClient.invalidateQueries({ queryKey: ["qr-menu", qrToken] });
+  };
+
   const handleOrderCreated = (order: OrderResponse) => {
     setCart([]);
+    setNotes("");
     setCartOpen(false);
     queryClient.invalidateQueries({ queryKey: ["qr-orders", qrToken] });
 
@@ -238,7 +304,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.24em] text-primary">
             {t("header_eyebrow")}
           </p>
-          <h1 className="mt-2 font-heading text-3xl font-bold leading-tight">
+          <h1 className="mt-2 break-words font-heading text-3xl font-bold leading-tight">
             {menu.name}
           </h1>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -307,6 +373,9 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
         <CartSheet
           qrToken={qrToken}
           cart={cart}
+          notes={notes}
+          onNotesChange={setNotes}
+          onStaleMenu={handleStaleMenu}
           onSetQuantity={handleSetQuantity}
           onClose={() => setCartOpen(false)}
           onCreated={handleOrderCreated}

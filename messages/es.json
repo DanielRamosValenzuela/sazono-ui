@@ -333,7 +333,12 @@
     "orderHint_PARTIALLY_READY": "Una parte de tu pedido ya está lista y viene en camino.",
     "orderHint_READY": "¡Listo para servir! Te lo llevamos enseguida.",
     "orderHint_DELIVERED": "Ya está en tu mesa. ¡Que lo disfrutes!",
-    "orderHint_CANCELLED": "Este pedido fue cancelado. Si fue un error, avísanos."
+    "orderHint_CANCELLED": "Este pedido fue cancelado. Si fue un error, avísanos.",
+    "network_title": "Parece que no hay conexión",
+    "network_description": "Revisa tu internet e inténtalo de nuevo.",
+    "cart_removedUnavailable": "Quitamos de tu pedido lo que ya no está disponible: {names}",
+    "cart_pricesChanged": "Algunos precios cambiaron. Revisa tu pedido.",
+    "cart_menuChanged": "Actualizamos la carta. Revisa tu pedido e inténtalo de nuevo."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -378,7 +383,17 @@
     "payDeclinedToast": "Tu tarjeta fue rechazada. Puedes intentar con otra.",
     "payVerifyUncertainToast": "No pudimos confirmar tu pago a tiempo. Revisa con el mesero antes de reintentar.",
     "brickLoadErrorToast": "No pudimos cargar el formulario de pago. Intenta de nuevo.",
-    "brickRetry": "Intentar de nuevo"
+    "brickRetry": "Intentar de nuevo",
+    "loadError_title": "No pudimos cargar tu parte",
+    "loadError_description": "Revisa tu conexión e inténtalo de nuevo.",
+    "cancelled_title": "Esta división fue cancelada",
+    "cancelled_description": "Pide un nuevo enlace de pago a alguien del equipo.",
+    "closed_title": "Esta cuenta ya fue cerrada",
+    "closed_description": "La cuenta ya no admite pagos. Si crees que es un error, avisa al equipo.",
+    "paid_amount": "Pagaste {amount}",
+    "context_table": "Mesa {table}",
+    "context_billTotal": "Cuenta total {total}",
+    "context_groupPaid": "ya se pagaron {amount}"
   },
   "StaffPage": {
     "eyebrow": "Salón",

@@ -124,8 +124,7 @@ function SplitContext({
       ? t("context_table", { table: participant.tableLabel })
       : null,
   ].filter(Boolean);
-  const paidCount = participant.groupPaidParticipantCount;
-  const totalCount = participant.groupParticipantCount;
+  const groupPaid = Number(participant.groupPaidAmount ?? 0);
 
   if (place.length === 0 && !participant.billTotal) {
     return null;
@@ -143,8 +142,10 @@ function SplitContext({
           {t("context_billTotal", {
             total: formatMoney(participant.billTotal, participant.currency),
           })}
-          {typeof paidCount === "number" && typeof totalCount === "number"
-            ? ` · ${t("context_paidCount", { paid: paidCount, total: totalCount })}`
+          {groupPaid > 0
+            ? ` · ${t("context_groupPaid", {
+                amount: formatMoney(groupPaid, participant.currency),
+              })}`
             : ""}
         </p>
       ) : null}
@@ -449,7 +450,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                       <span className="block text-xs font-normal opacity-80">
                         {formatMoney(
                           Math.round((remaining * percentage) / 100),
-                          "CLP"
+                          participant.currency
                         )}
                       </span>
                     </>

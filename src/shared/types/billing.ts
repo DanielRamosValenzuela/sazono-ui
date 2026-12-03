@@ -72,8 +72,6 @@ export interface BillSplitParticipantDetail {
   tableLabel?: string | null;
   billTotal?: string | null;
   groupPaidAmount?: string | null;
-  groupParticipantCount?: number | null;
-  groupPaidParticipantCount?: number | null;
   options: QrPaymentConfigOption[];
 }
 

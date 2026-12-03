@@ -333,7 +333,12 @@
     "orderHint_PARTIALLY_READY": "Part of your order is ready and on its way.",
     "orderHint_READY": "Ready to serve! We'll bring it right over.",
     "orderHint_DELIVERED": "It's on your table. Enjoy!",
-    "orderHint_CANCELLED": "This order was cancelled. If that was a mistake, let us know."
+    "orderHint_CANCELLED": "This order was cancelled. If that was a mistake, let us know.",
+    "network_title": "Looks like you're offline",
+    "network_description": "Check your connection and try again.",
+    "cart_removedUnavailable": "We removed what is no longer available from your order: {names}",
+    "cart_pricesChanged": "Some prices changed. Review your order.",
+    "cart_menuChanged": "We updated the menu. Review your order and try again."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -378,7 +383,17 @@
     "payDeclinedToast": "Your card was declined. You can try another one.",
     "payVerifyUncertainToast": "We couldn't confirm your payment in time. Check with your server before trying again.",
     "brickLoadErrorToast": "We couldn't load the payment form. Please try again.",
-    "brickRetry": "Try again"
+    "brickRetry": "Try again",
+    "loadError_title": "We couldn't load your share",
+    "loadError_description": "Check your connection and try again.",
+    "cancelled_title": "This split was cancelled",
+    "cancelled_description": "Ask someone on the team for a new payment link.",
+    "closed_title": "This bill is already closed",
+    "closed_description": "The bill no longer accepts payments. If you think this is a mistake, let the team know.",
+    "paid_amount": "You paid {amount}",
+    "context_table": "Table {table}",
+    "context_billTotal": "Bill total {total}",
+    "context_groupPaid": "{amount} already paid"
   },
   "StaffPage": {
     "eyebrow": "Floor",

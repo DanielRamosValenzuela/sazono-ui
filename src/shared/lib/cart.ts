@@ -1,8 +1,11 @@
 import type {
+  MenuDetail,
   MenuItemDetail,
   ModifierGroup,
   ModifierOption,
 } from "@/shared/types/menu";
+
+export const MAX_LINE_QUANTITY = 50;
 
 export interface CartLine {
   item: MenuItemDetail;
@@ -93,6 +96,7 @@ export function setCartQuantity(
   selectedModifierOptionIds: string[] = []
 ): CartLine[] {
   const key = getLineKey(item.menuItemId, selectedModifierOptionIds);
+  quantity = Math.min(quantity, MAX_LINE_QUANTITY);
 
   if (quantity <= 0) {
     return lines.filter(
@@ -225,4 +229,99 @@ export function getLineModifierSummary(line: CartLine) {
 
 export function getSelectionUnitPrice(item: MenuItemDetail, selectedIds: string[]) {
   return getLineUnitPrice({ item, quantity: 1, selectedModifierOptionIds: selectedIds });
+}
+
+export interface CartReconciliation {
+  lines: CartLine[];
+  removedNames: string[];
+  priceChanged: boolean;
+  changed: boolean;
+}
+
+export function reconcileCart(
+  lines: CartLine[],
+  menu: MenuDetail
+): CartReconciliation {
+  const items = new Map(
+    menu.categories.flatMap((category) =>
+      category.items.map((item) => [item.menuItemId, item] as const)
+    )
+  );
+  const kept: CartLine[] = [];
+  const removedNames: string[] = [];
+  let priceChanged = false;
+  let changed = false;
+
+  for (const line of lines) {
+    const fresh = items.get(line.item.menuItemId);
+    const options = fresh ? flattenOptions(fresh.modifierGroups) : [];
+    const stillValid =
+      fresh?.isAvailable &&
+      line.selectedModifierOptionIds.every((id) =>
+        options.some(
+          (option) => option.modifierOptionId === id && option.isAvailable
+        )
+      );
+
+    if (!fresh || !stillValid) {
+      removedNames.push(line.item.name);
+      changed = true;
+      continue;
+    }
+
+    if (fresh === line.item) {
+      kept.push(line);
+      continue;
+    }
+
+    const next = { ...line, item: fresh };
+    changed = true;
+    priceChanged ||= getLineUnitPrice(next) !== getLineUnitPrice(line);
+    kept.push(next);
+  }
+
+  return { lines: kept, removedNames, priceChanged, changed };
+}
+
+const CART_STORAGE_PREFIX = "sazono:qr-cart:";
+
+export interface StoredCart {
+  lines: CartLine[];
+  notes: string;
+}
+
+export function loadStoredCart(qrToken: string): StoredCart {
+  try {
+    const raw = window.sessionStorage.getItem(CART_STORAGE_PREFIX + qrToken);
+    const parsed = raw ? (JSON.parse(raw) as Partial<StoredCart>) : null;
+
+    return {
+      lines: Array.isArray(parsed?.lines)
+        ? parsed.lines.filter(
+            (line) =>
+              typeof line?.item?.menuItemId === "string" &&
+              Array.isArray(line.selectedModifierOptionIds) &&
+              line.quantity > 0
+          )
+        : [],
+      notes: typeof parsed?.notes === "string" ? parsed.notes : "",
+    };
+  } catch {
+    return { lines: [], notes: "" };
+  }
+}
+
+export function saveStoredCart(qrToken: string, cart: StoredCart) {
+  try {
+    const key = CART_STORAGE_PREFIX + qrToken;
+
+    if (cart.lines.length === 0 && cart.notes === "") {
+      window.sessionStorage.removeItem(key);
+      return;
+    }
+
+    window.sessionStorage.setItem(key, JSON.stringify(cart));
+  } catch {
+    return;
+  }
 }
