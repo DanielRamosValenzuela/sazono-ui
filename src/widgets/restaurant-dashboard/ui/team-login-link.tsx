@@ -8,13 +8,17 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { authApi } from "@/shared/api/auth-api";
 import { useClientReady } from "@/shared/lib/use-client-ready";
 import { cn } from "@/lib/utils";
+import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { getLastRestaurantSlug } from "@/features/admin-session/model/last-restaurant";
 
 export function TeamLoginLink() {
   const t = useTranslations("AdminStaff.loginLink");
   const locale = useLocale();
   const isClientReady = useClientReady();
-  const slug = isClientReady ? getLastRestaurantSlug() : null;
+  const session = useAdminSession();
+  const slug =
+    session.user?.restaurantSlug ??
+    (isClientReady ? getLastRestaurantSlug() : null);
 
   const restaurantQuery = useQuery({
     queryKey: ["restaurant-by-slug", slug],
