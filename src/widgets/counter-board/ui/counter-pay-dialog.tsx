@@ -161,7 +161,8 @@ export function CounterPayDialog({
       }
 
       const uncertain =
-        error instanceof ApiError && (error.status === 0 || error.status >= 500);
+        error instanceof ApiError &&
+        (error.status === 0 || error.status >= 500);
 
       if (uncertain) {
         void queryClient.invalidateQueries({

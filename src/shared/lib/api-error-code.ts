@@ -15,10 +15,16 @@ export function getApiErrorCode(error: unknown): string | null {
 }
 
 export function getApiErrorField(error: unknown, field: string): string | null {
-  if (error instanceof ApiError && error.details && typeof error.details === "object") {
+  if (
+    error instanceof ApiError &&
+    error.details &&
+    typeof error.details === "object"
+  ) {
     const value = (error.details as Record<string, unknown>)[field];
 
-    return typeof value === "string" || typeof value === "number" ? String(value) : null;
+    return typeof value === "string" || typeof value === "number"
+      ? String(value)
+      : null;
   }
 
   return null;

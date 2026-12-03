@@ -1,6 +1,5 @@
 "use client";
 
-import { newIdempotencyKey } from "@/shared/lib/idempotency";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Banknote, CircleAlert, TriangleAlert } from "lucide-react";
@@ -22,6 +21,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { ApiError } from "@/shared/api/http-client";
 import { refundsApi } from "@/shared/api/refunds-api";
 import { formatMoney } from "@/shared/lib/format";
+import { newIdempotencyKey } from "@/shared/lib/idempotency";
 import type { OrderDetailPayment } from "@/shared/types/reports";
 import {
   REFUND_REASON_CODES,

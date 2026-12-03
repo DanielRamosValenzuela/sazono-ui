@@ -1,6 +1,5 @@
 "use client";
 
-import { newIdempotencyKey } from "@/shared/lib/idempotency";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleAlert } from "lucide-react";
@@ -20,6 +19,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { discountsApi } from "@/shared/api/discounts-api";
 import { ApiError } from "@/shared/api/http-client";
 import { formatMoney } from "@/shared/lib/format";
+import { newIdempotencyKey } from "@/shared/lib/idempotency";
 import {
   DISCOUNT_REASONS,
   DISCOUNT_REASON_MAX_LENGTH,
