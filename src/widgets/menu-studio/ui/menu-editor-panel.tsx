@@ -34,6 +34,7 @@ import {
   LayoutList,
   PackagePlus,
   Pencil,
+  Trash2,
   Rocket,
   UtensilsCrossed,
   EyeOff,
@@ -114,6 +115,7 @@ import { menusApi } from "@/shared/api/menus-api";
 import { MAX_PRICE_DIGITS } from "./menu-validation";
 import { NameDialog } from "./menu-versions-panel";
 import { ModifierGroupsEditor } from "./modifier-groups-editor";
+import { useMenuDeletes } from "./use-menu-deletes";
 import { EmptyState } from "@/shared/ui/empty-state";
 
 const CATEGORY_NAME_MAX_LENGTH = 100;
@@ -808,6 +810,7 @@ function CategorySection({
   const [isCollapsedByUser, setCollapsedByUser] = useState(defaultCollapsed);
   const isCollapsed = isCollapsedByUser || forceCollapsed;
   const [editingItem, setEditingItem] = useState<MenuItemDetail | null>(null);
+  const deletes = useMenuDeletes(accessToken);
 
   const {
     attributes,
@@ -893,6 +896,7 @@ function CategorySection({
         depth === 0 ? "rounded-3xl p-5" : "rounded-2xl border-l-4 border-l-primary/30 p-4",
       )}
     >
+      {deletes.dialog}
       {isEditingCategory ? (
         <form
           noValidate
@@ -1129,6 +1133,30 @@ function CategorySection({
                 }}
               >
                 <Pencil />
+              </Button>
+            ) : null}
+            {canEdit ? (
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost"
+                className="size-11 text-destructive hover:text-destructive pointer-fine:size-7"
+                disabled={deletes.busyId === category.menuCategoryId}
+                aria-label={t("categoryDeleteAction", { name: category.name })}
+                onClick={() =>
+                  void deletes.deleteCategory({
+                    menuCategoryId: category.menuCategoryId,
+                    name: category.name,
+                    itemCount: category.items.length,
+                    childCount: category.children.length,
+                  })
+                }
+              >
+                {deletes.busyId === category.menuCategoryId ? (
+                  <Spinner />
+                ) : (
+                  <Trash2 />
+                )}
               </Button>
             ) : null}
           </div>
@@ -1632,6 +1660,7 @@ function EditItemDialog({
   const tImage = useTranslations("ConfirmActions.menu.menu-item-image-remove");
   const tDiscard = useTranslations("ConfirmActions.menu.menu-item-unsaved-close");
   const { confirm, dialog: confirmDialog } = useConfirm();
+  const deletes = useMenuDeletes(accessToken);
   const [isRemovingConfirm, setRemovingConfirm] = useState(false);
   const existingTranslation = item.translations.find(
     (translation) => translation.locale === targetLocale,
@@ -1686,6 +1715,7 @@ function EditItemDialog({
     <Dialog open onOpenChange={(open) => !open && requestClose()}>
       <DialogContent className="max-h-[92dvh] gap-0 overflow-hidden p-0 max-w-5xl grid-rows-[auto_minmax(0,1fr)_auto]">
         {confirmDialog}
+        {deletes.dialog}
         <ConfirmDialog
           open={isRemovingConfirm}
           onOpenChange={setRemovingConfirm}
@@ -2018,6 +2048,22 @@ function EditItemDialog({
         </div>
 
         <div className="flex flex-wrap justify-end gap-3 border-t border-border/60 bg-card p-4">
+          <Button
+            type="button"
+            variant="ghost"
+            className="mr-auto text-destructive hover:text-destructive"
+            disabled={deletes.busyId === item.menuItemId}
+            onClick={() =>
+              void deletes.deleteItem(item).then((deleted) => {
+                if (deleted) {
+                  onClose();
+                }
+              })
+            }
+          >
+            {deletes.busyId === item.menuItemId ? <Spinner /> : <Trash2 />}
+            {t("itemDeleteAction")}
+          </Button>
           <Button
             type="button"
             variant="outline"
