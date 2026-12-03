@@ -3,7 +3,12 @@
 import { formatModifierLines } from "@/shared/lib/modifiers";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   AlertCircle,
   Bell,
@@ -25,7 +30,6 @@ import {
   Users,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import QRCode from "qrcode";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { statusTone } from "@/shared/lib/status-tone";
@@ -80,12 +84,20 @@ import {
   FloorCounterToggle,
   type ServiceView,
 } from "@/widgets/counter-board";
-import { AbandonSessionDialog } from "./abandon-session-dialog";
-import { AddOrderSheet } from "./add-order-sheet";
-import { ManageTableZonesDialog } from "./manage-table-zones-dialog";
-import { OpenTableDialog } from "./open-table-dialog";
-import { BillDiscountDialog } from "@/widgets/bill-discount";
-import { SplitBillDialog } from "./split-bill-dialog";
+import {
+  AbandonSessionDialog,
+  AddOrderSheet,
+  BillDiscountDialog,
+  ManageTableZonesDialog,
+  OpenTableDialog,
+  SplitBillDialog,
+  preloadFloorDialogs,
+} from "./lazy-dialogs";
+import {
+  PUBLISHED_MENU_ROLES,
+  usePrefetchPublishedMenu,
+} from "../model/published-menu";
+import { pollInterval } from "@/shared/lib/poll-interval";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
@@ -102,7 +114,7 @@ interface CloseSessionFormValues {
 type TableFilter = "all" | "available" | "occupied" | "pending" | "stale";
 
 const STALE_SESSION_MINUTES = 30;
-const READY_SUMMARY_REFETCH_INTERVAL = 12_000;
+const FLOOR_REFETCH_INTERVAL = 15_000;
 const LIVE_TIMER_TICK_INTERVAL = 30_000;
 
 const TABLE_FILTERS: TableFilter[] = ["all", "available", "occupied", "pending", "stale"];
@@ -285,6 +297,11 @@ export function FloorConsole() {
   const [manageZonesOpen, setManageZonesOpen] = useState(false);
   const [serviceView, setServiceView] = useState<ServiceView>("floor");
 
+  useEffect(() => {
+    const timeoutId = window.setTimeout(preloadFloorDialogs, 3_000);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), LIVE_TIMER_TICK_INTERVAL);
@@ -311,13 +328,20 @@ export function FloorConsole() {
   const showCounter = canUseCounter && serviceView === "counter";
   const canAddOrder = hasBranchPermission(selectedBranch, FLOOR_ORDER_ROLES);
   const canDeliver = hasBranchPermission(selectedBranch, FLOOR_DELIVER_ROLES);
+  usePrefetchPublishedMenu(
+    accessToken,
+    selectedBranchId,
+    session.isClientReady &&
+      canAddOrder &&
+      hasBranchPermission(selectedBranch, PUBLISHED_MENU_ROLES)
+  );
   const canSplitBill = hasBranchPermission(
     selectedBranch,
     FLOOR_SPLIT_BILL_ROLES,
   );
 
   const { data: branchesData } = useQuery({
-    queryKey: ["floor", "branch-settings", accessToken],
+    queryKey: ["floor", "branch-settings"],
     enabled: session.isClientReady && Boolean(accessToken) && canReadFloor,
     queryFn: () => adminApi.listBranches(accessToken!),
   });
@@ -333,7 +357,7 @@ export function FloorConsole() {
   );
 
   const { data: staffListData, isLoading: isStaffListLoading } = useQuery({
-    queryKey: ["admin", "staff-list", accessToken],
+    queryKey: ["admin", "staff-list"],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -342,7 +366,7 @@ export function FloorConsole() {
     queryFn: () => adminApi.listStaff(accessToken!),
   });
   const { data: zonesData } = useQuery({
-    queryKey: ["floor", "zones", accessToken, selectedBranchId],
+    queryKey: ["floor", "zones", selectedBranchId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -374,31 +398,34 @@ export function FloorConsole() {
   const {
     data: tablesData,
     isLoading: isTablesLoading,
+    isPlaceholderData: isTablesPlaceholder,
     isError: isTablesError,
     error: tablesError,
   } = useQuery({
-    queryKey: ["floor", "tables", accessToken, selectedBranchId],
+    queryKey: ["floor", "tables", selectedBranchId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
       Boolean(selectedBranchId) &&
       canReadFloor,
     retry: false,
-    refetchInterval: 15_000,
+    placeholderData: keepPreviousData,
+    refetchInterval: pollInterval(FLOOR_REFETCH_INTERVAL),
     queryFn: () => floorApi.listTables(accessToken!, selectedBranchId),
   });
 
   const allTables = useMemo(() => tablesData ?? [], [tablesData]);
 
   const { data: openBillsData } = useQuery({
-    queryKey: ["billing", "open-bills", accessToken, selectedBranchId],
+    queryKey: ["billing", "open-bills", selectedBranchId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
       Boolean(selectedBranchId) &&
       canReadOpenBills,
     retry: false,
-    refetchInterval: 15_000,
+    placeholderData: keepPreviousData,
+    refetchInterval: pollInterval(FLOOR_REFETCH_INTERVAL),
     queryFn: () => billingApi.listBranchOpenBills(accessToken!, selectedBranchId),
   });
   const openBillsByTableId = useMemo(() => {
@@ -413,13 +440,13 @@ export function FloorConsole() {
   }, [openBillsData]);
 
   const { data: readySummaryData } = useQuery({
-    queryKey: ["orders", "branch-ready-summary", accessToken, selectedBranchId],
+    queryKey: ["orders", "branch-ready-summary", selectedBranchId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
       Boolean(selectedBranchId) &&
       canReadFloor,
-    refetchInterval: READY_SUMMARY_REFETCH_INTERVAL,
+    refetchInterval: pollInterval(FLOOR_REFETCH_INTERVAL),
     queryFn: () => ordersApi.listBranchReadySummary(accessToken!, selectedBranchId),
   });
 
@@ -510,7 +537,7 @@ export function FloorConsole() {
     isError: isCurrentSessionError,
     error: currentSessionError,
   } = useQuery({
-    queryKey: ["floor", "current-session", accessToken, focusedTableId],
+    queryKey: ["floor", "current-session", focusedTableId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -538,7 +565,7 @@ export function FloorConsole() {
     isLoading: isCurrentBillLoading,
     error: currentBillError,
   } = useQuery({
-    queryKey: ["billing", "current-bill", accessToken, activeSessionId],
+    queryKey: ["billing", "current-bill", activeSessionId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -552,7 +579,7 @@ export function FloorConsole() {
     data: sessionOrdersData,
     isLoading: isSessionOrdersLoading,
   } = useQuery({
-    queryKey: ["orders", "session", accessToken, activeSessionId],
+    queryKey: ["orders", "session", activeSessionId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
@@ -1080,7 +1107,11 @@ export function FloorConsole() {
                 <EmptyState description={t("tablesEmpty")} />
               ) : null}
 
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8">
+              <div
+                aria-busy={isTablesPlaceholder}
+                inert={isTablesPlaceholder}
+                className={`grid grid-cols-3 gap-3 transition-opacity sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 ${isTablesPlaceholder ? "pointer-events-none opacity-60" : ""}`}
+              >
                 {tables.map((table) => {
                   const readyEntry = readySummaryByTableId.get(table.tableId);
                   const bill = openBillsByTableId.get(table.tableId);
@@ -1267,7 +1298,7 @@ export function FloorConsole() {
           }}
           onRefresh={() => {
             void queryClient.invalidateQueries({
-              queryKey: ["floor", "current-session", accessToken, focusedTable.tableId],
+              queryKey: ["floor", "current-session", focusedTable.tableId],
             });
           }}
           onClose={() => setDetailSheetOpen(false)}
@@ -1336,13 +1367,37 @@ export function FloorConsole() {
           onOpened={async (openedSession: TableSessionDetail) => {
             setOpenTableDialogOpen(false);
             setFocusedTableId(openedSession.tableId);
-            await Promise.all([
+            queryClient.setQueryData(
+              ["floor", "current-session", openedSession.tableId],
+              openedSession
+            );
+            queryClient.setQueryData<FloorTable[]>(
+              ["floor", "tables", selectedBranchId],
+              (tables) =>
+                tables?.map((table) =>
+                  table.tableId === openedSession.tableId
+                    ? {
+                        ...table,
+                        status: "OCCUPIED",
+                        currentSession: {
+                          tableSessionId: openedSession.tableSessionId,
+                          status: openedSession.status,
+                          openedBySource: openedSession.openedBySource,
+                          openedAt: openedSession.openedAt,
+                          assignedStaffUserId: openedSession.assignedStaffUserId,
+                          guestCount: openedSession.guestCount,
+                        },
+                      }
+                    : table
+                )
+            );
+            toast.success(t("openSuccess"));
+            void Promise.all([
               queryClient.invalidateQueries({ queryKey: ["floor", "tables"] }),
               queryClient.invalidateQueries({
-                queryKey: ["floor", "current-session", accessToken, openedSession.tableId],
+                queryKey: ["floor", "current-session", openedSession.tableId],
               }),
             ]);
-            toast.success(t("openSuccess"));
           }}
           onClose={() => setOpenTableDialogOpen(false)}
         />
@@ -1491,15 +1546,17 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
   const { data: qrDataUrl } = useQuery({
     queryKey: ["floor", "qr-preview", qrUrl],
     enabled: Boolean(qrUrl),
-    queryFn: () =>
-      QRCode.toDataURL(qrUrl, {
+    queryFn: async () => {
+      const { default: QRCode } = await import("qrcode");
+      return QRCode.toDataURL(qrUrl, {
         margin: 1,
         width: 240,
         color: {
           dark: "#2b1f18",
           light: "#f7f1e8",
         },
-      }),
+      });
+    },
   });
 
   const copyQrUrl = async () => {

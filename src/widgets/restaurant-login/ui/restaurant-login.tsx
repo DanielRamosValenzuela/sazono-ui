@@ -11,7 +11,11 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
-import type { AuthResponse, LoginRequest } from "@/shared/types/auth";
+import type {
+  AuthResponse,
+  LoginRequest,
+  RestaurantBySlug,
+} from "@/shared/types/auth";
 import { useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { RestaurantLoginScreen } from "@/widgets/admin-shell/ui/restaurant-login-screen";
@@ -25,13 +29,17 @@ import { SetupPinScreen } from "@/features/pin-login/ui/setup-pin-screen";
 
 type RestaurantLoginProps = {
   slug: string;
+  initialRestaurant?: RestaurantBySlug;
 };
 
 const DEFAULT_PIN_LOCK_SECONDS = 15 * 60;
 
 type LoginMode = "password" | "pin-login" | "setup-pin";
 
-export function RestaurantLogin({ slug }: RestaurantLoginProps) {
+export function RestaurantLogin({
+  slug,
+  initialRestaurant,
+}: RestaurantLoginProps) {
   const t = useTranslations("RestaurantLoginScreen");
   const tShell = useTranslations("AdminShell");
   const tPin = useTranslations("PinLogin");
@@ -48,6 +56,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
   const restaurantQuery = useQuery({
     queryKey: ["restaurant-by-slug", slug],
     queryFn: () => authApi.getRestaurantBySlug(slug),
+    initialData: initialRestaurant,
     retry: false,
   });
 

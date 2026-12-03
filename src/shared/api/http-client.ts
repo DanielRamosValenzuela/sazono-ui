@@ -103,7 +103,7 @@ export async function apiRequest<T>(
         ...headers,
       },
       ...(body ? { body: isFormData ? body : JSON.stringify(body) } : {}),
-      cache: "no-store",
+      cache: method === "GET" ? "no-cache" : "no-store",
       signal,
     });
   } catch (error) {

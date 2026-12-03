@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { AreaIntlProvider } from "@/i18n/area-messages";
 import { FindRestaurant } from "@/widgets/find-restaurant";
 import { pageMetadata } from "@/shared/config/page-metadata";
 
@@ -14,5 +15,9 @@ export default async function IngresarPage({ params }: IngresarPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <FindRestaurant />;
+  return (
+    <AreaIntlProvider area="public">
+      <FindRestaurant />
+    </AreaIntlProvider>
+  );
 }

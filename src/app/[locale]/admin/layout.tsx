@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { setRequestLocale } from "next-intl/server";
+import { AreaIntlProvider } from "@/i18n/area-messages";
 import { AdminShell } from "@/widgets/admin-shell";
 
 type AdminLayoutProps = {
@@ -16,5 +17,9 @@ export default async function AdminLayout({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <AdminShell area="platform">{children}</AdminShell>;
+  return (
+    <AreaIntlProvider area="admin">
+      <AdminShell area="platform">{children}</AdminShell>
+    </AreaIntlProvider>
+  );
 }

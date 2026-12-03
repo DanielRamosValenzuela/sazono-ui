@@ -2,11 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
-import { LocalNotifications } from "@capacitor/local-notifications";
-import {
-  PushNotifications,
-  type PushNotificationSchema,
-} from "@capacitor/push-notifications";
+import type { PushNotificationSchema } from "@capacitor/push-notifications";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -149,6 +145,11 @@ export function usePushRegistration() {
     let cancelled = false;
 
     const setup = async () => {
+      const [{ PushNotifications }, { LocalNotifications }] = await Promise.all([
+        import("@capacitor/push-notifications"),
+        import("@capacitor/local-notifications"),
+      ]);
+
       const openFromNotification = (type: unknown) => {
         invalidateForPush(queryClientRef.current, type);
         const route = resolveNotificationRoute(type);

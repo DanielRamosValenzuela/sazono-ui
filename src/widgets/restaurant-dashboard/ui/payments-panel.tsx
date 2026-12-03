@@ -89,14 +89,14 @@ export function PaymentsPanel() {
     useState<MercadoPagoAuthorizationUrlResponse | null>(null);
 
   const mercadoPagoQuery = useQuery({
-    queryKey: [...MERCADO_PAGO_QUERY_KEY, session.accessToken],
+    queryKey: MERCADO_PAGO_QUERY_KEY,
     enabled: session.isClientReady && Boolean(session.accessToken),
     queryFn: () =>
       paymentAccountsApi.getMercadoPagoStatus(session.accessToken!),
   });
 
   const transbankQuery = useQuery({
-    queryKey: [...TRANSBANK_QUERY_KEY, session.accessToken],
+    queryKey: TRANSBANK_QUERY_KEY,
     enabled: session.isClientReady && Boolean(session.accessToken),
     queryFn: () => paymentAccountsApi.getTransbankStatus(session.accessToken!),
   });
@@ -224,14 +224,12 @@ export function PaymentsPanel() {
   ).length;
 
   const currentPreferred = (): PaymentGatewayProvider | null => {
-    const mp = queryClient.getQueryData<PaymentAccountStatusResponse>([
-      ...MERCADO_PAGO_QUERY_KEY,
-      session.accessToken,
-    ]);
-    const tb = queryClient.getQueryData<PaymentAccountStatusResponse>([
-      ...TRANSBANK_QUERY_KEY,
-      session.accessToken,
-    ]);
+    const mp = queryClient.getQueryData<PaymentAccountStatusResponse>(
+      MERCADO_PAGO_QUERY_KEY
+    );
+    const tb = queryClient.getQueryData<PaymentAccountStatusResponse>(
+      TRANSBANK_QUERY_KEY
+    );
     const top = [mp, tb].reduce(
       (max, account) =>
         account && isActiveStatus(account.status)

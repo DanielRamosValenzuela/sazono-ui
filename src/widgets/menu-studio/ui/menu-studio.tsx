@@ -1,7 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { NotebookPen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -56,6 +61,24 @@ function getAdminBranches(profile: AuthenticatedProfile): AdminBranch[] {
   );
 }
 
+const LAST_MENU_STORAGE_KEY = "sazono-menu-studio-last-menu";
+
+function readRememberedMenuId(branchId: string) {
+  try {
+    return (
+      window.localStorage.getItem(`${LAST_MENU_STORAGE_KEY}:${branchId}`) ?? ""
+    );
+  } catch {
+    return "";
+  }
+}
+
+function writeRememberedMenuId(branchId: string, menuId: string) {
+  try {
+    window.localStorage.setItem(`${LAST_MENU_STORAGE_KEY}:${branchId}`, menuId);
+  } catch {}
+}
+
 export function MenuStudio() {
   const t = useTranslations("MenuStudio");
   const queryClient = useQueryClient();
@@ -85,7 +108,7 @@ export function MenuStudio() {
     isError: isStationsError,
     error: stationsError,
   } = useQuery({
-    queryKey: ["menus", "stations", accessToken, selectedBranchId],
+    queryKey: ["menus", "stations", selectedBranchId],
     enabled: canQuery,
     retry: false,
     queryFn: () => menusApi.listPreparationStations(accessToken!, selectedBranchId),
@@ -97,7 +120,7 @@ export function MenuStudio() {
     isError: isMenusError,
     error: menusError,
   } = useQuery({
-    queryKey: ["menus", "list", accessToken, selectedBranchId],
+    queryKey: ["menus", "list", selectedBranchId],
     enabled: canQuery,
     retry: false,
     queryFn: () => menusApi.listMenus(accessToken!, selectedBranchId),
@@ -106,16 +129,37 @@ export function MenuStudio() {
   const stations = useMemo(() => stationsData ?? [], [stationsData]);
   const menus = useMemo(() => menusData ?? [], [menusData]);
 
+  const rememberedMenuId = useMemo(
+    () => readRememberedMenuId(selectedBranchId),
+    [selectedBranchId]
+  );
   const selectedMenuId =
     rawSelectedMenuId ||
-    menus.find((menu) => menu.status === "DRAFT")?.menuId ||
-    menus[0]?.menuId ||
-    "";
+    (menusData
+      ? menus.find((menu) => menu.menuId === rememberedMenuId)?.menuId ||
+        menus.find((menu) => menu.status === "DRAFT")?.menuId ||
+        menus[0]?.menuId ||
+        ""
+      : rememberedMenuId);
 
-  const { data: menuDetail, isLoading: isMenuDetailLoading } = useQuery({
-    queryKey: ["menus", "detail", accessToken, selectedMenuId],
+  useEffect(() => {
+    if (
+      selectedMenuId &&
+      menus.some((menu) => menu.menuId === selectedMenuId)
+    ) {
+      writeRememberedMenuId(selectedBranchId, selectedMenuId);
+    }
+  }, [menus, selectedBranchId, selectedMenuId]);
+
+  const {
+    data: menuDetail,
+    isLoading: isMenuDetailLoading,
+    isPlaceholderData: isMenuDetailPlaceholder,
+  } = useQuery({
+    queryKey: ["menus", "detail", selectedMenuId],
     enabled: canQuery && Boolean(selectedMenuId),
     retry: false,
+    placeholderData: keepPreviousData,
     queryFn: () => menusApi.getMenuDetail(accessToken!, selectedMenuId),
   });
 
@@ -123,6 +167,12 @@ export function MenuStudio() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ["menus", "list"] }),
       queryClient.invalidateQueries({ queryKey: ["menus", "detail"] }),
+      queryClient.invalidateQueries({
+        queryKey: ["orders", "publishable-menus"],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["orders", "publishable-menu-detail"],
+      }),
     ]);
 
   const createStationMutation = useMutation({
@@ -150,14 +200,14 @@ export function MenuStudio() {
     },
   });
 
-  const listQueryKey = ["menus", "list", accessToken, selectedBranchId];
+  const listQueryKey = ["menus", "list", selectedBranchId];
 
   const duplicateMenuMutation = useMutation({
     mutationFn: ({ menuId, name }: { menuId: string; name: string }) =>
       menusApi.duplicateMenu(accessToken!, menuId, { name }),
     onSuccess: (detail) => {
       queryClient.setQueryData<MenuDetail>(
-        ["menus", "detail", accessToken, detail.menuId],
+        ["menus", "detail", detail.menuId],
         detail
       );
       setSelectedMenuId(detail.menuId);
@@ -177,7 +227,7 @@ export function MenuStudio() {
         current?.map((menu) => (menu.menuId === renamed.menuId ? renamed : menu))
       );
       queryClient.setQueryData<MenuDetail>(
-        ["menus", "detail", accessToken, renamed.menuId],
+        ["menus", "detail", renamed.menuId],
         (current) => (current ? { ...current, name: renamed.name } : current)
       );
       toast.success(t("versionRenameSuccess", { name: renamed.name }));
@@ -194,7 +244,7 @@ export function MenuStudio() {
         current?.filter((menu) => menu.menuId !== menuId)
       );
       queryClient.removeQueries({
-        queryKey: ["menus", "detail", accessToken, menuId],
+        queryKey: ["menus", "detail", menuId],
       });
       setSelectedMenuId((current) => (current === menuId ? "" : current));
       toast.success(
@@ -560,77 +610,83 @@ export function MenuStudio() {
           />
         </div>
 
-        <MenuEditorPanel
-          branchId={selectedBranchId}
-          accessToken={accessToken!}
-          menu={menuDetail ?? null}
-          stations={stations}
-          isLoading={isMenuDetailLoading && Boolean(selectedMenuId)}
-          isAddingCategory={createCategoryMutation.isPending}
-          isAddingItem={createItemMutation.isPending}
-          isUpdatingCategory={updateCategoryMutation.isPending}
-          isUpdatingItem={updateItemMutation.isPending}
-          isReorderingCategories={reorderCategoriesMutation.isPending}
-          isReorderingItems={reorderItemsMutation.isPending}
-          isUploadingItemImage={uploadItemImageMutation.isPending}
-          isRemovingItemImage={removeItemImageMutation.isPending}
-          isUpsertingCategoryTranslation={upsertCategoryTranslationMutation.isPending}
-          isUpsertingItemTranslation={upsertItemTranslationMutation.isPending}
-          isPublishing={publishMenuMutation.isPending}
-          isDuplicating={duplicateMenuMutation.isPending}
-          publishedMenu={
-            menus.find(
-              (m) => m.status === "PUBLISHED" && m.menuId !== menuDetail?.menuId,
-            ) ?? null
-          }
-          onDuplicate={(menuId, name) =>
-            duplicateMenuMutation.mutateAsync({ menuId, name })
-          }
-          onAddCategory={(menuId, payload) =>
-            createCategoryMutation.mutate({ menuId, payload })
-          }
-          onAddItem={(menuCategoryId, payload, options) =>
-            createItemMutation.mutate({ menuCategoryId, payload }, options)
-          }
-          onUpdateCategory={(menuCategoryId, payload, options) =>
-            updateCategoryMutation.mutate({ menuCategoryId, payload }, options)
-          }
-          onUpdateItem={(menuItemId, payload, options) =>
-            updateItemMutation.mutate({ menuItemId, payload }, options)
-          }
-          onReorderCategories={(menuId, orderedCategoryIds) =>
-            reorderCategoriesMutation.mutate({
-              menuId,
-              payload: { orderedCategoryIds },
-            })
-          }
-          onReorderItems={(menuCategoryId, orderedItemIds) =>
-            reorderItemsMutation.mutate({
-              menuCategoryId,
-              payload: { orderedItemIds },
-            })
-          }
-          onUploadItemImage={(menuItemId, file) =>
-            uploadItemImageMutation.mutate({ menuItemId, file })
-          }
-          onRemoveItemImage={(menuItemId) =>
-            removeItemImageMutation.mutateAsync(menuItemId)
-          }
-          onUpsertCategoryTranslation={(menuCategoryId, locale, payload, options) =>
-            upsertCategoryTranslationMutation.mutate(
-              {
+        <div
+          aria-busy={isMenuDetailPlaceholder}
+          inert={isMenuDetailPlaceholder}
+          className={isMenuDetailPlaceholder ? "pointer-events-none opacity-60 transition-opacity" : "transition-opacity"}
+        >
+          <MenuEditorPanel
+            branchId={selectedBranchId}
+            accessToken={accessToken!}
+            menu={menuDetail ?? null}
+            stations={stations}
+            isLoading={isMenuDetailLoading && Boolean(selectedMenuId)}
+            isAddingCategory={createCategoryMutation.isPending}
+            isAddingItem={createItemMutation.isPending}
+            isUpdatingCategory={updateCategoryMutation.isPending}
+            isUpdatingItem={updateItemMutation.isPending}
+            isReorderingCategories={reorderCategoriesMutation.isPending}
+            isReorderingItems={reorderItemsMutation.isPending}
+            isUploadingItemImage={uploadItemImageMutation.isPending}
+            isRemovingItemImage={removeItemImageMutation.isPending}
+            isUpsertingCategoryTranslation={upsertCategoryTranslationMutation.isPending}
+            isUpsertingItemTranslation={upsertItemTranslationMutation.isPending}
+            isPublishing={publishMenuMutation.isPending}
+            isDuplicating={duplicateMenuMutation.isPending}
+            publishedMenu={
+              menus.find(
+                (m) => m.status === "PUBLISHED" && m.menuId !== menuDetail?.menuId,
+              ) ?? null
+            }
+            onDuplicate={(menuId, name) =>
+              duplicateMenuMutation.mutateAsync({ menuId, name })
+            }
+            onAddCategory={(menuId, payload) =>
+              createCategoryMutation.mutate({ menuId, payload })
+            }
+            onAddItem={(menuCategoryId, payload, options) =>
+              createItemMutation.mutate({ menuCategoryId, payload }, options)
+            }
+            onUpdateCategory={(menuCategoryId, payload, options) =>
+              updateCategoryMutation.mutate({ menuCategoryId, payload }, options)
+            }
+            onUpdateItem={(menuItemId, payload, options) =>
+              updateItemMutation.mutate({ menuItemId, payload }, options)
+            }
+            onReorderCategories={(menuId, orderedCategoryIds) =>
+              reorderCategoriesMutation.mutate({
+                menuId,
+                payload: { orderedCategoryIds },
+              })
+            }
+            onReorderItems={(menuCategoryId, orderedItemIds) =>
+              reorderItemsMutation.mutate({
                 menuCategoryId,
-                locale,
-                payload,
-              },
-              options
-            )
-          }
-          onUpsertItemTranslation={(menuItemId, locale, payload) =>
-            upsertItemTranslationMutation.mutate({ menuItemId, locale, payload })
-          }
-          onPublish={(menuId) => publishMenuMutation.mutateAsync(menuId)}
-        />
+                payload: { orderedItemIds },
+              })
+            }
+            onUploadItemImage={(menuItemId, file) =>
+              uploadItemImageMutation.mutate({ menuItemId, file })
+            }
+            onRemoveItemImage={(menuItemId) =>
+              removeItemImageMutation.mutateAsync(menuItemId)
+            }
+            onUpsertCategoryTranslation={(menuCategoryId, locale, payload, options) =>
+              upsertCategoryTranslationMutation.mutate(
+                {
+                  menuCategoryId,
+                  locale,
+                  payload,
+                },
+                options
+              )
+            }
+            onUpsertItemTranslation={(menuItemId, locale, payload) =>
+              upsertItemTranslationMutation.mutate({ menuItemId, locale, payload })
+            }
+            onPublish={(menuId) => publishMenuMutation.mutateAsync(menuId)}
+          />
+        </div>
       </section>
     </div>
   );

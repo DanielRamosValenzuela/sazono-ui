@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Libre_Baskerville, Poppins } from "next/font/google";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AppProviders } from "@/app/providers/app-providers";
+import { AreaIntlProvider } from "@/i18n/area-messages";
 import { routing } from "@/i18n/routing";
 import { appMetadata, appViewport } from "@/shared/config/app-metadata";
 import { ApiErrorBridge } from "@/shared/ui/api-error-bridge";
@@ -27,6 +28,7 @@ const monoFont = IBM_Plex_Mono({
   variable: "--font-mono-source",
   subsets: ["latin"],
   weight: ["400", "500"],
+  preload: false,
 });
 
 export const metadata: Metadata = appMetadata;
@@ -76,10 +78,10 @@ export default async function LocaleLayout({
         </a>
         <ServiceWorkerRegistration />
         <AppProviders>
-          <NextIntlClientProvider>
+          <AreaIntlProvider area="base">
             <ApiErrorBridge />
             {children}
-          </NextIntlClientProvider>
+          </AreaIntlProvider>
         </AppProviders>
       </body>
     </html>

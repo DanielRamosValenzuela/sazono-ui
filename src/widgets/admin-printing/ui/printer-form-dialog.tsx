@@ -30,7 +30,7 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
-import { usePrintingErrorMessage } from "./printing-shared";
+import { invalidatePrinting, usePrintingErrorMessage } from "./printing-shared";
 
 const TRANSPORTS: PrinterTransport[] = [
   "SIMULATED",
@@ -153,7 +153,7 @@ function PrinterForm({
     },
     onSuccess: () => {
       toast.success(printer ? t("printerSaved") : t("printerCreated"));
-      void queryClient.invalidateQueries({ queryKey: ["printing"] });
+      invalidatePrinting(queryClient, branchId, ["printers", "stations"]);
       onClose();
     },
     onError: (error) => {

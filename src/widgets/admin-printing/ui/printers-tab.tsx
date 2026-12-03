@@ -18,6 +18,7 @@ import { PrinterFormDialog } from "./printer-form-dialog";
 import {
   PrinterStatusLabel,
   SectionCard,
+  invalidatePrinting,
   usePrintingErrorMessage,
 } from "./printing-shared";
 import {
@@ -63,7 +64,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
       printingApi.testPrinter(token!, branchId, printerId),
     onSuccess: () => {
       toast.success(t("testQueued"));
-      void queryClient.invalidateQueries({ queryKey: ["printing", "jobs"] });
+      invalidatePrinting(queryClient, branchId, ["jobs"]);
     },
     onError: (error) => {
       toast.error(describeError(error, t("testError")));
@@ -76,7 +77,11 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
     onSuccess: () => {
       toast.success(t("printerDeleted"));
       setDeleting(null);
-      void queryClient.invalidateQueries({ queryKey: ["printing"] });
+      invalidatePrinting(queryClient, branchId, [
+        "printers",
+        "stations",
+        "devices",
+      ]);
     },
     onError: (error) => {
       setDeleting(null);

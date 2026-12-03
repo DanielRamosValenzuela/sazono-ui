@@ -23,6 +23,7 @@ import { formatReportDateTime } from "@/widgets/reports/ui/report-range";
 import {
   JobStatusBadge,
   SectionCard,
+  invalidatePrinting,
   usePrintingErrorMessage,
 } from "./printing-shared";
 import {
@@ -32,6 +33,7 @@ import {
 import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const PAGE_SIZE = 30;
+const JOBS_POLL_INTERVAL = 30_000;
 const STATUSES: PrintJobStatus[] = [
   "PENDING",
   "CLAIMED",
@@ -65,7 +67,8 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
   const jobsQuery = useInfiniteQuery({
     queryKey: ["printing", "jobs", branchId, status, printerId],
     enabled: Boolean(token),
-    refetchInterval: 15_000,
+    refetchInterval: (query: { state: { data?: { pages: unknown[] } } }) =>
+      (query.state.data?.pages.length ?? 0) > 1 ? false : JOBS_POLL_INTERVAL,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) =>
       printingApi.listJobs(token!, branchId, {
@@ -88,7 +91,7 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
     onSuccess: () => {
       toast.success(t("reprintQueued"));
       setReprinting(null);
-      void queryClient.invalidateQueries({ queryKey: ["printing", "jobs"] });
+      invalidatePrinting(queryClient, branchId, ["jobs"]);
     },
     onError: (error) => {
       setReprinting(null);
@@ -100,7 +103,7 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
     mutationFn: (jobId: string) => printingApi.retryJob(token!, branchId, jobId),
     onSuccess: () => {
       toast.success(t("retryQueued"));
-      void queryClient.invalidateQueries({ queryKey: ["printing", "jobs"] });
+      invalidatePrinting(queryClient, branchId, ["jobs"]);
     },
     onError: (error) => {
       toast.error(describeError(error, t("retryError")));

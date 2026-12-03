@@ -54,17 +54,17 @@ export function ManageTableZonesDialog({
 
   const invalidateZonesAndTables = () =>
     Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["floor", "zones", accessToken, branchId] }),
+      queryClient.invalidateQueries({ queryKey: ["floor", "zones", branchId] }),
       queryClient.invalidateQueries({ queryKey: ["floor", "tables"] }),
     ]);
 
   const zonesQuery = useQuery({
-    queryKey: ["floor", "zones", accessToken, branchId],
+    queryKey: ["floor", "zones", branchId],
     queryFn: () => floorApi.listZones(accessToken, branchId),
   });
 
   const staffQuery = useQuery({
-    queryKey: ["floor", "branch-staff", accessToken, branchId],
+    queryKey: ["floor", "branch-staff", branchId],
     queryFn: () => floorApi.listBranchStaff(accessToken, branchId),
   });
 

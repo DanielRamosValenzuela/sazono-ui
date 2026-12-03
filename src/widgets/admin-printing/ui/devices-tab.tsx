@@ -36,6 +36,7 @@ import { formatReportDateTime } from "@/widgets/reports/ui/report-range";
 import {
   CopyButton,
   SectionCard,
+  invalidatePrinting,
   usePrintingErrorMessage,
 } from "./printing-shared";
 import { EmptyState } from "@/shared/ui/empty-state";
@@ -84,7 +85,7 @@ export function DevicesTab({ token, branchId }: TabProps) {
     onSuccess: () => {
       toast.success(t("devices.revoked"));
       setRevoking(null);
-      void queryClient.invalidateQueries({ queryKey: ["printing"] });
+      invalidatePrinting(queryClient, branchId, ["devices"]);
     },
     onError: (error) => {
       setRevoking(null);
@@ -350,7 +351,7 @@ function CreateDeviceForm({
         printerIds: selected,
       }),
     onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: ["printing"] });
+      invalidatePrinting(queryClient, branchId, ["devices"]);
       onCreated(result);
     },
     onError: (error) => {

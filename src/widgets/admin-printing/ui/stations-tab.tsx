@@ -18,7 +18,11 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
-import { SectionCard, usePrintingErrorMessage } from "./printing-shared";
+import {
+  SectionCard,
+  invalidatePrinting,
+  usePrintingErrorMessage,
+} from "./printing-shared";
 
 const DEFAULT_BUSINESS_DAY_START = 4;
 
@@ -118,7 +122,7 @@ function StationRow({
       }),
     onSuccess: () => {
       toast.success(t("stationSaved"));
-      void queryClient.invalidateQueries({ queryKey: ["printing"] });
+      invalidatePrinting(queryClient, branchId, ["stations", "printers"]);
     },
     onError: (error) => {
       toast.error(describeError(error, t("stationSaveError")));

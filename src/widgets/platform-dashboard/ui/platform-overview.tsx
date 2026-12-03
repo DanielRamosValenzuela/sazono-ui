@@ -24,7 +24,7 @@ export function PlatformOverview() {
   const { accessToken, isClientReady } = useAdminSession();
 
   const metricsQuery = useQuery({
-    queryKey: ["admin", "platform-metrics", accessToken],
+    queryKey: ["admin", "platform-metrics"],
     enabled: isClientReady && Boolean(accessToken),
     queryFn: () => adminApi.getPlatformMetrics(accessToken!),
   });

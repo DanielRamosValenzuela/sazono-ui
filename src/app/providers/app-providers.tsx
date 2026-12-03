@@ -19,17 +19,13 @@ export function AppProviders({ children }: AppProvidersProps) {
             staleTime: 30_000,
             refetchOnWindowFocus: false,
             retry: (failureCount, error) => {
-              if (error instanceof ApiError) {
-                if (error.status === 0) {
-                  return failureCount < 1;
-                }
-
-                if (error.status >= 400 && error.status < 500) {
-                  return false;
-                }
+              if (!(error instanceof ApiError)) {
+                return failureCount < 2;
               }
-
-              return failureCount < 3;
+              if (error.status === 0) {
+                return failureCount < 1;
+              }
+              return error.status >= 500 && failureCount < 2;
             },
           },
         },

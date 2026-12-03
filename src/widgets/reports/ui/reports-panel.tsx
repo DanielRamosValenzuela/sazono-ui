@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { Download, Receipt, Users, Wallet, HandCoins } from "lucide-react";
 import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -31,12 +32,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { downloadBlob } from "./download-blob";
 import { ReportFilterBar } from "./filter-bar";
-import { DailyZTab } from "./daily-z-tab";
-import { HierarchyTab } from "./hierarchy-tab";
 import { KpiStrip } from "./kpi-strip";
-import { OpenTabsTab } from "./open-tabs-tab";
-import { PaymentsTab } from "./payments-tab";
-import { RefundsTab } from "./refunds-tab";
 import {
   applyPatch,
   effectiveFilters,
@@ -55,8 +51,6 @@ import {
   resolveRange,
   type RangePreset,
 } from "./report-range";
-import { SalesByTab } from "./sales-by-tab";
-import { SalesTab } from "./sales-tab";
 import {
   REFUND_CHIP_PARAMS,
   TAB_LABELS,
@@ -70,11 +64,45 @@ import {
   visibleTabs,
   type RefundChips,
 } from "./report-tabs";
-import { TipsTab } from "./tips-tab";
 import { TabBar, tabId } from "@/shared/ui/tab-bar";
 import { useReportFilterOptions } from "./use-report-filter-options";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+
+const TabFallback = () => <Skeleton className="h-96 w-full" />;
+
+const DailyZTab = dynamic(
+  () => import("./daily-z-tab").then((module) => module.DailyZTab),
+  { loading: TabFallback }
+);
+const HierarchyTab = dynamic(
+  () => import("./hierarchy-tab").then((module) => module.HierarchyTab),
+  { loading: TabFallback }
+);
+const OpenTabsTab = dynamic(
+  () => import("./open-tabs-tab").then((module) => module.OpenTabsTab),
+  { loading: TabFallback }
+);
+const PaymentsTab = dynamic(
+  () => import("./payments-tab").then((module) => module.PaymentsTab),
+  { loading: TabFallback }
+);
+const RefundsTab = dynamic(
+  () => import("./refunds-tab").then((module) => module.RefundsTab),
+  { loading: TabFallback }
+);
+const SalesByTab = dynamic(
+  () => import("./sales-by-tab").then((module) => module.SalesByTab),
+  { loading: TabFallback }
+);
+const SalesTab = dynamic(
+  () => import("./sales-tab").then((module) => module.SalesTab),
+  { loading: TabFallback }
+);
+const TipsTab = dynamic(
+  () => import("./tips-tab").then((module) => module.TipsTab),
+  { loading: TabFallback }
+);
 
 const PAGE_SIZE = 50;
 const MAX_RANGE_DAYS = 366;

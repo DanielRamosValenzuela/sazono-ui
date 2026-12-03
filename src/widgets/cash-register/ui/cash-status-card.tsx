@@ -11,6 +11,7 @@ import {
   hasBranchPermission,
 } from "@/shared/lib/branch-access";
 import { formatMoney } from "@/shared/lib/format";
+import { pollInterval } from "@/shared/lib/poll-interval";
 
 export function CashStatusCard() {
   const t = useTranslations("CashRegister");
@@ -22,7 +23,7 @@ export function CashStatusCard() {
   const query = useQuery({
     queryKey: ["cash", "current", branch?.branchId],
     enabled: session.isClientReady && Boolean(token) && Boolean(branch),
-    refetchInterval: 30_000,
+    refetchInterval: pollInterval(30_000),
     queryFn: () => cashApi.current(token!, branch!.branchId),
   });
 

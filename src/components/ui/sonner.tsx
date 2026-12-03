@@ -40,7 +40,6 @@ const Toaster = ({ ...props }: ToasterProps) => {
       mobileOffset={{ top: "calc(var(--safe-top) + 8px)", left: 16, right: 16 }}
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
           actionButton: "!min-h-10 !px-3 sm:!min-h-0",
           cancelButton: "!min-h-10 !px-3 sm:!min-h-0",
         },

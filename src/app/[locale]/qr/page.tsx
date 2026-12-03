@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { AreaIntlProvider } from "@/i18n/area-messages";
 import QrEntryPage from "@/views/qr-entry";
 import { pageMetadata } from "@/shared/config/page-metadata";
 
@@ -21,5 +22,9 @@ export default async function LocaleQrPage({
   const { table } = await searchParams;
   setRequestLocale(locale);
 
-  return <QrEntryPage qrToken={table} />;
+  return (
+    <AreaIntlProvider area="diner">
+      <QrEntryPage qrToken={table} />
+    </AreaIntlProvider>
+  );
 }

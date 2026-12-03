@@ -58,12 +58,7 @@ export function TeamPanel() {
   const adminBranches = session.adminBranches;
 
   const staffListQuery = useQuery({
-    queryKey: [
-      "admin",
-      "staff",
-      session.accessToken,
-      session.user?.restaurantId,
-    ],
+    queryKey: ["admin", "staff", session.user?.restaurantId],
     enabled:
       session.isClientReady &&
       Boolean(session.accessToken) &&

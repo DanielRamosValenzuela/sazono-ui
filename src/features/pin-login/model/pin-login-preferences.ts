@@ -1,5 +1,3 @@
-import { Preferences } from "@capacitor/preferences";
-
 const PIN_CANDIDATE_KEY = "sazono-pin-login-candidate";
 
 export type PinLoginCandidate = {
@@ -10,6 +8,7 @@ export type PinLoginCandidate = {
 };
 
 export async function getPinLoginCandidate(): Promise<PinLoginCandidate | null> {
+  const { Preferences } = await import("@capacitor/preferences");
   const { value } = await Preferences.get({ key: PIN_CANDIDATE_KEY });
 
   if (!value) {
@@ -26,6 +25,7 @@ export async function getPinLoginCandidate(): Promise<PinLoginCandidate | null> 
 export async function savePinLoginCandidate(
   candidate: PinLoginCandidate
 ): Promise<void> {
+  const { Preferences } = await import("@capacitor/preferences");
   await Preferences.set({
     key: PIN_CANDIDATE_KEY,
     value: JSON.stringify(candidate),
@@ -33,5 +33,6 @@ export async function savePinLoginCandidate(
 }
 
 export async function clearPinLoginCandidate(): Promise<void> {
+  const { Preferences } = await import("@capacitor/preferences");
   await Preferences.remove({ key: PIN_CANDIDATE_KEY });
 }

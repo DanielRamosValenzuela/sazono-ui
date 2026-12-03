@@ -497,7 +497,7 @@ export function ModifierGroupsEditor({
   const [isCreatingGroup, setIsCreatingGroup] = useState(false);
 
   const groupsQuery = useQuery({
-    queryKey: ["menus", "modifier-groups", accessToken, branchId],
+    queryKey: ["menus", "modifier-groups", branchId],
     queryFn: () => menusApi.listModifierGroups(accessToken, branchId),
   });
 

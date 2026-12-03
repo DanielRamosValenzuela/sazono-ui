@@ -10,7 +10,12 @@ type RouteContext = {
   }>;
 };
 
-const FORWARDED_RESPONSE_HEADERS = ["content-type", "retry-after"];
+const FORWARDED_RESPONSE_HEADERS = [
+  "content-type",
+  "retry-after",
+  "etag",
+  "cache-control",
+];
 
 async function forwardRequest(request: NextRequest, context: RouteContext) {
   const { path } = await context.params;
@@ -21,6 +26,8 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
   const authorization = request.headers.get("authorization");
   const idempotencyKey = request.headers.get("idempotency-key");
   const userAgent = request.headers.get("user-agent");
+  const ifNoneMatch =
+    request.method === "GET" ? request.headers.get("if-none-match") : null;
 
   let response: Response;
 
@@ -32,6 +39,7 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
         ...(authorization ? { Authorization: authorization } : {}),
         ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
         ...(userAgent ? { "User-Agent": userAgent } : {}),
+        ...(ifNoneMatch ? { "If-None-Match": ifNoneMatch } : {}),
       },
       ...(request.method === "GET" || request.method === "HEAD"
         ? {}
@@ -58,7 +66,7 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
     }
   }
 
-  return new Response(response.body, {
+  return new Response(response.status === 304 ? null : response.body, {
     status: response.status,
     headers: responseHeaders,
   });

@@ -1,7 +1,13 @@
 "use client";
 
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   DndContext,
   PointerSensor,
@@ -59,6 +65,7 @@ import { InlineAlert } from "@/shared/ui/inline-alert";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatAppDateTime } from "@/shared/lib/format";
+import { pollInterval } from "@/shared/lib/poll-interval";
 
 const STATION_TICKET_STATUSES: StationTicketStatus[] = [
   "PENDING",
@@ -125,21 +132,22 @@ export function KitchenBoard() {
   const [cancelTarget, setCancelTarget] = useState<StationTicket | null>(null);
 
   const stationsQuery = useQuery({
-    queryKey: ["kitchen", "stations", accessToken, selectedBranchId],
+    queryKey: ["kitchen", "stations", selectedBranchId],
     queryFn: () => menusApi.listPreparationStations(accessToken!, selectedBranchId),
     enabled: session.isClientReady && Boolean(accessToken) && Boolean(selectedBranchId) && canReadKitchen,
     retry: false,
   });
 
   const ticketsQuery = useQuery({
-    queryKey: ["kitchen", "tickets", accessToken, selectedBranchId, selectedStationId],
+    queryKey: ["kitchen", "tickets", selectedBranchId, selectedStationId],
     queryFn: () =>
       kitchenApi.listStationTickets(accessToken!, {
         branchId: selectedBranchId,
         ...(selectedStationId ? { preparationStationId: selectedStationId } : {}),
       }),
     enabled: session.isClientReady && Boolean(accessToken) && Boolean(selectedBranchId) && canReadKitchen,
-    refetchInterval: TICKETS_REFETCH_INTERVAL,
+    placeholderData: keepPreviousData,
+    refetchInterval: pollInterval(TICKETS_REFETCH_INTERVAL),
   });
 
   const updatingTicketIds = new Set(
@@ -315,7 +323,11 @@ export function KitchenBoard() {
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
         >
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[repeat(3,minmax(0,1fr))]">
+          <div
+            aria-busy={ticketsQuery.isPlaceholderData}
+            inert={ticketsQuery.isPlaceholderData}
+            className={`grid grid-cols-[minmax(0,1fr)] gap-4 transition-opacity lg:grid-cols-[repeat(3,minmax(0,1fr))] ${ticketsQuery.isPlaceholderData ? "pointer-events-none opacity-60" : ""}`}
+          >
             {BOARD_COLUMNS.map((column) => {
               const columnTickets = ticketsByStatus.get(column.status) ?? [];
 

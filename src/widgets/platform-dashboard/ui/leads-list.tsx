@@ -23,7 +23,7 @@ export function LeadsList() {
   const session = useAdminSession();
 
   const leadsQuery = useQuery({
-    queryKey: ["admin", "leads", session.accessToken],
+    queryKey: ["admin", "leads"],
     enabled: session.isClientReady && Boolean(session.accessToken),
     retry: false,
     queryFn: () => leadsApi.list(session.accessToken!),

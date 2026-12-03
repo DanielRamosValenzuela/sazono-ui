@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { QueryClient } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -21,6 +22,20 @@ const KNOWN_ERROR_CODES = [
   "PRINTER_INACTIVE",
   "PRINT_JOB_NOT_RETRYABLE",
 ] as const;
+
+type PrintingScope = "printers" | "stations" | "devices" | "jobs";
+
+export function invalidatePrinting(
+  queryClient: QueryClient,
+  branchId: string,
+  scopes: PrintingScope[]
+) {
+  for (const scope of scopes) {
+    void queryClient.invalidateQueries({
+      queryKey: ["printing", scope, branchId],
+    });
+  }
+}
 
 export function usePrintingErrorMessage() {
   const t = useTranslations("AdminPrinting");

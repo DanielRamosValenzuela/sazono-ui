@@ -110,7 +110,7 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
   };
 
   if (query.isLoading) {
-    return <Skeleton className="h-64 w-full rounded-3xl" />;
+    return <Skeleton className="h-[44rem] w-full rounded-3xl sm:h-[33rem]" />;
   }
 
   if (query.isError || !state) {

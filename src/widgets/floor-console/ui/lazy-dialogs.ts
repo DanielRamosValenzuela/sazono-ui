@@ -1,0 +1,50 @@
+import dynamic from "next/dynamic";
+
+const loadAddOrderSheet = () => import("./add-order-sheet");
+const loadAbandonSessionDialog = () => import("./abandon-session-dialog");
+const loadManageTableZonesDialog = () => import("./manage-table-zones-dialog");
+const loadOpenTableDialog = () => import("./open-table-dialog");
+const loadSplitBillDialog = () => import("./split-bill-dialog");
+const loadBillDiscountDialog = () => import("@/widgets/bill-discount");
+
+export const AddOrderSheet = dynamic(
+  () => loadAddOrderSheet().then((module) => module.AddOrderSheet),
+  { ssr: false }
+);
+export const AbandonSessionDialog = dynamic(
+  () =>
+    loadAbandonSessionDialog().then((module) => module.AbandonSessionDialog),
+  { ssr: false }
+);
+export const ManageTableZonesDialog = dynamic(
+  () =>
+    loadManageTableZonesDialog().then(
+      (module) => module.ManageTableZonesDialog
+    ),
+  { ssr: false }
+);
+export const OpenTableDialog = dynamic(
+  () => loadOpenTableDialog().then((module) => module.OpenTableDialog),
+  { ssr: false }
+);
+export const SplitBillDialog = dynamic(
+  () => loadSplitBillDialog().then((module) => module.SplitBillDialog),
+  { ssr: false }
+);
+export const BillDiscountDialog = dynamic(
+  () => loadBillDiscountDialog().then((module) => module.BillDiscountDialog),
+  { ssr: false }
+);
+
+export function preloadFloorDialogs() {
+  for (const load of [
+    loadAddOrderSheet,
+    loadAbandonSessionDialog,
+    loadManageTableZonesDialog,
+    loadOpenTableDialog,
+    loadSplitBillDialog,
+    loadBillDiscountDialog,
+  ]) {
+    void load().catch(() => undefined);
+  }
+}

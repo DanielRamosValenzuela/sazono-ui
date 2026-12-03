@@ -18,7 +18,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
-import { menusApi } from "@/shared/api/menus-api";
+import {
+  publishableMenuDetailOptions,
+  publishableMenusOptions,
+} from "../model/published-menu";
 import { ordersApi } from "@/shared/api/orders-api";
 import {
   getCartCount,
@@ -81,24 +84,14 @@ export function AddOrderSheet({
   >(null);
   const [pendingSelection, setPendingSelection] = useState<string[]>([]);
 
-  const menusQuery = useQuery({
-    queryKey: ["orders", "publishable-menus", accessToken, branchId],
-    queryFn: () => menusApi.listMenus(accessToken, branchId),
-  });
+  const menusQuery = useQuery(publishableMenusOptions(accessToken, branchId));
 
   const publishedMenuId = menusQuery.data?.find(
     (menu) => menu.status === "PUBLISHED",
   )?.menuId;
 
   const menuDetailQuery = useQuery({
-    queryKey: [
-      "orders",
-      "publishable-menu-detail",
-      accessToken,
-      publishedMenuId,
-    ],
-    queryFn: () =>
-      menusApi.getMenuDetail(accessToken, publishedMenuId as string),
+    ...publishableMenuDetailOptions(accessToken, publishedMenuId as string),
     enabled: Boolean(publishedMenuId),
   });
 
@@ -198,9 +191,11 @@ export function AddOrderSheet({
       toast.success(t("addOrderSuccess"));
       void Promise.all([
         queryClient.invalidateQueries({
-          queryKey: ["billing", "current-bill"],
+          queryKey: ["billing", "current-bill", tableSessionId],
         }),
-        queryClient.invalidateQueries({ queryKey: ["orders", "session"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["orders", "session", tableSessionId],
+        }),
         queryClient.invalidateQueries({
           queryKey: ["floor", "counter-sessions"],
         }),

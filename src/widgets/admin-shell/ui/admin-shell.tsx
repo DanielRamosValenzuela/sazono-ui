@@ -28,16 +28,16 @@ import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { Skeleton } from "@/components/ui/skeleton";
 import { authApi } from "@/shared/api/auth-api";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import type { LoginRequest } from "@/shared/types/auth";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { useAndroidBackButton } from "@/features/android-back/model/use-android-back-button";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { AdminShellLoading } from "./admin-shell-loading";
 import { PlatformLoginScreen } from "./platform-login-screen";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 
@@ -100,17 +100,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
   });
 
   if (!session.isClientReady) {
-    return (
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl space-y-6 px-6 py-10">
-        <Skeleton className="h-10 w-56" />
-        <div className="grid gap-4 md:grid-cols-3">
-          <Skeleton className="h-32" />
-          <Skeleton className="h-32" />
-          <Skeleton className="h-32" />
-        </div>
-        <Skeleton className="h-72 w-full" />
-      </main>
-    );
+    return <AdminShellLoading />;
   }
 
   if (!session.accessToken || !session.user) {
@@ -496,6 +486,24 @@ type NavSectionProps = {
 
 function NavSection({ title, items, t, onNavigate }: NavSectionProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const hrefs = items.map((item) => item.href).join("|");
+
+  useEffect(() => {
+    const prefetchAll = () => {
+      for (const href of hrefs.split("|")) {
+        router.prefetch(href);
+      }
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+      const idleId = window.requestIdleCallback(prefetchAll, { timeout: 4000 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    const timeoutId = window.setTimeout(prefetchAll, 1500);
+    return () => window.clearTimeout(timeoutId);
+  }, [hrefs, router]);
 
   return (
     <div>

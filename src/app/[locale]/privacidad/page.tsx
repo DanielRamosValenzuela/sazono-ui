@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { AreaIntlProvider } from "@/i18n/area-messages";
 import { PrivacyPage } from "@/views/privacy";
 import { pageMetadata } from "@/shared/config/page-metadata";
 
@@ -13,5 +14,9 @@ export default async function PrivacidadPage({
 }: PrivacidadPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <PrivacyPage />;
+  return (
+    <AreaIntlProvider area="public">
+      <PrivacyPage />
+    </AreaIntlProvider>
+  );
 }

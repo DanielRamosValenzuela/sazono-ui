@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { authApi } from "@/shared/api/auth-api";
 import { ApiError } from "@/shared/api/http-client";
 import { deviceTokensApi } from "@/shared/api/device-tokens-api";
+import type { AuthResponse } from "@/shared/types/auth";
 import { useClientReady } from "@/shared/lib/use-client-ready";
 import { getCurrentFcmToken } from "@/features/push-notifications/model/device-token-registry";
 import { useAdminSessionStore } from "./admin-session.store";
@@ -27,13 +28,21 @@ export function useAdminSession() {
   );
   const refreshToken = useAdminSessionStore((state) => state.refreshToken);
   const storedUser = useAdminSessionStore((state) => state.user);
-  const setSession = useAdminSessionStore((state) => state.setSession);
+  const setStoreSession = useAdminSessionStore((state) => state.setSession);
   const syncUser = useAdminSessionStore((state) => state.syncUser);
   const clearSession = useAdminSessionStore((state) => state.clearSession);
   const accessTokenExpiresAtMs = accessTokenExpiresAt
     ? Date.parse(accessTokenExpiresAt)
     : Number.NaN;
   const hasSessionExpiration = Number.isFinite(accessTokenExpiresAtMs);
+
+  const setSession = useCallback(
+    (response: AuthResponse) => {
+      queryClient.clear();
+      setStoreSession(response);
+    },
+    [queryClient, setStoreSession]
+  );
 
   const clearActiveSession = useCallback(() => {
     clearSession();
@@ -59,7 +68,7 @@ export function useAdminSession() {
     inFlightRefresh = (async () => {
       try {
         const response = await authApi.refresh(currentRefreshToken);
-        setSession(response);
+        setStoreSession(response);
         return true;
       } catch {
         handleSessionExpired();
@@ -70,7 +79,7 @@ export function useAdminSession() {
     })();
 
     return inFlightRefresh;
-  }, [handleSessionExpired, refreshToken, setSession]);
+  }, [handleSessionExpired, setStoreSession, refreshToken]);
 
   useEffect(() => {
     if (!isClientReady || !accessToken) {
