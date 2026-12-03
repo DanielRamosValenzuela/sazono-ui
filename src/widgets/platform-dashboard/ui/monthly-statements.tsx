@@ -610,9 +610,9 @@ function BreakdownTable({
         {title}
       </h3>
       <ul className="grid gap-2 sm:hidden">
-        {rows.map((entry) => (
+        {rows.map((entry, index) => (
           <li
-            key={entry.key}
+            key={`${entry.key}-${index}`}
             className="rounded-xl border border-border/70 p-3 text-xs"
           >
             <p className="font-medium break-words">{label(entry.key)}</p>
@@ -644,8 +644,8 @@ function BreakdownTable({
             </tr>
           </thead>
           <tbody>
-            {rows.map((entry) => (
-              <tr key={entry.key} className="border-t border-border/50">
+            {rows.map((entry, index) => (
+              <tr key={`${entry.key}-${index}`} className="border-t border-border/50">
                 <td className="px-3 py-1.5">{label(entry.key)}</td>
                 <td className="px-3 py-1.5 text-right tabular-nums">
                   {formatMoney(entry.grossSales)}
