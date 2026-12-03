@@ -91,7 +91,8 @@ export function SoundToggle() {
     : !available
       ? t("soundUnavailable")
       : t(enabled ? "soundOn" : "soundOff");
-  const Icon = permissionDenied || (available && !enabled) ? VolumeOff : Volume2;
+  const Icon =
+    permissionDenied || (available && !enabled) ? VolumeOff : Volume2;
 
   return (
     <Button

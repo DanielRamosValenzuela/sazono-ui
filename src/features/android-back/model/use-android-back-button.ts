@@ -55,10 +55,7 @@ export function useAndroidBackButton() {
   }, [pathname, router]);
 
   useEffect(() => {
-    if (
-      !Capacitor.isNativePlatform() ||
-      !Capacitor.isPluginAvailable("App")
-    ) {
+    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable("App")) {
       return;
     }
 
