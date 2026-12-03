@@ -248,7 +248,9 @@ export function PaymentSheet({
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
             {isRetry
               ? t("pay_retryDescription")
-              : t("pay_description")}
+              : noGateway
+                ? t("pay_descriptionOffline")
+                : t("pay_description")}
           </p>
         </div>
       </div>
