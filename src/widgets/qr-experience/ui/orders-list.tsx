@@ -4,13 +4,13 @@ import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { formatMoney } from "@/shared/lib/format";
-import type { OrderResponse, OrderStatus } from "@/shared/types/order";
+import type { OrderStatus, QrOrderResponse } from "@/shared/types/order";
 
 const DESTRUCTIVE_STATUSES: OrderStatus[] = ["PAYMENT_FAILED", "CANCELLED"];
 const ATTENTION_STATUSES: OrderStatus[] = ["AWAITING_PAYMENT"];
 
 type OrdersListProps = {
-  orders: OrderResponse[] | undefined;
+  orders: QrOrderResponse[] | undefined;
 };
 
 export function OrdersList({ orders }: OrdersListProps) {

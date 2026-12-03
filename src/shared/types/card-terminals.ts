@@ -60,7 +60,7 @@ export type CreateTerminalChargeRequest = {
   tipAmount?: string;
 };
 
-export type ResolveTerminalChargeRequest =
+export type ResolveTerminalChargeRequest = (
   | { resolution: "NOT_CHARGED"; note?: string }
   | {
       resolution: "APPROVED";
@@ -68,4 +68,10 @@ export type ResolveTerminalChargeRequest =
       paymentMethod: "CREDIT_CARD" | "DEBIT_CARD";
       cardLast4?: string;
       note?: string;
-    };
+    }
+) & { approverStaffUserId?: string; approverPin?: string };
+
+export interface TerminalResolveApprover {
+  staffUserId: string;
+  name: string;
+}

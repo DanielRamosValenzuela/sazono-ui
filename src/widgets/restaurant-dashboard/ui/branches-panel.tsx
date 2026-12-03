@@ -12,6 +12,11 @@ import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { adminApi } from "@/shared/api/admin-api";
+import {
+  DEFAULT_TIP_PRESETS,
+  isValidTipPercent,
+  parseTipPresets,
+} from "@/shared/lib/tip-config";
 import type {
   BranchSummary,
   CreateBranchRequest,
@@ -574,6 +579,20 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
   const [requireOpenCashSession, setRequireOpenCashSession] = useState(
     branch.settings?.requireOpenCashSession ?? false
   );
+  const supportsTipConfig = branch.settings?.tipPresets !== undefined;
+  const [tipDefaultPercent, setTipDefaultPercent] = useState(
+    String(branch.settings?.tipDefaultPercent ?? 0)
+  );
+  const [tipPresetsText, setTipPresetsText] = useState(
+    (branch.settings?.tipPresets ?? DEFAULT_TIP_PRESETS).join(", ")
+  );
+  const tipPresets = parseTipPresets(tipPresetsText);
+  const tipDefaultNumber = Number(tipDefaultPercent);
+  const tipConfigValid =
+    !supportsTipConfig ||
+    (tipPresets !== null &&
+      tipDefaultPercent !== "" &&
+      isValidTipPercent(tipDefaultNumber));
   const [discountPercent, setDiscountPercent] = useState(
     branch.settings
       ? (branch.settings.discountApprovalPercent ?? "")
@@ -612,6 +631,9 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
       cashierRefundLimit: refundLimitEnabled ? Number(refundLimit) : null,
       refundTipDefault,
       requireOpenCashSession,
+      ...(supportsTipConfig && tipPresets
+        ? { tipDefaultPercent: tipDefaultNumber, tipPresets }
+        : {}),
       discountApprovalPercent:
         discountPercent === "" ? null : Number(discountPercent),
       discountApprovalAmount:
@@ -995,6 +1017,42 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
       </div>
       </EditorSection>
 
+      {supportsTipConfig ? (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <FieldGroup>
+            <FieldLabel htmlFor={`branch-edit-tip-presets-${branch.branchId}`}>
+              {t("tipPresetsLabel")}
+            </FieldLabel>
+            <TextInput
+              id={`branch-edit-tip-presets-${branch.branchId}`}
+              inputMode="numeric"
+              value={tipPresetsText}
+              aria-invalid={tipPresets === null}
+              onChange={(event) =>
+                setTipPresetsText(event.target.value.replace(/[^\d,\s]/g, "").slice(0, 24))
+              }
+            />
+          </FieldGroup>
+          <FieldGroup>
+            <FieldLabel htmlFor={`branch-edit-tip-default-${branch.branchId}`}>
+              {t("tipDefaultLabel")}
+            </FieldLabel>
+            <TextInput
+              id={`branch-edit-tip-default-${branch.branchId}`}
+              inputMode="numeric"
+              value={tipDefaultPercent}
+              aria-invalid={!tipConfigValid}
+              onChange={(event) =>
+                setTipDefaultPercent(event.target.value.replace(/\D/g, "").slice(0, 2))
+              }
+            />
+          </FieldGroup>
+          <FieldHint className={tipConfigValid ? "sm:col-span-2" : "text-destructive sm:col-span-2"}>
+            {tipConfigValid ? t("tipConfigHint") : t("tipConfigInvalid")}
+          </FieldHint>
+        </div>
+      ) : null}
+
       <Button
         type="button"
         className="sticky bottom-3 z-10 w-full shadow-lg sm:static sm:w-auto sm:shadow-none"
@@ -1003,6 +1061,7 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
           !name.trim() ||
           !refundLimitValid ||
           !autoDeliverMinutesValid ||
+          !tipConfigValid ||
           !discountPercentValid ||
           !discountAmountValid
         }

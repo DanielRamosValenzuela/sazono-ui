@@ -21,6 +21,8 @@ const FORWARDED_RESPONSE_HEADERS = [
   "etag",
   "cache-control",
 ];
+const PUBLIC_MENU_PATH = /^qr\/tables\/[^/]+\/menu$/;
+const PUBLIC_MENU_CACHE_CONTROL = "public, s-maxage=30, stale-while-revalidate=60";
 
 async function forwardRequest(request: NextRequest, context: RouteContext) {
   const { path } = await context.params;
@@ -84,6 +86,11 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
   }
 
   const responseHeaders: Record<string, string> = {};
+  const cacheable =
+    request.method === "GET" &&
+    response.ok &&
+    !authorization &&
+    PUBLIC_MENU_PATH.test(path.join("/"));
 
   for (const name of FORWARDED_RESPONSE_HEADERS) {
     const value = response.headers.get(name);
@@ -91,6 +98,10 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
     if (value) {
       responseHeaders[name] = value;
     }
+  }
+
+  if (cacheable) {
+    responseHeaders["cache-control"] = PUBLIC_MENU_CACHE_CONTROL;
   }
 
   return new Response(response.status === 304 ? null : response.body, {

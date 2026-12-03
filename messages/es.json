@@ -281,11 +281,11 @@
     "header_eyebrow": "Carta de la casa",
     "header_welcome": "¡Hola! Pide desde tu celular y te lo llevamos a la mesa.",
     "tab_menu": "Carta",
-    "banner_payOrder_title": "Tienes un pedido por pagar",
+    "banner_payOrder_title": "Hay un pedido por pagar en tu mesa: {count, plural, one {1 producto} other {# productos}}, {amount}",
     "banner_payOrder_cta": "Pagar",
-    "banner_paymentFailed_title": "Tu pago no se pudo completar",
+    "banner_paymentFailed_title": "No se pudo completar el pago de un pedido de tu mesa ({amount})",
     "banner_paymentFailed_cta": "Reintentar",
-    "banner_pendingBill_title": "Tienes {amount} pendiente en tu cuenta",
+    "banner_pendingBill_title": "Hay {amount} pendiente en la cuenta de tu mesa",
     "banner_pendingBill_cta": "Ver y pagar",
     "bill_sheet_title": "Tu cuenta",
     "bill_sheet_description": "Esto es lo que llevas pedido en esta mesa.",
@@ -1041,7 +1041,8 @@
     "addOrderLineNoteLabel": "Nota para {name}",
     "addOrderItemSoldOut": "Agotado",
     "addOrderItemRestock": "Reactivar",
-    "addOrderItemSoldOutAction": "Agotar"
+    "addOrderItemSoldOutAction": "Agotar",
+    "deliverStationAction": "Entregar {station}"
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -1163,7 +1164,7 @@
     "conflictError": "El ticket cambió de estado mientras tanto. Actualizamos el tablero; revisa e inténtalo de nuevo.",
     "dialogBack": "Volver",
     "cancelDialogTitle": "¿Cancelar el ticket de {label}?",
-    "cancelDialogDescription": "¿Seguro que quieres cancelar este ticket? Se quitará del flujo de cocina.",
+    "cancelDialogDescription": "Se quitará del flujo de cocina y sus productos se descontarán de la cuenta. Si el pedido ya está pagado, la cuenta no cambia: devuelve el dinero desde Caja.",
     "cancelConfirm": "Sí, cancelar ticket",
     "returnedTo_PENDING": "Ticket devuelto a Pendientes",
     "returnedTo_IN_PROGRESS": "Ticket devuelto a Preparación",
@@ -1351,7 +1352,11 @@
     "sectionCash": "Caja y reembolsos",
     "sectionDiscounts": "Descuentos",
     "businessDayLabel": "Hora en que empieza el día de negocio",
-    "businessDayHint": "Define desde qué hora cuenta el día para la numeración de comandas. Un local que cierra pasada la medianoche debería elegir una hora de la madrugada."
+    "businessDayHint": "Define desde qué hora cuenta el día para la numeración de comandas. Un local que cierra pasada la medianoche debería elegir una hora de la madrugada.",
+    "tipPresetsLabel": "Botones de propina (%)",
+    "tipDefaultLabel": "Propina sugerida (%)",
+    "tipConfigHint": "Porcentajes que ven los clientes al pagar, separados por coma (0 a 30, hasta 6). La propina sugerida viene preseleccionada.",
+    "tipConfigInvalid": "Revisa los porcentajes: números enteros entre 0 y 30, hasta 6 botones."
   },
   "AdminStaff": {
     "badge": "Gestión del equipo",
@@ -3241,7 +3246,13 @@
       "cardType": "Tipo de tarjeta",
       "last4": "Últimos 4 dígitos",
       "resolveSubmit": "Confirmar resultado",
-      "resolveError": "No se pudo registrar el resultado."
+      "resolveError": "No se pudo registrar el resultado.",
+      "approvalTitle": "Requiere aprobación de un administrador",
+      "approvalDescription": "Para confirmar manualmente un cobro como pagado, un administrador debe ingresar su PIN.",
+      "approvalNoApprovers": "No hay administradores con PIN configurado en esta sucursal.",
+      "approverLabel": "Administrador",
+      "approverPlaceholder": "Elige quién aprueba",
+      "pinLabel": "PIN del administrador"
     },
     "errors": {
       "TERMINAL_BUSY": "El terminal ya tiene un cobro en curso.",
@@ -3249,7 +3260,11 @@
       "TERMINAL_CANCEL_REFUSED": "El terminal ya tomó el cobro. Cancélalo directamente en el terminal.",
       "TERMINAL_UNREACHABLE": "No hay comunicación con el terminal. Revísalo antes de reintentar.",
       "IDEMPOTENCY_KEY_REUSED": "Ese cobro ya se envió con otros datos. Vuelve a intentarlo.",
-      "TERMINAL_CHARGE_NOT_UNKNOWN": "Este cobro ya no está pendiente de resolver."
+      "TERMINAL_CHARGE_NOT_UNKNOWN": "Este cobro ya no está pendiente de resolver.",
+      "TERMINAL_RESOLVE_PIN_INVALID": "PIN inválido.",
+      "TERMINAL_RESOLVE_PIN_LOCKED": "PIN bloqueado temporalmente.",
+      "TERMINAL_RESOLVE_APPROVER_INVALID": "El aprobador no es un administrador activo con PIN.",
+      "TERMINAL_RESOLVE_APPROVAL_BLOCKED": "Demasiados intentos fallidos. Pide a un administrador que resuelva el cobro."
     },
     "admin": {
       "pageTitle": "Terminales de tarjeta",

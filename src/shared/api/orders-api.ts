@@ -33,10 +33,11 @@ export const ordersApi = {
       }
     );
   },
-  deliverOrder(token: string, orderId: string) {
+  deliverOrder(token: string, orderId: string, stationTicketIds?: string[]) {
     return apiRequest<OrderResponse>(`/orders/${orderId}/deliver`, {
       method: "POST",
       token,
+      ...(stationTicketIds ? { body: { stationTicketIds } } : {}),
     });
   },
   listBranchReadySummary(token: string, branchId: string) {

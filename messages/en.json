@@ -281,11 +281,11 @@
     "header_eyebrow": "House menu",
     "header_welcome": "Hi there! Order from your phone and we'll bring it to your table.",
     "tab_menu": "Menu",
-    "banner_payOrder_title": "You have an order to pay",
+    "banner_payOrder_title": "There is an unpaid order at your table: {count, plural, one {1 item} other {# items}}, {amount}",
     "banner_payOrder_cta": "Pay",
-    "banner_paymentFailed_title": "Your payment didn't go through",
+    "banner_paymentFailed_title": "The payment for an order at your table could not be completed ({amount})",
     "banner_paymentFailed_cta": "Retry",
-    "banner_pendingBill_title": "You have {amount} pending on your bill",
+    "banner_pendingBill_title": "There is {amount} pending on your table's bill",
     "banner_pendingBill_cta": "View and pay",
     "bill_sheet_title": "Your bill",
     "bill_sheet_description": "Here's everything you've ordered at this table.",
@@ -1041,7 +1041,8 @@
     "addOrderLineNoteLabel": "Note for {name}",
     "addOrderItemSoldOut": "Sold out",
     "addOrderItemRestock": "Restock",
-    "addOrderItemSoldOutAction": "Sold out"
+    "addOrderItemSoldOutAction": "Sold out",
+    "deliverStationAction": "Deliver {station}"
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
@@ -1163,7 +1164,7 @@
     "conflictError": "The ticket changed status in the meantime. The board was refreshed; check and try again.",
     "dialogBack": "Back",
     "cancelDialogTitle": "Cancel the ticket for {label}?",
-    "cancelDialogDescription": "Are you sure you want to cancel this ticket? It will be removed from the kitchen workflow.",
+    "cancelDialogDescription": "It will be removed from the kitchen workflow and its items will be taken off the bill. If the order is already paid the bill does not change: refund the money from Caja.",
     "cancelConfirm": "Yes, cancel ticket",
     "returnedTo_PENDING": "Ticket returned to Pending",
     "returnedTo_IN_PROGRESS": "Ticket returned to In preparation",
@@ -1351,7 +1352,11 @@
     "sectionCash": "Cash drawer and refunds",
     "sectionDiscounts": "Discounts",
     "businessDayLabel": "Hour the business day starts",
-    "businessDayHint": "Sets the hour from which the day counts for ticket numbering. A venue that closes after midnight should pick an early-morning hour."
+    "businessDayHint": "Sets the hour from which the day counts for ticket numbering. A venue that closes after midnight should pick an early-morning hour.",
+    "tipPresetsLabel": "Tip buttons (%)",
+    "tipDefaultLabel": "Suggested tip (%)",
+    "tipConfigHint": "Percentages diners see when paying, separated by commas (0 to 30, up to 6). The suggested tip comes preselected.",
+    "tipConfigInvalid": "Check the percentages: whole numbers from 0 to 30, up to 6 buttons."
   },
   "AdminStaff": {
     "badge": "Team management",
@@ -3241,7 +3246,13 @@
       "cardType": "Card type",
       "last4": "Last 4 digits",
       "resolveSubmit": "Confirm result",
-      "resolveError": "Could not save the result."
+      "resolveError": "Could not save the result.",
+      "approvalTitle": "Administrator approval required",
+      "approvalDescription": "To manually confirm a charge as paid, an administrator must enter their PIN.",
+      "approvalNoApprovers": "There are no administrators with a PIN set up in this branch.",
+      "approverLabel": "Administrator",
+      "approverPlaceholder": "Choose who approves",
+      "pinLabel": "Administrator PIN"
     },
     "errors": {
       "TERMINAL_BUSY": "The terminal already has a charge in progress.",
@@ -3249,7 +3260,11 @@
       "TERMINAL_CANCEL_REFUSED": "The terminal already took the charge. Cancel it on the terminal itself.",
       "TERMINAL_UNREACHABLE": "Cannot reach the terminal. Check it before trying again.",
       "IDEMPOTENCY_KEY_REUSED": "That charge was already sent with different data. Try again.",
-      "TERMINAL_CHARGE_NOT_UNKNOWN": "This charge no longer needs to be resolved."
+      "TERMINAL_CHARGE_NOT_UNKNOWN": "This charge no longer needs to be resolved.",
+      "TERMINAL_RESOLVE_PIN_INVALID": "Invalid PIN.",
+      "TERMINAL_RESOLVE_PIN_LOCKED": "PIN temporarily locked.",
+      "TERMINAL_RESOLVE_APPROVER_INVALID": "The approver is not an active administrator with a PIN.",
+      "TERMINAL_RESOLVE_APPROVAL_BLOCKED": "Too many failed attempts. Ask an administrator to resolve the charge."
     },
     "admin": {
       "pageTitle": "Card terminals",

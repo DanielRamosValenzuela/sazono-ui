@@ -7,24 +7,17 @@ type LocalePageProps = {
   params: Promise<{
     locale: string;
   }>;
-  searchParams: Promise<{
-    table?: string;
-  }>;
 };
 
 export const generateMetadata = pageMetadata("qr");
 
-export default async function LocaleQrPage({
-  params,
-  searchParams,
-}: LocalePageProps) {
+export default async function LocaleQrPage({ params }: LocalePageProps) {
   const { locale } = await params;
-  const { table } = await searchParams;
   setRequestLocale(locale);
 
   return (
     <AreaIntlProvider area="diner">
-      <QrEntryPage qrToken={table} />
+      <QrEntryPage />
     </AreaIntlProvider>
   );
 }

@@ -8,7 +8,7 @@ import type { MenuDetail } from "@/shared/types/menu";
 import type { QrReceipt } from "@/shared/types/qr-receipt";
 import type {
   CreateQrOrderRequest,
-  OrderResponse,
+  QrOrderResponse,
   PaymentBillSummary,
   PaymentResult,
   PayQrBillRequest,
@@ -30,7 +30,7 @@ export const qrApi = {
     );
   },
   listOrders(qrToken: string) {
-    return apiRequest<OrderResponse[]>(
+    return apiRequest<QrOrderResponse[]>(
       `/qr/tables/${encodeURIComponent(qrToken)}/orders`
     );
   },
@@ -57,7 +57,7 @@ export const qrApi = {
     payload: CreateQrOrderRequest,
     idempotencyKey?: string
   ) {
-    return apiRequest<OrderResponse>(
+    return apiRequest<QrOrderResponse>(
       `/qr/tables/${encodeURIComponent(qrToken)}/orders`,
       {
         method: "POST",

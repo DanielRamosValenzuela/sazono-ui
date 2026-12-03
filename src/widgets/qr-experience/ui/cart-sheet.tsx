@@ -13,7 +13,7 @@ import { qrApi } from "@/shared/api/qr-api";
 import { useIdempotencyAttempt } from "@/shared/lib/use-idempotency-attempt";
 import { formatMoney } from "@/shared/lib/format";
 import type { MenuItemDetail } from "@/shared/types/menu";
-import type { OrderResponse } from "@/shared/types/order";
+import type { QrOrderResponse } from "@/shared/types/order";
 import {
   MAX_LINE_QUANTITY,
   getCartLineKey,
@@ -38,7 +38,7 @@ type CartSheetProps = {
     note?: string
   ) => void;
   onClose: () => void;
-  onCreated: (order: OrderResponse) => void;
+  onCreated: (order: QrOrderResponse) => void;
 };
 
 export function CartSheet({

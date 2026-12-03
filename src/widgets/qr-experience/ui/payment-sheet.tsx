@@ -17,7 +17,7 @@ import { getPaymentProviderLabelKey } from "@/shared/lib/payment-provider-label"
 import { PaymentProviderLogo } from "@/shared/ui/payment-provider-logo";
 import { setPaymentRedirectReturnPath } from "@/shared/lib/payment-redirect-return-path";
 import { submitRedirectPaymentForm } from "@/shared/lib/redirect-payment-form";
-import type { OrderResponse } from "@/shared/types/order";
+import type { QrOrderResponse } from "@/shared/types/order";
 import type {
   CardCheckoutFields,
   PaymentGatewayProvider,
@@ -26,18 +26,18 @@ import type {
 import { FieldGroup, FieldLabel } from "@/shared/ui/form-controls";
 import { TextInput } from "@/shared/ui/form-controls";
 import { cn } from "@/lib/utils";
+import { resolveTipConfig } from "@/shared/lib/tip-config";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { usePayConfirm } from "../lib/use-pay-confirm";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { useQrPayErrorText } from "../lib/use-qr-pay-error-text";
 
-const TIP_PERCENTAGES = [0, 5, 10] as const;
 const AWAITING_ORDER_STATUSES = ["AWAITING_PAYMENT", "PAYMENT_FAILED"];
 
 type PaymentSheetProps = {
   qrToken: string;
-  order: OrderResponse;
+  order: QrOrderResponse;
   onClose: () => void;
   onPaid: () => void;
 };
@@ -50,7 +50,7 @@ export function PaymentSheet({
 }: PaymentSheetProps) {
   const t = useTranslations("QrPage");
   const describePayError = useQrPayErrorText();
-  const [tipPercentage, setTipPercentage] = useState<number>(0);
+  const [tipChoice, setTipChoice] = useState<number | null>(null);
   const [customTip, setCustomTip] = useState("");
   const [useCustomTip, setUseCustomTip] = useState(false);
   const [brickInstanceKey, setBrickInstanceKey] = useState(0);
@@ -60,17 +60,19 @@ export function PaymentSheet({
 
   const isRetry = order.status === "PAYMENT_FAILED";
   const orderTotal = Number(order.orderTotalAmount);
-  const tipAmount = useCustomTip
-    ? Math.max(0, Math.floor(Number(customTip) || 0))
-    : Math.round((orderTotal * tipPercentage) / 100);
-  const totalDue = orderTotal + tipAmount;
-  const payConfirm = usePayConfirm(orderTotal, tipAmount, useCustomTip);
-
   const paymentConfigQuery = useQuery({
     queryKey: ["qr-payment-config", qrToken],
     queryFn: () => qrApi.getPaymentConfig(qrToken),
     retry: 1,
   });
+
+  const tipConfig = resolveTipConfig(paymentConfigQuery.data);
+  const tipPercentage = tipChoice ?? tipConfig.defaultPercent;
+  const tipAmount = useCustomTip
+    ? Math.max(0, Math.floor(Number(customTip) || 0))
+    : Math.round((orderTotal * tipPercentage) / 100);
+  const totalDue = orderTotal + tipAmount;
+  const payConfirm = usePayConfirm(orderTotal, tipAmount, useCustomTip);
 
   const options = paymentConfigQuery.data?.options ?? [];
   const showPicker = options.length > 1;
@@ -287,8 +289,8 @@ export function PaymentSheet({
 
       <FieldGroup className="mt-6">
         <FieldLabel id="qr-pay-tip-label">{t("pay_tipLabel")}</FieldLabel>
-        <div role="group" aria-labelledby="qr-pay-tip-label" className="grid grid-cols-3 gap-2">
-          {TIP_PERCENTAGES.map((percentage) => {
+        <div role="group" aria-labelledby="qr-pay-tip-label" className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-2">
+          {tipConfig.presets.map((percentage) => {
             const selected = !useCustomTip && tipPercentage === percentage;
 
             return (
@@ -298,7 +300,7 @@ export function PaymentSheet({
                 aria-pressed={selected}
                 onClick={() => {
                   setUseCustomTip(false);
-                  setTipPercentage(percentage);
+                  setTipChoice(percentage);
                 }}
                 className={cn(
                   "cursor-pointer min-h-11 rounded-xl border px-2 py-2.5 text-sm font-semibold transition-colors",

@@ -14,7 +14,7 @@ import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/shared/lib/format";
 import { isTransientApiError } from "@/shared/lib/transient-api-error";
 import type { MenuItemDetail } from "@/shared/types/menu";
-import type { OrderResponse } from "@/shared/types/order";
+import type { QrOrderResponse } from "@/shared/types/order";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import {
@@ -72,7 +72,7 @@ function StatusScreen({
   );
 }
 
-function MenuSkeleton() {
+export function MenuSkeleton() {
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto min-h-dvh w-full max-w-md px-5 pt-6 text-foreground">
       <div className="flex items-center justify-between">
@@ -115,7 +115,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
   );
   const [cartOpen, setCartOpen] = useState(false);
   const [modifierItem, setModifierItem] = useState<MenuItemDetail | null>(null);
-  const [payingOrder, setPayingOrder] = useState<OrderResponse | null>(null);
+  const [payingOrder, setPayingOrder] = useState<QrOrderResponse | null>(null);
   const [billSheetOpen, setBillSheetOpen] = useState(false);
 
   const menuQuery = useQuery({
@@ -170,14 +170,14 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
   const ordersQuery = useQuery({
     queryKey: ["qr-orders", qrToken],
     queryFn: () => qrApi.listOrders(qrToken as string),
-    enabled: Boolean(qrToken) && Boolean(menuData),
+    enabled: Boolean(qrToken),
     refetchInterval: ORDERS_REFETCH_INTERVAL,
   });
 
   const billQuery = useQuery({
     queryKey: ["qr-bill", qrToken],
     queryFn: () => qrApi.getBill(qrToken as string),
-    enabled: Boolean(qrToken) && Boolean(menuData),
+    enabled: Boolean(qrToken),
     refetchInterval: BILL_REFETCH_INTERVAL,
   });
 
@@ -290,7 +290,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
     void queryClient.invalidateQueries({ queryKey: ["qr-menu", qrToken] });
   };
 
-  const handleOrderCreated = (order: OrderResponse) => {
+  const handleOrderCreated = (order: QrOrderResponse) => {
     setCart([]);
     setNotes("");
     setCartOpen(false);

@@ -25,6 +25,7 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { getApiErrorCode, getApiErrorField } from "@/shared/lib/api-error-code";
 import { formatMoney } from "@/shared/lib/format";
 import { newIdempotencyKey } from "@/shared/lib/idempotency";
+import { DEFAULT_TIP_PRESETS } from "@/shared/lib/tip-config";
 import type { PaymentResult } from "@/shared/types/order";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { BillTaxDocuments } from "@/widgets/tax-invoicing/ui/bill-tax-documents";
@@ -46,10 +47,10 @@ type BillPayDialogProps = {
   billId: string;
   title: string;
   remainingAmount: string;
+  tipPresets?: number[];
   onClose: () => void;
 };
 
-const TIP_PERCENTS = [5, 10, 15];
 const CASH_STEPS = [1_000, 5_000, 10_000, 20_000];
 const HIGH_TIP_PERCENT = 30;
 
@@ -99,6 +100,7 @@ export function BillPayDialog({
   billId,
   title,
   remainingAmount,
+  tipPresets = DEFAULT_TIP_PRESETS,
   onClose,
 }: BillPayDialogProps) {
   const t = useTranslations("CounterBoard");
@@ -501,18 +503,19 @@ export function BillPayDialog({
                   aria-label={t("payTipPresets")}
                   className="flex flex-wrap gap-2"
                 >
-                  <Chip active={tipNumber === 0} onClick={() => setTip("")}>
-                    {t("payTipNone")}
-                  </Chip>
-                  {TIP_PERCENTS.map((percent) => {
+                  {tipPresets.map((percent) => {
                     const value = Math.round((amountNumber * percent) / 100);
                     return (
                       <Chip
                         key={percent}
-                        active={tipNumber === value && value > 0}
-                        onClick={() => setTip(String(value))}
+                        active={
+                          percent === 0
+                            ? tipNumber === 0
+                            : tipNumber === value && value > 0
+                        }
+                        onClick={() => setTip(percent === 0 ? "" : String(value))}
                       >
-                        {percent}%
+                        {percent === 0 ? t("payTipNone") : `${percent}%`}
                       </Chip>
                     );
                   })}

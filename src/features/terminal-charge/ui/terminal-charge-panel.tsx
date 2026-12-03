@@ -13,6 +13,7 @@ import { formatMoney } from "@/shared/lib/format";
 import type {
   CardTerminal,
   TerminalCharge,
+  TerminalResolveApprover,
 } from "@/shared/types/card-terminals";
 import {
   FieldGroup,
@@ -36,6 +37,13 @@ type TerminalChargePanelProps = {
 };
 
 const POLL_MS = 1500;
+const PIN_PATTERN = /^\d{4,6}$/;
+const APPROVAL_ERROR_CODES = [
+  "TERMINAL_RESOLVE_PIN_INVALID",
+  "TERMINAL_RESOLVE_PIN_LOCKED",
+  "TERMINAL_RESOLVE_APPROVER_INVALID",
+  "TERMINAL_RESOLVE_APPROVAL_BLOCKED",
+];
 
 function newKey() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -64,6 +72,7 @@ function useErrorText() {
         "TERMINAL_UNREACHABLE",
         "IDEMPOTENCY_KEY_REUSED",
         "TERMINAL_CHARGE_NOT_UNKNOWN",
+        ...APPROVAL_ERROR_CODES,
       ].includes(details)
     ) {
       return t(details);
@@ -402,22 +411,27 @@ function UnknownResolver({
     "CREDIT_CARD",
   );
   const [last4, setLast4] = useState("");
+  const [approvers, setApprovers] = useState<TerminalResolveApprover[] | null>(
+    null,
+  );
+  const [approverId, setApproverId] = useState("");
+  const [pin, setPin] = useState("");
 
   const resolveMutation = useMutation({
     mutationFn: () =>
-      cardTerminalsApi.resolveCharge(
-        accessToken,
-        branchId,
-        charge.id,
-        choice === "NOT_CHARGED"
-          ? { resolution: "NOT_CHARGED" }
+      cardTerminalsApi.resolveCharge(accessToken, branchId, charge.id, {
+        ...(choice === "NOT_CHARGED"
+          ? { resolution: "NOT_CHARGED" as const }
           : {
-              resolution: "APPROVED",
+              resolution: "APPROVED" as const,
               operationNumber: operation.trim(),
               paymentMethod: method,
               ...(last4.length === 4 ? { cardLast4: last4 } : {}),
-            },
-      ),
+            }),
+        ...(approvers !== null
+          ? { approverStaffUserId: approverId, approverPin: pin }
+          : {}),
+      }),
     onSuccess: (next) => {
       queryClient.setQueryData(
         ["terminal-charges", "charge", branchId, next.id],
@@ -432,12 +446,41 @@ function UnknownResolver({
       });
       void queryClient.invalidateQueries({ queryKey: ["billing"] });
     },
-    onError: (error) => toast.error(describe(error, t("resolveError"))),
+    onError: (error) => {
+      const details =
+        error instanceof ApiError &&
+        error.details &&
+        typeof error.details === "object"
+          ? (error.details as { code?: unknown; approvers?: unknown })
+          : null;
+
+      if (details?.code === "TERMINAL_RESOLVE_NEEDS_APPROVAL") {
+        const list = Array.isArray(details.approvers)
+          ? (details.approvers as TerminalResolveApprover[])
+          : [];
+        setApprovers(list);
+        setApproverId(list.length === 1 ? list[0].staffUserId : "");
+        setPin("");
+        return;
+      }
+
+      if (
+        typeof details?.code === "string" &&
+        APPROVAL_ERROR_CODES.includes(details.code)
+      ) {
+        setPin("");
+      }
+
+      toast.error(describe(error, t("resolveError")));
+    },
   });
 
+  const approvalReady =
+    approvers === null || (approverId !== "" && PIN_PATTERN.test(pin));
   const canSubmit =
-    choice === "NOT_CHARGED" ||
-    (operation.trim().length >= 4 && (last4 === "" || last4.length === 4));
+    approvalReady &&
+    (choice === "NOT_CHARGED" ||
+      (operation.trim().length >= 4 && last4.length === 4));
 
   return (
     <div className="space-y-4" role="alert">
@@ -513,6 +556,58 @@ function UnknownResolver({
             </FieldGroup>
           </div>
         </div>
+      ) : null}
+
+      {approvers !== null ? (
+        <fieldset className="space-y-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
+          <legend className="px-1 text-sm font-semibold">
+            {t("approvalTitle")}
+          </legend>
+          <p className="text-sm">{t("approvalDescription")}</p>
+          {approvers.length === 0 ? (
+            <p className="text-sm text-destructive">
+              {t("approvalNoApprovers")}
+            </p>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <FieldGroup>
+                <FieldLabel htmlFor="terminal-approver">
+                  {t("approverLabel")}
+                </FieldLabel>
+                <SelectInput
+                  id="terminal-approver"
+                  value={approverId}
+                  disabled={resolveMutation.isPending}
+                  onChange={(event) => setApproverId(event.target.value)}
+                >
+                  <option value="" disabled>
+                    {t("approverPlaceholder")}
+                  </option>
+                  {approvers.map((approver) => (
+                    <option key={approver.staffUserId} value={approver.staffUserId}>
+                      {approver.name}
+                    </option>
+                  ))}
+                </SelectInput>
+              </FieldGroup>
+              <FieldGroup>
+                <FieldLabel htmlFor="terminal-pin">{t("pinLabel")}</FieldLabel>
+                <TextInput
+                  id="terminal-pin"
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={6}
+                  value={pin}
+                  disabled={resolveMutation.isPending}
+                  onChange={(event) =>
+                    setPin(event.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                />
+              </FieldGroup>
+            </div>
+          )}
+        </fieldset>
       ) : null}
 
       <Button

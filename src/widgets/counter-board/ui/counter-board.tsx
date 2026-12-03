@@ -45,6 +45,7 @@ import {
   BillDiscountDialog,
   SplitBillDialog,
 } from "@/widgets/floor-console/ui/lazy-dialogs";
+import { StationDeliverActions } from "@/widgets/floor-console/ui/station-deliver-actions";
 import { BillPayDialog } from "@/features/bill-payment/ui/bill-pay-dialog";
 import {
   COUNTER_ABANDON_ROLES,
@@ -142,12 +143,16 @@ type CounterBoardProps = {
   accessToken: string;
   branchId: string;
   branchAccess: BranchAccess | null;
+  partialDeliveryEnabled?: boolean;
+  tipPresets?: number[];
 };
 
 export function CounterBoard({
   accessToken,
   branchId,
   branchAccess,
+  partialDeliveryEnabled = false,
+  tipPresets,
 }: CounterBoardProps) {
   const t = useTranslations("CounterBoard");
   const queryClient = useQueryClient();
@@ -302,9 +307,24 @@ export function CounterBoard({
   });
 
   const deliverMutation = useMutation({
-    mutationFn: ({ orderIds }: { sessionId: string; orderIds: string[] }) =>
+    mutationFn: ({
+      orderIds,
+      station,
+    }: {
+      sessionId: string;
+      orderIds: string[];
+      station?: { orderId: string; stationTicketId: string };
+    }) =>
       Promise.all(
-        orderIds.map((orderId) => ordersApi.deliverOrder(accessToken, orderId)),
+        station
+          ? [
+              ordersApi.deliverOrder(accessToken, station.orderId, [
+                station.stationTicketId,
+              ]),
+            ]
+          : orderIds.map((orderId) =>
+              ordersApi.deliverOrder(accessToken, orderId),
+            ),
       ),
     onSuccess: () => {
       toast.success(t("deliverSuccess"));
@@ -374,6 +394,21 @@ export function CounterBoard({
       canClose={canClose}
       canAbandon={canAbandon}
       canDeliver={canDeliver}
+      accessToken={accessToken}
+      partialDeliveryEnabled={partialDeliveryEnabled}
+      pendingStationTicketId={
+        deliverMutation.isPending &&
+        deliverMutation.variables?.sessionId === item.tableSessionId
+          ? (deliverMutation.variables?.station?.stationTicketId ?? null)
+          : null
+      }
+      onDeliverStation={(orderId, stationTicketId) =>
+        deliverMutation.mutate({
+          sessionId: item.tableSessionId,
+          orderIds: [],
+          station: { orderId, stationTicketId },
+        })
+      }
       isDelivering={
         deliverMutation.isPending &&
         deliverMutation.variables?.sessionId === item.tableSessionId
@@ -583,6 +618,7 @@ export function CounterBoard({
             sessionsQuery.data?.find((item) => item.billId === payTarget.billId)
               ?.bill.remaining ?? payTarget.bill.remaining
           }
+          tipPresets={tipPresets}
           onClose={() => setPayTarget(null)}
         />
       ) : null}
@@ -616,6 +652,10 @@ type CounterCardProps = {
   canClose: boolean;
   canAbandon: boolean;
   canDeliver: boolean;
+  accessToken: string;
+  partialDeliveryEnabled: boolean;
+  pendingStationTicketId: string | null;
+  onDeliverStation: (orderId: string, stationTicketId: string) => void;
   isDelivering: boolean;
   isClosing: boolean;
   onRename: (label: string) => void;
@@ -636,6 +676,10 @@ function CounterCard({
   canClose,
   canAbandon,
   canDeliver,
+  accessToken,
+  partialDeliveryEnabled,
+  pendingStationTicketId,
+  onDeliverStation,
   isDelivering,
   isClosing,
   onRename,
@@ -815,6 +859,18 @@ function CounterCard({
               {t("deliver")}
             </Button>
           ) : null}
+          {canDeliver &&
+          partialDeliveryEnabled &&
+          item.orders.some((order) => order.status === "PARTIALLY_READY") ? (
+            <div className="col-span-2">
+              <CounterStationDeliveries
+                accessToken={accessToken}
+                tableSessionId={item.tableSessionId}
+                pendingTicketId={pendingStationTicketId}
+                onDeliver={onDeliverStation}
+              />
+            </div>
+          ) : null}
           {canClose ? (
             <Button
               type="button"
@@ -847,5 +903,37 @@ function CounterCard({
         ) : null}
       </CardContent>
     </Card>
+  );
+}
+
+type CounterStationDeliveriesProps = {
+  accessToken: string;
+  tableSessionId: string;
+  pendingTicketId: string | null;
+  onDeliver: (orderId: string, stationTicketId: string) => void;
+};
+
+function CounterStationDeliveries({
+  accessToken,
+  tableSessionId,
+  pendingTicketId,
+  onDeliver,
+}: CounterStationDeliveriesProps) {
+  const ordersQuery = useQuery({
+    queryKey: ["orders", "session", accessToken, tableSessionId],
+    queryFn: () => ordersApi.listSessionOrders(accessToken, tableSessionId),
+  });
+
+  return (
+    <>
+      {(ordersQuery.data ?? []).map((order) => (
+        <StationDeliverActions
+          key={order.orderId}
+          order={order}
+          pendingTicketId={pendingTicketId}
+          onDeliver={(stationTicketId) => onDeliver(order.orderId, stationTicketId)}
+        />
+      ))}
+    </>
   );
 }

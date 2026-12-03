@@ -50,6 +50,8 @@ export interface QrPaymentConfigOption {
 
 export interface QrPaymentConfigResponse {
   options: QrPaymentConfigOption[];
+  tipDefaultPercent?: number;
+  tipPresets?: number[];
 }
 
 export interface StartRedirectOrderPaymentRequest {
