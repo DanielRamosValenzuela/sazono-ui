@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import SplitPaymentPage from "@/views/split-payment";
+import { pageMetadata } from "@/shared/config/page-metadata";
 
 type LocalePageProps = {
   params: Promise<{
@@ -9,6 +10,8 @@ type LocalePageProps = {
     token?: string;
   }>;
 };
+
+export const generateMetadata = pageMetadata("split");
 
 export default async function LocaleSplitPage({
   params,

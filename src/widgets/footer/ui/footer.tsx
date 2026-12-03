@@ -3,12 +3,12 @@
 import { ChefHat, Mail, MessageCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { publicEnv } from "@/shared/config/public-env";
+import { buildWhatsappHref, publicEnv } from "@/shared/config/public-env";
 
 export function Footer() {
   const t = useTranslations("Footer");
   const year = new Date().getFullYear();
-  const whatsappHref = `https://wa.me/${publicEnv.contactWhatsapp}`;
+  const whatsappHref = buildWhatsappHref(t("whatsappMessage"));
   const emailHref = `mailto:${publicEnv.contactEmail}`;
 
   return (
@@ -33,15 +33,17 @@ export function Footer() {
           </FooterColumn>
 
           <FooterColumn title={t("contactHeading")}>
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <MessageCircle className="size-4" />
-              {t("whatsapp")}
-            </a>
+            {whatsappHref ? (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <MessageCircle className="size-4" />
+                {t("whatsapp")}
+              </a>
+            ) : null}
             <a
               href={emailHref}
               className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"

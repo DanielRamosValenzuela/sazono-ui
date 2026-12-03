@@ -6,7 +6,7 @@ export const appMetadata: Metadata = {
     template: "%s | Sazono",
   },
   description:
-    "Carta digital, pedidos QR, operacion de salon y cuenta compartida para restaurantes que quieren atender con mas ritmo y menos friccion.",
+    "Carta digital, pedidos QR, operación de salón y cuenta compartida para restaurantes que quieren atender con más ritmo y menos fricción.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

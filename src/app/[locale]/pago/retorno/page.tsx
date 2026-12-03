@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import PaymentReturnPage from "@/views/payment-return";
+import { pageMetadata } from "@/shared/config/page-metadata";
 
 type LocalePageProps = {
   params: Promise<{
@@ -12,6 +13,8 @@ type LocalePageProps = {
     TBK_ID_SESION?: string;
   }>;
 };
+
+export const generateMetadata = pageMetadata("paymentReturn");
 
 export default async function LocalePaymentReturnPage({
   params,

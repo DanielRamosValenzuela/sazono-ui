@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { RestaurantLogin } from "@/widgets/restaurant-login";
+import { pageMetadata } from "@/shared/config/page-metadata";
 
 type RestaurantLoginPageProps = {
   params: Promise<{
@@ -7,6 +8,8 @@ type RestaurantLoginPageProps = {
     slug: string;
   }>;
 };
+
+export const generateMetadata = pageMetadata("restaurantLogin");
 
 export default async function RestaurantLoginPage({
   params,

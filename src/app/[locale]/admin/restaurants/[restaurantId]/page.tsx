@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { RoleGate } from "@/widgets/admin-shell/ui/role-gate";
 import { RestaurantDetail } from "@/widgets/platform-dashboard/ui/restaurant-detail";
+import { pageMetadata } from "@/shared/config/page-metadata";
 
 type LocalePageProps = {
   params: Promise<{
@@ -8,6 +9,8 @@ type LocalePageProps = {
     restaurantId: string;
   }>;
 };
+
+export const generateMetadata = pageMetadata("navRestaurants", { namespace: "AdminShell" });
 
 export default async function AdminRestaurantDetailPage({
   params,
