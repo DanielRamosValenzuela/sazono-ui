@@ -333,7 +333,8 @@
     "orderHint_PARTIALLY_READY": "Part of your order is ready and on its way.",
     "orderHint_READY": "Ready to serve! We'll bring it right over.",
     "orderHint_DELIVERED": "It's on your table. Enjoy!",
-    "orderHint_CANCELLED": "This order was cancelled. If that was a mistake, let us know."
+    "orderHint_CANCELLED": "This order was cancelled. If that was a mistake, let us know.",
+    "pay_configError": "We couldn't load the payment methods."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -350,7 +351,10 @@
     "timeoutTitle": "Session expired",
     "timeoutDescription": "The payment session expired before finishing. You can try again from your table.",
     "backToTableButton": "Back to your table",
-    "backHomeButton": "Go home"
+    "backHomeButton": "Go home",
+    "noInfoTitle": "No payment information",
+    "noInfoDescription": "This link has no payment data. If you paid, check with your waiter.",
+    "scanToReturnHint": "Scan the QR code on your table to go back to your order."
   },
   "SplitPayment": {
     "noToken_title": "Missing payment link",

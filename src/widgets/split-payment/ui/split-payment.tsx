@@ -174,10 +174,6 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
 
   const handleSelectOption = (option: QrPaymentConfigOption) => {
     setChosenProvider(option.provider);
-
-    if (option.checkoutMode === "redirect") {
-      startRedirect.mutate(option.provider);
-    }
   };
 
   const handleBrickSubmit = (checkout: CardCheckoutFields) => {

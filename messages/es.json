@@ -333,7 +333,8 @@
     "orderHint_PARTIALLY_READY": "Una parte de tu pedido ya está lista y viene en camino.",
     "orderHint_READY": "¡Listo para servir! Te lo llevamos enseguida.",
     "orderHint_DELIVERED": "Ya está en tu mesa. ¡Que lo disfrutes!",
-    "orderHint_CANCELLED": "Este pedido fue cancelado. Si fue un error, avísanos."
+    "orderHint_CANCELLED": "Este pedido fue cancelado. Si fue un error, avísanos.",
+    "pay_configError": "No pudimos cargar los medios de pago."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -350,7 +351,10 @@
     "timeoutTitle": "Tiempo agotado",
     "timeoutDescription": "La sesión de pago expiró antes de completarse. Puedes intentarlo de nuevo desde tu mesa.",
     "backToTableButton": "Volver a tu mesa",
-    "backHomeButton": "Ir al inicio"
+    "backHomeButton": "Ir al inicio",
+    "noInfoTitle": "No hay información de pago",
+    "noInfoDescription": "Este enlace no trae datos de un pago. Si pagaste, revisa con el mesero.",
+    "scanToReturnHint": "Escanea el código QR de tu mesa para volver a tu pedido."
   },
   "SplitPayment": {
     "noToken_title": "Falta el enlace de pago",
