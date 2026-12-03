@@ -1507,7 +1507,11 @@
       "SUCCEEDED": "Realizado",
       "FAILED": "Fallido",
       "REQUIRES_MANUAL_REVIEW": "Revisión manual"
-    }
+    },
+    "cancelOrdersAction": "{count, plural, one {Anular orden y avisar a cocina} other {Anular # órdenes y avisar a cocina}}",
+    "cancelOrdersReason": "Reembolso total del pago",
+    "cancelOrdersDone": "Orden anulada. Cocina dejará de prepararla.",
+    "cancelOrdersError": "No pudimos anular la orden. Inténtalo de nuevo."
   },
   "Reports": {
     "tabDailyZ": "Z diario",

@@ -13,6 +13,13 @@ export const ordersApi = {
       body: payload,
     });
   },
+  cancelOrder(token: string, orderId: string, payload: { reason?: string } = {}) {
+    return apiRequest<OrderResponse>(`/orders/${orderId}/cancel`, {
+      method: "POST",
+      token,
+      body: payload,
+    });
+  },
   listSessionOrders(token: string, tableSessionId: string) {
     return apiRequest<OrderResponse[]>(
       `/orders?tableSessionId=${encodeURIComponent(tableSessionId)}`,

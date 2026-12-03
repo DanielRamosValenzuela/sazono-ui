@@ -586,6 +586,9 @@ export function OrderDetailDialog({
       branchId={branchId}
       payment={refundPayment}
       orderNumber={number ?? null}
+      activeOrders={detail?.orders.filter(
+        (order) => order.status !== "CANCELLED" && order.status !== "DELIVERED",
+      )}
       onClose={() => setRefundPayment(null)}
     />
     </>

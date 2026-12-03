@@ -1507,7 +1507,11 @@
       "SUCCEEDED": "Completed",
       "FAILED": "Failed",
       "REQUIRES_MANUAL_REVIEW": "Manual review"
-    }
+    },
+    "cancelOrdersAction": "{count, plural, one {Cancel order and notify kitchen} other {Cancel # orders and notify kitchen}}",
+    "cancelOrdersReason": "Full payment refund",
+    "cancelOrdersDone": "Order cancelled. The kitchen will stop preparing it.",
+    "cancelOrdersError": "We could not cancel the order. Please try again."
   },
   "Reports": {
     "tabDailyZ": "Daily Z",

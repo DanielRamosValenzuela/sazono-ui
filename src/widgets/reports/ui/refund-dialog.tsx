@@ -40,6 +40,7 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { RefundCancelOrders } from "./refund-cancel-orders";
 import { RefundItemsPicker } from "./refund-items-picker";
 import { RefundStatusPanel } from "./refund-status-panel";
 import { DetailGrid } from "./report-parts";
@@ -51,6 +52,7 @@ type RefundDialogProps = {
   branchId: string;
   payment: OrderDetailPayment | null;
   orderNumber: string | null;
+  activeOrders?: { id: string; status: string }[];
   onClose: () => void;
 };
 
@@ -93,6 +95,7 @@ export function RefundDialog({
   branchId,
   payment,
   orderNumber,
+  activeOrders,
   onClose,
 }: RefundDialogProps) {
   const t = useTranslations("Refunds");
@@ -118,6 +121,7 @@ export function RefundDialog({
             token={token}
             branchId={branchId}
             payment={payment}
+            activeOrders={activeOrders}
             onClose={onClose}
             onPendingChange={setPending}
           />
@@ -131,6 +135,7 @@ type RefundFormProps = {
   token: string | null;
   branchId: string;
   payment: OrderDetailPayment;
+  activeOrders?: { id: string; status: string }[];
   onClose: () => void;
   onPendingChange: (pending: boolean) => void;
 };
@@ -139,6 +144,7 @@ function RefundForm({
   token,
   branchId,
   payment,
+  activeOrders,
   onClose,
   onPendingChange,
 }: RefundFormProps) {
@@ -450,6 +456,9 @@ function RefundForm({
               />
               {t("activeOrders", { count: result.billActiveOrders })}
             </p>
+          ) : null}
+          {result.billActiveOrders > 0 && activeOrders && activeOrders.length > 0 ? (
+            <RefundCancelOrders token={token} branchId={branchId} orders={activeOrders} />
           ) : null}
         </div>
         <DialogFooter>
