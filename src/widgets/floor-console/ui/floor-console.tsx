@@ -13,6 +13,7 @@ import {
   AlertCircle,
   Ban,
   Bell,
+  BellRing,
   CheckCheck,
   CheckCircle2,
   Clock,
@@ -109,6 +110,7 @@ import {
   PUBLISHED_MENU_ROLES,
   usePrefetchPublishedMenu,
 } from "../model/published-menu";
+import { AssistanceStrip } from "./assistance-strip";
 import { StationDeliverActions } from "./station-deliver-actions";
 import { resolveTipConfig } from "@/shared/lib/tip-config";
 import { pollInterval } from "@/shared/lib/poll-interval";
@@ -354,6 +356,12 @@ export function FloorConsole() {
   const canReadOpenBills = hasBranchPermission(selectedBranch, FLOOR_OPEN_BILLS_ROLES);
   const canCreateTables = hasBranchPermission(selectedBranch, FLOOR_CREATE_ROLES);
   const canAdminTables = hasBranchPermission(selectedBranch, ["ADMIN"]);
+  const canAcknowledgeAssistance = hasBranchPermission(selectedBranch, [
+    "ADMIN",
+    "SUPERVISOR",
+    "WAITER",
+    "CASHIER",
+  ]);
   const canUseCounter = hasBranchPermission(selectedBranch, COUNTER_ROLES);
   const showCounter = canUseCounter && serviceView === "counter";
   const canAddOrder = hasBranchPermission(selectedBranch, FLOOR_ORDER_ROLES);
@@ -1138,6 +1146,15 @@ export function FloorConsole() {
             </div>
           ) : null}
 
+          <AssistanceStrip
+            tables={allTables}
+            accessToken={accessToken!}
+            branchId={selectedBranchId}
+            canAcknowledge={canAcknowledgeAssistance}
+            now={now}
+            onOpenTable={openTableDetail}
+          />
+
           {canCreateTables ? (
           <Card variant="hero" className="order-last">
             <CardHeader>
@@ -1408,6 +1425,10 @@ export function FloorConsole() {
                   if (stale) {
                     ariaLabelParts.push(t("tablesFilter_stale"));
                   }
+                  const assistanceRequests = table.assistanceRequests ?? [];
+                  for (const request of assistanceRequests) {
+                    ariaLabelParts.push(t(`assistType_${request.type}`));
+                  }
                   if (readyEntry) {
                     ariaLabelParts.push(
                       t("readyBadge", { count: readyEntry.readyUndeliveredCount })
@@ -1424,7 +1445,9 @@ export function FloorConsole() {
                       title={ariaLabel}
                       className={cn(
                         "flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl border p-3 text-center transition hover:shadow-md",
-                        readyEntry
+                        assistanceRequests.length > 0
+                          ? "border-warning/60 bg-warning/10 shadow-md"
+                          : readyEntry
                           ? "border-primary/45 bg-primary/6 shadow-md shadow-primary/10"
                           : tileState === "pending"
                             ? "border-destructive/30 bg-destructive/4"
@@ -1441,6 +1464,11 @@ export function FloorConsole() {
                         {readyEntry ? (
                           <span className="absolute -top-1 -right-1 flex size-[1.15rem] items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground ring-2 ring-card">
                             {readyEntry.readyUndeliveredCount}
+                          </span>
+                        ) : null}
+                        {assistanceRequests.length > 0 ? (
+                          <span className="absolute -top-1 -left-1 flex size-[1.15rem] items-center justify-center rounded-full bg-warning text-warning-foreground ring-2 ring-card">
+                            <BellRing className="size-2.5" />
                           </span>
                         ) : null}
                         {stale ? (

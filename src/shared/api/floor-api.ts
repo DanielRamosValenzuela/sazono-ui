@@ -15,6 +15,8 @@ import type {
   RenameTableZoneRequest,
   SetTableZoneRequest,
   SetZoneStaffRequest,
+  TableAssistanceRequest,
+  TableAssistanceType,
   TableSessionDetail,
   TableZone,
   UpdateFloorTableRequest,
@@ -46,6 +48,20 @@ export const floorApi = {
       token,
       body: payload,
     });
+  },
+  acknowledgeAssistance(
+    token: string,
+    tableId: string,
+    type?: TableAssistanceType
+  ) {
+    return apiRequest<TableAssistanceRequest[]>(
+      `/floor/tables/${tableId}/assistance/acknowledge`,
+      {
+        method: "POST",
+        token,
+        body: type ? { type } : {},
+      }
+    );
   },
   rotateTableQr(token: string, tableId: string) {
     return apiRequest<FloorTable>(`/floor/tables/${tableId}/rotate-qr`, {

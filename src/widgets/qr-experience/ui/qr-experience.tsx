@@ -30,6 +30,7 @@ import {
   type CartReconciliation,
 } from "@/shared/lib/cart";
 import { readLastBillId, rememberLastBillId } from "../lib/last-bill";
+import { AssistanceActions } from "./assistance-actions";
 import { BillPaySheet } from "./bill-pay-sheet";
 import { OnlineStatusBanner } from "@/shared/ui/online-status-banner";
 import { CartSheet } from "./cart-sheet";
@@ -350,6 +351,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
             onOpenBill={() => setBillSheetOpen(true)}
           />
           <OrdersList orders={ordersQuery.data} />
+          <AssistanceActions qrToken={qrToken} />
 
           {receiptQuery.isSuccess && receiptBillId ? (
             <Link
