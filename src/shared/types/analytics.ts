@@ -47,6 +47,7 @@ export type RestaurantDetail = {
   economicActivityCode?: number | null;
   slug: string;
   branchQuota: number;
+  platformFeeBps?: number;
   status: RestaurantStatus;
   currency: string;
   timezone: string;

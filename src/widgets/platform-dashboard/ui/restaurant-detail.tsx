@@ -17,6 +17,7 @@ import type { UpdateRestaurantRequest } from "@/shared/types/analytics";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import {
   FieldGroup,
+  FieldHint,
   FieldLabel,
   SelectInput,
   TextInput,
@@ -108,6 +109,10 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
   const actecoValue = useWatch({ control: form.control, name: "economicActivityCode" });
   const actecoInvalid =
     actecoValue.trim() !== "" && !/^[1-9][0-9]{0,5}$/.test(actecoValue.trim());
+  const quotaValue = useWatch({ control: form.control, name: "branchQuota" });
+  const branchesUsed = restaurant?.branches.length ?? 0;
+  const quotaBelowBranches =
+    Number.isFinite(Number(quotaValue)) && Number(quotaValue) < branchesUsed;
   const rutInvalid =
     taxIdValue.trim() !== "" &&
     taxIdValue.trim() !== (restaurant?.taxId ?? "").trim() &&
@@ -454,9 +459,44 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 type="number"
                 min={1}
                 required
+                aria-invalid={quotaBelowBranches}
                 {...form.register("branchQuota", { valueAsNumber: true })}
               />
+              {quotaBelowBranches ? (
+                <p role="alert" className="text-xs text-destructive">
+                  {t("branchQuotaBelowBranches", { used: branchesUsed })}
+                </p>
+              ) : (
+                <FieldHint
+                  className={
+                    branchesUsed >= restaurant.branchQuota
+                      ? "font-medium text-destructive"
+                      : undefined
+                  }
+                >
+                  {t(
+                    branchesUsed >= restaurant.branchQuota
+                      ? "branchQuotaFull"
+                      : "branchQuotaUsage",
+                    { used: branchesUsed, quota: restaurant.branchQuota }
+                  )}
+                </FieldHint>
+              )}
             </FieldGroup>
+
+            {typeof restaurant.platformFeeBps === "number" ? (
+              <FieldGroup>
+                <FieldLabel htmlFor="detail-platform-fee">
+                  {t("platformFee")}
+                </FieldLabel>
+                <TextInput
+                  id="detail-platform-fee"
+                  readOnly
+                  value={`${restaurant.platformFeeBps / 100}%`}
+                />
+                <FieldHint>{t("platformFeeHint")}</FieldHint>
+              </FieldGroup>
+            ) : null}
 
             <FieldGroup>
               <FieldLabel htmlFor="detail-language">
@@ -506,7 +546,8 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
               updateMutation.isPending ||
               !form.formState.isDirty ||
               rutInvalid ||
-              actecoInvalid
+              actecoInvalid ||
+              quotaBelowBranches
             }
           >
             {updateMutation.isPending ? (

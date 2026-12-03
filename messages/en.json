@@ -251,7 +251,9 @@
     "statusIssued": "Issued",
     "statusPaid": "Paid",
     "statusWaived": "Waived",
-    "statusVoid": "Void"
+    "statusVoid": "Void",
+    "finalizeNotAvailable": "Available once the month has ended",
+    "restaurantInactive": "Inactive"
   },
   "AdminLeads": {
     "pageTitle": "Leads",
@@ -1685,7 +1687,12 @@
     "deactivateDialogDescription": "The {name} team will not be able to sign in or operate while it is deactivated.",
     "deactivateDialogImpact": "No data is deleted. You can activate it again at any time.",
     "activateDialogTitle": "Activate restaurant?",
-    "activateDialogDescription": "The {name} team will be able to sign in and operate normally again."
+    "activateDialogDescription": "The {name} team will be able to sign in and operate normally again.",
+    "branchQuotaUsage": "Using {used} of {quota} branches",
+    "branchQuotaFull": "Quota full: {used} of {quota} branches",
+    "branchQuotaBelowBranches": "The quota cannot be lower than the current branches ({used}).",
+    "platformFee": "Platform fee",
+    "platformFeeHint": "Percentage of net sales. Read only."
   },
   "AppError": {
     "title": "Something went wrong",
@@ -3013,6 +3020,12 @@
         "title": "View deleted",
         "description": "The saved view {name} was deleted.",
         "confirm": "Undo"
+      },
+      "platform-finalize": {
+        "title": "Finalize {period}",
+        "description": "The figures of every restaurant will be frozen as issued. This action cannot be undone.",
+        "confirm": "Finalize month",
+        "impact": "{count, plural, one {# restaurant} other {# restaurants}}. Total fee: {amount}."
       }
     },
     "qr": {
