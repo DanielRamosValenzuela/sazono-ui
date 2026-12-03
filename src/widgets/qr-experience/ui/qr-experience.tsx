@@ -165,14 +165,14 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
   const ordersQuery = useQuery({
     queryKey: ["qr-orders", qrToken],
     queryFn: () => qrApi.listOrders(qrToken as string),
-    enabled: Boolean(qrToken) && menuQuery.isSuccess,
+    enabled: Boolean(qrToken) && Boolean(menuData),
     refetchInterval: ORDERS_REFETCH_INTERVAL,
   });
 
   const billQuery = useQuery({
     queryKey: ["qr-bill", qrToken],
     queryFn: () => qrApi.getBill(qrToken as string),
-    enabled: Boolean(qrToken) && menuQuery.isSuccess,
+    enabled: Boolean(qrToken) && Boolean(menuData),
     refetchInterval: BILL_REFETCH_INTERVAL,
   });
 
