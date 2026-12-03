@@ -346,7 +346,7 @@ export function AddOrderSheet({
                                     type="button"
                                     size="icon-sm"
                                     variant="outline"
-                                    className="size-10 sm:size-8"
+                                    className="size-11 pointer-fine:size-8"
                                     aria-label={item.name}
                                     onClick={() =>
                                       isPickerOpen
@@ -361,7 +361,7 @@ export function AddOrderSheet({
                                     type="button"
                                     size="icon-sm"
                                     variant="outline"
-                                    className="size-10 sm:size-8"
+                                    className="size-11 pointer-fine:size-8"
                                     aria-label={item.name}
                                     onClick={() => handleSetQuantity(item, 1)}
                                   >
@@ -394,7 +394,7 @@ export function AddOrderSheet({
                                       type="button"
                                       size="sm"
                                       variant="ghost"
-                                      className="min-h-10 sm:min-h-0"
+                                      className="min-h-11 pointer-fine:min-h-0"
                                       onClick={closeModifierPicker}
                                     >
                                       {t("addOrderCancel")}
@@ -402,7 +402,7 @@ export function AddOrderSheet({
                                     <Button
                                       type="button"
                                       size="sm"
-                                      className="min-h-10 sm:min-h-0"
+                                      className="min-h-11 pointer-fine:min-h-0"
                                       disabled={!canConfirm}
                                       onClick={() =>
                                         confirmModifierSelection(item)
@@ -491,7 +491,7 @@ export function AddOrderSheet({
                               type="button"
                               aria-label={t("addOrderRemoveLine")}
                               onClick={() => removeCartLine(line)}
-                              className="-m-3 flex size-10 cursor-pointer items-center justify-center text-muted-foreground hover:text-destructive sm:m-0 sm:size-auto"
+                              className="-m-3.5 flex size-11 cursor-pointer items-center justify-center text-muted-foreground hover:text-destructive pointer-fine:m-0 pointer-fine:size-auto"
                             >
                               <X className="size-3.5" />
                             </button>

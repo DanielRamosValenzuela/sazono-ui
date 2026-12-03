@@ -269,8 +269,8 @@ export function PaymentSheet({
       </div>
 
       <FieldGroup className="mt-6">
-        <FieldLabel>{t("pay_tipLabel")}</FieldLabel>
-        <div className="grid grid-cols-3 gap-2">
+        <FieldLabel id="qr-pay-tip-label">{t("pay_tipLabel")}</FieldLabel>
+        <div role="group" aria-labelledby="qr-pay-tip-label" className="grid grid-cols-3 gap-2">
           {TIP_PERCENTAGES.map((percentage) => {
             const selected = !useCustomTip && tipPercentage === percentage;
 
@@ -278,12 +278,13 @@ export function PaymentSheet({
               <button
                 key={percentage}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => {
                   setUseCustomTip(false);
                   setTipPercentage(percentage);
                 }}
                 className={cn(
-                  "cursor-pointer rounded-xl border px-2 py-2.5 text-sm font-semibold transition-colors",
+                  "cursor-pointer min-h-11 rounded-xl border px-2 py-2.5 text-sm font-semibold transition-colors",
                   selected
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border/80 bg-background/60 text-muted-foreground hover:bg-muted hover:text-foreground"

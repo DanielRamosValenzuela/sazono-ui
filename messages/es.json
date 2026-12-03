@@ -45,7 +45,12 @@
       "PAID": "Pagado",
       "FAILED": "Pago fallido",
       "CANCELLED": "Cancelado"
-    }
+    },
+    "decrease": "Disminuir cantidad",
+    "increase": "Aumentar cantidad",
+    "loading": "Cargando",
+    "skipToContent": "Saltar al contenido",
+    "navMain": "Navegación principal"
   },
   "HomePage": {
     "navTagline": "Carta, salón y cuenta",
@@ -634,7 +639,12 @@
     "modifierOptionNameLabel": "Nombre de la opción",
     "modifierOptionPriceLabel": "Costo extra",
     "modifierOptionCreateSubmit": "Agregar",
-    "modifierOptionCreateError": "No pudimos agregar la opción. Inténtalo de nuevo."
+    "modifierOptionCreateError": "No pudimos agregar la opción. Inténtalo de nuevo.",
+    "dndInstructions": "Para reordenar, presiona espacio o Enter, mueve con las flechas y suelta con espacio o Enter. Escape cancela.",
+    "dndPickedUp": "Elemento seleccionado",
+    "dndMoved": "Elemento movido",
+    "dndDropped": "Elemento soltado",
+    "dndCancelled": "Reordenamiento cancelado"
   },
   "FloorConsole": {
     "preparing": "Preparando el espacio del salón...",
@@ -2469,6 +2479,14 @@
       "codeExpiresIn": "Vence en {time}",
       "copyCode": "Copiar código",
       "codeHowTo": "El código sirve una sola vez y no se vuelve a mostrar."
+    },
+    "named": {
+      "printTest": "Imprimir prueba en {name}",
+      "viewTicket": "Ver comanda de {name}",
+      "edit": "Editar impresora {name}",
+      "delete": "Eliminar impresora {name}",
+      "newCode": "Nuevo código para {name}",
+      "revoke": "Revocar dispositivo {name}"
     }
   },
   "TaxInvoicing": {
@@ -2843,7 +2861,10 @@
       "externalId": "ID del terminal en Mercado Pago",
       "externalIdHint": "Sale de la lista de terminales de Mercado Pago. Para pruebas sin hardware usa el dispositivo virtual NEWLAND_N950__SBX0000001.",
       "testMode": "Modo de prueba",
-      "testModeHint": "Usa el token de prueba del servidor. Sin esto, usa la cuenta de Mercado Pago conectada del restaurante y cobra de verdad."
+      "testModeHint": "Usa el token de prueba del servidor. Sin esto, usa la cuenta de Mercado Pago conectada del restaurante y cobra de verdad.",
+      "activateNamed": "Activar terminal {name}",
+      "deactivateNamed": "Desactivar terminal {name}",
+      "deleteNamed": "Borrar terminal {name}"
     }
   },
   "NotFound": {

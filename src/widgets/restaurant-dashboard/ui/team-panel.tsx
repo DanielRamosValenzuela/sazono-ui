@@ -351,7 +351,7 @@ function StaffCard({
           </Badge>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
             aria-label={isEditing ? t("closeEdit") : t("edit")}
             aria-expanded={isEditing}
             onClick={() => setIsEditing((open) => !open)}

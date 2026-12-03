@@ -54,6 +54,7 @@ type AdminShellProps = PropsWithChildren<{
 export function AdminShell({ children, area }: AdminShellProps) {
   const t = useTranslations("AdminShell");
   const tRoles = useTranslations("Shared.roles");
+  const tShared = useTranslations("Shared");
   const tStaffLoginRequired = useTranslations("StaffLoginRequired");
   const session = useAdminSession();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -97,7 +98,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
 
   if (!session.isClientReady) {
     return (
-      <main className="mx-auto w-full max-w-6xl space-y-6 px-6 py-10">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl space-y-6 px-6 py-10">
         <Skeleton className="h-10 w-56" />
         <div className="grid gap-4 md:grid-cols-3">
           <Skeleton className="h-32" />
@@ -120,7 +121,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
     }
 
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
+      <main id="main-content" tabIndex={-1} className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
         <ChefHat className="size-10 text-muted-foreground" />
         <h1 className="mt-4 font-heading text-2xl font-bold">
           {tStaffLoginRequired("title")}
@@ -304,7 +305,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
             </div>
           </div>
 
-          <nav className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 pb-4">
+          <nav aria-label={tShared("navMain")} className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 pb-4">
             {adminNav.length > 0 ? (
               <NavSection title={t("sectionAdmin")} items={adminNav} t={t} />
             ) : null}
@@ -410,7 +411,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                   <X className="size-5" />
                 </DialogClose>
               </div>
-              <nav className="flex flex-1 flex-col gap-6">
+              <nav aria-label={tShared("navMain")} className="flex flex-1 flex-col gap-6">
                 {adminNav.length > 0 ? (
                   <NavSection
                     title={t("sectionAdmin")}
@@ -458,7 +459,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
             </DialogContent>
         </Dialog>
 
-        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 overflow-x-clip pr-[max(1rem,var(--safe-right))] pl-[max(1rem,var(--safe-left))] py-8 pb-[max(2rem,var(--safe-bottom))] sm:px-6 lg:px-10">
+        <main id="main-content" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-6xl flex-1 overflow-x-clip pr-[max(1rem,var(--safe-right))] pl-[max(1rem,var(--safe-left))] py-8 pb-[max(2rem,var(--safe-bottom))] sm:px-6 lg:px-10">
           {session.userError ? (
             <InlineAlert className="mb-6 rounded-2xl px-4 py-3 text-sm">
               {t("refreshError")}
@@ -495,7 +496,7 @@ function NavSection({ title, items, t, onNavigate }: NavSectionProps) {
 
   return (
     <div>
-      <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground/80 uppercase">
+      <p className="px-3 pb-2 text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
         {title}
       </p>
       <ul className="space-y-1">

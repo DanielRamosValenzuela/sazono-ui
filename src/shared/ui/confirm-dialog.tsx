@@ -20,7 +20,7 @@ export type ConfirmTone = "destructive" | "primary" | "warning";
 const toneClass: Record<ConfirmTone, string> = {
   destructive: "bg-destructive text-white hover:bg-destructive/90",
   primary: "bg-primary text-primary-foreground hover:bg-primary/90",
-  warning: "bg-amber-600 text-white hover:bg-amber-600/90",
+  warning: "bg-amber-700 text-white hover:bg-amber-700/90",
 };
 
 export type ConfirmDialogProps = {
@@ -115,7 +115,7 @@ export function ConfirmDialog({
               rows={3}
               maxLength={maxReasonLength}
               placeholder={t(requireReason ? "reasonHint" : "optionalHint")}
-              className="w-full rounded-lg border border-border bg-background p-2.5 text-base font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm"
+              className="w-full rounded-lg border border-input bg-background placeholder:text-muted-foreground p-2.5 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm"
             />
             <span className="text-xs font-normal text-muted-foreground">
               {t("reasonCounter", { count: reason.length, max: maxReasonLength })}
@@ -130,7 +130,7 @@ export function ConfirmDialog({
               onChange={(e) => setTyped(e.target.value)}
               disabled={busy}
               autoComplete="off"
-              className="h-11 w-full rounded-lg border border-border bg-background px-2.5 text-base font-normal outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:h-10 sm:text-sm"
+              className="h-11 w-full rounded-lg border border-input bg-background placeholder:text-muted-foreground px-2.5 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm"
             />
           </label>
         ) : null}

@@ -279,7 +279,7 @@ export function CloseSheet({
                   min={0}
                   inputMode="numeric"
                   aria-label={formatMoney(value)}
-                  className="h-10 w-16 rounded-lg border border-border bg-background px-2 text-right"
+                  className="h-10 w-16 rounded-lg border border-input bg-background px-2 text-right"
                   value={counts[String(value)] ?? ""}
                   onChange={(event) =>
                     setCount(value, Number(event.target.value) || 0)

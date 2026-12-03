@@ -100,7 +100,7 @@ export function HomePage() {
 
   return (
     <>
-      <main className="relative overflow-hidden">
+      <main id="main-content" tabIndex={-1} className="relative overflow-hidden">
         <BackgroundGlow />
         <SiteHeader />
         <HeroSection t={t} stats={stats} />
@@ -536,19 +536,19 @@ function ClosingSection({
       <div className="rounded-4xl border border-primary/15 bg-primary px-6 py-8 text-primary-foreground shadow-2xl shadow-primary/30 sm:px-8 sm:py-10">
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-primary-foreground/70">
+            <p className="text-xs uppercase tracking-[0.24em] text-primary-foreground/90">
               {t("closing_eyebrow")}
             </p>
             <h2 className="mt-4 font-heading text-5xl leading-none font-semibold tracking-[-0.03em] text-balance">
               {t("closing_title")}
             </h2>
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-primary-foreground/82">
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-primary-foreground/90">
               {t("closing_description")}
             </p>
           </div>
 
           <div className="rounded-4xl bg-black/12 p-5 backdrop-blur">
-            <p className="text-sm uppercase tracking-[0.2em] text-primary-foreground/70">
+            <p className="text-sm uppercase tracking-[0.2em] text-primary-foreground/90">
               {t("closing_included")}
             </p>
             <ul className="mt-4 space-y-3">
@@ -565,7 +565,7 @@ function ClosingSection({
                 href="#contacto"
                 className={cn(
                   buttonVariants({ variant: "secondary", size: "lg" }),
-                  "h-11 rounded-full border-0 bg-primary-foreground/95 px-5 text-primary hover:bg-primary-foreground"
+                  "h-11 rounded-full border-0 bg-primary-foreground/95 px-5 text-(--primary) hover:bg-primary-foreground"
                 )}
               >
                 {t("closing_cta_demo")}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   DndContext,
@@ -94,6 +94,8 @@ function formatTime(locale: string, value: string | null) {
 export function KitchenBoard() {
   useKeepAwake(true);
   const t = useTranslations("KitchenBoard");
+  const branchSelectId = useId();
+  const stationSelectId = useId();
   const locale = useLocale();
   const queryClient = useQueryClient();
   const session = useAdminSession();
@@ -252,10 +254,11 @@ export function KitchenBoard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-4">
         <div className="min-w-52">
-          <label className="mb-1.5 block text-sm font-medium text-foreground">
+          <label htmlFor={branchSelectId} className="mb-1.5 block text-sm font-medium text-foreground">
             {t("branchLabel")}
           </label>
           <SelectInput
+            id={branchSelectId}
             value={selectedBranchId}
             onChange={(event) => setSelectedBranchId(event.target.value)}
           >
@@ -269,10 +272,11 @@ export function KitchenBoard() {
 
         {stationsQuery.isError ? null : (
           <div className="min-w-52">
-            <label className="mb-1.5 block text-sm font-medium text-foreground">
+            <label htmlFor={stationSelectId} className="mb-1.5 block text-sm font-medium text-foreground">
               {t("stationLabel")}
             </label>
             <SelectInput
+              id={stationSelectId}
               value={selectedStationId}
               onChange={(event) => setSelectedStationId(event.target.value)}
               disabled={!canReadKitchen}
@@ -345,16 +349,16 @@ export function KitchenBoard() {
                             </span>
                           ) : null}
                           {ticket.isCounter ? (
-                            <Badge className="min-w-0 max-w-full bg-primary text-primary-foreground">
-                              <span className="min-w-0 truncate">
+                            <Badge className="h-auto min-w-0 max-w-full rounded-2xl bg-primary py-0.5 whitespace-normal text-primary-foreground">
+                              <span className="line-clamp-2 min-w-0 break-words">
                               {[t("counterBadge", { ticket: ticket.ticketNumber ?? "" }), ticket.customerLabel]
                                 .filter(Boolean)
                                 .join(" ")}
                               </span>
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="min-w-0 max-w-full">
-                              <span className="min-w-0 truncate">{ticket.tableCode}</span>
+                            <Badge variant="outline" className="h-auto min-w-0 max-w-full rounded-2xl py-0.5 whitespace-normal">
+                              <span title={ticket.tableCode} className="line-clamp-2 min-w-0 break-words">{ticket.tableCode}</span>
                             </Badge>
                           )}
                           <Badge variant="secondary" className="max-w-full shrink-0">
@@ -402,7 +406,7 @@ export function KitchenBoard() {
                             <Button
                               type="button"
                               size="sm"
-                              className="min-h-11 flex-1 sm:min-h-0"
+                              className="min-h-11 flex-1 pointer-fine:min-h-0"
                               disabled={isUpdating}
                               onClick={() =>
                                 updateStatusMutation.mutate({
@@ -432,7 +436,7 @@ export function KitchenBoard() {
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              className="size-11 text-muted-foreground sm:size-8"
+                              className="size-11 text-muted-foreground pointer-fine:size-8"
                               aria-label={t(`returnTo_${column.returnStatus}`)}
                               title={t(`returnTo_${column.returnStatus}`)}
                               disabled={isUpdating}
@@ -445,7 +449,7 @@ export function KitchenBoard() {
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive sm:size-8"
+                              className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive pointer-fine:size-8"
                               aria-label={t("cancelTicket")}
                               title={t("cancelTicket")}
                               disabled={isUpdating}
@@ -595,7 +599,7 @@ function DraggableTicketCard({ ticket, disabled, children }: DraggableTicketCard
     >
       <button
         type="button"
-        className="absolute top-1.5 left-0.5 flex size-11 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted sm:top-3.5 sm:left-1.5 sm:size-auto sm:p-1 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
+        className="absolute top-1.5 left-0.5 flex size-11 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted pointer-fine:top-3.5 pointer-fine:left-1.5 pointer-fine:size-auto pointer-fine:p-1 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
         aria-label={t("ticketDragHandle")}
         disabled={disabled}
         {...attributes}

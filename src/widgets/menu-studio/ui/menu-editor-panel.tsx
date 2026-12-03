@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { SafeImage } from "@/shared/ui/safe-image";
 import {
   DndContext,
+  KeyboardSensor,
   PointerSensor,
   closestCenter,
   useSensor,
@@ -16,6 +17,7 @@ import {
   SortableContext,
   arrayMove,
   rectSortingStrategy,
+  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
@@ -177,6 +179,20 @@ type MenuEditorPanelProps = {
   onPublish: (menuId: string) => Promise<unknown>;
 };
 
+function useDndAccessibility() {
+  const t = useTranslations("MenuStudio");
+
+  return {
+    screenReaderInstructions: { draggable: t("dndInstructions") },
+    announcements: {
+      onDragStart: () => t("dndPickedUp"),
+      onDragOver: () => t("dndMoved"),
+      onDragEnd: () => t("dndDropped"),
+      onDragCancel: () => t("dndCancelled"),
+    },
+  };
+}
+
 export function MenuEditorPanel({
   branchId,
   accessToken,
@@ -213,8 +229,12 @@ export function MenuEditorPanel({
   const tPublish = useTranslations("ConfirmActions.menu.menu-publish");
   const [pending, setPending] = useState<"publish" | "duplicate" | null>(null);
   const [isPreviewOpen, setPreviewOpen] = useState(false);
+  const dndAccessibility = useDndAccessibility();
   const categorySensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
   const targetLocale = menu?.defaultLanguage === "en" ? "es" : "en";
 
@@ -260,6 +280,7 @@ export function MenuEditorPanel({
   ): ReactNode => (
     <DndContext
       sensors={categorySensors}
+      accessibility={dndAccessibility}
       collisionDetection={closestCenter}
       onDragEnd={handleSiblingDragEnd(parentId)}
     >
@@ -624,8 +645,12 @@ function CategorySection({
     disabled: !canEdit || isDraggingDisabled,
   });
 
+  const dndAccessibility = useDndAccessibility();
   const itemSensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   const handleItemDragEnd = (event: DragEndEvent) => {
@@ -837,7 +862,7 @@ function CategorySection({
             {canEdit ? (
               <button
                 type="button"
-                className="cursor-grab touch-none rounded-full p-1 text-muted-foreground hover:bg-muted active:cursor-grabbing"
+                className="flex size-11 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted active:cursor-grabbing pointer-fine:size-auto pointer-fine:p-1"
                 aria-label={t("categoryDragHandle")}
                 {...attributes}
                 {...listeners}
@@ -893,6 +918,7 @@ function CategorySection({
       {category.items.length ? (
         <DndContext
           sensors={itemSensors}
+          accessibility={dndAccessibility}
           collisionDetection={closestCenter}
           onDragEnd={handleItemDragEnd}
         >
@@ -1184,7 +1210,7 @@ function SortableItemCard({
               {canEdit ? (
                 <button
                   type="button"
-                  className="cursor-grab touch-none rounded-full p-1 text-muted-foreground hover:bg-muted active:cursor-grabbing"
+                  className="flex size-11 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted active:cursor-grabbing pointer-fine:size-auto pointer-fine:p-1"
                   aria-label={t("itemDragHandle")}
                   {...attributes}
                   {...listeners}
@@ -1198,7 +1224,7 @@ function SortableItemCard({
                   type="button"
                   size="icon-xs"
                   variant="ghost"
-                  className="size-10 sm:size-7"
+                  className="size-11 pointer-fine:size-7"
                   aria-label={t("itemEditAction")}
                   onClick={onEdit}
                 >

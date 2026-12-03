@@ -65,7 +65,7 @@ export function SetupPinScreen({
     step === "create" ? t("setupCreateSubtitle") : t("setupConfirmSubtitle");
 
   return (
-    <main className="flex min-h-screen flex-col pt-[var(--safe-top)] pb-[var(--safe-bottom)]">
+    <main id="main-content" tabIndex={-1} className="flex min-h-screen flex-col pt-[var(--safe-top)] pb-[var(--safe-bottom)]">
       <div className="flex items-center justify-end gap-2 px-6 pt-6">
         <LocaleSwitcher />
         <ThemeToggle />

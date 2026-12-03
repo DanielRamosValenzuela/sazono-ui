@@ -17,7 +17,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       <Button
         type="button"
         variant="outline"
-        size="icon-sm"
+        size="icon"
         aria-label={t("themeDark")}
         className={cn("border-border/70 bg-card/80", className)}
       >
@@ -32,7 +32,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     <Button
       type="button"
       variant="outline"
-      size="icon-sm"
+      size="icon"
       aria-label={isDark ? t("themeLight") : t("themeDark")}
       onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(

@@ -320,7 +320,7 @@ export function MenuVersionsPanel({
               type="button"
               variant="ghost"
               size="icon-sm"
-              className="size-10 sm:size-8"
+              className="size-11 pointer-fine:size-8"
               title={t("versionActionDuplicate")}
               aria-label={t("versionActionDuplicate")}
               disabled={isBusy}
@@ -332,7 +332,7 @@ export function MenuVersionsPanel({
               type="button"
               variant="ghost"
               size="icon-sm"
-              className="size-10 sm:size-8"
+              className="size-11 pointer-fine:size-8"
               title={t("versionActionRename")}
               aria-label={t("versionActionRename")}
               disabled={isBusy}
@@ -345,7 +345,7 @@ export function MenuVersionsPanel({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                className="size-10 text-destructive hover:text-destructive sm:size-8"
+                className="size-11 text-destructive hover:text-destructive pointer-fine:size-8"
                 title={t("versionActionDelete")}
                 aria-label={t("versionActionDelete")}
                 disabled={isBusy}

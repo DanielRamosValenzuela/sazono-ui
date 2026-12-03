@@ -45,7 +45,12 @@
       "PAID": "Paid",
       "FAILED": "Payment failed",
       "CANCELLED": "Cancelled"
-    }
+    },
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "loading": "Loading",
+    "skipToContent": "Skip to content",
+    "navMain": "Main navigation"
   },
   "HomePage": {
     "navTagline": "Menu, floor and bill",
@@ -634,7 +639,12 @@
     "modifierOptionNameLabel": "Option name",
     "modifierOptionPriceLabel": "Extra cost",
     "modifierOptionCreateSubmit": "Add",
-    "modifierOptionCreateError": "We couldn't add the option. Please try again."
+    "modifierOptionCreateError": "We couldn't add the option. Please try again.",
+    "dndInstructions": "To reorder, press space or Enter, move with the arrow keys and drop with space or Enter. Escape cancels.",
+    "dndPickedUp": "Item picked up",
+    "dndMoved": "Item moved",
+    "dndDropped": "Item dropped",
+    "dndCancelled": "Reordering cancelled"
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",
@@ -2469,6 +2479,14 @@
       "codeExpiresIn": "Expires in {time}",
       "copyCode": "Copy code",
       "codeHowTo": "The code works only once and is not shown again."
+    },
+    "named": {
+      "printTest": "Print test on {name}",
+      "viewTicket": "View ticket of {name}",
+      "edit": "Edit printer {name}",
+      "delete": "Delete printer {name}",
+      "newCode": "New code for {name}",
+      "revoke": "Revoke device {name}"
     }
   },
   "TaxInvoicing": {
@@ -2843,7 +2861,10 @@
       "externalId": "Terminal ID in Mercado Pago",
       "externalIdHint": "Taken from the Mercado Pago terminal list. For hardware-free tests use the virtual device NEWLAND_N950__SBX0000001.",
       "testMode": "Test mode",
-      "testModeHint": "Uses the server test token. Without it, the restaurant connected Mercado Pago account is used and the card is really charged."
+      "testModeHint": "Uses the server test token. Without it, the restaurant connected Mercado Pago account is used and the card is really charged.",
+      "activateNamed": "Activate terminal {name}",
+      "deactivateNamed": "Deactivate terminal {name}",
+      "deleteNamed": "Delete terminal {name}"
     }
   },
   "NotFound": {

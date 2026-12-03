@@ -44,7 +44,7 @@ export function TextInput({
   return (
     <input
       className={cn(
-        "flex h-11 w-full rounded-xl border border-border bg-background/85 px-3 text-sm text-foreground shadow-sm outline-none transition focus:border-primary/40 focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60",
+        "flex h-11 w-full rounded-xl border border-input bg-background/85 placeholder:text-muted-foreground px-3 text-sm text-foreground shadow-sm outline-none transition focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60",
         className
       )}
       {...props}
@@ -64,7 +64,7 @@ export function PasswordInput({
       <input
         type={visible ? "text" : "password"}
         className={cn(
-          "flex h-11 w-full rounded-xl border border-border bg-background/85 px-3 pr-11 text-sm text-foreground shadow-sm outline-none transition focus:border-primary/40 focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60",
+          "flex h-11 w-full rounded-xl border border-input bg-background/85 placeholder:text-muted-foreground px-3 pr-11 text-sm text-foreground shadow-sm outline-none transition focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60",
           className
         )}
         {...props}
@@ -74,8 +74,7 @@ export function PasswordInput({
         onClick={() => setVisible((prev) => !prev)}
         aria-label={visible ? t("hidePassword") : t("showPassword")}
         aria-pressed={visible}
-        tabIndex={-1}
-        className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center text-muted-foreground sm:size-10 transition-colors hover:text-foreground active:scale-90"
+        className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:text-foreground active:scale-90"
       >
         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
@@ -90,7 +89,7 @@ export function TextArea({
   return (
     <textarea
       className={cn(
-        "flex w-full resize-none rounded-xl border border-border bg-background/85 px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition focus:border-primary/40 focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60",
+        "flex w-full resize-none rounded-xl border border-input bg-background/85 placeholder:text-muted-foreground px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60",
         className
       )}
       {...props}
@@ -106,7 +105,7 @@ export function SelectInput({
     <div className="relative w-full">
       <select
         className={cn(
-          "flex h-11 w-full cursor-pointer appearance-none rounded-xl border border-border bg-background/85 pr-9 pl-3 text-sm text-foreground shadow-sm outline-none transition focus:border-primary/40 focus:ring-2 focus:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60",
+          "flex h-11 w-full cursor-pointer appearance-none rounded-xl border border-input bg-background/85 pr-9 pl-3 text-sm text-foreground shadow-sm outline-none transition focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60",
           className
         )}
         {...props}
@@ -125,15 +124,25 @@ export function NumberStepper({
   min = 1,
   max,
   className,
+  decrementLabel,
+  incrementLabel,
+  labelledBy,
 }: {
   value: number;
   onChange: (next: number) => void;
   min?: number;
   max?: number;
   className?: string;
+  decrementLabel?: string;
+  incrementLabel?: string;
+  labelledBy?: string;
 }) {
+  const t = useTranslations("Shared");
+
   return (
     <div
+      role={labelledBy ? "group" : undefined}
+      aria-labelledby={labelledBy}
       className={cn(
         "flex shrink-0 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/5 px-1 py-0.5",
         className
@@ -143,20 +152,20 @@ export function NumberStepper({
         type="button"
         size="icon-xs"
         variant="ghost"
-        className="size-10 sm:size-7"
+        aria-label={decrementLabel ?? t("decrease")}
         disabled={value <= min}
         onClick={() => onChange(Math.max(min, value - 1))}
       >
         <Minus />
       </Button>
-      <span className="min-w-6 text-center text-sm font-semibold tabular-nums text-foreground">
+      <span aria-live="polite" className="min-w-6 text-center text-sm font-semibold tabular-nums text-foreground">
         {value}
       </span>
       <Button
         type="button"
         size="icon-xs"
         variant="ghost"
-        className="size-10 sm:size-7"
+        aria-label={incrementLabel ?? t("increase")}
         disabled={max !== undefined && value >= max}
         onClick={() => onChange(max !== undefined ? Math.min(max, value + 1) : value + 1)}
       >
@@ -174,7 +183,7 @@ export function CheckboxRow({
   return (
     <label
       className={cn(
-        "flex min-h-10 cursor-pointer items-center gap-3 rounded-xl border border-border/80 bg-background/65 px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted/60",
+        "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border/80 bg-background/65 px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-muted/60",
         className
       )}
       {...props}

@@ -79,7 +79,7 @@ function Delta({
     <span
       className={cn(
         "inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums",
-        direction > 0 && "text-emerald-600 dark:text-emerald-400",
+        direction > 0 && "text-emerald-700 dark:text-emerald-400",
         direction < 0 && "text-destructive",
         direction === 0 && "text-muted-foreground"
       )}

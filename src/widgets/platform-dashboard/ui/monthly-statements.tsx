@@ -131,7 +131,7 @@ export function MonthlyStatements() {
               setPeriod(event.target.value);
               setExpanded(null);
             }}
-            className="h-10 rounded-xl border border-border bg-background px-3 text-sm"
+            className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
           />
         </label>
         <Button
@@ -285,7 +285,7 @@ export function MonthlyStatements() {
               >
                 <button
                   type="button"
-                  className="flex w-full cursor-pointer items-start justify-between gap-2 text-left"
+                  className="flex min-h-11 w-full cursor-pointer items-start justify-between gap-2 text-left"
                   onClick={() => setDetailId(row.restaurantId)}
                 >
                   <span className="font-medium break-words">

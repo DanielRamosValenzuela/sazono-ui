@@ -4,6 +4,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
+main:focus {
+  outline: none;
+}
+
 :root {
   --background: oklch(0.9779 0.0042 56.3756);
   --foreground: oklch(0.2178 0 0);
@@ -28,7 +32,7 @@
   --info: oklch(0.4600 0.1300 245.0000);
   --info-foreground: oklch(1.0000 0 0);
   --border: oklch(0.9355 0.0324 80.9937);
-  --input: oklch(0.9355 0.0324 80.9937);
+  --input: oklch(0.64 0.02 70);
   --ring: oklch(0.4650 0.1470 24.9381);
   --chart-1: oklch(0.5054 0.1905 27.5181);
   --chart-2: oklch(0.4650 0.1470 24.9381);
@@ -85,7 +89,7 @@
   --muted-foreground: oklch(0.8687 0.0043 56.3660);
   --accent: oklch(0.5553 0.1455 48.9975);
   --accent-foreground: oklch(0.9619 0.0580 95.6174);
-  --destructive: oklch(0.6368 0.2078 25.3313);
+  --destructive: oklch(0.55 0.2 25.3313);
   --destructive-foreground: oklch(1.0000 0 0);
   --success: oklch(0.8000 0.1500 150.0000);
   --success-foreground: oklch(0.2161 0.0061 56.0434);
@@ -93,8 +97,10 @@
   --warning-foreground: oklch(0.2161 0.0061 56.0434);
   --info: oklch(0.8000 0.1100 240.0000);
   --info-foreground: oklch(0.2161 0.0061 56.0434);
+  --primary-ink: oklch(0.76 0.15 25);
+  --destructive-ink: oklch(0.78 0.14 25);
   --border: oklch(0.3741 0.0087 67.5582);
-  --input: oklch(0.3741 0.0087 67.5582);
+  --input: oklch(0.56 0.01 60);
   --ring: oklch(0.5054 0.1905 27.5181);
   --chart-1: oklch(0.7106 0.1661 22.2162);
   --chart-2: oklch(0.6368 0.2078 25.3313);
@@ -229,5 +235,35 @@
   a,
   button {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--primary);
+  }
+}
+
+.dark .text-primary {
+  color: var(--primary-ink);
+}
+
+.dark .text-destructive,
+.dark .hover\:text-destructive:hover {
+  color: var(--destructive-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  *:not(.animate-spin),
+  *:not(.animate-spin)::before,
+  *:not(.animate-spin)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

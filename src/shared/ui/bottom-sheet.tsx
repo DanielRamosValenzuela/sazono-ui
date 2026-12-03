@@ -11,6 +11,9 @@ import { XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
+const FOCUSABLE =
+  'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
 type BottomSheetProps = PropsWithChildren<{
   onClose: () => void;
   labelledBy: string;
@@ -28,6 +31,7 @@ export function BottomSheet({
   const t = useTranslations("Shared");
   const [visible, setVisible] = useState(false);
   const onCloseRef = useRef(onClose);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -38,8 +42,34 @@ export function BottomSheet({
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus({ preventScroll: true });
+
     const handleKeyDown = (event: KeyboardEvent) => {
       const target = event.target as Element | null;
+      const dialog = dialogRef.current;
+
+      if (event.key === "Tab" && dialog && target && dialog.contains(target)) {
+        const items = Array.from(
+          dialog.querySelectorAll<HTMLElement>(FOCUSABLE)
+        ).filter((el) => el.offsetParent !== null && !el.matches(":disabled"));
+
+        if (items.length === 0) {
+          event.preventDefault();
+          dialog.focus();
+        } else {
+          const first = items[0];
+          const last = items[items.length - 1];
+
+          if (event.shiftKey && (target === first || target === dialog)) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && target === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      }
 
       if (
         event.key === "Escape" &&
@@ -49,12 +79,16 @@ export function BottomSheet({
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
 
     return () => {
       cancelAnimationFrame(frame);
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown, true);
+
+      if (previouslyFocused && document.contains(previouslyFocused)) {
+        previouslyFocused.focus({ preventScroll: true });
+      }
     };
   }, []);
 
@@ -72,12 +106,14 @@ export function BottomSheet({
         className="absolute inset-0 flex items-end justify-center sm:items-center sm:p-4"
       >
         <div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
+          tabIndex={-1}
           aria-labelledby={labelledBy}
           onClick={(event) => event.stopPropagation()}
           className={cn(
-            "relative flex max-h-[80dvh] w-full max-w-md flex-col rounded-t-3xl border border-b-0 border-border/80 bg-card shadow-2xl shadow-primary/10 transition-all duration-300 ease-out sm:max-h-[85vh] sm:rounded-3xl sm:border-b",
+            "relative flex max-h-[80dvh] w-full max-w-md flex-col rounded-t-3xl border border-b-0 border-border/80 bg-card shadow-2xl shadow-primary/10 outline-none transition-all duration-300 ease-out sm:max-h-[85vh] sm:rounded-3xl sm:border-b",
             visible
               ? "translate-y-0 opacity-100 sm:scale-100"
               : "translate-y-full opacity-0 sm:translate-y-0 sm:scale-95"

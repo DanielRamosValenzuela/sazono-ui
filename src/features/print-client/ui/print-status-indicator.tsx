@@ -52,7 +52,7 @@ export function PrintStatusIndicator() {
         "relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border bg-background px-3 text-sm text-foreground transition-colors hover:bg-muted",
         !paired && "text-muted-foreground",
         failing && "border-destructive/40 text-destructive",
-        preview && "border-amber-500/60 text-amber-700 dark:text-amber-400",
+        preview && "border-amber-500/60 text-amber-800 dark:text-amber-400",
       )}
     >
       <Printer className="size-5" />
