@@ -37,6 +37,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
 import { PlatformLoginScreen } from "./platform-login-screen";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type NavItem = {
   href: string;
@@ -273,7 +274,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
       }
     >
       {!collapseToHeader ? (
-        <aside className="sticky top-0 hidden h-screen flex-col border-r border-sidebar-border bg-sidebar pt-[env(safe-area-inset-top)] lg:flex">
+        <aside className="sticky top-0 hidden h-screen flex-col border-r border-sidebar-border bg-sidebar pt-[var(--safe-top)] lg:flex">
           <div className="flex items-center gap-3 px-6 pt-7 pb-6">
             <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <ChefHat className="size-5" />
@@ -328,7 +329,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
 
       <div className="flex min-h-screen min-w-0 flex-col">
         <header className="sticky top-0 z-20 border-b border-border/70 bg-background/85 pt-[var(--safe-top)] backdrop-blur">
-          <div className="flex items-center justify-between gap-3 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] py-3 sm:px-6">
+          <div className="flex items-center justify-between gap-3 pr-[max(1rem,var(--safe-right))] pl-[max(1rem,var(--safe-left))] py-3 sm:px-6">
             <div
               className={
                 collapseToHeader ? "flex items-center gap-3" : "flex items-center gap-3 lg:hidden"
@@ -377,7 +378,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
         <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
             <DialogContent
               showCloseButton={false}
-              className="top-0 left-0 flex h-dvh max-h-none w-[min(20rem,85vw)] max-w-none translate-x-0 translate-y-0 flex-col gap-6 rounded-none rounded-r-2xl p-4 pt-[max(1rem,var(--safe-top))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] data-[ending-style]:-translate-x-full data-[ending-style]:scale-100 data-[starting-style]:-translate-x-full data-[starting-style]:scale-100 lg:hidden"
+              className="top-0 left-0 flex h-dvh max-h-none w-[min(20rem,85vw)] max-w-none translate-x-0 translate-y-0 flex-col gap-6 rounded-none rounded-r-2xl p-4 pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] pl-[max(1rem,var(--safe-left))] data-[ending-style]:-translate-x-full data-[ending-style]:scale-100 data-[starting-style]:-translate-x-full data-[starting-style]:scale-100 lg:hidden"
             >
               <div className="flex items-center justify-between gap-2">
                 <DialogTitle className="text-lg">{t("menuTitle")}</DialogTitle>
@@ -427,7 +428,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                 </div>
                 <Button
                   variant="outline"
-                  className="h-11 rounded-full"
+                  className="h-11"
                   onClick={() => {
                     setMenuOpen(false);
                     setLogoutOpen(true);
@@ -440,11 +441,11 @@ export function AdminShell({ children, area }: AdminShellProps) {
             </DialogContent>
         </Dialog>
 
-        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 overflow-x-clip pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-10">
+        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 overflow-x-clip pr-[max(1rem,var(--safe-right))] pl-[max(1rem,var(--safe-left))] py-8 pb-[max(2rem,var(--safe-bottom))] sm:px-6 lg:px-10">
           {session.userError ? (
-            <div className="mb-6 rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+            <InlineAlert className="mb-6 rounded-2xl px-4 py-3 text-sm">
               {t("refreshError")}
-            </div>
+            </InlineAlert>
           ) : null}
           {children}
         </main>

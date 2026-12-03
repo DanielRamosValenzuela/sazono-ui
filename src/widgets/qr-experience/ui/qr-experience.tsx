@@ -150,7 +150,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
           <Button
             type="button"
             variant="outline"
-            className="mt-2 rounded-full"
+            className="mt-2"
             onClick={() => menuQuery.refetch()}
           >
             {t("error_retry")}
@@ -270,7 +270,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
       </div>
 
       {showCartBar ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="fixed inset-x-0 bottom-0 z-40 pb-[max(1rem,var(--safe-bottom))]">
           <div className="mx-auto w-full max-w-md px-4">
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-card/95 p-3 pl-4 shadow-xl shadow-primary/10 backdrop-blur">
               <div>
@@ -284,7 +284,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
               <Button
                 type="button"
                 size="lg"
-                className="rounded-xl px-8"
+                className="px-8"
                 onClick={() => setCartOpen(true)}
               >
                 {t("cartBar_cta")}

@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { CategoryHeading } from "@/shared/ui/category-heading";
 import { useForm } from "react-hook-form";
-import Image from "next/image";
+import { SafeImage } from "@/shared/ui/safe-image";
 import {
   DndContext,
   PointerSensor,
@@ -90,6 +90,7 @@ import { MenuView } from "@/widgets/qr-experience/ui/menu-view";
 import { EmptyHint } from "./studio-primitives";
 import { NameDialog } from "./menu-versions-panel";
 import { ModifierGroupsEditor } from "./modifier-groups-editor";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const ITEM_TYPES: MenuItemType[] = [
   "FOOD",
@@ -310,12 +311,12 @@ export function MenuEditorPanel({
 
   if (isLoading) {
     return (
-      <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+      <Card variant="hero">
         <CardContent className="space-y-5 p-6">
           <span className="sr-only">{t("editorLoading")}</span>
           <Skeleton className="h-8 w-52" />
-          <Skeleton className="h-32 w-full rounded-[1.6rem]" />
-          <Skeleton className="h-32 w-full rounded-[1.6rem]" />
+          <Skeleton className="h-32 w-full rounded-3xl" />
+          <Skeleton className="h-32 w-full rounded-3xl" />
         </CardContent>
       </Card>
     );
@@ -323,7 +324,7 @@ export function MenuEditorPanel({
 
   if (!menu) {
     return (
-      <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+      <Card variant="hero">
         <CardContent className="p-6">
           <EmptyHint>{t("editorEmpty")}</EmptyHint>
         </CardContent>
@@ -332,7 +333,7 @@ export function MenuEditorPanel({
   }
 
   return (
-    <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+    <Card variant="hero">
       <ConfirmDialog
         open={pending === "publish"}
         onOpenChange={(o) => !o && setPending(null)}
@@ -390,7 +391,6 @@ export function MenuEditorPanel({
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-full"
                 onClick={() => setPreviewOpen(true)}
               >
                 <Eye className="size-4" />
@@ -400,7 +400,6 @@ export function MenuEditorPanel({
                 <Button
                   type="button"
                   size="lg"
-                  className="rounded-full"
                   disabled={!hasPublishableContent || isPublishing}
                   onClick={() => setPending("publish")}
                 >
@@ -418,14 +417,13 @@ export function MenuEditorPanel({
         </div>
 
         {!isDraft ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[1.4rem] border border-primary/25 bg-primary/7 p-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-primary/25 bg-primary/7 p-4">
             <p className="min-w-0 flex-1 text-sm font-medium leading-6">
               {t(`editorReadonlyBanner_${menu.status}`)}
             </p>
             <Button
               type="button"
               size="lg"
-              className="rounded-full"
               disabled={isDuplicating}
               onClick={() => setPending("duplicate")}
             >
@@ -453,7 +451,7 @@ export function MenuEditorPanel({
               });
               categoryForm.reset({ name: "", parentId: "" });
             })}
-            className="flex flex-wrap items-end gap-4 rounded-[1.5rem] border border-border/70 bg-background/50 p-4"
+            className="flex flex-wrap items-end gap-4 rounded-3xl border border-border/70 bg-background/50 p-4"
           >
             <FieldGroup className="min-w-56 flex-1">
               <FieldLabel htmlFor="category-name">
@@ -487,7 +485,6 @@ export function MenuEditorPanel({
 
             <Button
               type="submit"
-              className="rounded-full"
               disabled={isAddingCategory}
             >
               {isAddingCategory ? (
@@ -690,7 +687,7 @@ function CategorySection({
       }}
       className={cn(
         "border border-border/70 bg-background/55",
-        depth === 0 ? "rounded-[1.6rem] p-5" : "rounded-[1.3rem] border-l-4 border-l-primary/30 p-4",
+        depth === 0 ? "rounded-3xl p-5" : "rounded-2xl border-l-4 border-l-primary/30 p-4",
       )}
     >
       {isEditingCategory ? (
@@ -736,7 +733,7 @@ function CategorySection({
               );
             }
           })}
-          className="grid gap-3 rounded-[1.25rem] border border-primary/20 bg-primary/5 p-4"
+          className="grid gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4"
         >
           <FieldGroup>
             <FieldLabel
@@ -809,7 +806,6 @@ function CategorySection({
             <Button
               type="submit"
               size="sm"
-              className="rounded-full"
               disabled={isUpdatingCategory || isUpsertingCategoryTranslation}
             >
               {isUpdatingCategory || isUpsertingCategoryTranslation ? (
@@ -821,7 +817,6 @@ function CategorySection({
               type="button"
               size="sm"
               variant="ghost"
-              className="rounded-full"
               onClick={() => {
                 categoryEditForm.reset({
                   name: category.name,
@@ -873,7 +868,6 @@ function CategorySection({
                 type="button"
                 size="icon-xs"
                 variant="ghost"
-                className="rounded-full"
                 aria-label={t("categoryEditAction")}
                 onClick={() => setEditingCategory(true)}
               >
@@ -920,9 +914,7 @@ function CategorySection({
           </SortableContext>
         </DndContext>
       ) : (
-        <div className="mt-4 rounded-[1.25rem] border border-dashed border-border bg-background/45 p-4 text-sm text-muted-foreground">
-          {t("categoryNoItems")}
-        </div>
+        <EmptyState description={t("categoryNoItems")} className="mt-4" />
       )}
 
       {canEdit ? (
@@ -960,7 +952,7 @@ function CategorySection({
                   },
                 );
               })}
-              className="grid gap-4 rounded-[1.4rem] border border-primary/15 bg-primary/5 p-4"
+              className="grid gap-4 rounded-3xl border border-primary/15 bg-primary/5 p-4"
             >
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
                 {t("itemFormEyebrow", { category: category.name })}
@@ -1069,7 +1061,6 @@ function CategorySection({
               <div className="flex flex-wrap gap-3">
                 <Button
                   type="submit"
-                  className="rounded-full"
                   disabled={isAddingItem || !stations.length}
                 >
                   {isAddingItem ? (
@@ -1082,7 +1073,6 @@ function CategorySection({
                 <Button
                   type="button"
                   variant="outline"
-                  className="rounded-full"
                   onClick={() => setFormOpen(false)}
                 >
                   {t("itemCancel")}
@@ -1093,7 +1083,6 @@ function CategorySection({
             <Button
               type="button"
               variant="outline"
-              className="rounded-full"
               onClick={() => setFormOpen(true)}
             >
               <PackagePlus className="size-4" />
@@ -1175,14 +1164,14 @@ function SortableItemCard({
         opacity: isDragging ? 0.6 : 1,
       }}
       className={cn(
-        "rounded-[1.25rem] border border-border/70 bg-card/72 p-4",
+        "rounded-2xl border border-border/70 bg-card/72 p-4",
         !item.isAvailable && "opacity-60",
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 gap-3">
           {item.imageUrl ? (
-            <Image
+            <SafeImage
               src={item.imageUrl}
               alt=""
               width={44}
@@ -1209,7 +1198,7 @@ function SortableItemCard({
                   type="button"
                   size="icon-xs"
                   variant="ghost"
-                  className="size-10 rounded-full sm:size-7"
+                  className="size-10 sm:size-7"
                   aria-label={t("itemEditAction")}
                   onClick={onEdit}
                 >
@@ -1365,7 +1354,7 @@ function EditItemDialog({
             <div className="flex items-center gap-4">
               <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border/70 bg-muted">
                 {item.imageUrl ? (
-                  <Image
+                  <SafeImage
                     src={item.imageUrl}
                     alt=""
                     width={80}
@@ -1396,7 +1385,6 @@ function EditItemDialog({
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="rounded-full"
                     disabled={isUploadingImage}
                     onClick={() => imageInputRef.current?.click()}
                   >
@@ -1410,7 +1398,7 @@ function EditItemDialog({
                       type="button"
                       size="sm"
                       variant="ghost"
-                      className="min-h-11 rounded-full"
+                      className="min-h-11"
                       disabled={isRemovingImage}
                       onClick={() => setRemovingConfirm(true)}
                     >
@@ -1535,7 +1523,7 @@ function EditItemDialog({
                 {t("itemAvailableLabel")}
               </CheckboxRow>
 
-              <div className="grid gap-4 rounded-[1.25rem] border border-border/70 bg-background/50 p-4 grid-cols-1 md:grid-cols-2">
+              <div className="grid gap-4 rounded-2xl border border-border/70 bg-background/50 p-4 grid-cols-1 md:grid-cols-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground md:col-span-2">
                   {t("translationSectionTitle", { locale: targetLocale })}
                 </p>
@@ -1580,7 +1568,6 @@ function EditItemDialog({
           <Button
             type="button"
             variant="outline"
-            className="rounded-full"
             onClick={requestClose}
           >
             {t("itemCancel")}
@@ -1588,7 +1575,6 @@ function EditItemDialog({
           <Button
             type="submit"
             form="edit-item-form"
-            className="rounded-full"
             disabled={isUpdating || !stations.length}
           >
             {isUpdating ? <Spinner /> : null}

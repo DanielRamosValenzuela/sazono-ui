@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -45,19 +46,6 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { EmptyHint, formatDateTime } from "./studio-primitives";
 
 const MENU_LANGUAGES = ["es", "en"];
-
-function getMenuStatusTone(status: MenuStatus) {
-  switch (status) {
-    case "PUBLISHED":
-      return "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300";
-    case "DRAFT":
-      return "bg-amber-500/12 text-amber-700 dark:text-amber-300";
-    case "ARCHIVED":
-      return "bg-muted text-muted-foreground";
-    default:
-      return "bg-secondary text-secondary-foreground";
-  }
-}
 
 function getMenuStatusIcon(status: MenuStatus) {
   switch (status) {
@@ -177,7 +165,7 @@ export function NameDialog({ kind, menu, isPending, onClose, onSubmit }: NameDia
             <Button
               type="submit"
               size="lg"
-              className="w-full rounded-full sm:w-auto"
+              className="w-full sm:w-auto"
               disabled={!canSubmit}
             >
               {isPending ? <Spinner /> : null}
@@ -193,7 +181,7 @@ export function NameDialog({ kind, menu, isPending, onClose, onSubmit }: NameDia
               type="button"
               size="lg"
               variant="outline"
-              className="w-full rounded-full sm:w-auto"
+              className="w-full sm:w-auto"
               disabled={isPending}
               onClick={onClose}
             >
@@ -283,7 +271,7 @@ export function MenuVersionsPanel({
       <li
         key={menu.menuId}
         className={cn(
-          "rounded-[1.4rem] border transition",
+          "rounded-3xl border transition",
           isSelected
             ? "border-primary/35 bg-primary/7 shadow-lg shadow-primary/10"
             : "border-border/70 bg-background/55 hover:border-primary/25 hover:bg-background/70"
@@ -294,7 +282,7 @@ export function MenuVersionsPanel({
             type="button"
             onClick={() => onSelect(menu.menuId)}
             aria-current={isSelected ? "true" : undefined}
-            className="min-w-0 flex-1 cursor-pointer rounded-[1.4rem] p-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="min-w-0 flex-1 cursor-pointer rounded-3xl p-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
@@ -307,7 +295,7 @@ export function MenuVersionsPanel({
                     {t("versionDefault")}
                   </Badge>
                 ) : null}
-                <Badge className={cn("border-0", getMenuStatusTone(menu.status))}>
+                <Badge variant={statusTone(menu.status)}>
                   {t(`menuStatus_${menu.status}`)}
                 </Badge>
               </div>
@@ -375,7 +363,7 @@ export function MenuVersionsPanel({
   const closeDialog = () => setDialog(null);
 
   return (
-    <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+    <Card variant="hero">
       <CardHeader>
         <div className="flex items-center gap-2 text-primary">
           <BookOpenText className="size-4" />
@@ -393,9 +381,9 @@ export function MenuVersionsPanel({
         {isLoading ? (
           <div className="grid gap-3">
             <span className="sr-only">{t("versionsLoading")}</span>
-            <Skeleton className="h-20 w-full rounded-[1.4rem]" />
-            <Skeleton className="h-20 w-full rounded-[1.4rem]" />
-            <Skeleton className="h-20 w-full rounded-[1.4rem]" />
+            <Skeleton className="h-20 w-full rounded-3xl" />
+            <Skeleton className="h-20 w-full rounded-3xl" />
+            <Skeleton className="h-20 w-full rounded-3xl" />
           </div>
         ) : menus.length ? (
           <div className="grid gap-3">
@@ -406,7 +394,7 @@ export function MenuVersionsPanel({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="justify-self-start rounded-full text-muted-foreground"
+                    className="justify-self-start text-muted-foreground"
                     aria-expanded={archivedVisible}
                     onClick={() => setShowArchived((value) => !value)}
                   >
@@ -435,7 +423,7 @@ export function MenuVersionsPanel({
             });
             form.reset({ name: "", defaultLanguage: values.defaultLanguage });
           })}
-          className="grid gap-4 rounded-[1.5rem] border border-border/70 bg-background/50 p-4"
+          className="grid gap-4 rounded-3xl border border-border/70 bg-background/50 p-4"
         >
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
             {t("versionCreateEyebrow")}
@@ -473,7 +461,7 @@ export function MenuVersionsPanel({
 
           <Button
             type="submit"
-            className="justify-self-start rounded-full"
+            className="justify-self-start"
             disabled={isCreating}
           >
             {isCreating ? (

@@ -143,7 +143,6 @@ export function CounterPayDialog({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="rounded-full"
                   onClick={() => setAmount(String(remaining))}
                 >
                   {t("payFull")}
@@ -191,14 +190,12 @@ export function CounterPayDialog({
               <Button
                 type="button"
                 variant="ghost"
-                className="rounded-full"
                 onClick={onClose}
               >
                 {t("payCancel")}
               </Button>
               <Button
                 type="button"
-                className="rounded-full"
                 disabled={!canSubmit || payMutation.isPending}
                 onClick={() =>
                   viaTerminal ? setTerminalStage(true) : payMutation.mutate()

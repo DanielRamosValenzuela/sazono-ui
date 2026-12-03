@@ -24,6 +24,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const CURRENCY_OPTIONS = ["CLP", "USD", "EUR", "MXN", "COP", "PEN", "ARS", "UYU"] as const;
 
@@ -285,14 +286,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
           <h1 className="font-heading text-3xl font-bold tracking-tight">
             {restaurant.name}
           </h1>
-          <Badge
-            variant={isActive ? "secondary" : "outline"}
-            className={
-              isActive
-                ? "border-transparent bg-secondary text-secondary-foreground"
-                : "text-muted-foreground"
-            }
-          >
+          <Badge variant={isActive ? "success" : "neutral"}>
             {isActive ? tDirectory("statusActive") : tDirectory("statusInactive")}
           </Badge>
         </div>
@@ -473,7 +467,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
           <Button
             type="submit"
             size="lg"
-            className="mt-7 w-full rounded-full sm:w-auto"
+            className="mt-7 w-full sm:w-auto"
             disabled={updateMutation.isPending || rutInvalid || actecoInvalid}
           >
             {updateMutation.isPending ? (
@@ -564,14 +558,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                         </p>
                       ) : null}
                     </div>
-                    <Badge
-                      variant="outline"
-                      className={
-                        branch.status === "ACTIVE"
-                          ? "border-transparent bg-secondary text-secondary-foreground"
-                          : "text-muted-foreground"
-                      }
-                    >
+                    <Badge variant={branch.status === "ACTIVE" ? "success" : "neutral"}>
                       {branch.status === "ACTIVE"
                         ? tDirectory("statusActive")
                         : tDirectory("statusInactive")}
@@ -593,9 +580,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
         </div>
 
         {restaurant.staff.length === 0 ? (
-          <p className="mt-4 rounded-2xl border border-dashed border-border/80 px-4 py-8 text-center text-sm text-muted-foreground">
-            {t("membersEmpty")}
-          </p>
+          <EmptyState description={t("membersEmpty")} className="mt-4 px-4 py-8" />
         ) : (
           <ul className="mt-6 grid gap-4 lg:grid-cols-2">
             {restaurant.staff.map((member) => (
@@ -618,14 +603,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                       </p>
                     </div>
                   </div>
-                  <Badge
-                    variant="outline"
-                    className={
-                      member.status === "ACTIVE"
-                        ? "border-transparent bg-secondary text-secondary-foreground"
-                        : "text-muted-foreground"
-                    }
-                  >
+                  <Badge variant={member.status === "ACTIVE" ? "success" : "neutral"}>
                     {tStaffStatus(member.status)}
                   </Badge>
                 </div>

@@ -5,6 +5,7 @@ import { FileText, RotateCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ApiError } from "@/shared/api/http-client";
@@ -14,6 +15,7 @@ import { ConfirmButton } from "@/shared/ui/confirm-button";
 import type { TaxDocument } from "@/shared/types/tax-documents";
 import { downloadBlob } from "@/widgets/reports/ui/download-blob";
 import { formatReportDateTime } from "@/widgets/reports/ui/report-range";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type TaxDocumentRowProps = {
   doc: TaxDocument;
@@ -30,12 +32,6 @@ const KNOWN_ERRORS = [
   "TAX_DOCUMENT_NOT_FOUND",
   "TAX_DOCUMENT_NOT_REISSUABLE",
 ] as const;
-
-const STATUS_VARIANT = {
-  PENDING: "secondary",
-  ISSUED: "outline",
-  REJECTED: "destructive",
-} as const;
 
 export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
   const t = useTranslations("TaxInvoicing");
@@ -119,7 +115,7 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
             <p className="font-medium">{typeLabel}</p>
             <Badge
               variant={
-                doc.needsManualRetry ? "destructive" : STATUS_VARIANT[doc.status]
+                doc.needsManualRetry ? "destructive" : statusTone(doc.status)
               }
             >
               {statusLabel}
@@ -140,12 +136,9 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
       </div>
 
       {doc.lastError && doc.status !== "ISSUED" ? (
-        <p
-          role="alert"
-          className="rounded-xl border border-destructive/25 bg-destructive/8 px-3 py-2 text-xs break-words text-destructive"
-        >
+        <InlineAlert role="alert" className="rounded-xl px-3 py-2 text-xs break-words">
           {doc.lastError}
-        </p>
+        </InlineAlert>
       ) : null}
 
       {doc.hasPdf || canReissue || (canRetry && doc.canRetry) ? (
@@ -154,7 +147,7 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
             <Button
               size="sm"
               variant="outline"
-              className="h-11 rounded-full sm:h-10"
+              className="h-11 sm:h-10"
               disabled={pdfMutation.isPending}
               onClick={() => pdfMutation.mutate()}
             >
@@ -166,7 +159,7 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
             <Button
               size="sm"
               variant="outline"
-              className="h-11 rounded-full sm:h-10"
+              className="h-11 sm:h-10"
               disabled={retryMutation.isPending}
               onClick={() => retryMutation.mutate()}
             >

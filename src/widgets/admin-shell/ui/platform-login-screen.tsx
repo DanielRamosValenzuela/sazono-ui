@@ -35,7 +35,7 @@ export function PlatformLoginScreen({
   });
 
   return (
-    <main className="flex min-h-screen flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+    <main className="flex min-h-screen flex-col pt-[var(--safe-top)] pb-[var(--safe-bottom)]">
       <div className="flex items-center justify-end gap-2 px-6 pt-6">
         <LocaleSwitcher />
         <ThemeToggle />
@@ -95,7 +95,7 @@ export function PlatformLoginScreen({
             <Button
               type="submit"
               size="lg"
-              className="w-full rounded-full"
+              className="w-full"
               disabled={isPending}
             >
               {isPending ? (

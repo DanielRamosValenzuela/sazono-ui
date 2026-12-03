@@ -26,8 +26,10 @@ import type {
   StatementStatus,
   StatementStatusUpdate,
 } from "@/shared/types/platform-billing";
+import type { StatusTone } from "@/shared/lib/status-tone";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { downloadBlob } from "@/widgets/reports/ui/download-blob";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const STATUS_KEY: Record<StatementStatus, string> = {
   DRAFT: "statusDraft",
@@ -37,12 +39,12 @@ const STATUS_KEY: Record<StatementStatus, string> = {
   VOID: "statusVoid",
 };
 
-const STATUS_CLASS: Record<StatementStatus, string> = {
-  DRAFT: "text-muted-foreground",
-  ISSUED: "border-transparent bg-secondary text-secondary-foreground",
-  PAID: "border-transparent bg-accent text-accent-foreground",
-  WAIVED: "text-muted-foreground",
-  VOID: "text-destructive",
+const STATUS_VARIANT: Record<StatementStatus, StatusTone> = {
+  DRAFT: "neutral",
+  ISSUED: "warning",
+  PAID: "success",
+  WAIVED: "neutral",
+  VOID: "destructive",
 };
 
 function defaultPeriod() {
@@ -56,7 +58,7 @@ type Translate = ReturnType<typeof useTranslations<"AdminBilling">>;
 
 function StatusBadge({ status, t }: { status: StatementStatus; t: Translate }) {
   return (
-    <Badge variant="outline" className={STATUS_CLASS[status]}>
+    <Badge variant={STATUS_VARIANT[status]}>
       {t(STATUS_KEY[status] as "statusDraft")}
     </Badge>
   );
@@ -134,7 +136,6 @@ export function MonthlyStatements() {
         </label>
         <Button
           variant="outline"
-          className="rounded-full"
           disabled={exportMutation.isPending || rows.length === 0}
           onClick={() => exportMutation.mutate()}
         >
@@ -142,7 +143,6 @@ export function MonthlyStatements() {
           {t("exportCsv")}
         </Button>
         <Button
-          className="rounded-full"
           disabled={!hasDraft}
           onClick={() => setConfirmOpen(true)}
         >
@@ -167,9 +167,7 @@ export function MonthlyStatements() {
           {t("loadError")}
         </p>
       ) : rows.length === 0 || !data ? (
-        <p className="rounded-2xl border border-dashed border-border/80 px-4 py-10 text-center text-sm text-muted-foreground">
-          {t("empty")}
-        </p>
+        <EmptyState description={t("empty")} className="px-4 py-10" />
       ) : (
         <>
           <div className="hidden overflow-x-auto rounded-3xl border border-border/70 bg-card shadow-sm md:block">

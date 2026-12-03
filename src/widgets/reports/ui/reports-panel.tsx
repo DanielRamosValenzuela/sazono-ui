@@ -71,7 +71,9 @@ import {
   type RefundChips,
 } from "./report-tabs";
 import { TipsTab } from "./tips-tab";
+import { TabBar, tabId } from "@/shared/ui/tab-bar";
 import { useReportFilterOptions } from "./use-report-filter-options";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const PAGE_SIZE = 50;
 const MAX_RANGE_DAYS = 366;
@@ -354,7 +356,7 @@ function ReportsContent() {
                   key={entry}
                   size="sm"
                   variant={preset === entry ? "default" : "outline"}
-                  className="h-11 rounded-full sm:h-8"
+                  className="h-11 lg:h-8"
                   aria-pressed={preset === entry}
                   onClick={() => selectPreset(entry)}
                 >
@@ -420,7 +422,7 @@ function ReportsContent() {
           {tab === "hierarchy" || tab === "dailyZ" ? null : (
             <Button
               variant="outline"
-              className="ml-auto h-11 rounded-full sm:h-9"
+              className="ml-auto h-11 sm:h-9"
               disabled={!enabled || exportMutation.isPending}
               onClick={() => exportMutation.mutate()}
             >
@@ -475,29 +477,20 @@ function ReportsContent() {
       </section>
       )}
 
-      <div
-        role="group"
-        aria-label={t("tabsLabel")}
-        className="flex gap-1 overflow-x-auto border-b border-border"
-      >
-        {tabs.map((entry) => (
-          <button
-            key={entry}
-            type="button"
-            aria-pressed={tab === entry}
-            className={cn(
-              "min-h-11 shrink-0 cursor-pointer border-b-2 px-4 text-sm font-medium whitespace-nowrap transition-colors",
-              tab === entry
-                ? "border-primary text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            )}
-            onClick={() => updateParams({ tab: entry })}
-          >
-            {t(TAB_LABELS[entry])}
-          </button>
-        ))}
-      </div>
+      <TabBar
+        tabs={tabs.map((entry) => ({ id: entry, label: t(TAB_LABELS[entry]) }))}
+        value={tab}
+        onChange={(entry) => updateParams({ tab: entry })}
+        label={t("tabsLabel")}
+        idPrefix="reports"
+        panelId="reports-tabpanel"
+      />
 
+      <div
+        role="tabpanel"
+        id="reports-tabpanel"
+        aria-labelledby={tabId("reports", tab)}
+      >
       {tab === "dailyZ" ? (
         <DailyZTab
           key={branch.branchId}
@@ -507,9 +500,9 @@ function ReportsContent() {
           enabled={session.isClientReady && Boolean(session.accessToken)}
         />
       ) : !rangeIsValid ? (
-        <div role="alert" className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert role="alert" className="rounded-2xl px-4 py-3 text-sm">
           {rangeIsOrdered ? t("rangeTooLong") : t("invalidRange")}
-        </div>
+        </InlineAlert>
       ) : tab === "sales" ? (
         <SalesTab
           query={salesQuery}
@@ -592,6 +585,7 @@ function ReportsContent() {
           onClearFilters={clearFilters}
         />
       )}
+      </div>
     </div>
   );
 }

@@ -103,7 +103,7 @@ function NewGroupForm({
         <Button
           type="button"
           size="sm"
-          className="min-h-10 rounded-full"
+          className="min-h-10"
           disabled={!name.trim() || pending}
           onClick={() => {
             onSubmit({ name: name.trim(), selectionType, isRequired });
@@ -212,7 +212,7 @@ function ModifierGroupBlock({
           <Button
             type="button"
             size="sm"
-            className="min-h-10 rounded-full"
+            className="min-h-10"
             disabled={!optionName.trim() || createOptionMutation.isPending}
             onClick={() => createOptionMutation.mutate()}
           >
@@ -223,7 +223,7 @@ function ModifierGroupBlock({
             type="button"
             size="sm"
             variant="ghost"
-            className="min-h-10 rounded-full"
+            className="min-h-10"
             onClick={() => setIsAddingOption(false)}
           >
             {t("itemCancel")}
@@ -234,7 +234,7 @@ function ModifierGroupBlock({
           type="button"
           size="sm"
           variant="ghost"
-          className="mt-1 min-h-10 rounded-full"
+          className="mt-1 min-h-10"
           onClick={() => {
             setIsAddingOption(true);
             setOptionName("");
@@ -393,7 +393,7 @@ function ModifierOptionRow({
             type="button"
             size="sm"
             variant="ghost"
-            className="min-h-11 rounded-full"
+            className="min-h-11"
             disabled={busy}
             onClick={() => setRemoveOpen(true)}
           >
@@ -423,7 +423,7 @@ function ModifierOptionRow({
             type="button"
             size="sm"
             variant="outline"
-            className="min-h-11 rounded-full"
+            className="min-h-11"
             disabled={!isSaved || (!canNest && childGroups.length === 0)}
             aria-expanded={showChildren}
             aria-controls={showChildren ? panelId : undefined}
@@ -472,7 +472,7 @@ function ModifierOptionRow({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-h-10 rounded-full"
+                className="min-h-10"
                 onClick={() => setShowNewChild(true)}
               >
                 <Plus className="size-3.5" />
@@ -573,7 +573,7 @@ export function ModifierGroupsEditor({
   const groups = groupsQuery.data ?? [];
 
   return (
-    <div className="rounded-[1.25rem] border border-border/70 bg-background/50 p-4">
+    <div className="rounded-2xl border border-border/70 bg-background/50 p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
           {t("modifierSectionTitle")}
@@ -582,7 +582,6 @@ export function ModifierGroupsEditor({
           type="button"
           variant="outline"
           size="sm"
-          className="rounded-full"
           onClick={() => setIsCreatingGroup((open) => !open)}
         >
           <Plus className="size-3.5" />

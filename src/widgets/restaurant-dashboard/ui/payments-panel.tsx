@@ -16,6 +16,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import type { StatusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -39,6 +40,7 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { FieldGroup, FieldLabel, SelectInput, TextInput } from "@/shared/ui/form-controls";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const MERCADO_PAGO_QUERY_KEY = ["admin", "payment-accounts", "mercado-pago"];
 const TRANSBANK_QUERY_KEY = ["admin", "payment-accounts", "transbank"];
@@ -296,9 +298,9 @@ export function PaymentsPanel() {
       </header>
 
       {mercadoPagoQuery.isError || transbankQuery.isError ? (
-        <div className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert className="rounded-2xl px-4 py-3 text-sm">
           {t("listError")}
-        </div>
+        </InlineAlert>
       ) : null}
 
       <div className="space-y-6">
@@ -331,7 +333,6 @@ export function PaymentsPanel() {
             connectSlot={
               <Button
                 type="button"
-                className="rounded-full"
                 disabled={connectMercadoPagoMutation.isPending}
                 onClick={() => connectMercadoPagoMutation.mutate()}
               >
@@ -442,9 +443,9 @@ export function PaymentsPanel() {
                   {t("connectDialogDescription")}
                 </DialogDescription>
                 {pendingAuthorization?.environment === "sandbox" ? (
-                  <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
+                  <InlineAlert tone="warning" className="rounded-xl p-3 text-sm">
                     {t("connectDialogSandboxHint")}
-                  </p>
+                  </InlineAlert>
                 ) : null}
               </div>
             </div>
@@ -454,14 +455,12 @@ export function PaymentsPanel() {
             <Button
               type="button"
               variant="ghost"
-              className="rounded-full"
               onClick={() => setPendingAuthorization(null)}
             >
               {t("connectDialogCancel")}
             </Button>
             <Button
               type="button"
-              className="rounded-full"
               onClick={() => {
                 if (pendingAuthorization) {
                   window.location.href = pendingAuthorization.authorizationUrl;
@@ -518,7 +517,7 @@ export function PaymentsPanel() {
 type StatusMeta = {
   label: string;
   Icon: typeof CheckCircle2;
-  badgeClassName: string;
+  tone: StatusTone;
 };
 
 function getStatusMeta(
@@ -530,37 +529,37 @@ function getStatusMeta(
       return {
         label: t("statusConnected"),
         Icon: CheckCircle2,
-        badgeClassName: "border-transparent bg-secondary text-secondary-foreground",
+        tone: "success",
       };
     case "PAUSED":
       return {
         label: t("statusPaused"),
         Icon: PauseCircle,
-        badgeClassName: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+        tone: "warning",
       };
     case "PENDING":
       return {
         label: t("statusPending"),
         Icon: Clock3,
-        badgeClassName: "text-muted-foreground",
+        tone: "warning",
       };
     case "ERROR":
       return {
         label: t("statusError"),
         Icon: CircleAlert,
-        badgeClassName: "border-destructive/30 bg-destructive/10 text-destructive",
+        tone: "destructive",
       };
     case "DISCONNECTED":
       return {
         label: t("statusDisconnected"),
         Icon: CircleAlert,
-        badgeClassName: "text-muted-foreground",
+        tone: "neutral",
       };
     default:
       return {
         label: t("statusNotConnected"),
         Icon: CircleAlert,
-        badgeClassName: "text-muted-foreground",
+        tone: "neutral",
       };
   }
 }
@@ -624,7 +623,7 @@ function PaymentProviderCard({
               {t("preferredBadge")}
             </Badge>
           ) : null}
-          <Badge variant="outline" className={statusMeta.badgeClassName}>
+          <Badge variant={statusMeta.tone}>
             <statusMeta.Icon className="size-3.5" />
             {statusMeta.label}
           </Badge>
@@ -632,9 +631,9 @@ function PaymentProviderCard({
       </div>
 
       {account?.status === "ERROR" && account.lastErrorMessage ? (
-        <div className="mt-4 rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert className="mt-4 rounded-2xl px-4 py-3 text-sm">
           {account.lastErrorMessage}
-        </div>
+        </InlineAlert>
       ) : null}
 
       {isActive ? (
@@ -694,7 +693,7 @@ function PaymentProviderCard({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-h-11 rounded-full sm:min-h-0"
+                className="min-h-11 sm:min-h-0"
                 disabled={isPausing}
                 onClick={onPause}
               >
@@ -706,7 +705,7 @@ function PaymentProviderCard({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-h-11 rounded-full sm:min-h-0"
+                className="min-h-11 sm:min-h-0"
                 disabled={isResuming}
                 onClick={onResume}
               >
@@ -720,7 +719,7 @@ function PaymentProviderCard({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="min-h-11 rounded-full sm:min-h-0"
+                className="min-h-11 sm:min-h-0"
                 disabled={isSettingPreferred}
                 onClick={onSetPreferred}
               >
@@ -735,7 +734,7 @@ function PaymentProviderCard({
               type="button"
               variant="destructive"
               size="sm"
-              className="min-h-11 rounded-full sm:min-h-0"
+              className="min-h-11 sm:min-h-0"
               onClick={onRequestDisconnect}
             >
               <Unlink className="size-4" />
@@ -819,7 +818,6 @@ function TransbankConnectForm({
 
       <Button
         type="submit"
-        className="rounded-full"
         disabled={isSubmitting || !childCommerceCode.trim()}
       >
         {isSubmitting ? <Spinner /> : null}

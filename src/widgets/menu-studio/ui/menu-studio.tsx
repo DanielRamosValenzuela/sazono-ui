@@ -408,7 +408,7 @@ export function MenuStudio() {
 
   if (!session.isClientReady) {
     return (
-      <Card className="rounded-[1.75rem] border-border/70 bg-card/82 shadow-lg shadow-primary/8">
+      <Card variant="hero">
         <CardContent className="space-y-3 p-6">
           <span className="sr-only">{t("preparing")}</span>
           <Skeleton className="h-6 w-48" />
@@ -454,7 +454,7 @@ export function MenuStudio() {
 
   return (
     <div className="space-y-6">
-      <Card className="rounded-[1.9rem] border border-border/70 bg-card/86 shadow-xl shadow-primary/10 backdrop-blur">
+      <Card variant="hero">
         <CardContent className="grid gap-6 p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(260px,0.85fr)]">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">

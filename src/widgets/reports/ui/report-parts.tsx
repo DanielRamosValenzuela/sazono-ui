@@ -100,7 +100,7 @@ export function ReportQueryState({
           <p className="font-semibold text-destructive">{t("errorTitle")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t("errorDescription")}</p>
         </div>
-        <Button variant="outline" className="rounded-full" onClick={onRetry}>
+        <Button variant="outline" onClick={onRetry}>
           {t("retry")}
         </Button>
       </div>
@@ -122,7 +122,7 @@ export function ReportQueryState({
           </p>
         </div>
         {isFiltered && onClearFilters ? (
-          <Button variant="outline" className="rounded-full" onClick={onClearFilters}>
+          <Button variant="outline" onClick={onClearFilters}>
             {t("filters.clearAll")}
           </Button>
         ) : null}
@@ -160,7 +160,7 @@ export function ToggleGroup<T extends string>({
           key={option.value}
           size="sm"
           variant={value === option.value ? "default" : "outline"}
-          className="min-h-10 rounded-full sm:min-h-0"
+          className="min-h-10 sm:min-h-0"
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
         >
@@ -188,7 +188,6 @@ export function LoadMore({ hasNextPage, isFetching, onLoadMore }: LoadMoreProps)
     <div className="flex justify-center pt-4">
       <Button
         variant="outline"
-        className="rounded-full"
         disabled={isFetching}
         onClick={onLoadMore}
       >

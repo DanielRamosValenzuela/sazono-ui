@@ -5,6 +5,7 @@ import { Check, Copy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/shared/api/http-client";
@@ -81,18 +82,10 @@ export function PrinterStatusLabel({ status }: { status: PrinterStatus }) {
   );
 }
 
-const JOB_VARIANT = {
-  PENDING: "secondary",
-  CLAIMED: "secondary",
-  PRINTED: "outline",
-  FAILED: "destructive",
-  CANCELLED: "outline",
-} as const;
-
 export function JobStatusBadge({ status }: { status: PrintJobStatus }) {
   const t = useTranslations("AdminPrinting");
 
-  return <Badge variant={JOB_VARIANT[status]}>{t(`jobStatus.${status}`)}</Badge>;
+  return <Badge variant={statusTone(status)}>{t(`jobStatus.${status}`)}</Badge>;
 }
 
 export function CopyButton({ value, label }: { value: string; label: string }) {
@@ -130,7 +123,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
     <Button
       type="button"
       variant="outline"
-      className="h-11 rounded-full"
+      className="h-11"
       aria-label={label}
       onClick={copy}
     >

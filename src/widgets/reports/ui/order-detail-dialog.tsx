@@ -200,7 +200,6 @@ export function OrderDetailDialog({
               </p>
               <Button
                 variant="outline"
-                className="rounded-full"
                 onClick={() => void query.refetch()}
               >
                 {t("retry")}
@@ -445,7 +444,7 @@ export function OrderDetailDialog({
                             <Button
                               size="sm"
                               variant="outline"
-                              className="ml-auto h-11 rounded-full sm:h-8"
+                              className="ml-auto h-11 lg:h-8"
                               onClick={() => setRefundPayment(payment)}
                             >
                               <Undo2 />

@@ -28,6 +28,7 @@ import { TextInput } from "@/shared/ui/form-controls";
 import { cn } from "@/lib/utils";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { usePayConfirm } from "../lib/use-pay-confirm";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const TIP_PERCENTAGES = [0, 5, 10] as const;
 
@@ -186,9 +187,55 @@ export function BillPaySheet({
     }
   };
 
+  const footer = (
+    <div className="space-y-2">
+      {activeOption?.checkoutMode === "redirect" ? (
+        <Button
+          type="button"
+          size="lg"
+          className="w-full"
+          disabled={startRedirect.isPending || payConfirm.asking}
+          onClick={() => void startRedirectConfirmed(activeOption.provider)}
+        >
+          {startRedirect.isPending ? <Spinner /> : null}
+          {startRedirect.isPending
+            ? t("pay_redirectPending")
+            : t("pay_redirectSubmit", {
+                provider: t(
+                  `pay_provider${getPaymentProviderLabelKey(activeOption.provider)}`
+                ),
+              })}
+        </Button>
+      ) : null}
+      {options.length === 0 ? (
+        <Button
+          type="button"
+          size="lg"
+          className="w-full"
+          disabled={payBill.isPending || payConfirm.asking}
+          onClick={() => void payManualConfirmed()}
+        >
+          {payBill.isPending ? <Spinner /> : null}
+          {t("pay_submit")}
+        </Button>
+      ) : null}
+      <Button
+        type="button"
+        size="lg"
+        variant="ghost"
+        className="w-full"
+        disabled={isBusy}
+        onClick={onClose}
+      >
+        {t("pay_later")}
+      </Button>
+    </div>
+  );
+
   return (
     <BottomSheet
       onClose={isBusy || payConfirm.asking ? () => undefined : onClose}
+      footer={footer}
       labelledBy="qr-bill-title"
       showCloseButton={!isBusy}
     >
@@ -342,13 +389,12 @@ export function BillPaySheet({
               ) : null}
 
               {brickFailed ? (
-                <div className="space-y-2 rounded-xl border border-destructive/25 bg-destructive/8 px-3.5 py-3 text-sm text-destructive">
+                <InlineAlert className="space-y-2 rounded-xl px-3.5 py-3 text-sm">
                   <p>{t("pay_brickLoadErrorToast")}</p>
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="rounded-lg"
                     onClick={() => {
                       setBrickFailed(false);
                       setBrickInstanceKey((key) => key + 1);
@@ -356,7 +402,7 @@ export function BillPaySheet({
                   >
                     {t("pay_brickRetry")}
                   </Button>
-                </div>
+                </InlineAlert>
               ) : (
                 <CardPaymentBrick
                   key={brickInstanceKey}
@@ -393,51 +439,11 @@ export function BillPaySheet({
                   {t("pay_redirectDescription")}
                 </p>
               </div>
-              <Button
-                type="button"
-                size="lg"
-                className="w-full rounded-xl"
-                disabled={startRedirect.isPending || payConfirm.asking}
-                onClick={() => void startRedirectConfirmed(activeOption.provider)}
-              >
-                {startRedirect.isPending ? <Spinner /> : null}
-                {startRedirect.isPending
-                  ? t("pay_redirectPending")
-                  : t("pay_redirectSubmit", {
-                      provider: t(
-                        `pay_provider${getPaymentProviderLabelKey(activeOption.provider)}`
-                      ),
-                    })}
-              </Button>
             </div>
           ) : null}
         </div>
       ) : null}
 
-      <div className="mt-5 space-y-2">
-        {options.length === 0 ? (
-          <Button
-            type="button"
-            size="lg"
-            className="w-full rounded-xl"
-            disabled={payBill.isPending || payConfirm.asking}
-            onClick={() => void payManualConfirmed()}
-          >
-            {payBill.isPending ? <Spinner /> : null}
-            {t("pay_submit")}
-          </Button>
-        ) : null}
-        <Button
-          type="button"
-          size="lg"
-          variant="ghost"
-          className="w-full rounded-xl"
-          disabled={isBusy}
-          onClick={onClose}
-        >
-          {t("pay_later")}
-        </Button>
-      </div>
       {payConfirm.dialog}
     </BottomSheet>
   );

@@ -28,6 +28,7 @@ import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import { FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
 import { cn } from "@/lib/utils";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const TIP_PERCENTAGES = [0, 5, 10] as const;
 const PAYABLE_STATUSES = ["PENDING", "PARTIALLY_PAID", "FAILED"];
@@ -366,13 +367,12 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                 ) : null}
 
                 {brickFailed ? (
-                  <div className="space-y-2 rounded-xl border border-destructive/25 bg-destructive/8 px-3.5 py-3 text-sm text-destructive">
+                  <InlineAlert className="space-y-2 rounded-xl px-3.5 py-3 text-sm">
                     <p>{t("brickLoadErrorToast")}</p>
                     <Button
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="rounded-lg"
                       onClick={() => {
                         setBrickFailed(false);
                         setBrickInstanceKey((key) => key + 1);
@@ -380,7 +380,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                     >
                       {t("brickRetry")}
                     </Button>
-                  </div>
+                  </InlineAlert>
                 ) : (
                   <CardPaymentBrick
                     key={brickInstanceKey}
@@ -419,38 +419,44 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                     {tq("pay_redirectDescription")}
                   </p>
                 </div>
-                <Button
-                  type="button"
-                  size="lg"
-                  className="w-full rounded-xl"
-                  disabled={startRedirect.isPending}
-                  onClick={() => startRedirect.mutate(activeOption.provider)}
-                >
-                  {startRedirect.isPending ? <Spinner /> : null}
-                  {startRedirect.isPending
-                    ? tq("pay_redirectPending")
-                    : tq("pay_redirectSubmit", {
-                        provider: tq(
-                          `pay_provider${getPaymentProviderLabelKey(activeOption.provider)}`
-                        ),
-                      })}
-                </Button>
               </div>
             ) : null}
           </div>
         ) : null}
 
-        {options.length === 0 ? (
-          <Button
-            type="button"
-            size="lg"
-            className="mt-6 w-full rounded-xl"
-            disabled={payMutation.isPending}
-            onClick={() => payMutation.mutate(tipAmount)}
-          >
-            {payMutation.isPending ? <Spinner /> : null}
-            {t("paySubmit")}
-          </Button>
+        {activeOption?.checkoutMode === "redirect" || options.length === 0 ? (
+          <div className="sticky bottom-0 z-10 -mx-5 mt-auto border-t border-border/70 bg-background px-5 pt-3 pb-[max(1rem,var(--safe-bottom))]">
+            {activeOption?.checkoutMode === "redirect" ? (
+              <Button
+                type="button"
+                size="lg"
+                className="w-full"
+                disabled={startRedirect.isPending}
+                onClick={() => startRedirect.mutate(activeOption.provider)}
+              >
+                {startRedirect.isPending ? <Spinner /> : null}
+                {startRedirect.isPending
+                  ? tq("pay_redirectPending")
+                  : tq("pay_redirectSubmit", {
+                      provider: tq(
+                        `pay_provider${getPaymentProviderLabelKey(activeOption.provider)}`
+                      ),
+                    })}
+              </Button>
+            ) : null}
+            {options.length === 0 ? (
+              <Button
+                type="button"
+                size="lg"
+                className="w-full"
+                disabled={payMutation.isPending}
+                onClick={() => payMutation.mutate(tipAmount)}
+              >
+                {payMutation.isPending ? <Spinner /> : null}
+                {t("paySubmit")}
+              </Button>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </div>

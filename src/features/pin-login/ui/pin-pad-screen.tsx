@@ -39,7 +39,7 @@ export function PinPadScreen({
   };
 
   return (
-    <main className="flex min-h-screen flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+    <main className="flex min-h-screen flex-col pt-[var(--safe-top)] pb-[var(--safe-bottom)]">
       <div className="flex items-center justify-end gap-2 px-6 pt-6">
         <LocaleSwitcher />
         <ThemeToggle />

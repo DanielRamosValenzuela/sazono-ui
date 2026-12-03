@@ -37,6 +37,7 @@ import {
   TextArea,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const PIN_PATTERN = /^\d{4,6}$/;
 const AMOUNT_PATTERN = /^[1-9]\d{0,9}$/;
@@ -406,7 +407,7 @@ export function BillDiscountDialog({
                     <Button
                       type="button"
                       variant="outline"
-                      className="min-h-10 rounded-full"
+                      className="min-h-10"
                       disabled={voidMutation.isPending}
                       onClick={() => {
                         setVoidingId(null);
@@ -418,7 +419,7 @@ export function BillDiscountDialog({
                     <Button
                       type="button"
                       variant="destructive"
-                      className="min-h-10 rounded-full"
+                      className="min-h-10"
                       disabled={
                         voidReason.trim().length < DISCOUNT_REASON_MIN_LENGTH ||
                         voidMutation.isPending
@@ -434,7 +435,7 @@ export function BillDiscountDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  className="min-h-10 rounded-full"
+                  className="min-h-10"
                   onClick={() => {
                     setVoidingId(discount.id);
                     setVoidReason("");
@@ -592,13 +593,10 @@ export function BillDiscountDialog({
             ) : null}
 
             {previewError ? (
-              <p
-                role="alert"
-                className="flex items-start gap-2 rounded-xl border border-destructive/25 bg-destructive/8 px-3 py-2 text-sm text-destructive"
-              >
+              <InlineAlert role="alert" className="flex items-start gap-2 rounded-xl px-3 py-2 text-sm">
                 <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {errorMessage(previewError.code, previewError.status)}
-              </p>
+              </InlineAlert>
             ) : null}
 
             {needsApproval ? (
@@ -648,20 +646,17 @@ export function BillDiscountDialog({
             ) : null}
 
             {error ? (
-              <p
-                role="alert"
-                className="flex items-start gap-2 rounded-xl border border-destructive/25 bg-destructive/8 px-3 py-2 text-sm text-destructive"
-              >
+              <InlineAlert role="alert" className="flex items-start gap-2 rounded-xl px-3 py-2 text-sm">
                 <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 {error}
-              </p>
+              </InlineAlert>
             ) : null}
 
             <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
-                className="min-h-11 rounded-full"
+                className="min-h-11"
                 disabled={createMutation.isPending}
                 onClick={onClose}
               >
@@ -669,7 +664,7 @@ export function BillDiscountDialog({
               </Button>
               <Button
                 type="submit"
-                className="min-h-11 rounded-full"
+                className="min-h-11"
                 disabled={!canSubmit || createMutation.isPending}
               >
                 {createMutation.isPending ? <Spinner /> : null}
@@ -682,7 +677,7 @@ export function BillDiscountDialog({
             <Button
               type="button"
               variant="outline"
-              className="min-h-11 rounded-full"
+              className="min-h-11"
               onClick={onClose}
             >
               {t("close")}

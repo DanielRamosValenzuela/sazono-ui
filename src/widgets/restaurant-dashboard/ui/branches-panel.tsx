@@ -28,6 +28,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const QR_PAYMENT_MODES = ["prepaid_order", "postpaid_bill"] as const;
 const MAX_REFUND_LIMIT = 9_999_999_999;
@@ -147,7 +148,7 @@ function BranchForm({
       <Button
         type="submit"
         size="lg"
-        className="mt-7 w-full rounded-full sm:w-auto"
+        className="mt-7 w-full sm:w-auto"
         disabled={isPending}
       >
         {isPending ? (
@@ -274,9 +275,9 @@ export function BranchesPanel() {
       </header>
 
       {branchesQuery.isError ? (
-        <div className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert className="rounded-2xl px-4 py-3 text-sm">
           {t("listError")}
-        </div>
+        </InlineAlert>
       ) : null}
 
       <section aria-label={t("currentTitle")} className="space-y-4">
@@ -363,14 +364,7 @@ function BranchCard({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge
-            variant="outline"
-            className={
-              isActive
-                ? "border-transparent bg-secondary text-secondary-foreground"
-                : "text-muted-foreground"
-            }
-          >
+          <Badge variant={isActive ? "success" : "neutral"}>
             {isActive ? t("statusActive") : t("statusInactive")}
           </Badge>
           {canEdit ? (
@@ -914,7 +908,7 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
 
       <Button
         type="button"
-        className="w-full rounded-full sm:w-auto"
+        className="w-full sm:w-auto"
         disabled={
           isSaving ||
           !name.trim() ||

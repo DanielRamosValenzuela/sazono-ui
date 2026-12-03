@@ -28,6 +28,7 @@ import { useLocale, useTranslations } from "next-intl";
 import QRCode from "qrcode";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -40,7 +41,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+import type { StatusTone } from "@/shared/lib/status-tone";
 import Image from "next/image";
+import { StatCard } from "@/shared/ui/stat-card";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { adminApi } from "@/shared/api/admin-api";
 import { billingApi } from "@/shared/api/billing-api";
@@ -81,6 +84,7 @@ import { ManageTableZonesDialog } from "./manage-table-zones-dialog";
 import { OpenTableDialog } from "./open-table-dialog";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
 import { SplitBillDialog } from "./split-bill-dialog";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 interface CreateTableFormValues {
   code: string;
@@ -133,33 +137,20 @@ function getOpenSources(branchAccess: BranchAccess | null): TableSessionSource[]
   return nextSources;
 }
 
-function getTableStatusTone(status: FloorTable["status"]) {
-  switch (status) {
-    case "AVAILABLE":
-      return "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300";
-    case "OCCUPIED":
-      return "bg-amber-500/12 text-amber-700 dark:text-amber-300";
-    case "DISABLED":
-      return "bg-muted text-muted-foreground";
-    default:
-      return "bg-secondary text-secondary-foreground";
-  }
-}
+const SESSION_STATUS_TONE: Record<TableSessionStatus, StatusTone> = {
+  OPEN: "info",
+  PAYMENT_COMPLETED: "success",
+  CLOSED: "neutral",
+  ABANDONED: "destructive",
+};
 
-function getSessionStatusTone(status: TableSessionStatus) {
-  switch (status) {
-    case "OPEN":
-      return "bg-primary/12 text-primary";
-    case "PAYMENT_COMPLETED":
-      return "bg-accent/35 text-accent-foreground";
-    case "CLOSED":
-      return "bg-secondary text-secondary-foreground";
-    case "ABANDONED":
-      return "bg-destructive/10 text-destructive";
-    default:
-      return "bg-secondary text-secondary-foreground";
-  }
-}
+const ITEM_STATUS_TONE: Record<string, StatusTone> = {
+  PENDING: "neutral",
+  IN_PREPARATION: "info",
+  READY: "success",
+  DELIVERED: "neutral",
+  CANCELLED: "destructive",
+};
 
 type TableTileState = "available" | "occupied" | "paid" | "pending" | "disabled";
 
@@ -191,11 +182,11 @@ function getTableTileState(table: FloorTable, remaining: number): TableTileState
 function getTileToneClasses(state: TableTileState) {
   switch (state) {
     case "available":
-      return "bg-emerald-500/12 text-emerald-700 ring-emerald-500/35 dark:text-emerald-300";
+      return "bg-success/12 text-success ring-success/35";
     case "occupied":
       return "bg-primary/12 text-primary ring-primary/35";
     case "paid":
-      return "bg-sky-500/12 text-sky-700 ring-sky-500/35 dark:text-sky-300";
+      return "bg-info/12 text-info ring-info/35";
     case "pending":
       return "bg-destructive/12 text-destructive ring-destructive/35";
     case "disabled":
@@ -206,11 +197,11 @@ function getTileToneClasses(state: TableTileState) {
 function getTileDotClasses(state: TableTileState) {
   switch (state) {
     case "available":
-      return "bg-emerald-500";
+      return "bg-success";
     case "occupied":
       return "bg-primary";
     case "paid":
-      return "bg-sky-500";
+      return "bg-info";
     case "pending":
       return "bg-destructive";
     case "disabled":
@@ -684,7 +675,7 @@ export function FloorConsole() {
 
   if (!session.isClientReady) {
     return (
-      <Card className="rounded-[1.75rem] border-border/70 bg-card/82 shadow-lg shadow-primary/8">
+      <Card variant="hero">
         <CardContent className="space-y-3 p-6">
           <span className="sr-only">{t("preparing")}</span>
           <Skeleton className="h-6 w-48" />
@@ -728,7 +719,7 @@ export function FloorConsole() {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <Card className="rounded-[1.9rem] border border-border/70 bg-card/86 shadow-xl shadow-primary/10 backdrop-blur max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none max-lg:ring-0">
+      <Card className="rounded-4xl border border-border/70 bg-card/86 shadow-xl shadow-primary/10 backdrop-blur max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none max-lg:ring-0">
         <CardContent className="grid gap-6 p-6 max-lg:p-0 lg:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.9fr)]">
           <div className="space-y-4 max-lg:hidden">
             <div className="flex flex-wrap items-center gap-2">
@@ -830,25 +821,28 @@ export function FloorConsole() {
           ) : (
           <>
           <section className="grid gap-4 max-md:order-last md:grid-cols-3">
-            <MetricCard
-              icon={UtensilsCrossed}
+            <StatCard
+              size="lg"
+              icon={<UtensilsCrossed />}
               label={t("metricTables")}
               value={String(totalTables)}
             />
-            <MetricCard
-              icon={CircleDot}
+            <StatCard
+              size="lg"
+              icon={<CircleDot />}
               label={t("metricAvailable")}
               value={String(availableTables)}
             />
-            <MetricCard
-              icon={DoorOpen}
+            <StatCard
+              size="lg"
+              icon={<DoorOpen />}
               label={t("metricOccupied")}
               value={String(occupiedTables)}
             />
           </section>
 
           {visibleReadySummary.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-[1.5rem] border border-primary/20 bg-primary/6 p-3">
+            <div className="flex flex-wrap items-center gap-2 rounded-3xl border border-primary/20 bg-primary/6 p-3">
               <Bell className="size-4 shrink-0 text-primary" />
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
                 {t("readyStripTitle")}
@@ -881,7 +875,7 @@ export function FloorConsole() {
           ) : null}
 
           {canCreateTables ? (
-          <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur max-md:order-last">
+          <Card variant="hero" className="max-md:order-last">
             <CardHeader>
               <div className="flex items-center gap-2 text-primary">
                 <Plus className="size-4" />
@@ -941,7 +935,6 @@ export function FloorConsole() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="rounded-full"
                   disabled={!canCreateTables || createTableMutation.isPending}
                 >
                   {createTableMutation.isPending ? (
@@ -958,7 +951,7 @@ export function FloorConsole() {
           </Card>
           ) : null}
 
-          <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+          <Card variant="hero">
             <CardHeader>
               <div className="flex items-center gap-2 text-primary">
                 <ClipboardList className="size-4" />
@@ -1000,7 +993,7 @@ export function FloorConsole() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="ml-auto rounded-full"
+                    className="ml-auto"
                     onClick={() => setManageZonesOpen(true)}
                   >
                     {t("zoneManageAction")}
@@ -1021,9 +1014,9 @@ export function FloorConsole() {
             <CardContent className="space-y-4">
               {isTablesLoading ? (
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <Skeleton className="h-44 w-full rounded-[1.6rem]" />
-                  <Skeleton className="h-44 w-full rounded-[1.6rem]" />
-                  <Skeleton className="h-44 w-full rounded-[1.6rem]" />
+                  <Skeleton className="h-44 w-full rounded-3xl" />
+                  <Skeleton className="h-44 w-full rounded-3xl" />
+                  <Skeleton className="h-44 w-full rounded-3xl" />
                 </div>
               ) : null}
 
@@ -1039,9 +1032,7 @@ export function FloorConsole() {
               ) : null}
 
               {!isTablesLoading && !tables.length ? (
-                <div className="rounded-[1.5rem] border border-dashed border-border bg-background/45 p-5 text-sm leading-7 text-muted-foreground">
-                  {t("tablesEmpty")}
-                </div>
+                <EmptyState description={t("tablesEmpty")} />
               ) : null}
 
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8">
@@ -1337,30 +1328,6 @@ function TileLegend({ t, className, showLabel }: TileLegendProps) {
   );
 }
 
-interface MetricCardProps {
-  icon: typeof UtensilsCrossed;
-  label: string;
-  value: string;
-}
-
-function MetricCard({ icon: Icon, label, value }: MetricCardProps) {
-  return (
-    <Card className="rounded-[1.7rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
-      <CardContent className="flex items-center justify-between p-5">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
-            {label}
-          </p>
-          <p className="mt-3 font-heading text-4xl leading-none">{value}</p>
-        </div>
-        <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-          <Icon className="size-5" />
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 interface NoticeCardProps {
   title: string;
   description: string;
@@ -1375,7 +1342,7 @@ function NoticeCard({
   actionLabel,
 }: NoticeCardProps) {
   return (
-    <Card className="rounded-[1.8rem] border border-border/70 bg-card/84 shadow-lg shadow-primary/8 backdrop-blur">
+    <Card variant="hero">
       <CardHeader>
         <CardTitle className="text-2xl">{title}</CardTitle>
         <CardDescription className="max-w-2xl leading-7">
@@ -1401,7 +1368,7 @@ interface SessionDetailRowProps {
 
 function SessionDetailRow({ label, value }: SessionDetailRowProps) {
   return (
-    <div className="rounded-[1.25rem] border border-border/70 bg-background/55 px-4 py-3">
+    <div className="rounded-2xl border border-border/70 bg-background/55 px-4 py-3">
       <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
         {label}
       </p>
@@ -1417,7 +1384,7 @@ interface InlineErrorProps {
 
 function InlineError({ title, description }: InlineErrorProps) {
   return (
-    <section className="rounded-[1.75rem] border border-destructive/20 bg-destructive/8 p-5 text-destructive">
+    <section className="rounded-4xl border border-destructive/20 bg-destructive/8 p-5 text-destructive">
       <div className="flex items-start gap-3">
         <AlertCircle className="mt-1 size-5 shrink-0" />
         <div>
@@ -1474,7 +1441,7 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
   };
 
   return (
-    <Card className="rounded-[1.9rem] border border-border/70 bg-card/82 shadow-lg shadow-primary/8 backdrop-blur">
+    <Card variant="hero">
       <CardHeader>
         <div className="flex items-center gap-2 text-primary">
           <QrCode className="size-4" />
@@ -1491,7 +1458,7 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
       <CardContent>
         {table ? (
           <div className="grid min-w-0 gap-5">
-            <div className="mx-auto w-full max-w-[240px] rounded-[1.75rem] border border-primary/12 bg-primary/8 p-4">
+            <div className="mx-auto w-full max-w-[240px] rounded-4xl border border-primary/12 bg-primary/8 p-4">
               {qrDataUrl ? (
                 <Image
                   src={qrDataUrl}
@@ -1525,7 +1492,6 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="rounded-full"
                   onClick={() => {
                     void copyQrToken().then(() => toast.success(t("qrTokenCopied")));
                   }}
@@ -1536,7 +1502,6 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
                 </Button>
                 <Button
                   type="button"
-                  className="rounded-full"
                   onClick={() => {
                     void copyQrUrl().then(() => toast.success(t("qrUrlCopied")));
                   }}
@@ -1549,9 +1514,7 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
             </div>
           </div>
         ) : (
-          <div className="rounded-[1.5rem] border border-dashed border-border bg-background/45 p-5 text-sm leading-7 text-muted-foreground">
-            {t("qrEmpty")}
-          </div>
+          <EmptyState description={t("qrEmpty")} />
         )}
       </CardContent>
     </Card>
@@ -1606,17 +1569,15 @@ function BillAndCloseCard({
 
       {isLoadingBill ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <Skeleton className="h-16 w-full rounded-[1.25rem]" />
-          <Skeleton className="h-16 w-full rounded-[1.25rem]" />
-          <Skeleton className="h-16 w-full rounded-[1.25rem]" />
-          <Skeleton className="h-16 w-full rounded-[1.25rem]" />
+          <Skeleton className="h-16 w-full rounded-2xl" />
+          <Skeleton className="h-16 w-full rounded-2xl" />
+          <Skeleton className="h-16 w-full rounded-2xl" />
+          <Skeleton className="h-16 w-full rounded-2xl" />
         </div>
       ) : null}
 
       {!hasActiveSession ? (
-        <div className="rounded-[1.5rem] border border-dashed border-border bg-background/45 p-5 text-sm text-muted-foreground">
-          {t("billingEmpty")}
-        </div>
+        <EmptyState description={t("billingEmpty")} />
       ) : null}
 
       {bill ? (
@@ -1658,7 +1619,7 @@ function BillAndCloseCard({
         <Button
           type="button"
           variant="outline"
-          className="min-h-11 w-full rounded-full"
+          className="min-h-11 w-full"
           onClick={onDiscountClick}
         >
           <Tag className="size-4" />
@@ -1670,7 +1631,7 @@ function BillAndCloseCard({
         <Button
           type="button"
           variant="outline"
-          className="w-full rounded-full"
+          className="w-full"
           onClick={onSplitBillClick}
         >
           <Wallet className="size-4" />
@@ -1681,7 +1642,7 @@ function BillAndCloseCard({
       {hasActiveSession ? (
         <form
           onSubmit={closeForm.handleSubmit(onSubmit)}
-          className="grid gap-4 rounded-[1.5rem] border border-border/70 bg-background/50 p-4"
+          className="grid gap-4 rounded-3xl border border-border/70 bg-background/50 p-4"
         >
           <div className="flex items-center gap-2 text-primary">
             <CheckCircle2 className="size-4" />
@@ -1706,7 +1667,6 @@ function BillAndCloseCard({
           <Button
             type="submit"
             size="lg"
-            className="rounded-full"
             disabled={!bill || !isSettled || isClosing}
           >
             {isClosing ? (
@@ -1723,7 +1683,7 @@ function BillAndCloseCard({
             <Button
               type="button"
               variant="ghost"
-              className="rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={onAbandonClick}
             >
               <AlertCircle className="size-4" />
@@ -1844,11 +1804,11 @@ function TableDetailSheet({
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <Badge variant="outline">{table.code}</Badge>
         {table.currentSession ? (
-          <Badge className={cn("border-0", getSessionStatusTone(table.currentSession.status))}>
+          <Badge variant={SESSION_STATUS_TONE[table.currentSession.status]}>
             {t(`sessionStatus_${table.currentSession.status}`)}
           </Badge>
         ) : (
-          <Badge className={cn("border-0", getTableStatusTone(table.status))}>
+          <Badge variant={table.status === "OCCUPIED" ? "info" : statusTone(table.status)}>
             {t(`tableStatus_${table.status}`)}
           </Badge>
         )}
@@ -1868,7 +1828,7 @@ function TableDetailSheet({
           <Button
             type="button"
             size="lg"
-            className="w-full rounded-full"
+            className="w-full"
             disabled={!canOpenTable}
             onClick={onOpenTable}
           >
@@ -1896,7 +1856,7 @@ function TableDetailSheet({
           </div>
 
           {isTableAssignmentEnabled ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-[1.25rem] border border-border/70 bg-background/55 p-3">
+            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-background/55 p-3">
               <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                 {t("assignedLabel")}
               </span>
@@ -1945,7 +1905,7 @@ function TableDetailSheet({
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="ml-auto rounded-full"
+                      className="ml-auto"
                       disabled={isAssigning}
                       onClick={() => onAssign(undefined)}
                     >
@@ -1959,12 +1919,12 @@ function TableDetailSheet({
           ) : null}
 
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" size="sm" className="min-h-10 rounded-full sm:min-h-0" disabled={isSessionFetching} onClick={onRefresh}>
+            <Button type="button" variant="outline" size="sm" className="min-h-10 sm:min-h-0" disabled={isSessionFetching} onClick={onRefresh}>
               {isSessionFetching ? <Spinner /> : <RefreshCcw className="size-3.5" />}
               {t("sessionRefresh")}
             </Button>
             {canAddOrder && activeSessionId && bill?.status !== "PAID" ? (
-              <Button type="button" size="sm" className="min-h-10 rounded-full sm:min-h-0" onClick={onAddOrderClick}>
+              <Button type="button" size="sm" className="min-h-10 sm:min-h-0" onClick={onAddOrderClick}>
                 <Plus className="size-3.5" />
                 {t("addOrderAction")}
               </Button>
@@ -1987,9 +1947,7 @@ function TableDetailSheet({
             ) : null}
 
             {!isOrdersLoading && orders.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-border/70 bg-background/40 p-4 text-center text-sm text-muted-foreground">
-                {t("ordersEmpty")}
-              </p>
+              <EmptyState description={t("ordersEmpty")} />
             ) : null}
 
             <ul className="space-y-3">
@@ -2014,7 +1972,7 @@ function TableDetailSheet({
                               </span>
                             ) : null}
                           </span>
-                          <Badge variant="secondary" className="shrink-0">
+                          <Badge variant={ITEM_STATUS_TONE[item.status] ?? "neutral"} className="shrink-0">
                             {t(`itemStatus_${item.status}`)}
                           </Badge>
                         </li>
@@ -2026,7 +1984,7 @@ function TableDetailSheet({
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="mt-3 w-full rounded-full"
+                        className="mt-3 w-full"
                         disabled={isDeliveringThis}
                         onClick={() => onDeliverOrder(order.orderId)}
                       >

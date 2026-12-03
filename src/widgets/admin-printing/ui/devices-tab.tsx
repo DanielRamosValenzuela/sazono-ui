@@ -38,6 +38,7 @@ import {
   SectionCard,
   usePrintingErrorMessage,
 } from "./printing-shared";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const KINDS: PrintDeviceKind[] = ["ANDROID_APP", "BROWSER"];
 
@@ -126,7 +127,7 @@ export function DevicesTab({ token, branchId }: TabProps) {
       actions={
         <Button
           type="button"
-          className="h-11 w-full rounded-full sm:w-auto"
+          className="h-11 w-full sm:w-auto"
           onClick={() => setCreateOpen(true)}
         >
           <Plus />
@@ -141,10 +142,7 @@ export function DevicesTab({ token, branchId }: TabProps) {
           {t("devices.error")}
         </p>
       ) : devices.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border/70 p-6 text-center">
-          <Smartphone className="size-8 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground">{t("devices.empty")}</p>
-        </div>
+        <EmptyState icon={<Smartphone />} description={t("devices.empty")} />
       ) : (
         <ul className="grid gap-3">
           {devices.map((device) => (
@@ -203,7 +201,7 @@ export function DevicesTab({ token, branchId }: TabProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 rounded-full sm:h-10"
+                  className="h-11 sm:h-10"
                   disabled={codeMutation.isPending}
                   onClick={() => requestCode(device)}
                 >
@@ -218,7 +216,7 @@ export function DevicesTab({ token, branchId }: TabProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 rounded-full text-destructive sm:h-10"
+                  className="h-11 text-destructive sm:h-10"
                   onClick={() => setRevoking(device)}
                 >
                   <Trash2 />
@@ -430,7 +428,7 @@ function CreateDeviceForm({
           type="submit"
           size="lg"
           disabled={mutation.isPending}
-          className="w-full rounded-full sm:w-auto"
+          className="w-full sm:w-auto"
         >
           {mutation.isPending ? <Spinner /> : null}
           {t("devices.generateCode")}
@@ -441,7 +439,7 @@ function CreateDeviceForm({
           variant="outline"
           disabled={mutation.isPending}
           onClick={onClose}
-          className="w-full rounded-full sm:w-auto"
+          className="w-full sm:w-auto"
         >
           {t("form.cancel")}
         </Button>

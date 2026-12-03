@@ -15,6 +15,7 @@ import { StatCard } from "@/shared/ui/stat-card";
 import { downloadBlob } from "./download-blob";
 import { BodyCell, FootCell, HeadCell } from "./report-table";
 import { todayKey } from "./report-range";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type DailyZTabProps = {
   token: string | null;
@@ -215,11 +216,11 @@ export function DailyZTab({ token, branchId, fullAccess, enabled }: DailyZTabPro
           <p className="text-sm font-medium">{t("zTodayOnly")}</p>
         )}
         <div className="ml-auto flex flex-wrap gap-2">
-          <Button variant="outline" className="min-h-10 rounded-full sm:min-h-0" disabled={!data} onClick={exportCsv}>
+          <Button variant="outline" className="min-h-10 sm:min-h-0" disabled={!data} onClick={exportCsv}>
             <Download />
             {t("exportCsv")}
           </Button>
-          <Button variant="outline" className="min-h-10 rounded-full sm:min-h-0" disabled={!data} onClick={() => window.print()}>
+          <Button variant="outline" className="min-h-10 sm:min-h-0" disabled={!data} onClick={() => window.print()}>
             <Printer />
             {t("zPrint")}
           </Button>
@@ -227,16 +228,16 @@ export function DailyZTab({ token, branchId, fullAccess, enabled }: DailyZTabPro
       </div>
 
       {!validDate ? (
-        <div role="alert" className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert role="alert" className="rounded-2xl px-4 py-3 text-sm">
           {t("invalidRange")}
-        </div>
+        </InlineAlert>
       ) : query.isError ? (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-sm">
           {t("zError")}
           <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
             {t("zRetry")}
           </Button>
-        </div>
+        </InlineAlert>
       ) : query.isLoading || !data ? (
         <Skeleton className="h-96 w-full" />
       ) : (

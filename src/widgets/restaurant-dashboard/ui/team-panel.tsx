@@ -27,6 +27,8 @@ import {
 } from "@/shared/ui/form-controls";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { InlineAlert } from "@/shared/ui/inline-alert";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const ROLE_OPTIONS: BranchRole[] = [
   "ADMIN",
@@ -214,7 +216,7 @@ export function TeamPanel() {
           <Button
             type="submit"
             size="lg"
-            className="mt-7 w-full rounded-full sm:w-auto"
+            className="mt-7 w-full sm:w-auto"
             disabled={createStaffMutation.isPending}
           >
             {createStaffMutation.isPending ? (
@@ -247,9 +249,9 @@ export function TeamPanel() {
           </div>
 
           {staffListQuery.isError ? (
-            <div className="mt-5 rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+            <InlineAlert className="mt-5 rounded-2xl px-4 py-3 text-sm">
               {t("listError")}
-            </div>
+            </InlineAlert>
           ) : null}
 
           <div className="mt-6 space-y-4">
@@ -260,9 +262,7 @@ export function TeamPanel() {
                 <Skeleton className="h-24 w-full rounded-2xl" />
               </>
             ) : staffUsers.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-border/80 px-4 py-8 text-center text-sm text-muted-foreground">
-                {t("emptyList")}
-              </p>
+              <EmptyState description={t("emptyList")} className="px-4 py-8" />
             ) : (
               staffUsers.map((staffUser) => (
                 <StaffCard
@@ -346,14 +346,7 @@ function StaffCard({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Badge
-            variant="outline"
-            className={
-              staffUser.status === "ACTIVE"
-                ? "border-transparent bg-secondary text-secondary-foreground"
-                : "text-muted-foreground"
-            }
-          >
+          <Badge variant={staffUser.status === "ACTIVE" ? "success" : "neutral"}>
             {statusLabel(staffUser.status)}
           </Badge>
           <Button
@@ -648,7 +641,7 @@ function StaffEditor({
 
       <Button
         type="button"
-        className="w-full rounded-full sm:w-auto"
+        className="w-full sm:w-auto"
         disabled={isSaving || !firstName.trim() || !lastName.trim()}
         onClick={handleSave}
       >

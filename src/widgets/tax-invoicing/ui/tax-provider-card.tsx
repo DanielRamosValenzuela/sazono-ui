@@ -22,6 +22,7 @@ import {
   SelectInput,
 } from "@/shared/ui/form-controls";
 import { formatReportDateTime } from "@/widgets/reports/ui/report-range";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type TaxProviderCardProps = {
   token: string | null;
@@ -155,19 +156,13 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
       )}
 
       {active && state.lastErrorMessage ? (
-        <p
-          role="alert"
-          className="rounded-xl border border-destructive/25 bg-destructive/8 px-3 py-2 text-sm break-words text-destructive"
-        >
+        <InlineAlert role="alert" className="rounded-xl px-3 py-2 text-sm break-words">
           {state.lastErrorMessage}
-        </p>
+        </InlineAlert>
       ) : null}
 
       {state.missingFiscalData.length > 0 ? (
-        <div
-          role="alert"
-          className="flex gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm"
-        >
+        <InlineAlert tone="warning" role="alert" className="flex gap-2 rounded-xl px-3 py-2 text-sm">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
           <p>
             {t("missingFiscal", {
@@ -178,7 +173,7 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
                 .join(", "),
             })}
           </p>
-        </div>
+        </InlineAlert>
       ) : null}
 
       <form
@@ -210,9 +205,9 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
         </FieldGroup>
 
         {environment === "PRODUCTION" ? (
-          <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
+          <InlineAlert tone="warning" className="rounded-xl px-3 py-2 text-sm">
             {t("productionWarning")}
-          </p>
+          </InlineAlert>
         ) : (
           <FieldHint>{t("sandboxHint")}</FieldHint>
         )}
@@ -239,7 +234,7 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
         <div className="flex flex-wrap gap-2">
           <Button
             type="submit"
-            className="h-11 w-full rounded-full sm:w-auto"
+            className="h-11 w-full sm:w-auto"
             disabled={connectMutation.isPending || apiKey.trim().length < 8}
           >
             {connectMutation.isPending ? <Spinner /> : null}

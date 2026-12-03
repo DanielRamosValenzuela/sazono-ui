@@ -97,7 +97,7 @@ export function ContactSection() {
           </div>
         </div>
 
-        <div className="rounded-[2rem] border border-border/70 bg-card/88 p-6 shadow-xl shadow-primary/10 backdrop-blur sm:p-8">
+        <div className="rounded-4xl border border-border/70 bg-card/88 p-6 shadow-xl shadow-primary/10 backdrop-blur sm:p-8">
           {submitted ? (
             <SuccessState
               title={t("successTitle")}
@@ -198,7 +198,7 @@ export function ContactSection() {
               <Button
                 type="submit"
                 size="lg"
-                className="w-full rounded-full sm:w-auto"
+                className="w-full sm:w-auto"
                 disabled={submitMutation.isPending}
               >
                 {submitMutation.isPending ? (
@@ -271,7 +271,7 @@ function SuccessState({
         type="button"
         variant="outline"
         size="lg"
-        className="mt-6 rounded-full"
+        className="mt-6"
         onClick={onSendAnother}
       >
         {sendAnotherLabel}

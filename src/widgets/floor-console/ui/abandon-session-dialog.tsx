@@ -83,13 +83,12 @@ export function AbandonSessionDialog({
         </FieldGroup>
 
         <DialogFooter>
-          <Button type="button" variant="ghost" className="rounded-full" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {t("addOrderCancel")}
           </Button>
           <Button
             type="button"
             variant="destructive"
-            className="rounded-full"
             disabled={!canSubmit || abandonMutation.isPending}
             onClick={() => abandonMutation.mutate()}
           >

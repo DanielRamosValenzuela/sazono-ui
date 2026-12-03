@@ -322,7 +322,7 @@ export function PrivacyPage() {
             {sections.map((section, index) => (
               <section
                 key={section.heading}
-                className="rounded-[1.5rem] border border-border/70 bg-card/70 p-6"
+                className="rounded-3xl border border-border/70 bg-card/70 p-6"
               >
                 <h2 className="font-heading text-2xl font-semibold">
                   {index + 1}. {section.heading}

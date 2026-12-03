@@ -9,6 +9,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -450,12 +451,12 @@ function PrinterForm({
         )}
       </fieldset>
 
-      <div className="flex flex-col-reverse gap-3 sm:flex-row-reverse sm:justify-start">
+      <DialogFooter className="gap-3 sm:flex-row-reverse sm:justify-start">
         <Button
           type="submit"
           size="lg"
           disabled={mutation.isPending}
-          className="w-full rounded-full sm:w-auto"
+          className="w-full sm:w-auto"
         >
           {mutation.isPending ? <Spinner /> : null}
           {t("form.save")}
@@ -466,11 +467,11 @@ function PrinterForm({
           variant="outline"
           disabled={mutation.isPending}
           onClick={onClose}
-          className="w-full rounded-full sm:w-auto"
+          className="w-full sm:w-auto"
         >
           {t("form.cancel")}
         </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

@@ -4,6 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { CircleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { reportsApi, retryReportRequest } from "@/shared/api/reports-api";
 import { formatMoney } from "@/shared/lib/format";
 import { BarChart } from "@/shared/ui/charts";
@@ -11,7 +12,6 @@ import { StatCard } from "@/shared/ui/stat-card";
 import type {
   ReportFilters,
   TipDayRow,
-  TipPayoutStatus,
   TipWaiterRow,
 } from "@/shared/types/reports";
 import { DataList, type DataColumn } from "./data-list";
@@ -27,15 +27,6 @@ type TipsTabProps = {
   enabled: boolean;
   isFiltered: boolean;
   onClearFilters: () => void;
-};
-
-const STATUS_VARIANTS: Record<
-  TipPayoutStatus,
-  "outline" | "secondary" | "destructive"
-> = {
-  NO_CARD_TIPS: "outline",
-  PENDING: "secondary",
-  OVERDUE: "destructive",
 };
 
 export function TipsTab({
@@ -136,7 +127,7 @@ export function TipsTab({
       label: t("colPayoutStatus"),
       cell: (row) => (
         <div className="flex flex-col items-start gap-1">
-          <Badge variant={STATUS_VARIANTS[row.payoutStatus]}>
+          <Badge variant={statusTone(row.payoutStatus)}>
             {t(`tipStatus.${row.payoutStatus}`)}
           </Badge>
           {row.oldestCardTipDate && row.oldestCardTipDueDate ? (

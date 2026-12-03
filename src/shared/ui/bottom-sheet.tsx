@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type PropsWithChildren } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PropsWithChildren,
+  type ReactNode,
+} from "react";
 import { XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -9,12 +15,14 @@ type BottomSheetProps = PropsWithChildren<{
   onClose: () => void;
   labelledBy: string;
   showCloseButton?: boolean;
+  footer?: ReactNode;
 }>;
 
 export function BottomSheet({
   onClose,
   labelledBy,
   showCloseButton = true,
+  footer,
   children,
 }: BottomSheetProps) {
   const t = useTranslations("Shared");
@@ -69,13 +77,13 @@ export function BottomSheet({
           aria-labelledby={labelledBy}
           onClick={(event) => event.stopPropagation()}
           className={cn(
-            "relative w-full max-w-md rounded-t-3xl border border-b-0 border-border/80 bg-card shadow-2xl shadow-primary/10 transition-all duration-300 ease-out sm:rounded-3xl sm:border-b",
+            "relative flex max-h-[80dvh] w-full max-w-md flex-col rounded-t-3xl border border-b-0 border-border/80 bg-card shadow-2xl shadow-primary/10 transition-all duration-300 ease-out sm:max-h-[85vh] sm:rounded-3xl sm:border-b",
             visible
               ? "translate-y-0 opacity-100 sm:scale-100"
               : "translate-y-full opacity-0 sm:translate-y-0 sm:scale-95"
           )}
         >
-          <div aria-hidden className="mx-auto mt-3 h-1 w-10 rounded-full bg-border sm:hidden" />
+          <div aria-hidden className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-border sm:hidden" />
           {showCloseButton ? (
             <button
               type="button"
@@ -86,9 +94,21 @@ export function BottomSheet({
               <span className="sr-only">{t("close")}</span>
             </button>
           ) : null}
-          <div className="max-h-[80dvh] overflow-y-auto px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-4 sm:max-h-[85vh] sm:pb-5">
+          <div
+            className={cn(
+              "min-h-0 flex-1 overflow-y-auto px-5 pt-4",
+              footer
+                ? "pb-4"
+                : "pb-[max(2rem,var(--safe-bottom))] sm:pb-5"
+            )}
+          >
             {children}
           </div>
+          {footer ? (
+            <div className="shrink-0 border-t border-border/70 bg-card px-5 pt-3 pb-[max(1rem,var(--safe-bottom))]">
+              {footer}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

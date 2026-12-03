@@ -29,6 +29,7 @@ import {
   ReceiptPreviewDialog,
   type PreviewSource,
 } from "./receipt-preview-dialog";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const PAGE_SIZE = 30;
 const STATUSES: PrintJobStatus[] = [
@@ -199,19 +200,16 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
               </div>
 
               {job.lastError ? (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-destructive/25 bg-destructive/8 px-3 py-2 text-xs break-words text-destructive"
-                >
+                <InlineAlert role="alert" className="rounded-xl px-3 py-2 text-xs break-words">
                   {describePrintError(job.lastError)}
-                </p>
+                </InlineAlert>
               ) : null}
 
               <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 rounded-full sm:h-10"
+                  className="h-11 sm:h-10"
                   onClick={() => setPreview({ type: "job", jobId: job.id })}
                 >
                   <Eye />
@@ -221,7 +219,7 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-11 rounded-full sm:h-10"
+                    className="h-11 sm:h-10"
                     onClick={() => setReprinting(job)}
                   >
                     <PrinterIcon />
@@ -232,7 +230,7 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-11 rounded-full sm:h-10"
+                    className="h-11 sm:h-10"
                     disabled={retryMutation.isPending}
                     onClick={() => retryMutation.mutate(job.id)}
                   >
@@ -255,7 +253,7 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
         <Button
           type="button"
           variant="outline"
-          className="h-11 w-full rounded-full"
+          className="h-11 w-full"
           disabled={jobsQuery.isFetchingNextPage}
           onClick={() => void jobsQuery.fetchNextPage()}
         >

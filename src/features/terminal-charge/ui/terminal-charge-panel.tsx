@@ -20,6 +20,7 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type TerminalChargePanelProps = {
   accessToken: string;
@@ -193,14 +194,12 @@ export function TerminalChargePanel({
           <Button
             type="button"
             variant="ghost"
-            className="rounded-full"
             onClick={onBack}
           >
             {t("back")}
           </Button>
           <Button
             type="button"
-            className="rounded-full"
             disabled={!terminalId || startMutation.isPending}
             onClick={() => startMutation.mutate()}
           >
@@ -284,7 +283,6 @@ function ChargeStatus({
         <Button
           type="button"
           variant="outline"
-          className="rounded-full"
           disabled={cancelling}
           onClick={onCancel}
         >
@@ -316,7 +314,7 @@ function ChargeStatus({
         {charge.manualResolution ? (
           <p className="text-xs text-muted-foreground">{t("manualNote")}</p>
         ) : null}
-        <Button type="button" className="rounded-full" onClick={onDone}>
+        <Button type="button" onClick={onDone}>
           {t("done")}
         </Button>
       </div>
@@ -346,12 +344,11 @@ function ChargeStatus({
         <Button
           type="button"
           variant="ghost"
-          className="rounded-full"
           onClick={onBack}
         >
           {t("back")}
         </Button>
-        <Button type="button" className="rounded-full" onClick={onRetry}>
+        <Button type="button" onClick={onRetry}>
           {t("retry")}
         </Button>
       </div>
@@ -416,7 +413,7 @@ function UnknownResolver({
 
   return (
     <div className="space-y-4" role="alert">
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3">
+      <InlineAlert tone="warning" className="flex items-start gap-3 rounded-2xl p-3">
         <CircleAlert className="mt-0.5 size-5 shrink-0 text-amber-600" />
         <div className="space-y-1 text-sm">
           <p className="font-medium">{t("unknownTitle")}</p>
@@ -427,7 +424,7 @@ function UnknownResolver({
             </p>
           ) : null}
         </div>
-      </div>
+      </InlineAlert>
 
       <fieldset className="space-y-2">
         <legend className="sr-only">{t("resolveLegend")}</legend>
@@ -492,7 +489,7 @@ function UnknownResolver({
 
       <Button
         type="button"
-        className="w-full rounded-full"
+        className="w-full"
         disabled={!canSubmit || resolveMutation.isPending}
         onClick={() => resolveMutation.mutate()}
       >

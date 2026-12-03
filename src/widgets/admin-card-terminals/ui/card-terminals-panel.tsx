@@ -6,6 +6,7 @@ import { CreditCard, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
@@ -29,6 +30,7 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { SectionCard } from "@/widgets/admin-printing/ui/printing-shared";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 export function CardTerminalsPanel() {
   const t = useTranslations("CardTerminals.admin");
@@ -150,10 +152,7 @@ export function CardTerminalsPanel() {
                 {t("listError")}
               </p>
             ) : terminals.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border/70 p-6 text-center">
-                <CreditCard className="size-8 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">{t("empty")}</p>
-              </div>
+              <EmptyState icon={<CreditCard />} description={t("empty")} />
             ) : (
               <ul className="grid gap-3">
                 {terminals.map((terminal) => (
@@ -168,7 +167,7 @@ export function CardTerminalsPanel() {
                           {t(`adapter.${terminal.adapter}`)}
                         </Badge>
                         <Badge
-                          variant={terminal.active ? "outline" : "secondary"}
+                          variant={statusTone(terminal.active ? "ACTIVE" : "INACTIVE")}
                         >
                           {terminal.active ? t("active") : t("inactive")}
                         </Badge>
@@ -178,7 +177,7 @@ export function CardTerminalsPanel() {
                       <Button
                         type="button"
                         variant="outline"
-                        className="h-11 rounded-full"
+                        className="h-11"
                         disabled={toggleMutation.isPending}
                         onClick={() => toggleMutation.mutate(terminal)}
                       >
@@ -188,7 +187,7 @@ export function CardTerminalsPanel() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="size-11 rounded-full"
+                        className="size-11"
                         aria-label={t("delete")}
                         onClick={() => setDeleting(terminal)}
                       >
@@ -277,7 +276,7 @@ export function CardTerminalsPanel() {
             </div>
             <Button
               type="button"
-              className="h-11 rounded-full"
+              className="h-11"
               disabled={
                 !name.trim() ||
                 (adapter === "MERCADO_PAGO_POINT" && !externalId.trim()) ||

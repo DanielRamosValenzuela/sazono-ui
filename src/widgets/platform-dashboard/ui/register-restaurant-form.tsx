@@ -212,7 +212,7 @@ export function RegisterRestaurantForm({
       <Button
         type="submit"
         size="lg"
-        className="mt-8 w-full rounded-full sm:w-auto"
+        className="mt-8 w-full sm:w-auto"
         disabled={isPending}
       >
         {isPending ? (

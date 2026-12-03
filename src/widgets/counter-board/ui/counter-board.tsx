@@ -6,6 +6,7 @@ import { CheckCheck, Plus, Tag, Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,10 +20,10 @@ import {
   type BranchAccess,
 } from "@/shared/lib/branch-access";
 import type {
-  CounterReadiness,
   CounterSessionListItem,
 } from "@/shared/types/floor";
 import { TextInput } from "@/shared/ui/form-controls";
+import { TabBar } from "@/shared/ui/tab-bar";
 import { AbandonSessionDialog } from "@/widgets/floor-console/ui/abandon-session-dialog";
 import { AddOrderSheet } from "@/widgets/floor-console/ui/add-order-sheet";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
@@ -35,6 +36,7 @@ import {
   COUNTER_PAY_ROLES,
   COUNTER_ROLES,
 } from "./counter-roles";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const COUNTER_REFETCH_INTERVAL = 8_000;
 const CUSTOMER_LABEL_MAX = 40;
@@ -54,39 +56,19 @@ export function FloorCounterToggle({
   const views: ServiceView[] = ["floor", "counter"];
 
   return (
-    <div
-      role="group"
-      aria-label={t("tabsLabel")}
-      className="grid grid-cols-2 gap-1 rounded-full border border-border/70 bg-card/80 p-1"
-    >
-      {views.map((view) => (
-        <button
-          key={view}
-          type="button"
-          aria-pressed={value === view}
-          onClick={() => onChange(view)}
-          className={cn(
-            "min-h-11 cursor-pointer rounded-full px-4 text-sm font-semibold transition",
-            value === view
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {view === "floor" ? t("viewFloor") : t("viewCounter")}
-        </button>
-      ))}
-    </div>
+    <TabBar
+      variant="segmented"
+      tabs={views.map((view) => ({
+        id: view,
+        label: view === "floor" ? t("viewFloor") : t("viewCounter"),
+      }))}
+      value={value}
+      onChange={onChange}
+      label={t("tabsLabel")}
+      idPrefix="service-view"
+    />
   );
 }
-
-const READINESS_TONE: Record<CounterReadiness, string> = {
-  EMPTY: "bg-muted text-muted-foreground",
-  WAITING: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  PREPARING: "bg-primary/12 text-primary",
-  PARTIALLY_READY: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-  READY: "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300",
-  DELIVERED: "bg-secondary text-secondary-foreground",
-};
 
 function sortSessions(items: CounterSessionListItem[]) {
   return [...items].sort((left, right) => {
@@ -308,9 +290,7 @@ export function CounterBoard({
       {!sessionsQuery.isPending &&
       !sessionsQuery.isError &&
       sessions.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border bg-background/45 p-5 text-sm text-muted-foreground">
-          {t("empty")}
-        </p>
+        <EmptyState description={t("empty")} />
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -356,11 +336,11 @@ export function CounterBoard({
         ))}
       </div>
 
-      <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-10">
+      <div className="sticky bottom-[max(0.75rem,var(--safe-bottom))] z-10">
         <Button
           type="button"
           size="lg"
-          className="min-h-12 w-full rounded-full shadow-lg"
+          className="min-h-12 w-full shadow-lg"
           disabled={openMutation.isPending}
           onClick={() => openMutation.mutate()}
         >
@@ -470,7 +450,7 @@ function CounterCard({
       className={cn(
         "rounded-2xl border bg-card/85",
         item.readiness === "READY"
-          ? "border-emerald-500/50 shadow-md shadow-emerald-500/10"
+          ? "border-success/50 shadow-md shadow-success/10"
           : "border-border/70",
       )}
     >
@@ -513,9 +493,7 @@ function CounterCard({
               </button>
             )}
           </div>
-          <Badge
-            className={cn("shrink-0 border-0", READINESS_TONE[item.readiness])}
-          >
+          <Badge variant={statusTone(item.readiness)} className="shrink-0">
             {t(`readiness_${item.readiness}`)}
           </Badge>
         </div>
@@ -545,7 +523,7 @@ function CounterCard({
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 rounded-full"
+            className="min-h-11"
             onClick={onAddOrder}
             disabled={item.bill.status === "PAID"}
           >
@@ -555,7 +533,7 @@ function CounterCard({
           {canPay && item.billId && !isSettled ? (
             <Button
               type="button"
-              className="min-h-11 rounded-full"
+              className="min-h-11"
               onClick={onPay}
             >
               <Wallet className="size-4" />
@@ -566,7 +544,7 @@ function CounterCard({
             <Button
               type="button"
               variant="outline"
-              className="min-h-11 rounded-full"
+              className="min-h-11"
               onClick={onDiscount}
             >
               <Tag className="size-4" />
@@ -577,7 +555,7 @@ function CounterCard({
             <Button
               type="button"
               variant="outline"
-              className="col-span-2 min-h-11 rounded-full"
+              className="col-span-2 min-h-11"
               disabled={isDelivering}
               onClick={onDeliver}
             >
@@ -589,7 +567,7 @@ function CounterCard({
             <Button
               type="button"
               variant="secondary"
-              className="min-h-11 rounded-full"
+              className="min-h-11"
               disabled={!canCloseNow || isClosing}
               title={canCloseNow ? undefined : t("closeBlocked")}
               onClick={onClose}
@@ -602,7 +580,7 @@ function CounterCard({
             <Button
               type="button"
               variant="ghost"
-              className="min-h-11 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+              className="min-h-11 text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={onAbandon}
             >
               {t("abandon")}

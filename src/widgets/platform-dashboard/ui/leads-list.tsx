@@ -5,13 +5,15 @@ import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { leadsApi } from "@/shared/api/leads-api";
+import type { StatusTone } from "@/shared/lib/status-tone";
 import type { Lead, LeadIntent, LeadStatus } from "@/shared/types/leads";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { EmptyState } from "@/shared/ui/empty-state";
 
-const STATUS_BADGE_CLASS: Record<LeadStatus, string> = {
-  NEW: "border-transparent bg-secondary text-secondary-foreground",
-  CONTACTED: "border-transparent bg-accent text-accent-foreground",
-  CLOSED: "text-muted-foreground",
+const STATUS_VARIANT: Record<LeadStatus, StatusTone> = {
+  NEW: "warning",
+  CONTACTED: "info",
+  CLOSED: "neutral",
 };
 
 export function LeadsList() {
@@ -57,9 +59,7 @@ export function LeadsList() {
       </div>
 
       {leads.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border/80 px-4 py-10 text-center text-sm text-muted-foreground">
-          {t("empty")}
-        </p>
+        <EmptyState description={t("empty")} className="px-4 py-10" />
       ) : (
         <div className="overflow-x-auto rounded-3xl border border-border/70 bg-card shadow-sm">
           <table className="w-full text-sm">
@@ -125,7 +125,7 @@ function LeadRow({ lead, locale, t }: LeadRowProps) {
         {createdAt}
       </td>
       <td className="px-4 py-3.5">
-        <Badge className={STATUS_BADGE_CLASS[lead.status]}>
+        <Badge variant={STATUS_VARIANT[lead.status]}>
           {t(STATUS_LABEL_KEY[lead.status])}
         </Badge>
       </td>

@@ -22,6 +22,7 @@ import type {
   TableSessionSource,
 } from "@/shared/types/floor";
 import { FieldGroup, FieldLabel, NumberStepper } from "@/shared/ui/form-controls";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type OpenTableDialogProps = {
   accessToken: string;
@@ -78,18 +79,18 @@ export function OpenTableDialog({
         </FieldGroup>
 
         {showZoneWarning ? (
-          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-700 dark:text-amber-400">
+          <InlineAlert tone="warning" className="rounded-2xl p-3 text-sm">
             {t("openZoneWarning")}
-          </div>
+          </InlineAlert>
         ) : null}
 
         <DialogFooter>
-          <Button type="button" variant="ghost" className="min-h-10 rounded-full sm:min-h-0" onClick={onClose}>
+          <Button type="button" variant="ghost" className="min-h-10 sm:min-h-0" onClick={onClose}>
             {t("addOrderCancel")}
           </Button>
           <Button
             type="button"
-            className="min-h-10 rounded-full sm:min-h-0"
+            className="min-h-10 sm:min-h-0"
             disabled={openTableMutation.isPending}
             onClick={() => openTableMutation.mutate()}
           >

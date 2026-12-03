@@ -9,6 +9,7 @@ import { formatMoney } from "@/shared/lib/format";
 import { BarChart, BarList } from "@/shared/ui/charts";
 import { StatCard } from "@/shared/ui/stat-card";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 function formatMonthLabel(month: string, locale: string) {
   const [year, monthNumber] = month.split("-").map(Number);
@@ -46,9 +47,9 @@ export function PlatformOverview() {
       </header>
 
       {metricsQuery.isError ? (
-        <div className="rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm text-destructive">
+        <InlineAlert className="rounded-2xl px-4 py-3 text-sm">
           {t("loadError")}
-        </div>
+        </InlineAlert>
       ) : null}
 
       <section

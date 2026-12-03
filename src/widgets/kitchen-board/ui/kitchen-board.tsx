@@ -54,6 +54,8 @@ import type { BranchRole } from "@/shared/types/auth";
 import type { StationTicket, StationTicketStatus } from "@/shared/types/kitchen";
 import { SelectInput } from "@/shared/ui/form-controls";
 import { TicketPrintIcon, TicketReprintButton } from "./ticket-print-controls";
+import { InlineAlert } from "@/shared/ui/inline-alert";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const STATION_TICKET_STATUSES: StationTicketStatus[] = [
   "PENDING",
@@ -239,9 +241,7 @@ export function KitchenBoard() {
 
   if (branchAccessList.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-border bg-background/45 p-8 text-center text-sm leading-7 text-muted-foreground">
-        {t("noRolesDescription")}
-      </div>
+      <EmptyState description={t("noRolesDescription")} />
     );
   }
 
@@ -289,20 +289,17 @@ export function KitchenBoard() {
       </div>
 
       {!canReadKitchen ? (
-        <div className="flex items-start gap-3 rounded-2xl border border-destructive/25 bg-destructive/8 p-4 text-sm text-destructive">
+        <InlineAlert className="flex items-start gap-3 rounded-2xl p-4 text-sm">
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <p>{t("readForbiddenDescription")}</p>
-        </div>
+        </InlineAlert>
       ) : (
         <>
         {printerOffline ? (
-          <div
-            role="status"
-            className="flex items-center gap-3 rounded-2xl border border-amber-500/50 bg-amber-500/10 p-3 text-sm font-medium text-amber-800 dark:text-amber-300"
-          >
+          <InlineAlert tone="warning" role="status" className="flex items-center gap-3 rounded-2xl p-3 text-sm font-medium">
             <WifiOff className="size-4 shrink-0" aria-hidden="true" />
             {t("printerOfflineBanner")}
-          </div>
+          </InlineAlert>
         ) : null}
         <DndContext
           sensors={dragSensors}
@@ -323,9 +320,7 @@ export function KitchenBoard() {
                   ) : null}
 
                   {!ticketsQuery.isPending && columnTickets.length === 0 ? (
-                    <p className="rounded-2xl border border-dashed border-border/70 bg-background/40 p-4 text-center text-xs text-muted-foreground">
-                      {t("columnEmpty")}
-                    </p>
+                    <EmptyState description={t("columnEmpty")} />
                   ) : null}
 
                   {columnTickets.map((ticket) => {
@@ -402,7 +397,7 @@ export function KitchenBoard() {
                             <Button
                               type="button"
                               size="sm"
-                              className="min-h-11 flex-1 rounded-full sm:min-h-0"
+                              className="min-h-11 flex-1 sm:min-h-0"
                               disabled={isUpdating}
                               onClick={() =>
                                 updateStatusMutation.mutate({
@@ -432,7 +427,7 @@ export function KitchenBoard() {
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              className="size-11 rounded-full text-muted-foreground sm:size-8"
+                              className="size-11 text-muted-foreground sm:size-8"
                               aria-label={t(`returnTo_${column.returnStatus}`)}
                               title={t(`returnTo_${column.returnStatus}`)}
                               disabled={isUpdating}
@@ -445,7 +440,7 @@ export function KitchenBoard() {
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              className="size-11 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive sm:size-8"
+                              className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive sm:size-8"
                               aria-label={t("cancelTicket")}
                               title={t("cancelTicket")}
                               disabled={isUpdating}
@@ -550,7 +545,7 @@ function KitchenColumn({ column, count, children }: KitchenColumnProps) {
     <div
       ref={setNodeRef}
       className={cn(
-        "min-w-0 rounded-[1.7rem] border p-4 transition-colors",
+        "min-w-0 rounded-3xl border p-4 transition-colors",
         isOver
           ? "border-primary/50 bg-primary/5"
           : "border-border/70 bg-card/70"

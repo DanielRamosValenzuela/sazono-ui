@@ -26,6 +26,7 @@ import {
   setPrintPreviewMode,
   unpairPrintDevice,
 } from "../model/use-print-client";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -146,12 +147,9 @@ function StatusPanel() {
         {t(`status.${status}`)}
       </div>
       {Capacitor.isNativePlatform() ? (
-        <p
-          role="status"
-          className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-sm font-medium text-amber-800 dark:text-amber-300"
-        >
+        <InlineAlert tone="warning" role="status" className="rounded-xl p-3 text-sm font-medium">
           {t("backgroundWarning")}
-        </p>
+        </InlineAlert>
       ) : null}
       {status === "standby" ? (
         <p className="text-sm text-muted-foreground">{t("standbyHint")}</p>
@@ -305,12 +303,9 @@ function SettingsPanel() {
         {t("previewHint")} {t("previewAutoOff")}
       </FieldHint>
       {previewMode ? (
-        <p
-          role="status"
-          className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-sm font-medium text-amber-800 dark:text-amber-300"
-        >
+        <InlineAlert tone="warning" role="status" className="rounded-xl p-3 text-sm font-medium">
           {t("previewActive")}
-        </p>
+        </InlineAlert>
       ) : null}
       <div className="space-y-1 rounded-xl bg-muted/50 p-3 text-xs leading-6 text-muted-foreground">
         <p className="font-medium text-foreground">{t("kioskTitle")}</p>
