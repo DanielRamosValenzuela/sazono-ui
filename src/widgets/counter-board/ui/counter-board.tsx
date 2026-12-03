@@ -194,7 +194,7 @@ export function CounterBoard({
         remaining: Number(abandonItem.bill.remaining),
         paid: Number(abandonItem.bill.paid),
         inProgressOrders: abandonItem.orders.filter((order) =>
-          ["CONFIRMED", "ROUTED", "IN_PREPARATION", "PARTIALLY_READY", "READY"].includes(order.status),
+          ["IN_PREPARATION", "PARTIALLY_READY", "READY"].includes(order.status),
         ).length,
       }
     : undefined;

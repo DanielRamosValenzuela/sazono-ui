@@ -1307,7 +1307,7 @@ export function FloorConsole() {
                     Number(currentBill.totalAmount) - Number(currentBill.remainingAmount),
                   ),
                   inProgressOrders: sessionOrders.filter((order) =>
-                    ["CONFIRMED", "ROUTED", "IN_PREPARATION", "PARTIALLY_READY", "READY"].includes(
+                    ["IN_PREPARATION", "PARTIALLY_READY", "READY"].includes(
                       order.status,
                     ),
                   ).length,
