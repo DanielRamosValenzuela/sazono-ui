@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { CategoryHeading } from "@/shared/ui/category-heading";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import Image from "next/image";
 import {
   DndContext,
@@ -90,6 +90,9 @@ import { MenuView } from "@/widgets/qr-experience/ui/menu-view";
 import { EmptyHint } from "./studio-primitives";
 import { NameDialog } from "./menu-versions-panel";
 import { ModifierGroupsEditor } from "./modifier-groups-editor";
+import { DietaryTagPicker } from "./dietary-tag-picker";
+import { DietaryTagBadges } from "@/shared/ui/dietary-tag-badges";
+import { sameTags, type DietaryTag } from "@/shared/lib/dietary-tags";
 
 const ITEM_TYPES: MenuItemType[] = [
   "FOOD",
@@ -1238,6 +1241,8 @@ function SortableItemCard({
           </Badge>
         ) : null}
       </div>
+
+      <DietaryTagBadges tags={item.dietaryTags} className="mt-2" />
     </li>
   );
 }
@@ -1252,6 +1257,7 @@ type EditItemFormValues = {
   isAvailable: boolean;
   translatedName: string;
   translatedDescription: string;
+  dietaryTags: DietaryTag[];
 };
 
 type EditItemDialogProps = {
@@ -1313,6 +1319,7 @@ function EditItemDialog({
       translatedDescription: existingTranslation?.description ?? "",
       preparationStationId: item.preparationStation.preparationStationId,
       isAvailable: item.isAvailable,
+      dietaryTags: item.dietaryTags ?? [],
     },
   });
 
@@ -1434,6 +1441,9 @@ function EditItemDialog({
                   itemType: values.itemType,
                   preparationStationId: values.preparationStationId,
                   isAvailable: values.isAvailable,
+                  ...(sameTags(values.dietaryTags, item.dietaryTags ?? [])
+                    ? {}
+                    : { dietaryTags: values.dietaryTags }),
                 });
 
                 const translatedName = values.translatedName.trim();
@@ -1534,6 +1544,18 @@ function EditItemDialog({
                 />
                 {t("itemAvailableLabel")}
               </CheckboxRow>
+
+              <Controller
+                control={form.control}
+                name="dietaryTags"
+                render={({ field }) => (
+                  <DietaryTagPicker
+                    value={field.value}
+                    disabled={isUpdating}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
 
               <div className="grid gap-4 rounded-[1.25rem] border border-border/70 bg-background/50 p-4 grid-cols-1 md:grid-cols-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground md:col-span-2">

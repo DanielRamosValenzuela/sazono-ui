@@ -597,7 +597,9 @@
     "modifierOptionNameLabel": "Nombre de la opción",
     "modifierOptionPriceLabel": "Costo extra",
     "modifierOptionCreateSubmit": "Agregar",
-    "modifierOptionCreateError": "No pudimos agregar la opción. Inténtalo de nuevo."
+    "modifierOptionCreateError": "No pudimos agregar la opción. Inténtalo de nuevo.",
+    "dietaryTagsLabel": "Alérgenos y dieta",
+    "dietaryTagsHint": "Se muestran a tus clientes en la carta QR."
   },
   "FloorConsole": {
     "preparing": "Preparando el espacio del salón...",
@@ -2848,5 +2850,15 @@
         "description": "Conecta tu proveedor de boletas cuando lo tengas listo."
       }
     }
+  },
+  "DietaryTags": {
+    "GLUTEN": "Contiene gluten",
+    "LACTOSE": "Contiene lactosa",
+    "NUTS": "Contiene frutos secos",
+    "EGG": "Contiene huevo",
+    "SEAFOOD": "Contiene mariscos",
+    "VEGETARIAN": "Vegetariano",
+    "VEGAN": "Vegano",
+    "SPICY": "Picante"
   }
 }

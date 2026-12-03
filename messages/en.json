@@ -597,7 +597,9 @@
     "modifierOptionNameLabel": "Option name",
     "modifierOptionPriceLabel": "Extra cost",
     "modifierOptionCreateSubmit": "Add",
-    "modifierOptionCreateError": "We couldn't add the option. Please try again."
+    "modifierOptionCreateError": "We couldn't add the option. Please try again.",
+    "dietaryTagsLabel": "Allergens and diet",
+    "dietaryTagsHint": "Shown to your diners on the QR menu."
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",
@@ -2848,5 +2850,15 @@
         "description": "Connect your invoicing provider when it is ready."
       }
     }
+  },
+  "DietaryTags": {
+    "GLUTEN": "Contains gluten",
+    "LACTOSE": "Contains lactose",
+    "NUTS": "Contains nuts",
+    "EGG": "Contains egg",
+    "SEAFOOD": "Contains seafood",
+    "VEGETARIAN": "Vegetarian",
+    "VEGAN": "Vegan",
+    "SPICY": "Spicy"
   }
 }

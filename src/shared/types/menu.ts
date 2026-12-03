@@ -1,3 +1,5 @@
+import type { DietaryTag } from "@/shared/lib/dietary-tags";
+
 export type MenuStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
 export type MenuCategoryStatus = "ACTIVE" | "HIDDEN" | "ARCHIVED";
