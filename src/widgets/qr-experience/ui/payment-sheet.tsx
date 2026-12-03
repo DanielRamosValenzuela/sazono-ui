@@ -225,10 +225,7 @@ export function PaymentSheet({
 
       <FieldGroup className="mt-6">
         <FieldLabel>{t("pay_tipLabel")}</FieldLabel>
-        <div
-          className="grid gap-2"
-          style={{ gridTemplateColumns: `repeat(${tipConfig.presets.length}, minmax(0, 1fr))` }}
-        >
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-2">
           {tipConfig.presets.map((percentage) => {
             const selected = !useCustomTip && tipPercentage === percentage;
 

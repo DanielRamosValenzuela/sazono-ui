@@ -181,12 +181,7 @@ export function CounterPayDialog({
 
             <FieldGroup>
               <FieldLabel htmlFor="counter-pay-tip">{t("payTip")}</FieldLabel>
-              <div
-                className="grid gap-2"
-                style={{
-                  gridTemplateColumns: `repeat(${tipPresets.length}, minmax(0, 1fr))`,
-                }}
-              >
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-2">
                 {tipPresets.map((percentage) => {
                   const suggested =
                     percentage === 0
