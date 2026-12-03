@@ -29,14 +29,12 @@ const adminOnly = [
   "RestaurantOverview",
   "RestaurantsDirectory",
   "Refunds",
-  "TaxInvoicing",
 ];
 
 const staffOnly = [
   "MenuStudio",
   "MenuStudioPage",
   "FloorConsole",
-  "KitchenBoard",
   "CounterBoard",
   "CashRegister",
   "PrintClient",
@@ -45,7 +43,7 @@ const staffOnly = [
 ];
 
 const areas = {
-  base: { include: ["AppError", "Shared", "ApiErrors"] },
+  base: { include: ["AppError", "Shared", "ApiErrors", "NotFound"] },
   public: {
     include: [
       "AppError",
@@ -74,6 +72,9 @@ const areas = {
       "Confirm",
       "ConfirmActions",
       "QrPage",
+      "QrReceipt",
+      "DietaryTags",
+      "Connectivity",
       "SplitPayment",
       "PaymentReturn",
     ],

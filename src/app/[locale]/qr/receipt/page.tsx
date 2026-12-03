@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { AreaIntlProvider } from "@/i18n/area-messages";
 import { QrReceiptView } from "@/widgets/qr-receipt";
 
 type LocalePageProps = {
@@ -19,5 +20,9 @@ export default async function LocaleQrReceiptPage({
   const { table, bill } = await searchParams;
   setRequestLocale(locale);
 
-  return <QrReceiptView qrToken={table} billId={bill} />;
+  return (
+    <AreaIntlProvider area="diner">
+      <QrReceiptView qrToken={table} billId={bill} />
+    </AreaIntlProvider>
+  );
 }
