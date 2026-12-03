@@ -57,6 +57,8 @@ import { SelectInput } from "@/shared/ui/form-controls";
 import { TicketPrintIcon, TicketReprintButton } from "./ticket-print-controls";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { formatAppDateTime } from "@/shared/lib/format";
 
 const STATION_TICKET_STATUSES: StationTicketStatus[] = [
   "PENDING",
@@ -85,10 +87,10 @@ function formatTime(locale: string, value: string | null) {
     return null;
   }
 
-  return new Intl.DateTimeFormat(locale, {
+  return formatAppDateTime(value, locale, {
     hour: "2-digit",
     minute: "2-digit",
-  }).format(new Date(value));
+  });
 }
 
 export function KitchenBoard() {
@@ -164,9 +166,7 @@ export function KitchenBoard() {
       toast.error(
         error instanceof ApiError && error.status === 409
           ? t("conflictError")
-          : error instanceof Error
-            ? error.message
-            : t("updateError")
+          : apiErrorMessage(error, t("updateError"))
       );
     },
   });

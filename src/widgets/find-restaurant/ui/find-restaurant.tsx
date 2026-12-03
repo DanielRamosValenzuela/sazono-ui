@@ -14,6 +14,7 @@ import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import type { RestaurantSearchResult } from "@/shared/types/auth";
 import { Link } from "@/i18n/navigation";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type SearchFormValues = {
   q: string;
@@ -30,7 +31,7 @@ export function FindRestaurant() {
       setHasSearched(true);
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("searchError"));
+      toast.error(apiErrorMessage(error, t("searchError")));
     },
   });
 

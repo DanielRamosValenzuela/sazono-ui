@@ -10,7 +10,6 @@ import { Spinner } from "@/components/ui/spinner";
 import { CardPaymentBrick } from "@/features/mercado-pago-checkout/ui/card-payment-brick";
 import { useCardCheckoutPayment } from "@/features/mercado-pago-checkout/model/use-card-checkout-payment";
 import { PaymentMethodOptions } from "@/features/payment-method-picker/ui/payment-method-options";
-import { ApiError } from "@/shared/api/http-client";
 import { qrApi } from "@/shared/api/qr-api";
 import { formatMoney } from "@/shared/lib/format";
 import { getPaymentProviderLabelKey } from "@/shared/lib/payment-provider-label";
@@ -29,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { usePayConfirm } from "../lib/use-pay-confirm";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const TIP_PERCENTAGES = [0, 5, 10] as const;
 const AWAITING_ORDER_STATUSES = ["AWAITING_PAYMENT", "PAYMENT_FAILED"];
@@ -108,7 +108,7 @@ export function PaymentSheet({
     },
     onError: (error) => {
       toast.error(
-        error instanceof ApiError ? error.message : t("pay_redirectErrorToast")
+        apiErrorMessage(error, t("pay_redirectErrorToast"))
       );
     },
   });

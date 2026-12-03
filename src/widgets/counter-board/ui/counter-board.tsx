@@ -37,6 +37,7 @@ import {
   COUNTER_ROLES,
 } from "./counter-roles";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const COUNTER_REFETCH_INTERVAL = 8_000;
 const CUSTOMER_LABEL_MAX = 40;
@@ -202,7 +203,7 @@ export function CounterBoard({
       await refreshCounter();
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("newOrderError"));
+      toast.error(apiErrorMessage(error, t("newOrderError")));
     },
   });
 
@@ -213,7 +214,7 @@ export function CounterBoard({
       }),
     onSuccess: () => refreshCounter(),
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("renameError"));
+      toast.error(apiErrorMessage(error, t("renameError")));
     },
   });
 
@@ -231,7 +232,7 @@ export function CounterBoard({
         queryClient.invalidateQueries({ queryKey: ["orders", "session"] }),
       ]),
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("deliverError"));
+      toast.error(apiErrorMessage(error, t("deliverError")));
     },
   });
 
@@ -250,7 +251,7 @@ export function CounterBoard({
       toast.success(t("closeSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("closeError"));
+      toast.error(apiErrorMessage(error, t("closeError")));
     },
   });
 
@@ -294,9 +295,7 @@ export function CounterBoard({
 
       {sessionsQuery.isError ? (
         <p className="text-sm text-destructive">
-          {sessionsQuery.error instanceof Error
-            ? sessionsQuery.error.message
-            : t("loadError")}
+          {apiErrorMessage(sessionsQuery.error, t("loadError"))}
         </p>
       ) : null}
 

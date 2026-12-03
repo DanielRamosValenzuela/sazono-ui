@@ -23,6 +23,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { formatReportDateTime } from "@/widgets/reports/ui/report-range";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type TaxProviderCardProps = {
   token: string | null;
@@ -70,7 +71,9 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
       return t(`errors.${code}`);
     }
 
-    return error.status === 429 ? t("errors.rateLimited") : error.message;
+    return error.status === 429
+      ? t("errors.rateLimited")
+      : apiErrorMessage(error, t("errors.generic"));
   };
 
   const connectMutation = useMutation({

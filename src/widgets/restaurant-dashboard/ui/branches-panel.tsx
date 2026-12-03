@@ -29,6 +29,7 @@ import {
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const QR_PAYMENT_MODES = ["prepaid_order"] as const;
 const MAX_REFUND_LIMIT = 9_999_999_999;
@@ -166,7 +167,7 @@ function useCreateBranchMutation() {
       toast.success(t("branchSuccess", { name: response.name }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("branchError"));
+      toast.error(apiErrorMessage(error, t("branchError")));
     },
   });
 }
@@ -241,7 +242,7 @@ export function BranchesPanel() {
       toast.success(t("updateSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("updateError"));
+      toast.error(apiErrorMessage(error, t("updateError")));
     },
   });
 

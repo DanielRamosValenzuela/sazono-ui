@@ -20,6 +20,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { paymentsApi } from "@/shared/api/payments-api";
 import { formatMoney } from "@/shared/lib/format";
 import { FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type SplitBillDialogProps = {
   accessToken: string;
@@ -89,7 +90,7 @@ export function SplitBillDialog({
       void queryClient.invalidateQueries({ queryKey: ["payments", "bill-split"] });
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("splitCreateError"));
+      toast.error(apiErrorMessage(error, t("splitCreateError")));
     },
   });
 

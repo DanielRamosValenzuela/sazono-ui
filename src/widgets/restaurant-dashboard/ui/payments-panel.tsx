@@ -41,6 +41,8 @@ import { FieldGroup, FieldLabel, SelectInput, TextInput } from "@/shared/ui/form
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { formatAppDateTime } from "@/shared/lib/format";
 
 const MERCADO_PAGO_QUERY_KEY = ["admin", "payment-accounts", "mercado-pago"];
 const TRANSBANK_QUERY_KEY = ["admin", "payment-accounts", "transbank"];
@@ -123,7 +125,7 @@ export function PaymentsPanel() {
       setPendingAuthorization(response);
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("connectError"));
+      toast.error(apiErrorMessage(error, t("connectError")));
     },
   });
 
@@ -136,7 +138,7 @@ export function PaymentsPanel() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("connectTransbankError")
+        apiErrorMessage(error, t("connectTransbankError"))
       );
     },
   });
@@ -153,7 +155,7 @@ export function PaymentsPanel() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("disconnectError")
+        apiErrorMessage(error, t("disconnectError"))
       );
     },
   });
@@ -167,7 +169,7 @@ export function PaymentsPanel() {
       toast.success(t("pauseSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("pauseError"));
+      toast.error(apiErrorMessage(error, t("pauseError")));
     },
   });
 
@@ -179,7 +181,7 @@ export function PaymentsPanel() {
       toast.success(t("resumeSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("resumeError"));
+      toast.error(apiErrorMessage(error, t("resumeError")));
     },
   });
 
@@ -191,7 +193,7 @@ export function PaymentsPanel() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("preferredError")
+        apiErrorMessage(error, t("preferredError"))
       );
     },
   });
@@ -674,7 +676,10 @@ function PaymentProviderCard({
                 {t("connectedAtLabel")}
               </dt>
               <dd className="mt-1 text-sm font-medium">
-                {new Date(account.connectedAt).toLocaleString(locale)}
+                {formatAppDateTime(account.connectedAt, locale, {
+                  dateStyle: "short",
+                  timeStyle: "medium",
+                })}
               </dd>
             </div>
           ) : null}

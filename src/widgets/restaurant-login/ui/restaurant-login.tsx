@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { authApi } from "@/shared/api/auth-api";
 import { ApiError } from "@/shared/api/http-client";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
@@ -26,17 +27,21 @@ type RestaurantLoginProps = {
   slug: string;
 };
 
+const DEFAULT_PIN_LOCK_SECONDS = 15 * 60;
+
 type LoginMode = "password" | "pin-login" | "setup-pin";
 
 export function RestaurantLogin({ slug }: RestaurantLoginProps) {
   const t = useTranslations("RestaurantLoginScreen");
   const tShell = useTranslations("AdminShell");
+  const tPin = useTranslations("PinLogin");
   const router = useRouter();
   const session = useAdminSession();
 
   const [mode, setMode] = useState<LoginMode>("password");
   const [candidate, setCandidate] = useState<PinLoginCandidate | null>(null);
   const [pinLoginError, setPinLoginError] = useState<string | null>(null);
+  const [pinLockedUntil, setPinLockedUntil] = useState<number | null>(null);
   const [pendingAuthResponse, setPendingAuthResponse] =
     useState<AuthResponse | null>(null);
 
@@ -105,7 +110,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : tShell("loginError")
+        apiErrorMessage(error, tShell("loginError"), { credentials: true })
       );
     },
   });
@@ -120,13 +125,49 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
     },
     onSuccess: (response) => {
       setPinLoginError(null);
+      setPinLockedUntil(null);
       session.setSession(response);
       toast.success(tShell("loginSuccess"));
       router.push("/staff");
     },
     onError: (error) => {
+      const details =
+        error instanceof ApiError &&
+        typeof error.details === "object" &&
+        error.details !== null
+          ? (error.details as {
+              attemptsRemaining?: unknown;
+              retryAfterSeconds?: unknown;
+            })
+          : null;
+
+      if (
+        error instanceof ApiError &&
+        (error.code === "PIN_LOCKED" ||
+          error.status === 429 ||
+          (!error.code && /bloqueado/i.test(error.message)))
+      ) {
+        const seconds =
+          typeof details?.retryAfterSeconds === "number"
+            ? details.retryAfterSeconds
+            : (error.retryAfter ?? DEFAULT_PIN_LOCK_SECONDS);
+
+        setPinLoginError(null);
+        setPinLockedUntil(Date.now() + seconds * 1000);
+        return;
+      }
+
+      if (error instanceof ApiError && error.code === "PIN_INVALID") {
+        setPinLoginError(
+          typeof details?.attemptsRemaining === "number"
+            ? tPin("invalidAttempts", { count: details.attemptsRemaining })
+            : tPin("invalid")
+        );
+        return;
+      }
+
       setPinLoginError(
-        error instanceof ApiError ? error.message : tShell("loginError")
+        apiErrorMessage(error, tPin("invalid"), { credentials: true })
       );
     },
   });
@@ -148,9 +189,7 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
       router.push("/staff");
     },
     onError: (error) => {
-      toast.error(
-        error instanceof Error ? error.message : tShell("loginError")
-      );
+      toast.error(apiErrorMessage(error, tShell("loginError")));
     },
   });
 
@@ -207,6 +246,8 @@ export function RestaurantLogin({ slug }: RestaurantLoginProps) {
         firstName={candidate.firstName}
         isPending={pinLoginMutation.isPending}
         errorMessage={pinLoginError}
+        lockedUntil={pinLockedUntil}
+        onClearError={() => setPinLoginError(null)}
         onSubmit={(pin) => pinLoginMutation.mutate(pin)}
         onUsePassword={() => {
           setPinLoginError(null);

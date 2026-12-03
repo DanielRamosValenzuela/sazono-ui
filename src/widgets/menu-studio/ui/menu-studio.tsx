@@ -30,6 +30,7 @@ import { MenuEditorPanel } from "./menu-editor-panel";
 import { MenuVersionsPanel } from "./menu-versions-panel";
 import { StationsPanel } from "./stations-panel";
 import { InlineError, NoticeCard } from "./studio-primitives";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 interface AdminBranch {
   branchId: string;
@@ -132,7 +133,7 @@ export function MenuStudio() {
       toast.success(t("stationCreateSuccess", { name: station.name }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("stationCreateError"));
+      toast.error(apiErrorMessage(error, t("stationCreateError")));
     },
   });
 
@@ -145,7 +146,7 @@ export function MenuStudio() {
       toast.success(t("versionCreateSuccess", { name: menu.name }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("versionCreateError"));
+      toast.error(apiErrorMessage(error, t("versionCreateError")));
     },
   });
 
@@ -164,7 +165,7 @@ export function MenuStudio() {
       toast.success(t("versionDuplicateSuccess", { name: detail.name }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("versionDuplicateError"));
+      toast.error(apiErrorMessage(error, t("versionDuplicateError")));
     },
   });
 
@@ -182,7 +183,7 @@ export function MenuStudio() {
       toast.success(t("versionRenameSuccess", { name: renamed.name }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("versionRenameError"));
+      toast.error(apiErrorMessage(error, t("versionRenameError")));
     },
   });
 
@@ -203,7 +204,7 @@ export function MenuStudio() {
       );
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("versionDeleteError"));
+      toast.error(apiErrorMessage(error, t("versionDeleteError")));
     },
   });
 
@@ -220,7 +221,7 @@ export function MenuStudio() {
       toast.success(t("categorySuccess", { name: category.name }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("categoryError"));
+      toast.error(apiErrorMessage(error, t("categoryError")));
     },
   });
 
@@ -237,7 +238,7 @@ export function MenuStudio() {
       toast.success(t("itemSuccess", { name: item.name }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("itemError"));
+      toast.error(apiErrorMessage(error, t("itemError")));
     },
   });
 
@@ -254,7 +255,7 @@ export function MenuStudio() {
       toast.success(t("categoryUpdateSuccess", { name: category.name }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("categoryUpdateError"));
+      toast.error(apiErrorMessage(error, t("categoryUpdateError")));
     },
   });
 
@@ -271,7 +272,7 @@ export function MenuStudio() {
       toast.success(t("itemUpdateSuccess", { name: item.name }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("itemUpdateError"));
+      toast.error(apiErrorMessage(error, t("itemUpdateError")));
     },
   });
 
@@ -287,7 +288,7 @@ export function MenuStudio() {
       void invalidateMenus();
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("categoryReorderError"));
+      toast.error(apiErrorMessage(error, t("categoryReorderError")));
     },
   });
 
@@ -303,7 +304,7 @@ export function MenuStudio() {
       void invalidateMenus();
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("itemReorderError"));
+      toast.error(apiErrorMessage(error, t("itemReorderError")));
     },
   });
 
@@ -319,7 +320,7 @@ export function MenuStudio() {
       void invalidateMenus();
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("itemImageUploadError"));
+      toast.error(apiErrorMessage(error, t("itemImageUploadError")));
     },
   });
 
@@ -330,7 +331,7 @@ export function MenuStudio() {
       void invalidateMenus();
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("itemImageRemoveError"));
+      toast.error(apiErrorMessage(error, t("itemImageRemoveError")));
     },
   });
 
@@ -355,7 +356,7 @@ export function MenuStudio() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("categoryTranslationError")
+        apiErrorMessage(error, t("categoryTranslationError"))
       );
     },
   });
@@ -376,7 +377,7 @@ export function MenuStudio() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("itemTranslationError")
+        apiErrorMessage(error, t("itemTranslationError"))
       );
     },
   });
@@ -402,7 +403,7 @@ export function MenuStudio() {
       }
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("publishError"));
+      toast.error(apiErrorMessage(error, t("publishError")));
     },
   });
 
@@ -506,9 +507,7 @@ export function MenuStudio() {
         <InlineError
           title={t("stationsErrorTitle")}
           description={
-            stationsError instanceof Error
-              ? stationsError.message
-              : t("stationsErrorDescription")
+            apiErrorMessage(stationsError, t("stationsErrorDescription"))
           }
         />
       ) : null}
@@ -517,9 +516,7 @@ export function MenuStudio() {
         <InlineError
           title={t("versionsErrorTitle")}
           description={
-            menusError instanceof Error
-              ? menusError.message
-              : t("versionsErrorDescription")
+            apiErrorMessage(menusError, t("versionsErrorDescription"))
           }
         />
       ) : null}

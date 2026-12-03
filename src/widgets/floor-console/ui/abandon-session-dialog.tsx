@@ -18,6 +18,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { floorApi } from "@/shared/api/floor-api";
 import { formatMoney } from "@/shared/lib/format";
 import { FieldGroup, FieldLabel, TextArea } from "@/shared/ui/form-controls";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 export type AbandonSessionSummary = {
   remaining: number;
@@ -60,7 +61,7 @@ export function AbandonSessionDialog({
       onClose();
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("abandonError"));
+      toast.error(apiErrorMessage(error, t("abandonError")));
     },
   });
 

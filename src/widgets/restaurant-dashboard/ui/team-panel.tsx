@@ -29,6 +29,7 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const ROLE_OPTIONS: BranchRole[] = [
   "ADMIN",
@@ -84,7 +85,7 @@ export function TeamPanel() {
       toast.success(t("updateSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("updateError"));
+      toast.error(apiErrorMessage(error, t("updateError")));
     },
   });
 
@@ -101,7 +102,7 @@ export function TeamPanel() {
       );
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("createError"));
+      toast.error(apiErrorMessage(error, t("createError")));
     },
   });
 

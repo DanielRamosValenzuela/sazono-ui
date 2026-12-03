@@ -55,7 +55,7 @@ import {
   hasBranchPermission,
   type BranchAccess,
 } from "@/shared/lib/branch-access";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, formatAppDateTime } from "@/shared/lib/format";
 import type { BranchRole } from "@/shared/types/auth";
 import type { BranchOpenBill, CurrentBill } from "@/shared/types/billing";
 import type {
@@ -87,6 +87,7 @@ import { OpenTableDialog } from "./open-table-dialog";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
 import { SplitBillDialog } from "./split-bill-dialog";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 interface CreateTableFormValues {
   code: string;
@@ -231,10 +232,10 @@ function getTileStatusLabel(
 }
 
 function formatDateTime(locale: string, value: string) {
-  return new Intl.DateTimeFormat(locale, {
+  return formatAppDateTime(value, locale, {
     dateStyle: "medium",
     timeStyle: "short",
-  }).format(new Date(value));
+  });
 }
 
 function formatElapsedMinutes(openedAt: string, now: number) {
@@ -259,6 +260,7 @@ function isBillSettled(bill: CurrentBill | undefined) {
 
 export function FloorConsole() {
   const t = useTranslations("FloorConsole");
+  const tRoles = useTranslations("Shared.roles");
   const tAssign = useTranslations("ConfirmActions.floor.floor-assign-select");
   const tTake = useTranslations("ConfirmActions.floor.floor-take-table");
   const locale = useLocale();
@@ -571,7 +573,7 @@ export function FloorConsole() {
       toast.success(t("deliverSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("deliverError"));
+      toast.error(apiErrorMessage(error, t("deliverError")));
     },
   });
 
@@ -609,7 +611,7 @@ export function FloorConsole() {
       toast.success(t("createSuccess", { name: table.name }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("createError"));
+      toast.error(apiErrorMessage(error, t("createError")));
     },
   });
 
@@ -683,7 +685,7 @@ export function FloorConsole() {
         }
         return;
       }
-      toast.error(error instanceof Error ? error.message : t("closeError"));
+      toast.error(apiErrorMessage(error, t("closeError")));
     },
   });
   const assignTableMutation = useMutation({
@@ -709,7 +711,7 @@ export function FloorConsole() {
       ]);
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("assignError"));
+      toast.error(apiErrorMessage(error, t("assignError")));
     },
   });
 
@@ -785,7 +787,7 @@ export function FloorConsole() {
             <div className="flex flex-wrap gap-2">
               {selectedBranch?.roles.map((role) => (
                 <Badge key={role} variant="secondary">
-                  {role}
+                  {tRoles(role)}
                 </Badge>
               ))}
             </div>
@@ -838,9 +840,7 @@ export function FloorConsole() {
         <InlineError
           title={t("refreshTitle")}
           description={
-            session.userError instanceof Error
-              ? session.userError.message
-              : t("refreshDescription")
+            apiErrorMessage(session.userError, t("refreshDescription"))
           }
         />
       ) : null}
@@ -1071,9 +1071,7 @@ export function FloorConsole() {
                 <InlineError
                   title={t("tablesErrorTitle")}
                   description={
-                    tablesError instanceof Error
-                      ? tablesError.message
-                      : t("tablesErrorDescription")
+                    apiErrorMessage(tablesError, t("tablesErrorDescription"))
                   }
                 />
               ) : null}
@@ -1662,7 +1660,10 @@ function BillAndCloseCard({
 
       {bill ? (
         <div className="grid gap-3 sm:grid-cols-2">
-          <SessionDetailRow label={t("billStatus")} value={bill.status} />
+          <SessionDetailRow
+            label={t("billStatus")}
+            value={t(`billStatus_${bill.status}`)}
+          />
           <SessionDetailRow
             label={t("billRemaining")}
             value={formatMoney(bill.remainingAmount, "CLP")}
@@ -1688,9 +1689,7 @@ function BillAndCloseCard({
         <InlineError
           title={t("billingErrorTitle")}
           description={
-            billError instanceof Error
-              ? billError.message
-              : t("billingErrorDescription")
+            apiErrorMessage(billError, t("billingErrorDescription"))
           }
         />
       ) : null}
@@ -1877,7 +1876,7 @@ function TableDetailSheet({
       <div className="flex items-center gap-2 text-primary">
         <Sparkles className="size-4" />
         <p className="text-xs font-semibold uppercase tracking-[0.22em]">
-          {t("sessionEyebrow")}
+          {hasActiveSession ? t("sessionEyebrow") : t("tableEyebrow")}
         </p>
       </div>
 
@@ -2013,7 +2012,7 @@ function TableDetailSheet({
 
           {isSessionError ? (
             <p className="text-sm text-destructive">
-              {sessionError instanceof Error ? sessionError.message : t("sessionError")}
+              {apiErrorMessage(sessionError, t("sessionError"))}
             </p>
           ) : null}
 

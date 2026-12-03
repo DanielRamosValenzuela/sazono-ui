@@ -9,6 +9,7 @@ import type { StatusTone } from "@/shared/lib/status-tone";
 import type { Lead, LeadIntent, LeadStatus } from "@/shared/types/leads";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { formatAppDateTime } from "@/shared/lib/format";
 
 const STATUS_VARIANT: Record<LeadStatus, StatusTone> = {
   NEW: "warning",
@@ -106,10 +107,10 @@ const STATUS_LABEL_KEY: Record<
 };
 
 function LeadRow({ lead, locale, t }: LeadRowProps) {
-  const createdAt = new Intl.DateTimeFormat(locale, {
+  const createdAt = formatAppDateTime(lead.createdAt, locale, {
     dateStyle: "medium",
     timeStyle: "short",
-  }).format(new Date(lead.createdAt));
+  });
 
   return (
     <tr className="border-b border-border/50 last:border-0">

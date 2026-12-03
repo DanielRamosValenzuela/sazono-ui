@@ -1,5 +1,6 @@
+import { intlNumberLocale } from "@/shared/lib/format";
 export function formatPercent(value: number, locale: string, signed = false) {
-  return new Intl.NumberFormat(locale, {
+  return new Intl.NumberFormat(intlNumberLocale(locale), {
     style: "percent",
     maximumFractionDigits: 2,
     signDisplay: signed ? "exceptZero" : "auto",
@@ -7,7 +8,7 @@ export function formatPercent(value: number, locale: string, signed = false) {
 }
 
 export function formatDecimal(value: string | number, locale: string) {
-  return new Intl.NumberFormat(locale, {
+  return new Intl.NumberFormat(intlNumberLocale(locale), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(Number(value));

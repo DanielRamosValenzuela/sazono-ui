@@ -5,7 +5,7 @@ import { Banknote, MapPin, Store, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminApi } from "@/shared/api/admin-api";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, intlNumberLocale } from "@/shared/lib/format";
 import { BarChart, BarList } from "@/shared/ui/charts";
 import { StatCard } from "@/shared/ui/stat-card";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
@@ -30,7 +30,7 @@ export function PlatformOverview() {
   });
 
   const metrics = metricsQuery.data;
-  const compact = new Intl.NumberFormat(locale, {
+  const compact = new Intl.NumberFormat(intlNumberLocale(locale), {
     notation: "compact",
     maximumFractionDigits: 1,
   });

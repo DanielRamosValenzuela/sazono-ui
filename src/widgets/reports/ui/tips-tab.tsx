@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { statusTone } from "@/shared/lib/status-tone";
 import { reportsApi, retryReportRequest } from "@/shared/api/reports-api";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, intlNumberLocale } from "@/shared/lib/format";
 import { BarChart } from "@/shared/ui/charts";
 import { StatCard } from "@/shared/ui/stat-card";
 import type {
@@ -48,7 +48,7 @@ export function TipsTab({
     queryFn: () => reportsApi.getTips(token!, branchId, { ...range, filters }),
   });
   const data = query.data;
-  const compact = new Intl.NumberFormat(locale, {
+  const compact = new Intl.NumberFormat(intlNumberLocale(locale), {
     notation: "compact",
     maximumFractionDigits: 1,
   });

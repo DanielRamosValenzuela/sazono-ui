@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cashApi } from "@/shared/api/cash-api";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, formatAppDateTime } from "@/shared/lib/format";
 import type { CashCloseResult, CashSession } from "@/shared/types/cash";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
@@ -240,7 +240,10 @@ export function CloseSheet({
         ) : null}
         <p className="text-sm text-muted-foreground">
           {t("closeHint", {
-            openedAt: new Date(session.openedAt).toLocaleString(locale),
+            openedAt: formatAppDateTime(session.openedAt, locale, {
+              dateStyle: "short",
+              timeStyle: "medium",
+            }),
           })}
         </p>
         <FieldGroup>
@@ -347,7 +350,10 @@ export function CloseSheet({
               : forced
                 ? tc("cash-force-close.impact", {
                     name: session.cashierName ?? "-",
-                    openedAt: new Date(session.openedAt).toLocaleString(locale),
+                    openedAt: formatAppDateTime(session.openedAt, locale, {
+                      dateStyle: "short",
+                      timeStyle: "medium",
+                    }),
                     expected: formatMoney(expected),
                     counted: formatMoney(counted),
                     difference: formatMoney(difference),

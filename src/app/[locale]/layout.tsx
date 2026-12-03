@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { AppProviders } from "@/app/providers/app-providers";
 import { routing } from "@/i18n/routing";
 import { appMetadata, appViewport } from "@/shared/config/app-metadata";
+import { ApiErrorBridge } from "@/shared/ui/api-error-bridge";
 import { ThemeBootstrap } from "@/shared/ui/theme-bootstrap";
 import { ServiceWorkerRegistration } from "@/shared/ui/service-worker-registration";
 import "../globals.css";
@@ -75,7 +76,10 @@ export default async function LocaleLayout({
         </a>
         <ServiceWorkerRegistration />
         <AppProviders>
-          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+          <NextIntlClientProvider>
+            <ApiErrorBridge />
+            {children}
+          </NextIntlClientProvider>
         </AppProviders>
       </body>
     </html>

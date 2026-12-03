@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { reportsApi, retryReportRequest } from "@/shared/api/reports-api";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, intlNumberLocale } from "@/shared/lib/format";
 import type {
   KpiBlock,
   KpiDelta,
@@ -71,9 +71,9 @@ function Delta({
         ? `${direction > 0 ? "+" : direction < 0 ? "-" : ""}${formatMoney(
             Math.abs(Number(delta.absolute))
           )}`
-        : new Intl.NumberFormat(locale, { signDisplay: "exceptZero" }).format(
-            Number(delta.absolute)
-          );
+        : new Intl.NumberFormat(intlNumberLocale(locale), {
+            signDisplay: "exceptZero",
+          }).format(Number(delta.absolute));
 
   return (
     <span

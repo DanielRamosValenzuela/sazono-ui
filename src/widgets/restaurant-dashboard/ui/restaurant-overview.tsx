@@ -14,7 +14,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminApi } from "@/shared/api/admin-api";
-import { formatMoney } from "@/shared/lib/format";
+import { formatMoney, intlNumberLocale } from "@/shared/lib/format";
 import { BarChart, BarList } from "@/shared/ui/charts";
 import { SelectInput, TextInput } from "@/shared/ui/form-controls";
 import { StatCard } from "@/shared/ui/stat-card";
@@ -284,7 +284,7 @@ export function RestaurantOverview() {
                   value: Number(point.amount),
                 }))}
                 formatValue={(value) =>
-                  new Intl.NumberFormat(locale, {
+                  new Intl.NumberFormat(intlNumberLocale(locale), {
                     notation: "compact",
                     maximumFractionDigits: 1,
                   }).format(value)

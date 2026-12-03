@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChefHat } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,8 @@ type PinPadScreenProps = {
   firstName: string;
   isPending: boolean;
   errorMessage?: string | null;
+  lockedUntil?: number | null;
+  onClearError?: () => void;
   onSubmit: (pin: string) => void;
   onUsePassword: () => void;
 };
@@ -23,13 +25,45 @@ export function PinPadScreen({
   firstName,
   isPending,
   errorMessage,
+  lockedUntil,
+  onClearError,
   onSubmit,
   onUsePassword,
 }: PinPadScreenProps) {
   const t = useTranslations("PinLogin");
   const [pin, setPin] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!lockedUntil) {
+      return;
+    }
+
+    const tick = () => setNow(Date.now());
+    tick();
+    const id = window.setInterval(tick, 1000);
+
+    return () => window.clearInterval(id);
+  }, [lockedUntil]);
+
+  const remainingSeconds = lockedUntil
+    ? Math.max(0, Math.ceil((lockedUntil - now) / 1000))
+    : 0;
+  const isLocked = remainingSeconds > 0;
+  const countdown = `${Math.floor(remainingSeconds / 60)}:${String(
+    remainingSeconds % 60
+  ).padStart(2, "0")}`;
+  const message = isLocked ? t("locked", { time: countdown }) : errorMessage;
 
   const handlePinChange = (nextPin: string) => {
+    if (isLocked) {
+      return;
+    }
+
+    if (nextPin.length > pin.length && errorMessage) {
+      onClearError?.();
+    }
+
     setPin(nextPin);
 
     if (nextPin.length === PIN_LENGTH && !isPending) {
@@ -60,26 +94,29 @@ export function PinPadScreen({
           <PinDots
             length={PIN_LENGTH}
             filled={pin.length}
-            hasError={Boolean(errorMessage)}
+            hasError={Boolean(message)}
           />
         </div>
 
-        <p className="mt-3 min-h-5 text-sm text-destructive">
-          {errorMessage ?? ""}
+        <p
+          role="alert"
+          className="mt-3 min-h-10 max-w-xs text-center text-sm text-destructive"
+        >
+          {message ?? ""}
         </p>
 
         <div className="mt-4">
           <PinPad
             value={pin}
             maxLength={PIN_LENGTH}
-            disabled={isPending}
+            disabled={isPending || isLocked}
             onChange={handlePinChange}
           />
         </div>
 
         <Button
           type="button"
-          variant="ghost"
+          variant={isLocked ? "default" : "ghost"}
           className="mt-8"
           onClick={onUsePassword}
         >

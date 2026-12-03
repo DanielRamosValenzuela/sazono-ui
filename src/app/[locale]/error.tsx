@@ -3,6 +3,9 @@
 import { useEffect } from "react";
 import { AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 type LocaleErrorProps = {
   error: Error & { digest?: string };
@@ -28,13 +31,23 @@ export default function LocaleError({ error, reset }: LocaleErrorProps) {
             {t("description")}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={reset}
-          className="mt-2 inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
-        >
-          {t("retry")}
-        </button>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={reset}
+            className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
+          >
+            {t("retry")}
+          </button>
+          <Link href="/" className={cn(buttonVariants({ variant: "ghost" }))}>
+            {t("home")}
+          </Link>
+        </div>
+        {error.digest ? (
+          <p className="text-xs text-muted-foreground">
+            {t("digest", { digest: error.digest })}
+          </p>
+        ) : null}
       </div>
     </main>
   );

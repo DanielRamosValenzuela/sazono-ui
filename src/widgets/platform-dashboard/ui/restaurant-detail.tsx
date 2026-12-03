@@ -25,6 +25,8 @@ import {
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { formatAppDateTime } from "@/shared/lib/format";
 
 const CURRENCY_OPTIONS = ["CLP", "USD", "EUR", "MXN", "COP", "PEN", "ARS", "UYU"] as const;
 
@@ -160,7 +162,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
       toast.success(t("updateSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("updateError"));
+      toast.error(apiErrorMessage(error, t("updateError")));
     },
   });
 
@@ -211,7 +213,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
       toast.success(t("statusUpdateSuccess"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("updateError"));
+      toast.error(apiErrorMessage(error, t("updateError")));
     },
   });
 
@@ -243,9 +245,9 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
   }
 
   const isActive = restaurant.status === "ACTIVE";
-  const createdAt = new Intl.DateTimeFormat(locale, {
+  const createdAt = formatAppDateTime(restaurant.createdAt, locale, {
     dateStyle: "long",
-  }).format(new Date(restaurant.createdAt));
+  });
 
   return (
     <div className="space-y-8">

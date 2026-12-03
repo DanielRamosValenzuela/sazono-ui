@@ -19,7 +19,6 @@ import { Spinner } from "@/components/ui/spinner";
 import { CardPaymentBrick } from "@/features/mercado-pago-checkout/ui/card-payment-brick";
 import { useCardCheckoutPayment } from "@/features/mercado-pago-checkout/model/use-card-checkout-payment";
 import { PaymentMethodOptions } from "@/features/payment-method-picker/ui/payment-method-options";
-import { ApiError } from "@/shared/api/http-client";
 import { qrApi } from "@/shared/api/qr-api";
 import { formatMoney } from "@/shared/lib/format";
 import { getPaymentProviderLabelKey } from "@/shared/lib/payment-provider-label";
@@ -39,6 +38,8 @@ import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import { FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
 import { cn } from "@/lib/utils";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { ApiError } from "@/shared/api/http-client";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const TIP_PERCENTAGES = [0, 5, 10] as const;
 const OPEN_BILL_STATUSES = ["OPEN", "PARTIALLY_PAID"];
@@ -239,7 +240,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       }
 
       toast.error(
-        error instanceof ApiError ? error.message : tq("pay_redirectErrorToast")
+        apiErrorMessage(error, tq("pay_redirectErrorToast"))
       );
     },
   });

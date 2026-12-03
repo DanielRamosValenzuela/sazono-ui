@@ -5,6 +5,7 @@ import { AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useErrorCopy } from "@/shared/lib/error-copy";
 import { getThemeBootstrapScript } from "@/shared/lib/theme-config";
 import "./globals.css";
 
@@ -14,12 +15,14 @@ type GlobalErrorProps = {
 };
 
 export default function GlobalError({ error, unstable_retry }: GlobalErrorProps) {
+  const copy = useErrorCopy();
+
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
-    <html lang="es" data-theme="light" suppressHydrationWarning>
+    <html lang={copy.language} data-theme="light" suppressHydrationWarning>
       <body className="flex min-h-screen items-center justify-center bg-background px-6 text-foreground antialiased">
         <script
           dangerouslySetInnerHTML={{ __html: getThemeBootstrapScript() }}
@@ -29,10 +32,9 @@ export default function GlobalError({ error, unstable_retry }: GlobalErrorProps)
             <AlertTriangle className="size-6" />
           </span>
           <div>
-            <h1 className="text-xl font-semibold">Algo salió mal</h1>
+            <h1 className="text-xl font-semibold">{copy.title}</h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Tuvimos un problema para cargar la aplicación. Puedes
-              intentarlo de nuevo; si sigue pasando, avísanos.
+              {copy.globalDescription}
             </p>
           </div>
           <div className="mt-2 flex items-center gap-3">
@@ -41,10 +43,10 @@ export default function GlobalError({ error, unstable_retry }: GlobalErrorProps)
               onClick={() => unstable_retry()}
               className={cn(buttonVariants())}
             >
-              Intentar de nuevo
+              {copy.retry}
             </button>
             <Link href="/" className={cn(buttonVariants({ variant: "ghost" }))}>
-              Volver al inicio
+              {copy.home}
             </Link>
           </div>
         </main>
