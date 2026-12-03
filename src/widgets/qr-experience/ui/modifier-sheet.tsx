@@ -87,12 +87,12 @@ export function ModifierSheet({
     >
       <h2
         id="qr-modifier-title"
-        className="pr-8 font-heading text-2xl font-bold text-foreground"
+        className="break-words pr-8 font-heading text-2xl font-bold text-foreground"
       >
         {item.name}
       </h2>
       {item.description ? (
-        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+        <p className="mt-1 break-words text-sm leading-6 text-muted-foreground">
           {item.description}
         </p>
       ) : null}

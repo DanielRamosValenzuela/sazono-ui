@@ -8,11 +8,13 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { ApiError } from "@/shared/api/http-client";
 import { qrApi } from "@/shared/api/qr-api";
 import { formatMoney } from "@/shared/lib/format";
 import type { MenuItemDetail } from "@/shared/types/menu";
 import type { OrderResponse } from "@/shared/types/order";
 import {
+  MAX_LINE_QUANTITY,
   getCartTotal,
   getLineModifierSummary,
   getLineUnitPrice,
@@ -24,6 +26,9 @@ import { BottomSheet } from "@/shared/ui/bottom-sheet";
 type CartSheetProps = {
   qrToken: string;
   cart: CartLine[];
+  notes: string;
+  onNotesChange: (notes: string) => void;
+  onStaleMenu: () => void;
   onSetQuantity: (
     item: MenuItemDetail,
     quantity: number,
@@ -36,13 +41,15 @@ type CartSheetProps = {
 export function CartSheet({
   qrToken,
   cart,
+  notes,
+  onNotesChange,
+  onStaleMenu,
   onSetQuantity,
   onClose,
   onCreated,
 }: CartSheetProps) {
   const t = useTranslations("QrPage");
   const tc = useTranslations("ConfirmActions.qr.qr-place-order");
-  const [notes, setNotes] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const total = getCartTotal(cart);
@@ -62,7 +69,16 @@ export function CartSheet({
     onSuccess: (order) => {
       onCreated(order);
     },
-    onError: () => {
+    onError: (error) => {
+      if (
+        error instanceof ApiError &&
+        [400, 404, 409].includes(error.status)
+      ) {
+        setConfirmOpen(false);
+        onStaleMenu();
+        return;
+      }
+
       toast.error(t("cart_submitError"));
     },
   });
@@ -96,11 +112,13 @@ export function CartSheet({
                 className="flex items-center gap-3 py-3"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-foreground">
+                  <p className="break-words text-sm font-medium text-foreground">
                     {line.item.name}
                   </p>
                   {modifierSummary ? (
-                    <p className="text-xs text-muted-foreground">{modifierSummary}</p>
+                    <p className="break-words text-xs text-muted-foreground">
+                      {modifierSummary}
+                    </p>
                   ) : null}
                   <p className="text-xs text-muted-foreground">
                     {formatMoney(unitPrice, "CLP")}
@@ -133,6 +151,7 @@ export function CartSheet({
                     variant="ghost"
                     className="size-10 sm:size-7"
                     aria-label={t("menu_addOne", { name: lineLabel })}
+                    disabled={line.quantity >= MAX_LINE_QUANTITY}
                     onClick={() =>
                       onSetQuantity(
                         line.item,
@@ -161,7 +180,7 @@ export function CartSheet({
               maxLength={500}
               rows={3}
               placeholder={t("cart_notesPlaceholder")}
-              onChange={(event) => setNotes(event.target.value)}
+              onChange={(event) => onNotesChange(event.target.value)}
               className="flex w-full resize-none rounded-xl border border-border bg-background/85 px-3 py-2.5 text-sm text-foreground shadow-sm outline-none transition focus:border-primary/40 focus:ring-2 focus:ring-ring/25"
             />
           </FieldGroup>

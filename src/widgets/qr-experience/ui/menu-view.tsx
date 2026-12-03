@@ -7,7 +7,12 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { getCartQuantity, getItemTotalQuantity, type CartLine } from "@/shared/lib/cart";
+import {
+  MAX_LINE_QUANTITY,
+  getCartQuantity,
+  getItemTotalQuantity,
+  type CartLine,
+} from "@/shared/lib/cart";
 import { formatMoney } from "@/shared/lib/format";
 import { buildVisibleCategoryTree, type CategoryNode } from "@/shared/lib/menu-tree";
 import type { MenuCategoryDetail, MenuDetail, MenuItemDetail } from "@/shared/types/menu";
@@ -60,20 +65,20 @@ function MenuItemRow({
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2.5">
-            <TitleTag className="text-[0.95rem] font-medium text-foreground">
+            <TitleTag className="min-w-0 break-words text-[0.95rem] font-medium text-foreground">
               {item.name}
             </TitleTag>
             <span
               aria-hidden
               className="min-w-4 flex-1 self-end border-b border-dotted border-border"
             />
-            <span className="font-heading text-base font-bold text-foreground">
+            <span className="shrink-0 font-heading text-base font-bold text-foreground">
               {formatMoney(item.price, "CLP")}
             </span>
           </div>
 
           {item.description ? (
-            <p className="mt-1 max-w-[34ch] text-sm leading-6 text-muted-foreground">
+            <p className="mt-1 max-w-[34ch] break-words text-sm leading-6 text-muted-foreground">
               {item.description}
             </p>
           ) : null}
@@ -144,6 +149,7 @@ function MenuItemRow({
               variant="ghost"
               className="size-10 sm:size-7"
               aria-label={t("menu_addOne", { name: item.name })}
+              disabled={quantity >= MAX_LINE_QUANTITY}
               onClick={() => onSetQuantity?.(item, quantity + 1)}
             >
               <Plus />
@@ -171,7 +177,12 @@ function CategoryBlock({ node, depth, ...rowProps }: CategoryBlockProps) {
       className={cn("scroll-mt-16", depth > 0 && "mt-6")}
     >
       <div className="flex items-center gap-3">
-        <Heading className={HEADING_CLASSES[depth] ?? HEADING_CLASSES[2]}>
+        <Heading
+          className={cn(
+            "min-w-0 break-words",
+            HEADING_CLASSES[depth] ?? HEADING_CLASSES[2]
+          )}
+        >
           {node.name}
         </Heading>
         <span
@@ -288,7 +299,7 @@ export function MenuView({
               type="button"
               onClick={() => scrollToCategory(category.menuCategoryId)}
               className={cn(
-                "shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide whitespace-nowrap transition-colors",
+                "max-w-[70vw] shrink-0 cursor-pointer truncate rounded-full border px-3.5 py-1.5 text-xs font-semibold tracking-wide whitespace-nowrap transition-colors",
                 activeCategoryId === category.menuCategoryId
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border/80 bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
