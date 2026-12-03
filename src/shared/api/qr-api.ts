@@ -4,6 +4,7 @@ import type {
   BillSplitParticipantDetail,
   PayBillSplitParticipantRequest,
 } from "@/shared/types/billing";
+import type { QrAssistanceResponse, TableAssistanceType } from "@/shared/types/floor";
 import type { MenuDetail } from "@/shared/types/menu";
 import type { QrReceipt } from "@/shared/types/qr-receipt";
 import type {
@@ -46,6 +47,15 @@ export const qrApi = {
   },
   receiptPdfUrl(qrToken: string, billId: string, documentId: string) {
     return `${publicEnv.apiBaseUrl}/qr/tables/${encodeURIComponent(qrToken)}/bills/${encodeURIComponent(billId)}/tax-documents/${encodeURIComponent(documentId)}/pdf`;
+  },
+  requestAssistance(qrToken: string, type: TableAssistanceType) {
+    return apiRequest<QrAssistanceResponse>(
+      `/qr/tables/${encodeURIComponent(qrToken)}/assistance`,
+      {
+        method: "POST",
+        body: { type },
+      }
+    );
   },
   getPaymentConfig(qrToken: string) {
     return apiRequest<QrPaymentConfigResponse>(

@@ -19,6 +19,7 @@ import {
   Printer,
   Smartphone,
   Receipt,
+  ScrollText,
   X,
   Store,
   UtensilsCrossed,
@@ -218,6 +219,11 @@ export function AdminShell({ children, area }: AdminShellProps) {
             href: "/admin/terminales",
             labelKey: "navTerminals",
             icon: <Smartphone className="size-4" />,
+          },
+          {
+            href: "/admin/actividad",
+            labelKey: "navActivity",
+            icon: <ScrollText className="size-4" />,
           },
         ]
       : session.canViewFullReports

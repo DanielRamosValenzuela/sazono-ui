@@ -140,6 +140,34 @@ export const menusApi = {
       { method: "DELETE", token }
     );
   },
+  deleteMenuItem(token: string, menuItemId: string) {
+    return apiRequest<void>(`/menus/items/${menuItemId}`, {
+      method: "DELETE",
+      token,
+    });
+  },
+  deleteMenuCategory(token: string, menuCategoryId: string, cascade = false) {
+    return apiRequest<void>(
+      `/menus/categories/${menuCategoryId}${cascade ? "?cascade=true" : ""}`,
+      { method: "DELETE", token }
+    );
+  },
+  deleteModifierGroup(
+    token: string,
+    modifierGroupId: string,
+    detach = false
+  ) {
+    return apiRequest<void>(
+      `/menus/modifier-groups/${modifierGroupId}${detach ? "?detach=true" : ""}`,
+      { method: "DELETE", token }
+    );
+  },
+  deleteModifierOption(token: string, modifierOptionId: string) {
+    return apiRequest<void>(`/menus/modifier-options/${modifierOptionId}`, {
+      method: "DELETE",
+      token,
+    });
+  },
   listMenus(token: string, branchId: string) {
     return apiRequest<MenuSummary[]>(
       `/menus?branchId=${encodeURIComponent(branchId)}`,

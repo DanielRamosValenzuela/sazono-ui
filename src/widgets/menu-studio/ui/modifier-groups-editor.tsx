@@ -3,7 +3,7 @@
 import { useId, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import { ChevronDown, ImageIcon, Pencil, Plus } from "lucide-react";
+import { ChevronDown, ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +38,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { FieldError } from "./studio-primitives";
+import { useMenuDeletes } from "./use-menu-deletes";
 import { isValidPriceDelta } from "./menu-validation";
 
 type ModifierGroupsEditorProps = {
@@ -314,6 +315,7 @@ function ModifierGroupBlock({
   onChanged: () => unknown;
 }) {
   const t = useTranslations("MenuStudio");
+  const deletes = useMenuDeletes(accessToken);
   const [isAddingOption, setIsAddingOption] = useState(false);
   const [isEditingGroup, setIsEditingGroup] = useState(false);
   const [optionName, setOptionName] = useState("");
@@ -430,16 +432,34 @@ function ModifierGroupBlock({
           />
         </div>
       ) : (
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="mt-1 min-h-11 rounded-full"
-          onClick={() => setIsEditingGroup(true)}
-        >
-          <Pencil className="size-3.5" />
-          {t("modifierGroupEdit")}
-        </Button>
+        <div className="mt-1 flex flex-wrap items-center gap-1">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="min-h-11 rounded-full"
+            onClick={() => setIsEditingGroup(true)}
+          >
+            <Pencil className="size-3.5" />
+            {t("modifierGroupEdit")}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="min-h-11 rounded-full text-destructive hover:text-destructive"
+            disabled={deletes.busyId === group.modifierGroupId}
+            onClick={() => void deletes.deleteGroup(group)}
+          >
+            {deletes.busyId === group.modifierGroupId ? (
+              <Spinner />
+            ) : (
+              <Trash2 className="size-3.5" />
+            )}
+            {t("modifierGroupDeleteAction")}
+          </Button>
+          {deletes.dialog}
+        </div>
       )}
 
       {group.options.length > 0 ? (
@@ -565,6 +585,7 @@ function ModifierOptionRow({
 }) {
   const t = useTranslations("MenuStudio");
   const tc = useTranslations("ConfirmActions.menu.menu-option-image-remove");
+  const deletes = useMenuDeletes(accessToken);
   const [removeOpen, setRemoveOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const [isPreparing, setPreparing] = useState(false);
@@ -840,6 +861,31 @@ function ModifierOptionRow({
             {t("modifierOptionEdit")}
           </Button>
         ) : null}
+        {isSaved && !isEditing ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="min-h-11 rounded-full text-destructive hover:text-destructive"
+            aria-label={t("modifierOptionDeleteAction", { name: option.name })}
+            disabled={deletes.busyId === option.modifierOptionId}
+            onClick={() =>
+              void deletes.deleteOption({
+                modifierOptionId: option.modifierOptionId,
+                name: option.name,
+                groupName,
+                hasChildGroups: childGroups.length > 0,
+              })
+            }
+          >
+            {deletes.busyId === option.modifierOptionId ? (
+              <Spinner />
+            ) : (
+              <Trash2 className="size-3.5" />
+            )}
+          </Button>
+        ) : null}
+        {deletes.dialog}
         {isSaved ? (
           <span className="inline-flex min-h-11 items-center gap-2 font-medium text-foreground">
             <AvailabilitySwitch

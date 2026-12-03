@@ -17,6 +17,17 @@ export interface CurrentTableSessionSummary {
   guestCount: number | null;
 }
 
+export type TableAssistanceType = "WAITER" | "BILL";
+
+export interface TableAssistanceRequest {
+  type: TableAssistanceType;
+  requestedAt: string;
+}
+
+export interface QrAssistanceResponse extends TableAssistanceRequest {
+  alreadyRequested: boolean;
+}
+
 export interface FloorTable {
   tableId: string;
   branchId: string;
@@ -27,6 +38,7 @@ export interface FloorTable {
   qrToken: string;
   currentSession: CurrentTableSessionSummary | null;
   zoneId: string | null;
+  assistanceRequests?: TableAssistanceRequest[];
 }
 
 export interface CreateFloorTableRequest {
@@ -34,6 +46,13 @@ export interface CreateFloorTableRequest {
   code: string;
   name: string;
   capacity: number;
+}
+
+export interface UpdateFloorTableRequest {
+  code?: string;
+  name?: string;
+  capacity?: number;
+  status?: "AVAILABLE" | "DISABLED";
 }
 
 export interface OpenTableSessionRequest {

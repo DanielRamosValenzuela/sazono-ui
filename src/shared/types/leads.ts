@@ -21,3 +21,12 @@ export type Lead = {
   status: LeadStatus;
   createdAt: string;
 };
+
+export type LeadsPage = {
+  items: Lead[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
+export type LeadSummary = Record<LeadStatus, number> & { total: number };
