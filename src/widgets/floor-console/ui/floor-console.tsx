@@ -77,6 +77,7 @@ import {
 } from "@/widgets/counter-board";
 import { AbandonSessionDialog } from "./abandon-session-dialog";
 import { AddOrderSheet, prefetchOrderMenu } from "./add-order-sheet";
+import { StationDeliverActions } from "./station-deliver-actions";
 import { ManageTableZonesDialog } from "./manage-table-zones-dialog";
 import { OpenTableDialog } from "./open-table-dialog";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
@@ -333,6 +334,9 @@ export function FloorConsole() {
   const isSplitBillEnabled =
     branchesData?.find((branch) => branch.branchId === selectedBranchId)?.settings
       ?.splitBillEnabled ?? false;
+  const isPartialDeliveryEnabled =
+    branchesData?.find((branch) => branch.branchId === selectedBranchId)?.settings
+      ?.partialDeliveryEnabled ?? false;
   const isTableAssignmentEnabled =
     branchesData?.find((branch) => branch.branchId === selectedBranchId)?.settings
       ?.tableAssignmentEnabled ?? false;
@@ -571,7 +575,18 @@ export function FloorConsole() {
   const sessionOrders = useMemo(() => sessionOrdersData ?? [], [sessionOrdersData]);
 
   const deliverOrderMutation = useMutation({
-    mutationFn: (orderId: string) => ordersApi.deliverOrder(accessToken!, orderId),
+    mutationFn: ({
+      orderId,
+      stationTicketId,
+    }: {
+      orderId: string;
+      stationTicketId?: string;
+    }) =>
+      ordersApi.deliverOrder(
+        accessToken!,
+        orderId,
+        stationTicketId ? [stationTicketId] : undefined,
+      ),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["orders", "session"] }),
@@ -832,6 +847,7 @@ export function FloorConsole() {
               accessToken={accessToken}
               branchId={selectedBranchId}
               branchAccess={selectedBranch}
+              partialDeliveryEnabled={isPartialDeliveryEnabled}
             />
           ) : (
           <>
@@ -1141,13 +1157,19 @@ export function FloorConsole() {
           isOrdersLoading={isSessionOrdersLoading}
           canAddOrder={canAddOrder}
           canDeliver={canDeliver}
+          partialDeliveryEnabled={isPartialDeliveryEnabled}
           canOpenTable={
             isTableOpenable(focusedTable, availableOpenSources) && !focusedTable.currentSession
           }
           onOpenTable={() => setOpenTableDialogOpen(true)}
-          onDeliverOrder={(orderId) => deliverOrderMutation.mutate(orderId)}
+          onDeliverOrder={(orderId, stationTicketId) =>
+            deliverOrderMutation.mutate({ orderId, stationTicketId })
+          }
           isDelivering={deliverOrderMutation.isPending}
-          deliveringOrderId={deliverOrderMutation.variables}
+          deliveringOrderId={deliverOrderMutation.variables?.orderId}
+          deliveringStationTicketId={
+            deliverOrderMutation.variables?.stationTicketId ?? null
+          }
           onAddOrderClick={() => setAddOrderOpen(true)}
           bill={currentBill}
           billError={currentBillError}
@@ -1756,11 +1778,13 @@ interface TableDetailSheetProps {
   isOrdersLoading: boolean;
   canAddOrder: boolean;
   canDeliver: boolean;
+  partialDeliveryEnabled: boolean;
   canOpenTable: boolean;
   onOpenTable: () => void;
-  onDeliverOrder: (orderId: string) => void;
+  onDeliverOrder: (orderId: string, stationTicketId?: string) => void;
   isDelivering: boolean;
   deliveringOrderId: string | undefined;
+  deliveringStationTicketId: string | null;
   onAddOrderClick: () => void;
   bill: CurrentBill | undefined;
   billError: unknown;
@@ -1802,11 +1826,13 @@ function TableDetailSheet({
   isOrdersLoading,
   canAddOrder,
   canDeliver,
+  partialDeliveryEnabled,
   canOpenTable,
   onOpenTable,
   onDeliverOrder,
   isDelivering,
   deliveringOrderId,
+  deliveringStationTicketId,
   onAddOrderClick,
   bill,
   billError,
@@ -2039,6 +2065,18 @@ function TableDetailSheet({
                         {isDeliveringThis ? <Spinner /> : <CheckCheck className="size-3.5" />}
                         {t("deliverAction")}
                       </Button>
+                    ) : null}
+
+                    {canDeliver && partialDeliveryEnabled ? (
+                      <StationDeliverActions
+                        order={order}
+                        pendingTicketId={
+                          isDeliveringThis ? deliveringStationTicketId : null
+                        }
+                        onDeliver={(stationTicketId) =>
+                          onDeliverOrder(order.orderId, stationTicketId)
+                        }
+                      />
                     ) : null}
                   </li>
                 );

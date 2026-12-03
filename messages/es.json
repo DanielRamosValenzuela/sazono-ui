@@ -804,7 +804,8 @@
     "splitCreateSuccess": "Cuenta dividida correctamente.",
     "splitCreateError": "No pudimos dividir la cuenta. Revisa que las partes sumen el total exacto.",
     "billDiscount": "Descuento",
-    "discountAction": "Descuento"
+    "discountAction": "Descuento",
+    "deliverStationAction": "Entregar {station}"
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",

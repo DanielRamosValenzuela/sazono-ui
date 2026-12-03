@@ -804,7 +804,8 @@
     "splitCreateSuccess": "Bill split successfully.",
     "splitCreateError": "We couldn't split the bill. Check that the parts add up to the exact total.",
     "billDiscount": "Discount",
-    "discountAction": "Discount"
+    "discountAction": "Discount",
+    "deliverStationAction": "Deliver {station}"
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
