@@ -390,7 +390,8 @@
     "orders_status_DELIVERED": "Entregado",
     "orders_status_CANCELLED": "Cancelado",
     "receipt_link": "Tu comprobante de pago",
-    "receipt_linkCta": "Ver"
+    "receipt_linkCta": "Ver",
+    "pay_descriptionOffline": "Tu pedido queda registrado. Paga en caja o con el personal del local."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -749,7 +750,9 @@
     "stationInUseImpact": "{name} la usan {count, plural, one {# producto publicado} other {# productos publicados}}: {items}.",
     "itemImageSizeError": "La imagen sigue superando los 4MB después de reducirla. Prueba con otra foto.",
     "imageTooLargeError": "La imagen es demasiado pesada para subirla. Prueba con una foto más pequeña.",
-    "publishIssue_OPTION_REQUIRED_SUBGROUP_UNAVAILABLE": "La opción «{option}» no se podrá elegir porque su grupo «{group}» es obligatorio y no tiene opciones disponibles."
+    "publishIssue_OPTION_REQUIRED_SUBGROUP_UNAVAILABLE": "La opción «{option}» no se podrá elegir porque su grupo «{group}» es obligatorio y no tiene opciones disponibles.",
+    "dietaryTagsLabel": "Alérgenos y dieta",
+    "dietaryTagsHint": "Se muestran a tus clientes en la carta QR."
   },
   "FloorConsole": {
     "preparing": "Preparando el espacio del salón...",
@@ -1191,7 +1194,15 @@
     "counterTag": "Mesa virtual",
     "elapsedMinutes": "{minutes} min",
     "elapsedHours": "{hours} h {minutes} min",
-    "inPrep": "En preparación: {time}"
+    "inPrep": "En preparación: {time}",
+    "reportTicket": "Avisar a un supervisor",
+    "reportDialogTitle": "Avisar problema en {label}",
+    "reportDialogDescription": "Un supervisor recibirá tu aviso y decidirá si cancela el ticket.",
+    "reportReasonLabel": "Motivo del aviso",
+    "reportReasonPlaceholder": "Ej: pedido repetido, mesa ya cerrada o pagado por error",
+    "reportConfirm": "Enviar aviso",
+    "reportSuccess": "Avisamos a un supervisor.",
+    "reportError": "No pudimos enviar el aviso. Avisa a un supervisor en persona."
   },
   "AdminPage": {
     "eyebrow": "Administración",
@@ -1207,7 +1218,8 @@
     "submitting": "Entrando...",
     "emailPlaceholder": "tucorreo@sazono.cl",
     "restaurantPrompt": "¿Administras un restaurante?",
-    "restaurantLink": "Ir al ingreso de restaurantes"
+    "restaurantLink": "Ir al ingreso de restaurantes",
+    "backHome": "Volver al inicio"
   },
   "RestaurantLoginScreen": {
     "subtitle": "Entra con tu cuenta de este restaurante.",
@@ -1224,7 +1236,8 @@
     "loadErrorTitle": "No pudimos cargar el acceso",
     "loadErrorDescription": "Revisa tu conexión e inténtalo de nuevo.",
     "retry": "Reintentar",
-    "findRestaurant": "Buscar mi restaurante"
+    "findRestaurant": "Buscar mi restaurante",
+    "changeRestaurant": "Cambiar de restaurante"
   },
   "StaffLoginRequired": {
     "title": "Inicia sesión para continuar",
@@ -1446,7 +1459,7 @@
     "mercadoPagoTitle": "Mercado Pago",
     "mercadoPagoDescription": "Los pagos que hacen tus clientes por código QR se depositan directamente en tu propia cuenta de Mercado Pago.",
     "listError": "No pudimos cargar el estado de la conexión. Recarga la página para intentarlo de nuevo.",
-    "notConnectedHint": "Todavía no has conectado tu cuenta de Mercado Pago. Sin conectarla, tus clientes no podrán pagar por código QR.",
+    "notConnectedHint": "Todavía no has conectado una cuenta de pago. Sin ella, tus clientes no podrán pagar online por código QR y deberán pagar en caja o con tu equipo.",
     "statusConnected": "Conectado",
     "statusPending": "Conexión pendiente",
     "statusError": "Con error",
@@ -1499,7 +1512,8 @@
     "preferredError": "No pudimos actualizar la pasarela preferida. Inténtalo de nuevo.",
     "statusUnknown": "No pudimos verificar el estado de esta cuenta. Reintenta antes de conectar o cambiar nada.",
     "statusRetry": "Reintentar",
-    "notConnectedHintTransbank": "Todavía no has conectado tu código de comercio de Transbank. Sin conectarlo, tus clientes no podrán pagar con Webpay por código QR."
+    "notConnectedHintTransbank": "Todavía no has conectado tu código de comercio de Transbank. Sin conectarlo, tus clientes no podrán pagar con Webpay por código QR.",
+    "childCommerceCodeHint": "Son 12 dígitos, sin espacios ni guiones."
   },
   "AdminConsole": {
     "preparing": "Preparando el panel de administración...",
@@ -1555,7 +1569,8 @@
     "navPrinting": "Impresoras",
     "navTerminals": "Terminales de tarjeta",
     "changePassword": "Cambiar contraseña",
-    "accountDisabled": "Tu cuenta fue desactivada. Habla con el administrador de tu restaurante."
+    "accountDisabled": "Tu cuenta fue desactivada. Habla con el administrador de tu restaurante.",
+    "helpLabel": "Ayuda"
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -3488,5 +3503,61 @@
     "errorTitle": "No pudimos mostrar el comprobante",
     "errorDescription": "Intenta de nuevo en unos minutos.",
     "notFoundDescription": "El comprobante aparece cuando el pago está confirmado. Si ya pagaste, vuelve a intentar en unos segundos."
+  },
+  "SetupChecklist": {
+    "title": "Deja tu restaurante listo para operar",
+    "description": "{done} de {total} pasos listos. Completa los que faltan antes de recibir clientes.",
+    "dismiss": "Ocultar lista",
+    "optional": "(opcional)",
+    "unknown": "No pudimos comprobar este paso. Revísalo a mano.",
+    "state": {
+      "done": "Listo",
+      "pending": "Pendiente",
+      "unknown": "Sin comprobar"
+    },
+    "steps": {
+      "stations": {
+        "title": "Estaciones de preparación",
+        "description": "Crea cocina o barra para que los pedidos lleguen a quien los prepara."
+      },
+      "menu": {
+        "title": "Carta publicada",
+        "description": "Arma y publica tu carta para que tus clientes puedan pedir."
+      },
+      "tables": {
+        "title": "Mesas",
+        "description": "Crea tus mesas y descarga sus códigos QR."
+      },
+      "payments": {
+        "title": "Cuenta de pago",
+        "description": "Conecta Mercado Pago o Transbank para cobrar pedidos por QR."
+      },
+      "printers": {
+        "title": "Impresora",
+        "description": "Registra la impresora de comandas de cada estación."
+      },
+      "staff": {
+        "title": "Equipo",
+        "description": "Agrega meseros, cocina y cajeros."
+      },
+      "cash": {
+        "title": "Primera caja",
+        "description": "Abre tu primera caja para registrar los pagos en efectivo."
+      },
+      "invoicing": {
+        "title": "Boleta electrónica",
+        "description": "Conecta tu proveedor de boletas cuando lo tengas listo."
+      }
+    }
+  },
+  "DietaryTags": {
+    "GLUTEN": "Contiene gluten",
+    "LACTOSE": "Contiene lactosa",
+    "NUTS": "Contiene frutos secos",
+    "EGG": "Contiene huevo",
+    "SEAFOOD": "Contiene mariscos",
+    "VEGETARIAN": "Vegetariano",
+    "VEGAN": "Vegano",
+    "SPICY": "Picante"
   }
 }

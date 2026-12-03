@@ -14,6 +14,7 @@ import {
   type CartLine,
 } from "@/shared/lib/cart";
 import { formatMoney } from "@/shared/lib/format";
+import { DietaryTagBadges } from "@/shared/ui/dietary-tag-badges";
 import { buildVisibleCategoryTree, type CategoryNode } from "@/shared/lib/menu-tree";
 import type { MenuCategoryDetail, MenuDetail, MenuItemDetail } from "@/shared/types/menu";
 
@@ -82,6 +83,8 @@ function MenuItemRow({
               {item.description}
             </p>
           ) : null}
+
+          <DietaryTagBadges tags={item.dietaryTags} className="mt-2" />
         </div>
 
         {item.imageUrl ? (

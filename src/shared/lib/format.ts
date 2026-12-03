@@ -16,11 +16,14 @@ export function formatMoney(
 ) {
   const resolvedLocale = locale ?? CURRENCY_LOCALES[currency] ?? "es-CL";
 
-  return new Intl.NumberFormat(resolvedLocale, {
+  const value = Number(amount);
+  const formatted = new Intl.NumberFormat(resolvedLocale, {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
-  }).format(Number(amount));
+  }).format(Math.abs(value));
+
+  return Math.round(value) < 0 ? `-${formatted}` : formatted;
 }
 
 export const APP_TIME_ZONE = "America/Santiago";

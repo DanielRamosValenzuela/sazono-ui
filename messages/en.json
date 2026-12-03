@@ -390,7 +390,8 @@
     "orders_status_DELIVERED": "Delivered",
     "orders_status_CANCELLED": "Cancelled",
     "receipt_link": "Your payment receipt",
-    "receipt_linkCta": "View"
+    "receipt_linkCta": "View",
+    "pay_descriptionOffline": "Your order is registered. Pay at the counter or with the staff."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -749,7 +750,9 @@
     "stationInUseImpact": "{name} is used by {count, plural, one {# published item} other {# published items}}: {items}.",
     "itemImageSizeError": "The image is still over 4MB after resizing. Try another photo.",
     "imageTooLargeError": "The image is too large to upload. Try a smaller photo.",
-    "publishIssue_OPTION_REQUIRED_SUBGROUP_UNAVAILABLE": "The option \"{option}\" cannot be chosen because its group \"{group}\" is required and has no available options."
+    "publishIssue_OPTION_REQUIRED_SUBGROUP_UNAVAILABLE": "The option \"{option}\" cannot be chosen because its group \"{group}\" is required and has no available options.",
+    "dietaryTagsLabel": "Allergens and diet",
+    "dietaryTagsHint": "Shown to your diners on the QR menu."
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",
@@ -1191,7 +1194,15 @@
     "counterTag": "Virtual table",
     "elapsedMinutes": "{minutes} min",
     "elapsedHours": "{hours} h {minutes} min",
-    "inPrep": "Preparing: {time}"
+    "inPrep": "Preparing: {time}",
+    "reportTicket": "Report to a supervisor",
+    "reportDialogTitle": "Report a problem on {label}",
+    "reportDialogDescription": "A supervisor will get your report and decide whether to cancel the ticket.",
+    "reportReasonLabel": "Reason for the report",
+    "reportReasonPlaceholder": "E.g. duplicate order, table already closed or paid by mistake",
+    "reportConfirm": "Send report",
+    "reportSuccess": "We notified a supervisor.",
+    "reportError": "We couldn't send the report. Tell a supervisor in person."
   },
   "AdminPage": {
     "eyebrow": "Admin",
@@ -1207,7 +1218,8 @@
     "submitting": "Signing in...",
     "emailPlaceholder": "you@sazono.com",
     "restaurantPrompt": "Do you manage a restaurant?",
-    "restaurantLink": "Go to the restaurant login"
+    "restaurantLink": "Go to the restaurant login",
+    "backHome": "Back to home"
   },
   "RestaurantLoginScreen": {
     "subtitle": "Sign in with your account for this restaurant.",
@@ -1224,7 +1236,8 @@
     "loadErrorTitle": "We couldn't load the sign-in",
     "loadErrorDescription": "Check your connection and try again.",
     "retry": "Try again",
-    "findRestaurant": "Find my restaurant"
+    "findRestaurant": "Find my restaurant",
+    "changeRestaurant": "Switch restaurant"
   },
   "StaffLoginRequired": {
     "title": "Sign in to continue",
@@ -1446,7 +1459,7 @@
     "mercadoPagoTitle": "Mercado Pago",
     "mercadoPagoDescription": "Payments your guests make through the QR code are deposited directly into your own Mercado Pago account.",
     "listError": "We couldn't load the connection status. Refresh the page to try again.",
-    "notConnectedHint": "You haven't connected your Mercado Pago account yet. Without it, your guests won't be able to pay through the QR code.",
+    "notConnectedHint": "You haven't connected a payment account yet. Without one, your guests can't pay online through the QR code and will need to pay at the counter or with your staff.",
     "statusConnected": "Connected",
     "statusPending": "Connection pending",
     "statusError": "Error",
@@ -1499,7 +1512,8 @@
     "preferredError": "We couldn't update the preferred gateway. Please try again.",
     "statusUnknown": "We could not verify this account's status. Retry before connecting or changing anything.",
     "statusRetry": "Retry",
-    "notConnectedHintTransbank": "You have not connected your Transbank commerce code yet. Without it, your customers cannot pay with Webpay through the QR code."
+    "notConnectedHintTransbank": "You have not connected your Transbank commerce code yet. Without it, your customers cannot pay with Webpay through the QR code.",
+    "childCommerceCodeHint": "12 digits, no spaces or dashes."
   },
   "AdminConsole": {
     "preparing": "Preparing the admin panel...",
@@ -1555,7 +1569,8 @@
     "navPrinting": "Printers",
     "navTerminals": "Card terminals",
     "changePassword": "Change password",
-    "accountDisabled": "Your account was deactivated. Talk to your restaurant administrator."
+    "accountDisabled": "Your account was deactivated. Talk to your restaurant administrator.",
+    "helpLabel": "Help"
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -3488,5 +3503,61 @@
     "errorTitle": "We could not show the receipt",
     "errorDescription": "Try again in a few minutes.",
     "notFoundDescription": "The receipt appears once the payment is confirmed. If you already paid, try again in a few seconds."
+  },
+  "SetupChecklist": {
+    "title": "Get your restaurant ready to operate",
+    "description": "{done} of {total} steps done. Finish the missing ones before you take guests.",
+    "dismiss": "Hide checklist",
+    "optional": "(optional)",
+    "unknown": "We couldn't check this step. Review it by hand.",
+    "state": {
+      "done": "Done",
+      "pending": "Pending",
+      "unknown": "Unchecked"
+    },
+    "steps": {
+      "stations": {
+        "title": "Preparation stations",
+        "description": "Create a kitchen or bar so orders reach whoever prepares them."
+      },
+      "menu": {
+        "title": "Published menu",
+        "description": "Build and publish your menu so guests can order."
+      },
+      "tables": {
+        "title": "Tables",
+        "description": "Create your tables and get their QR codes."
+      },
+      "payments": {
+        "title": "Payment account",
+        "description": "Connect Mercado Pago or Transbank to charge QR orders."
+      },
+      "printers": {
+        "title": "Printer",
+        "description": "Register the ticket printer for each station."
+      },
+      "staff": {
+        "title": "Team",
+        "description": "Add waiters, kitchen and cashiers."
+      },
+      "cash": {
+        "title": "First cash session",
+        "description": "Open your first cash session to record cash payments."
+      },
+      "invoicing": {
+        "title": "Electronic invoicing",
+        "description": "Connect your invoicing provider when it is ready."
+      }
+    }
+  },
+  "DietaryTags": {
+    "GLUTEN": "Contains gluten",
+    "LACTOSE": "Contains lactose",
+    "NUTS": "Contains nuts",
+    "EGG": "Contains egg",
+    "SEAFOOD": "Contains seafood",
+    "VEGETARIAN": "Vegetarian",
+    "VEGAN": "Vegan",
+    "SPICY": "Spicy"
   }
 }

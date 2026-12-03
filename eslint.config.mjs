@@ -34,7 +34,7 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    files: ["src/**/*.{js,mjs,cjs,ts,tsx}"],
+    files: ["src/**/*.{js,mjs,cjs,ts,tsx}", "*.config.{js,mjs,cjs,ts}", "scripts/**/*.{js,mjs,cjs,ts}"],
     plugins: {
       project: noProjectCommentsPlugin,
     },

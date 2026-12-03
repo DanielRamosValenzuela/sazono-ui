@@ -129,11 +129,6 @@ export function RestaurantLogin({
       setPendingAuthResponse(response);
       setMode("setup-pin");
     },
-    onError: (error) => {
-      toast.error(
-        apiErrorMessage(error, tShell("loginError"), { credentials: true })
-      );
-    },
   });
 
   const pinLoginMutation = useMutation({
@@ -329,6 +324,11 @@ export function RestaurantLogin({
       restaurantName={restaurantQuery.data.name}
       restaurantSlug={slug}
       isPending={loginMutation.isPending}
+      errorMessage={
+        loginMutation.isError
+          ? apiErrorMessage(loginMutation.error, tShell("loginError"), { credentials: true })
+          : null
+      }
       onSubmit={(values) => loginMutation.mutate(values)}
     />
   );

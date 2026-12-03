@@ -1,3 +1,5 @@
+import type { DietaryTag } from "@/shared/lib/dietary-tags";
+
 export type MenuStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
 export type MenuCategoryStatus = "ACTIVE" | "HIDDEN" | "ARCHIVED";
@@ -88,6 +90,7 @@ export interface MenuItemDetail {
   isAvailable: boolean;
   sortOrder: number;
   imageUrl: string | null;
+  dietaryTags?: DietaryTag[];
   translations: MenuTranslation[];
   preparationStation: PreparationStationSummary;
   modifierGroups: ModifierGroup[];
@@ -217,6 +220,7 @@ export interface UpdateMenuItemRequest {
   preparationStationId?: string;
   isAvailable?: boolean;
   sortOrder?: number;
+  dietaryTags?: DietaryTag[];
 }
 
 export interface ReorderMenuCategoriesRequest {

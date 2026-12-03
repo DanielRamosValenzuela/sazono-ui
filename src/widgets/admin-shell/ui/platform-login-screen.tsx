@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { ChefHat } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -23,6 +24,7 @@ import type { LoginRequest } from "@/shared/types/auth";
 
 type PlatformLoginScreenProps = {
   isPending: boolean;
+  errorMessage?: string | null;
   onSubmit: (values: LoginRequest) => void;
 };
 
@@ -33,12 +35,19 @@ type PlatformLoginFormValues = {
 
 export function PlatformLoginScreen({
   isPending,
+  errorMessage,
   onSubmit,
 }: PlatformLoginScreenProps) {
   const t = useTranslations("PlatformLoginScreen");
   const form = useForm<PlatformLoginFormValues>({
     defaultValues: { email: "", password: "" },
   });
+
+  useEffect(() => {
+    if (errorMessage && !isPending) {
+      form.setFocus("password");
+    }
+  }, [errorMessage, isPending, form]);
 
   return (
     <main id="main-content" tabIndex={-1} className="flex min-h-screen flex-col pt-[var(--safe-top)] pb-[var(--safe-bottom)]">
@@ -81,6 +90,7 @@ export function PlatformLoginScreen({
                 autoComplete="email"
                 placeholder={t("emailPlaceholder")}
                 required
+                aria-invalid={errorMessage ? true : undefined}
                 {...form.register("email")}
               />
             </FieldGroup>
@@ -94,9 +104,16 @@ export function PlatformLoginScreen({
                 autoComplete="current-password"
                 placeholder="••••••••"
                 required
+                aria-invalid={errorMessage ? true : undefined}
                 {...form.register("password")}
               />
             </FieldGroup>
+
+            {errorMessage ? (
+              <p role="alert" className="text-sm text-destructive">
+                {errorMessage}
+              </p>
+            ) : null}
 
             <Button
               type="submit"
@@ -127,6 +144,14 @@ export function PlatformLoginScreen({
               {t("restaurantLink")}
             </Link>
           </div>
+          <p className="mt-6 text-center text-sm">
+            <Link
+              href="/"
+              className="font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {t("backHome")}
+            </Link>
+          </p>
         </div>
       </div>
     </main>

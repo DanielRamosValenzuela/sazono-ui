@@ -50,6 +50,7 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { AdminShellLoading } from "./admin-shell-loading";
 import { PlatformLoginScreen } from "./platform-login-screen";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { SupportHelp } from "./support-help";
 
 type NavItem = {
   href: string;
@@ -105,11 +106,6 @@ export function AdminShell({ children, area }: AdminShellProps) {
       session.setSession(response);
       toast.success(t("loginSuccess"));
     },
-    onError: (error) => {
-      toast.error(
-        apiErrorMessage(error, t("loginError"), { credentials: true })
-      );
-    },
   });
 
   const redirectToFirstBranch =
@@ -130,6 +126,11 @@ export function AdminShell({ children, area }: AdminShellProps) {
       return (
         <PlatformLoginScreen
           isPending={loginMutation.isPending}
+          errorMessage={
+            loginMutation.isError
+              ? apiErrorMessage(loginMutation.error, t("loginError"), { credentials: true })
+              : null
+          }
           onSubmit={(values) => loginMutation.mutate(values)}
         />
       );
@@ -344,6 +345,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
           </nav>
 
           <div className="border-t border-sidebar-border p-4">
+            <SupportHelp className="mb-2" />
             <div className="flex items-center gap-3 rounded-2xl px-2 py-2">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground uppercase">
                 {user.firstName.charAt(0)}
@@ -473,6 +475,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                   />
                 ) : null}
               </nav>
+              <SupportHelp className="-mt-3" />
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <LocaleSwitcher />
                 <ThemeToggle className="size-11" />

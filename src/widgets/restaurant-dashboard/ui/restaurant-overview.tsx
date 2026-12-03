@@ -25,6 +25,7 @@ import { useAdminSession } from "@/features/admin-session/model/use-admin-sessio
 import { AttentionPanel } from "./attention-panel";
 import { FirstBranchWelcome } from "./branches-panel";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { SetupChecklist } from "./setup-checklist";
 
 type RangePreset = "7d" | "30d" | "custom";
 
@@ -254,6 +255,8 @@ export function RestaurantOverview() {
           ) : null}
         </div>
       </header>
+
+      {branchId ? <SetupChecklist branchId={branchId} /> : null}
 
       {rangeIssue ? (
         <InlineAlert tone="info" className="rounded-2xl px-4 py-3 text-sm">
