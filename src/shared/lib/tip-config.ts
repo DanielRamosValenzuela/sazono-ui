@@ -30,7 +30,7 @@ export function parseTipPresets(text: string): number[] | null {
     : null;
 }
 
-export function resolveTipConfig(config: TipConfigSource | undefined) {
+export function resolveTipConfig(config: TipConfigSource | null | undefined) {
   const defaultPercent = isValidTipPercent(config?.tipDefaultPercent)
     ? config.tipDefaultPercent
     : 0;
