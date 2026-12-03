@@ -8,23 +8,36 @@ export interface CartLine {
   item: MenuItemDetail;
   quantity: number;
   selectedModifierOptionIds: string[];
+  note?: string;
 }
 
-function getLineKey(menuItemId: string, selectedModifierOptionIds: string[]) {
-  return `${menuItemId}::${[...selectedModifierOptionIds].sort().join(",")}`;
+export const CART_LINE_NOTE_MAX_LENGTH = 200;
+export const CART_LINE_MAX_QUANTITY = 50;
+
+function getLineKey(
+  menuItemId: string,
+  selectedModifierOptionIds: string[],
+  note = ""
+) {
+  return `${menuItemId}::${[...selectedModifierOptionIds].sort().join(",")}::${note}`;
+}
+
+export function getCartLineKey(line: CartLine) {
+  return getLineKey(
+    line.item.menuItemId,
+    line.selectedModifierOptionIds,
+    line.note
+  );
 }
 
 export function getCartQuantity(
   lines: CartLine[],
   menuItemId: string,
-  selectedModifierOptionIds: string[] = []
+  selectedModifierOptionIds: string[] = [],
+  note = ""
 ) {
-  const key = getLineKey(menuItemId, selectedModifierOptionIds);
-  return (
-    lines.find(
-      (line) => getLineKey(line.item.menuItemId, line.selectedModifierOptionIds) === key
-    )?.quantity ?? 0
-  );
+  const key = getLineKey(menuItemId, selectedModifierOptionIds, note);
+  return lines.find((line) => getCartLineKey(line) === key)?.quantity ?? 0;
 }
 
 export function getCartCount(lines: CartLine[]) {
@@ -90,28 +103,36 @@ export function setCartQuantity(
   lines: CartLine[],
   item: MenuItemDetail,
   quantity: number,
-  selectedModifierOptionIds: string[] = []
+  selectedModifierOptionIds: string[] = [],
+  note = ""
 ): CartLine[] {
-  const key = getLineKey(item.menuItemId, selectedModifierOptionIds);
+  const key = getLineKey(item.menuItemId, selectedModifierOptionIds, note);
 
   if (quantity <= 0) {
-    return lines.filter(
-      (line) => getLineKey(line.item.menuItemId, line.selectedModifierOptionIds) !== key
-    );
+    return lines.filter((line) => getCartLineKey(line) !== key);
   }
 
-  const exists = lines.some(
-    (line) => getLineKey(line.item.menuItemId, line.selectedModifierOptionIds) === key
-  );
+  const exists = lines.some((line) => getCartLineKey(line) === key);
 
   if (!exists) {
-    return [...lines, { item, quantity, selectedModifierOptionIds }];
+    return [
+      ...lines,
+      { item, quantity, selectedModifierOptionIds, ...(note ? { note } : {}) },
+    ];
   }
 
   return lines.map((line) =>
-    getLineKey(line.item.menuItemId, line.selectedModifierOptionIds) === key
-      ? { ...line, quantity }
-      : line
+    getCartLineKey(line) === key ? { ...line, quantity } : line
+  );
+}
+
+export function setCartLineNote(
+  lines: CartLine[],
+  target: CartLine,
+  note: string
+): CartLine[] {
+  return lines.map((line) =>
+    line === target ? { ...line, note: note || undefined } : line
   );
 }
 

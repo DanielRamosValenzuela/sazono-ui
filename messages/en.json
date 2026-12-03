@@ -334,7 +334,21 @@
     "orderHint_READY": "Ready to serve! We'll bring it right over.",
     "orderHint_DELIVERED": "It's on your table. Enjoy!",
     "orderHint_CANCELLED": "This order was cancelled. If that was a mistake, let us know.",
-    "pay_configError": "We couldn't load the payment methods."
+    "pay_configError": "We couldn't load the payment methods.",
+    "modifier_noteLabel": "Note for this dish (optional)",
+    "modifier_notePlaceholder": "E.g. no salt on the meat only",
+    "banner_dismiss": "Dismiss notice",
+    "orders_title": "Your orders ({count})",
+    "orders_status_DRAFT": "Saving",
+    "orders_status_AWAITING_PAYMENT": "Awaiting payment",
+    "orders_status_PAYMENT_FAILED": "Payment failed",
+    "orders_status_CONFIRMED": "Received",
+    "orders_status_ROUTED": "In the kitchen",
+    "orders_status_IN_PREPARATION": "Preparing",
+    "orders_status_PARTIALLY_READY": "Partly ready",
+    "orders_status_READY": "Ready",
+    "orders_status_DELIVERED": "Delivered",
+    "orders_status_CANCELLED": "Cancelled"
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -808,7 +822,9 @@
     "splitCreateSuccess": "Bill split successfully.",
     "splitCreateError": "We couldn't split the bill. Check that the parts add up to the exact total.",
     "billDiscount": "Discount",
-    "discountAction": "Discount"
+    "discountAction": "Discount",
+    "addOrderLineNotePlaceholder": "Note for this dish (optional)",
+    "addOrderLineNoteLabel": "Note for {name}"
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
@@ -2564,9 +2580,9 @@
     "qr": {
       "qr-place-order": {
         "title": "Send order",
-        "description": "Your order will go straight to the kitchen and you will not be able to cancel it from here.",
-        "confirm": "Send order",
-        "impact": "Your order will be sent to the kitchen: {count, plural, one {# item} other {# items}} for {total}."
+        "description": "After you send it we will ask for payment. The kitchen starts preparing it once the payment is confirmed.",
+        "confirm": "Send and pay",
+        "impact": "Order of {count, plural, one {# item} other {# items}} for {total}."
       },
       "qr-pay-offline": {
         "title": "Confirm payment",

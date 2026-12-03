@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
+  CART_LINE_MAX_QUANTITY,
+  CART_LINE_NOTE_MAX_LENGTH,
   getGroupEffectiveMin,
   getSelectionUnitPrice,
   isModifierSelectionValid,
@@ -13,6 +15,7 @@ import {
 import { formatMoney } from "@/shared/lib/format";
 import type { MenuItemDetail, ModifierGroup } from "@/shared/types/menu";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
+import { FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
 import { ModifierGroupsPicker } from "@/shared/ui/modifier-groups-picker";
 
 type ModifierSheetProps = {
@@ -20,6 +23,8 @@ type ModifierSheetProps = {
   onConfirm: (
     item: MenuItemDetail,
     selectedModifierOptionIds: string[],
+    quantity: number,
+    note: string,
   ) => void;
   onClose: () => void;
 };
@@ -31,6 +36,8 @@ export function ModifierSheet({
 }: ModifierSheetProps) {
   const t = useTranslations("QrPage");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [quantity, setQuantity] = useState(1);
+  const [note, setNote] = useState("");
 
   const canConfirm = isModifierSelectionValid(item, selectedIds);
   const unitPrice = getSelectionUnitPrice(item, selectedIds);
@@ -86,17 +93,64 @@ export function ModifierSheet({
         />
       </div>
 
+      <FieldGroup className="mt-5">
+        <FieldLabel htmlFor="qr-modifier-note">{t("modifier_noteLabel")}</FieldLabel>
+        <TextInput
+          id="qr-modifier-note"
+          value={note}
+          maxLength={CART_LINE_NOTE_MAX_LENGTH}
+          placeholder={t("modifier_notePlaceholder")}
+          onChange={(event) => setNote(event.target.value)}
+        />
+      </FieldGroup>
+
       <div className="sticky bottom-0 -mx-5 mt-5 border-t border-border/70 bg-card px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <Button
-          type="button"
-          size="lg"
-          className="w-full rounded-xl"
-          disabled={!canConfirm}
-          onClick={() => onConfirm(item, selectedIds)}
-        >
-          <Plus data-icon="inline-start" />
-          {t("modifier_add", { price: formatMoney(unitPrice, "CLP") })}
-        </Button>
+        <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-border/80 px-1 py-0.5">
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              className="size-10 rounded-full"
+              aria-label={t("menu_removeOne", { name: item.name })}
+              disabled={quantity <= 1}
+              onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+            >
+              <Minus />
+            </Button>
+            <span
+              aria-live="polite"
+              className="min-w-6 text-center text-sm font-semibold tabular-nums text-foreground"
+            >
+              {quantity}
+            </span>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              className="size-10 rounded-full"
+              aria-label={t("menu_addOne", { name: item.name })}
+              disabled={quantity >= CART_LINE_MAX_QUANTITY}
+              onClick={() =>
+                setQuantity((current) =>
+                  Math.min(CART_LINE_MAX_QUANTITY, current + 1),
+                )
+              }
+            >
+              <Plus />
+            </Button>
+          </div>
+          <Button
+            type="button"
+            size="lg"
+            className="flex-1 rounded-xl"
+            disabled={!canConfirm}
+            onClick={() => onConfirm(item, selectedIds, quantity, note.trim())}
+          >
+            <Plus data-icon="inline-start" />
+            {t("modifier_add", { price: formatMoney(unitPrice * quantity, "CLP") })}
+          </Button>
+        </div>
         {!canConfirm ? (
           <p
             role="status"

@@ -31,6 +31,8 @@ import {
   getSelectionUnitPrice,
   isModifierSelectionValid,
   toggleModifierOption as toggleModifierOptionInSelection,
+  CART_LINE_NOTE_MAX_LENGTH,
+  setCartLineNote,
   setCartQuantity,
   type CartLine,
 } from "@/shared/lib/cart";
@@ -151,7 +153,13 @@ export function AddOrderSheet({
 
   const removeCartLine = (line: CartLine) => {
     setCart((lines) =>
-      setCartQuantity(lines, line.item, 0, line.selectedModifierOptionIds),
+      setCartQuantity(
+        lines,
+        line.item,
+        0,
+        line.selectedModifierOptionIds,
+        line.note,
+      ),
     );
   };
 
@@ -190,6 +198,7 @@ export function AddOrderSheet({
           ...(line.selectedModifierOptionIds.length
             ? { modifierOptionIds: line.selectedModifierOptionIds }
             : {}),
+          ...(line.note?.trim() ? { notes: line.note.trim() } : {}),
         })),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
       }),
@@ -462,14 +471,15 @@ export function AddOrderSheet({
                   </p>
 
                   <ul className="space-y-1.5">
-                    {cart.map((line) => {
+                    {cart.map((line, index) => {
                       const modifierSummary = getLineModifierSummary(line);
 
                       return (
                         <li
-                          key={`${line.item.menuItemId}-${line.selectedModifierOptionIds.join(",")}`}
-                          className="flex min-w-0 items-center justify-between gap-2 text-sm"
+                          key={`${line.item.menuItemId}-${line.selectedModifierOptionIds.join(",")}-${index}`}
+                          className="min-w-0 space-y-1.5 text-sm"
                         >
+                          <div className="flex min-w-0 items-center justify-between gap-2">
                           <span className="min-w-0 break-words">
                             <span className="font-semibold tabular-nums">
                               {line.quantity}×
@@ -496,6 +506,21 @@ export function AddOrderSheet({
                               <X className="size-3.5" />
                             </button>
                           </span>
+                          </div>
+                          <TextInput
+                            value={line.note ?? ""}
+                            maxLength={CART_LINE_NOTE_MAX_LENGTH}
+                            placeholder={t("addOrderLineNotePlaceholder")}
+                            aria-label={t("addOrderLineNoteLabel", {
+                              name: line.item.name,
+                            })}
+                            onChange={(event) =>
+                              setCart((lines) =>
+                                setCartLineNote(lines, line, event.target.value),
+                              )
+                            }
+                            className="h-10 text-xs"
+                          />
                         </li>
                       );
                     })}

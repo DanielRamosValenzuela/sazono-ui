@@ -334,7 +334,21 @@
     "orderHint_READY": "¡Listo para servir! Te lo llevamos enseguida.",
     "orderHint_DELIVERED": "Ya está en tu mesa. ¡Que lo disfrutes!",
     "orderHint_CANCELLED": "Este pedido fue cancelado. Si fue un error, avísanos.",
-    "pay_configError": "No pudimos cargar los medios de pago."
+    "pay_configError": "No pudimos cargar los medios de pago.",
+    "modifier_noteLabel": "Nota para este plato (opcional)",
+    "modifier_notePlaceholder": "Ej: sin sal solo en la carne",
+    "banner_dismiss": "Cerrar aviso",
+    "orders_title": "Tus pedidos ({count})",
+    "orders_status_DRAFT": "Guardando",
+    "orders_status_AWAITING_PAYMENT": "Por pagar",
+    "orders_status_PAYMENT_FAILED": "Pago fallido",
+    "orders_status_CONFIRMED": "Recibido",
+    "orders_status_ROUTED": "En cocina",
+    "orders_status_IN_PREPARATION": "Preparando",
+    "orders_status_PARTIALLY_READY": "Parcialmente listo",
+    "orders_status_READY": "Listo",
+    "orders_status_DELIVERED": "Entregado",
+    "orders_status_CANCELLED": "Cancelado"
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -808,7 +822,9 @@
     "splitCreateSuccess": "Cuenta dividida correctamente.",
     "splitCreateError": "No pudimos dividir la cuenta. Revisa que las partes sumen el total exacto.",
     "billDiscount": "Descuento",
-    "discountAction": "Descuento"
+    "discountAction": "Descuento",
+    "addOrderLineNotePlaceholder": "Nota para este plato (opcional)",
+    "addOrderLineNoteLabel": "Nota para {name}"
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -2564,9 +2580,9 @@
     "qr": {
       "qr-place-order": {
         "title": "Enviar pedido",
-        "description": "Tu pedido irá directo a cocina y no podrás cancelarlo desde aquí.",
-        "confirm": "Enviar pedido",
-        "impact": "Se enviará tu pedido a cocina: {count, plural, one {# producto} other {# productos}} por {total}."
+        "description": "Después de enviarlo te pediremos el pago. La cocina empieza a prepararlo cuando el pago se confirma.",
+        "confirm": "Enviar y pagar",
+        "impact": "Pedido de {count, plural, one {# producto} other {# productos}} por {total}."
       },
       "qr-pay-offline": {
         "title": "Confirmar pago",
