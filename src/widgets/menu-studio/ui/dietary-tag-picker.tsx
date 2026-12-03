@@ -21,14 +21,22 @@ export function DietaryTagPicker({
 
   const toggle = (tag: DietaryTag) => {
     onChange(
-      value.includes(tag) ? value.filter((entry) => entry !== tag) : [...value, tag],
+      value.includes(tag)
+        ? value.filter((entry) => entry !== tag)
+        : [...value, tag],
     );
   };
 
   return (
     <div className="grid gap-2">
-      <p className="text-sm font-medium text-foreground">{tStudio("dietaryTagsLabel")}</p>
-      <div role="group" aria-label={tStudio("dietaryTagsLabel")} className="flex flex-wrap gap-2">
+      <p className="text-sm font-medium text-foreground">
+        {tStudio("dietaryTagsLabel")}
+      </p>
+      <div
+        role="group"
+        aria-label={tStudio("dietaryTagsLabel")}
+        className="flex flex-wrap gap-2"
+      >
         {DIETARY_TAGS.map((tag) => {
           const selected = value.includes(tag);
 

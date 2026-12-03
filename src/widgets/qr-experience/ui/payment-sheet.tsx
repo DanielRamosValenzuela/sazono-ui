@@ -216,7 +216,11 @@ export function PaymentSheet({
             {isRetry ? t("pay_retryTitle") : t("pay_title")}
           </h2>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
-            {isRetry ? t("pay_retryDescription") : t("pay_description")}
+            {isRetry
+              ? t("pay_retryDescription")
+              : paymentConfigQuery.isSuccess && options.length === 0
+                ? t("pay_descriptionOffline")
+                : t("pay_description")}
           </p>
         </div>
       </div>

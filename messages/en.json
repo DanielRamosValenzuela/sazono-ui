@@ -333,7 +333,8 @@
     "orderHint_PARTIALLY_READY": "Part of your order is ready and on its way.",
     "orderHint_READY": "Ready to serve! We'll bring it right over.",
     "orderHint_DELIVERED": "It's on your table. Enjoy!",
-    "orderHint_CANCELLED": "This order was cancelled. If that was a mistake, let us know."
+    "orderHint_CANCELLED": "This order was cancelled. If that was a mistake, let us know.",
+    "pay_descriptionOffline": "Your order is registered. Pay at the counter or with the staff."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -1124,7 +1125,7 @@
     "mercadoPagoTitle": "Mercado Pago",
     "mercadoPagoDescription": "Payments your guests make through the QR code are deposited directly into your own Mercado Pago account.",
     "listError": "We couldn't load the connection status. Refresh the page to try again.",
-    "notConnectedHint": "You haven't connected your Mercado Pago account yet. Without it, your guests won't be able to pay through the QR code.",
+    "notConnectedHint": "You haven't connected a payment account yet. Without one, your guests can't pay online through the QR code and will need to pay at the counter or with your staff.",
     "statusConnected": "Connected",
     "statusPending": "Connection pending",
     "statusError": "Error",
