@@ -24,6 +24,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
+  ChevronDown,
   CornerDownRight,
   Copy,
   Eye,
@@ -91,10 +92,21 @@ import {
 } from "@/shared/ui/form-controls";
 import { ConfirmDialog, useConfirm } from "@/shared/ui/confirm-dialog";
 import { MenuView } from "@/widgets/qr-experience/ui/menu-view";
-import { EmptyHint } from "./studio-primitives";
+import {
+  EmptyHint,
+  FieldError,
+  InlineError,
+  priceRules,
+  textRules,
+} from "./studio-primitives";
 import { NameDialog } from "./menu-versions-panel";
 import { ModifierGroupsEditor } from "./modifier-groups-editor";
 import { EmptyState } from "@/shared/ui/empty-state";
+
+const CATEGORY_NAME_MAX_LENGTH = 100;
+const ITEM_NAME_MAX_LENGTH = 120;
+const ITEM_DESCRIPTION_MAX_LENGTH = 1000;
+const COLLAPSE_CATEGORIES_THRESHOLD = 5;
 
 const ITEM_TYPES: MenuItemType[] = [
   "FOOD",
@@ -133,7 +145,10 @@ type MenuEditorPanelProps = {
   menu: MenuDetail | null;
   publishedMenu: MenuSummary | null;
   stations: PreparationStation[];
+  stationsFailed: boolean;
   isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
   isAddingCategory: boolean;
   isAddingItem: boolean;
   isUpdatingCategory: boolean;
@@ -147,7 +162,11 @@ type MenuEditorPanelProps = {
   isPublishing: boolean;
   isDuplicating: boolean;
   onDuplicate: (menuId: string, name: string) => Promise<unknown>;
-  onAddCategory: (menuId: string, payload: CreateMenuCategoryRequest) => void;
+  onAddCategory: (
+    menuId: string,
+    payload: CreateMenuCategoryRequest,
+    options?: MutationCallbacks,
+  ) => void;
   onAddItem: (
     menuCategoryId: string,
     payload: CreateMenuItemRequest,
@@ -201,7 +220,10 @@ export function MenuEditorPanel({
   menu,
   publishedMenu,
   stations,
+  stationsFailed,
   isLoading,
+  isError,
+  onRetry,
   isAddingCategory,
   isAddingItem,
   isUpdatingCategory,
@@ -232,6 +254,9 @@ export function MenuEditorPanel({
   const [pending, setPending] = useState<"publish" | "duplicate" | null>(null);
   const [isPreviewOpen, setPreviewOpen] = useState(false);
   const dndAccessibility = useDndAccessibility();
+  const [draggingLevel, setDraggingLevel] = useState<string | null | undefined>(
+    undefined,
+  );
   const categorySensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, {
@@ -284,7 +309,12 @@ export function MenuEditorPanel({
       sensors={categorySensors}
       accessibility={dndAccessibility}
       collisionDetection={closestCenter}
-      onDragEnd={handleSiblingDragEnd(parentId)}
+      onDragStart={() => setDraggingLevel(parentId)}
+      onDragCancel={() => setDraggingLevel(undefined)}
+      onDragEnd={(event) => {
+        setDraggingLevel(undefined);
+        handleSiblingDragEnd(parentId)(event);
+      }}
     >
       <SortableContext
         items={nodes.map((category) => category.menuCategoryId)}
@@ -298,11 +328,18 @@ export function MenuEditorPanel({
               accessToken={accessToken}
               category={category}
               depth={depth}
+              defaultCollapsed={
+                (menu?.categories.length ?? 0) > COLLAPSE_CATEGORIES_THRESHOLD
+              }
+              forceCollapsed={
+                draggingLevel !== undefined && draggingLevel === parentId
+              }
               parentOptions={
                 menu ? listParentOptions(menu.categories, category.menuCategoryId) : []
               }
               canEdit={isDraft}
               stations={activeStations}
+              stationsFailed={stationsFailed}
               isAddingItem={isAddingItem}
               isUpdatingCategory={isUpdatingCategory}
               isUpdatingItem={isUpdatingItem}
@@ -342,6 +379,17 @@ export function MenuEditorPanel({
           <Skeleton className="h-32 w-full rounded-3xl" />
         </CardContent>
       </Card>
+    );
+  }
+
+  if (isError) {
+    return (
+      <InlineError
+        title={t("editorErrorTitle")}
+        description={t("editorErrorDescription")}
+        retryLabel={t("editorRetry")}
+        onRetry={onRetry}
+      />
     );
   }
 
@@ -466,13 +514,20 @@ export function MenuEditorPanel({
 
         {isDraft ? (
           <form
+            noValidate
             onSubmit={categoryForm.handleSubmit((values) => {
-              onAddCategory(menu.menuId, {
-                name: values.name.trim(),
-                sortOrder: menu.categories.length,
-                parentId: values.parentId || undefined,
-              });
-              categoryForm.reset({ name: "", parentId: "" });
+              onAddCategory(
+                menu.menuId,
+                {
+                  name: values.name.trim(),
+                  sortOrder: menu.categories.length,
+                  parentId: values.parentId || undefined,
+                },
+                {
+                  onSuccess: () =>
+                    categoryForm.reset({ name: "", parentId: "" }),
+                },
+              );
             })}
             className="flex flex-wrap items-end gap-4 rounded-3xl border border-border/70 bg-background/50 p-4"
           >
@@ -484,7 +539,25 @@ export function MenuEditorPanel({
                 id="category-name"
                 placeholder={t("categoryNamePlaceholder")}
                 disabled={isAddingCategory}
-                {...categoryForm.register("name", { required: true })}
+                maxLength={CATEGORY_NAME_MAX_LENGTH}
+                aria-invalid={Boolean(categoryForm.formState.errors.name)}
+                aria-describedby={
+                  categoryForm.formState.errors.name
+                    ? "category-name-error"
+                    : undefined
+                }
+                {...categoryForm.register(
+                  "name",
+                  textRules(
+                    t("fieldRequired"),
+                    t("fieldMaxLength", { max: CATEGORY_NAME_MAX_LENGTH }),
+                    CATEGORY_NAME_MAX_LENGTH,
+                  ),
+                )}
+              />
+              <FieldError
+                id="category-name-error"
+                message={categoryForm.formState.errors.name?.message}
               />
             </FieldGroup>
 
@@ -557,10 +630,13 @@ type CategorySectionProps = {
   accessToken: string;
   category: CategoryNode<MenuCategoryDetail>;
   depth: number;
+  defaultCollapsed: boolean;
+  forceCollapsed: boolean;
   parentOptions: ParentOption[];
   children?: ReactNode;
   canEdit: boolean;
   stations: PreparationStation[];
+  stationsFailed: boolean;
   isAddingItem: boolean;
   isUpdatingCategory: boolean;
   isUpdatingItem: boolean;
@@ -607,10 +683,13 @@ function CategorySection({
   accessToken,
   category,
   depth,
+  defaultCollapsed,
+  forceCollapsed,
   parentOptions,
   children,
   canEdit,
   stations,
+  stationsFailed,
   isAddingItem,
   isUpdatingCategory,
   isUpdatingItem,
@@ -633,6 +712,8 @@ function CategorySection({
   const t = useTranslations("MenuStudio");
   const [isFormOpen, setFormOpen] = useState(false);
   const [isEditingCategory, setEditingCategory] = useState(false);
+  const [isCollapsedByUser, setCollapsedByUser] = useState(defaultCollapsed);
+  const isCollapsed = isCollapsedByUser || forceCollapsed;
   const [editingItem, setEditingItem] = useState<MenuItemDetail | null>(null);
 
   const {
@@ -719,6 +800,7 @@ function CategorySection({
     >
       {isEditingCategory ? (
         <form
+          noValidate
           onSubmit={categoryEditForm.handleSubmit((values) => {
             const translatedName = values.translatedName.trim();
             let categoryDone = false;
@@ -771,7 +853,25 @@ function CategorySection({
             <TextInput
               id={`category-edit-name-${category.menuCategoryId}`}
               disabled={isUpdatingCategory}
-              {...categoryEditForm.register("name", { required: true })}
+              maxLength={CATEGORY_NAME_MAX_LENGTH}
+              aria-invalid={Boolean(categoryEditForm.formState.errors.name)}
+              aria-describedby={
+                categoryEditForm.formState.errors.name
+                  ? `category-edit-name-error-${category.menuCategoryId}`
+                  : undefined
+              }
+              {...categoryEditForm.register(
+                "name",
+                textRules(
+                  t("fieldRequired"),
+                  t("fieldMaxLength", { max: CATEGORY_NAME_MAX_LENGTH }),
+                  CATEGORY_NAME_MAX_LENGTH,
+                ),
+              )}
+            />
+            <FieldError
+              id={`category-edit-name-error-${category.menuCategoryId}`}
+              message={categoryEditForm.formState.errors.name?.message}
             />
           </FieldGroup>
 
@@ -872,6 +972,23 @@ function CategorySection({
                 <GripVertical className="size-4" />
               </button>
             ) : null}
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              className="size-10 rounded-full sm:size-7"
+              aria-expanded={!isCollapsed}
+              aria-label={
+                isCollapsed
+                  ? t("categoryExpand", { name: category.name })
+                  : t("categoryCollapse", { name: category.name })
+              }
+              onClick={() => setCollapsedByUser(!isCollapsedByUser)}
+            >
+              <ChevronDown
+                className={cn("transition", !isCollapsed && "rotate-180")}
+              />
+            </Button>
             {depth > 0 ? (
               <CornerDownRight
                 className="size-4 text-muted-foreground"
@@ -917,7 +1034,7 @@ function CategorySection({
         </div>
       )}
 
-      {category.items.length ? (
+      {!isCollapsed && category.items.length ? (
         <DndContext
           sensors={itemSensors}
           accessibility={dndAccessibility}
@@ -941,14 +1058,15 @@ function CategorySection({
             </ul>
           </SortableContext>
         </DndContext>
-      ) : (
+      ) : !isCollapsed ? (
         <EmptyState description={t("categoryNoItems")} className="mt-4" />
-      )}
+      ) : null}
 
-      {canEdit ? (
+      {canEdit && !isCollapsed ? (
         <div className="mt-4">
           {isFormOpen ? (
             <form
+              noValidate
               onSubmit={itemForm.handleSubmit((values) => {
                 const { itemType, preparationStationId } = values;
                 onAddItem(
@@ -995,7 +1113,25 @@ function CategorySection({
                     id={`item-name-${category.menuCategoryId}`}
                     placeholder={t("itemNamePlaceholder")}
                     disabled={isAddingItem}
-                    {...itemForm.register("name", { required: true })}
+                    maxLength={ITEM_NAME_MAX_LENGTH}
+                    aria-invalid={Boolean(itemForm.formState.errors.name)}
+                    aria-describedby={
+                      itemForm.formState.errors.name
+                        ? `item-name-error-${category.menuCategoryId}`
+                        : undefined
+                    }
+                    {...itemForm.register(
+                      "name",
+                      textRules(
+                        t("fieldRequired"),
+                        t("fieldMaxLength", { max: ITEM_NAME_MAX_LENGTH }),
+                        ITEM_NAME_MAX_LENGTH,
+                      ),
+                    )}
+                  />
+                  <FieldError
+                    id={`item-name-error-${category.menuCategoryId}`}
+                    message={itemForm.formState.errors.name?.message}
                   />
                 </FieldGroup>
 
@@ -1010,7 +1146,20 @@ function CategorySection({
                     step="1"
                     placeholder="5900"
                     disabled={isAddingItem}
-                    {...itemForm.register("price", { required: true })}
+                    aria-invalid={Boolean(itemForm.formState.errors.price)}
+                    aria-describedby={
+                      itemForm.formState.errors.price
+                        ? `item-price-error-${category.menuCategoryId}`
+                        : undefined
+                    }
+                    {...itemForm.register(
+                      "price",
+                      priceRules(t("fieldRequired"), t("priceInvalid")),
+                    )}
+                  />
+                  <FieldError
+                    id={`item-price-error-${category.menuCategoryId}`}
+                    message={itemForm.formState.errors.price?.message}
                   />
                   <FieldHint>{t("itemPriceHint")}</FieldHint>
                 </FieldGroup>
@@ -1025,6 +1174,7 @@ function CategorySection({
                     id={`item-description-${category.menuCategoryId}`}
                     placeholder={t("itemDescriptionPlaceholder")}
                     disabled={isAddingItem}
+                    maxLength={ITEM_DESCRIPTION_MAX_LENGTH}
                     {...itemForm.register("description")}
                   />
                 </FieldGroup>
@@ -1069,7 +1219,11 @@ function CategorySection({
                     ))}
                   </SelectInput>
                   {!stations.length ? (
-                    <FieldHint>{t("itemStationMissing")}</FieldHint>
+                    <FieldHint>
+                      {stationsFailed
+                        ? t("stationsErrorTitle")
+                        : t("itemStationMissing")}
+                    </FieldHint>
                   ) : null}
                 </FieldGroup>
               </div>
@@ -1152,7 +1306,9 @@ function CategorySection({
         />
       ) : null}
 
-      {children ? <div className="mt-5 border-t border-border/60 pt-4">{children}</div> : null}
+      {children && !isCollapsed ? (
+        <div className="mt-5 border-t border-border/60 pt-4">{children}</div>
+      ) : null}
     </section>
   );
 }
@@ -1450,6 +1606,7 @@ function EditItemDialog({
 
             <form
               id="edit-item-form"
+              noValidate
               onSubmit={form.handleSubmit((values) => {
                 onSave({
                   name: values.name.trim(),
@@ -1480,7 +1637,25 @@ function EditItemDialog({
                   <TextInput
                     id="edit-item-name"
                     disabled={isUpdating}
-                    {...form.register("name", { required: true })}
+                    maxLength={ITEM_NAME_MAX_LENGTH}
+                    aria-invalid={Boolean(form.formState.errors.name)}
+                    aria-describedby={
+                      form.formState.errors.name
+                        ? "edit-item-name-error"
+                        : undefined
+                    }
+                    {...form.register(
+                      "name",
+                      textRules(
+                        t("fieldRequired"),
+                        t("fieldMaxLength", { max: ITEM_NAME_MAX_LENGTH }),
+                        ITEM_NAME_MAX_LENGTH,
+                      ),
+                    )}
+                  />
+                  <FieldError
+                    id="edit-item-name-error"
+                    message={form.formState.errors.name?.message}
                   />
                 </FieldGroup>
 
@@ -1494,7 +1669,20 @@ function EditItemDialog({
                     min={0}
                     step="1"
                     disabled={isUpdating}
-                    {...form.register("price", { required: true })}
+                    aria-invalid={Boolean(form.formState.errors.price)}
+                    aria-describedby={
+                      form.formState.errors.price
+                        ? "edit-item-price-error"
+                        : undefined
+                    }
+                    {...form.register(
+                      "price",
+                      priceRules(t("fieldRequired"), t("priceInvalid")),
+                    )}
+                  />
+                  <FieldError
+                    id="edit-item-price-error"
+                    message={form.formState.errors.price?.message}
                   />
                   <FieldHint>{t("itemPriceHint")}</FieldHint>
                 </FieldGroup>
@@ -1506,6 +1694,7 @@ function EditItemDialog({
                   <TextInput
                     id="edit-item-description"
                     disabled={isUpdating}
+                    maxLength={ITEM_DESCRIPTION_MAX_LENGTH}
                     {...form.register("description")}
                   />
                 </FieldGroup>

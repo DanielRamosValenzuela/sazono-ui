@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   keepPreviousData,
   useMutation,
@@ -10,8 +10,10 @@ import {
 import { NotebookPen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { menusApi } from "@/shared/api/menus-api";
 import type { AuthenticatedProfile } from "@/shared/types/auth";
@@ -95,6 +97,15 @@ export function MenuStudio() {
   );
 
   const [rawSelectedMenuId, setSelectedMenuId] = useState("");
+  const [stationsOpen, setStationsOpen] = useState(false);
+  const editorRef = useRef<HTMLDivElement>(null);
+
+  const selectMenu = (menuId: string) => {
+    setSelectedMenuId(menuId);
+    if (window.matchMedia("(max-width: 1279px)").matches) {
+      editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   const canQuery =
     session.isClientReady && Boolean(accessToken) && Boolean(selectedBranchId);
@@ -104,6 +115,7 @@ export function MenuStudio() {
     isLoading: isStationsLoading,
     isError: isStationsError,
     error: stationsError,
+    refetch: refetchStations,
   } = useQuery({
     queryKey: ["menus", "stations", selectedBranchId],
     enabled: canQuery,
@@ -152,6 +164,8 @@ export function MenuStudio() {
     data: menuDetail,
     isLoading: isMenuDetailLoading,
     isPlaceholderData: isMenuDetailPlaceholder,
+    isError: isMenuDetailError,
+    refetch: refetchMenuDetail,
   } = useQuery({
     queryKey: ["menus", "detail", selectedMenuId],
     enabled: canQuery && Boolean(selectedMenuId),
@@ -540,6 +554,8 @@ export function MenuStudio() {
           description={
             apiErrorMessage(stationsError, t("stationsErrorDescription"))
           }
+          retryLabel={t("editorRetry")}
+          onRetry={() => void refetchStations()}
         />
       ) : null}
 
@@ -552,56 +568,107 @@ export function MenuStudio() {
         />
       ) : null}
 
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <div className="space-y-6">
-          <StationsPanel
-            branchId={selectedBranchId}
-            stations={stations}
-            isLoading={isStationsLoading}
-            isCreating={createStationMutation.isPending}
-            onCreate={(payload) => createStationMutation.mutate(payload)}
-          />
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+        <div className="order-2 flex flex-col gap-6 xl:order-none">
+          <div className="order-2 space-y-3 xl:order-1">
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 xl:hidden"
+              aria-expanded={stationsOpen}
+              aria-controls="studio-stations"
+              onClick={() => setStationsOpen((open) => !open)}
+            >
+              {stationsOpen
+                ? t("stationsHide")
+                : t("stationsShow", { count: stations.length })}
+            </Button>
+            <div
+              id="studio-stations"
+              className={cn(!stationsOpen && "hidden xl:block")}
+            >
+              <StationsPanel
+                branchId={selectedBranchId}
+                stations={stations}
+                isLoading={isStationsLoading}
+                isError={isStationsError}
+                isCreating={createStationMutation.isPending}
+                onCreate={(payload, options) =>
+                  createStationMutation.mutate(payload, options)
+                }
+              />
+            </div>
+          </div>
 
-          <MenuVersionsPanel
-            branchId={selectedBranchId}
-            menus={menus}
-            selectedMenuId={selectedMenuId}
-            isLoading={isMenusLoading}
-            isCreating={createMenuMutation.isPending}
-            duplicatingMenuId={
-              duplicateMenuMutation.isPending
-                ? duplicateMenuMutation.variables.menuId
-                : null
-            }
-            renamingMenuId={
-              renameMenuMutation.isPending ? renameMenuMutation.variables.menuId : null
-            }
-            deletingMenuId={
-              deleteMenuMutation.isPending ? deleteMenuMutation.variables : null
-            }
-            onSelect={setSelectedMenuId}
-            onCreate={(payload) => createMenuMutation.mutate(payload)}
-            onDuplicate={(menuId, name, options) =>
-              duplicateMenuMutation.mutate({ menuId, name }, options)
-            }
-            onRename={(menuId, name, options) =>
-              renameMenuMutation.mutate({ menuId, name }, options)
-            }
-            onDelete={(menuId, options) => deleteMenuMutation.mutate(menuId, options)}
-          />
+          <div className="order-1 xl:order-2">
+            <MenuVersionsPanel
+              branchId={selectedBranchId}
+              menus={menus}
+              selectedMenuId={selectedMenuId}
+              isLoading={isMenusLoading}
+              isCreating={createMenuMutation.isPending}
+              duplicatingMenuId={
+                duplicateMenuMutation.isPending
+                  ? duplicateMenuMutation.variables.menuId
+                  : null
+              }
+              renamingMenuId={
+                renameMenuMutation.isPending ? renameMenuMutation.variables.menuId : null
+              }
+              deletingMenuId={
+                deleteMenuMutation.isPending ? deleteMenuMutation.variables : null
+              }
+              onSelect={selectMenu}
+              onCreate={(payload, options) =>
+                createMenuMutation.mutate(payload, options)
+              }
+              onDuplicate={(menuId, name, options) =>
+                duplicateMenuMutation.mutate({ menuId, name }, options)
+              }
+              onRename={(menuId, name, options) =>
+                renameMenuMutation.mutate({ menuId, name }, options)
+              }
+              onDelete={(menuId, options) => deleteMenuMutation.mutate(menuId, options)}
+            />
+          </div>
         </div>
 
         <div
+          ref={editorRef}
           aria-busy={isMenuDetailPlaceholder}
           inert={isMenuDetailPlaceholder}
-          className={isMenuDetailPlaceholder ? "pointer-events-none opacity-60 transition-opacity" : "transition-opacity"}
+          className={cn(
+            "order-1 scroll-mt-4 space-y-4 transition-opacity xl:order-none",
+            isMenuDetailPlaceholder && "pointer-events-none opacity-60"
+          )}
         >
+          {menus.length > 1 ? (
+            <FieldGroup className="xl:hidden">
+              <FieldLabel htmlFor="menu-version-switch">
+                {t("versionSwitchLabel")}
+              </FieldLabel>
+              <SelectInput
+                id="menu-version-switch"
+                value={selectedMenuId}
+                onChange={(event) => setSelectedMenuId(event.target.value)}
+              >
+                {menus.map((menu) => (
+                  <option key={menu.menuId} value={menu.menuId}>
+                    {menu.name} · {t(`menuStatus_${menu.status}`)}
+                  </option>
+                ))}
+              </SelectInput>
+            </FieldGroup>
+          ) : null}
           <MenuEditorPanel
             branchId={selectedBranchId}
             accessToken={accessToken!}
             menu={menuDetail ?? null}
             stations={stations}
+            stationsFailed={isStationsError}
             isLoading={isMenuDetailLoading && Boolean(selectedMenuId)}
+            isError={isMenuDetailError && Boolean(selectedMenuId)}
+            onRetry={() => void refetchMenuDetail()}
             isAddingCategory={createCategoryMutation.isPending}
             isAddingItem={createItemMutation.isPending}
             isUpdatingCategory={updateCategoryMutation.isPending}
@@ -622,8 +689,8 @@ export function MenuStudio() {
             onDuplicate={(menuId, name) =>
               duplicateMenuMutation.mutateAsync({ menuId, name })
             }
-            onAddCategory={(menuId, payload) =>
-              createCategoryMutation.mutate({ menuId, payload })
+            onAddCategory={(menuId, payload, options) =>
+              createCategoryMutation.mutate({ menuId, payload }, options)
             }
             onAddItem={(menuCategoryId, payload, options) =>
               createItemMutation.mutate({ menuCategoryId, payload }, options)
