@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 import { TerminalChargePanel } from "@/features/terminal-charge/ui/terminal-charge-panel";
 import { cardTerminalsApi } from "@/shared/api/card-terminals-api";
 import { paymentsApi } from "@/shared/api/payments-api";
@@ -31,29 +32,66 @@ import {
 } from "@/shared/ui/form-controls";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
-type CounterPayDialogProps = {
+type BillPayDialogProps = {
   accessToken: string;
   branchId: string;
   billId: string;
-  ticketNumber: number;
+  title: string;
   remainingAmount: string;
   onClose: () => void;
 };
 
-export function CounterPayDialog({
+const TIP_PERCENTS = [5, 10, 15];
+const CASH_STEPS = [1_000, 5_000, 10_000, 20_000];
+
+function cashTenders(due: number) {
+  const options = new Set<number>();
+  for (const step of CASH_STEPS) {
+    const rounded = Math.ceil(due / step) * step;
+    if (rounded > due) {
+      options.add(rounded);
+    }
+  }
+  return Array.from(options).sort((left, right) => left - right).slice(0, 4);
+}
+
+function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Button
+      type="button"
+      variant={active ? "default" : "outline"}
+      className="min-h-11 rounded-full px-4"
+      aria-pressed={active}
+      onClick={onClick}
+    >
+      {children}
+    </Button>
+  );
+}
+
+export function BillPayDialog({
   accessToken,
   branchId,
   billId,
-  ticketNumber,
+  title,
   remainingAmount,
   onClose,
-}: CounterPayDialogProps) {
+}: BillPayDialogProps) {
   const t = useTranslations("CounterBoard");
   const tMethods = useTranslations("Reports.methods");
   const queryClient = useQueryClient();
   const remaining = Math.round(Number(remainingAmount));
   const [amount, setAmount] = useState(String(remaining));
   const [tip, setTip] = useState("");
+  const [received, setReceived] = useState("");
   const [method, setMethod] = useState<ManualPaymentMethod | "TERMINAL">(
     "CASH",
   );
@@ -65,15 +103,23 @@ export function CounterPayDialog({
   });
   const terminals = terminalsQuery.data ?? [];
   const viaTerminal = method === "TERMINAL";
+  const isCash = method === "CASH";
 
   const amountNumber = Number(amount);
   const tipNumber = Number(tip || 0);
-  const canSubmit =
+  const amountValid =
     Number.isFinite(amountNumber) &&
     amountNumber > 0 &&
-    amountNumber <= remaining &&
-    Number.isFinite(tipNumber) &&
-    tipNumber >= 0;
+    amountNumber <= remaining;
+  const tipValid = Number.isFinite(tipNumber) && tipNumber >= 0;
+  const due = (amountValid ? amountNumber : 0) + (tipValid ? tipNumber : 0);
+  const receivedNumber = Number(received);
+  const hasReceived = isCash && received !== "" && Number.isFinite(receivedNumber);
+  const change = hasReceived ? receivedNumber - due : 0;
+  const receivedShort = hasReceived && change < 0;
+  const canSubmit = amountValid && tipValid && !receivedShort;
+
+  const tenders = isCash && due > 0 ? cashTenders(due) : [];
 
   const payMutation = useMutation({
     mutationFn: () =>
@@ -87,7 +133,11 @@ export function CounterPayDialog({
         queryClient.invalidateQueries({
           queryKey: ["floor", "counter-sessions"],
         }),
+        queryClient.invalidateQueries({ queryKey: ["floor", "tables"] }),
         queryClient.invalidateQueries({ queryKey: ["billing"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["orders", "branch-ready-summary"],
+        }),
       ]);
       toast.success(t("paySuccess"));
       onClose();
@@ -101,7 +151,7 @@ export function CounterPayDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("payTitle", { ticket: ticketNumber })}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{t("payDescription")}</DialogDescription>
         </DialogHeader>
 
@@ -115,6 +165,13 @@ export function CounterPayDialog({
             terminals={terminals}
             onBack={() => setTerminalStage(false)}
             onPaid={() => {
+              void Promise.all([
+                queryClient.invalidateQueries({ queryKey: ["floor"] }),
+                queryClient.invalidateQueries({ queryKey: ["billing"] }),
+                queryClient.invalidateQueries({
+                  queryKey: ["orders", "branch-ready-summary"],
+                }),
+              ]);
               toast.success(t("paySuccess"));
               onClose();
             }}
@@ -122,11 +179,9 @@ export function CounterPayDialog({
         ) : (
           <>
             <FieldGroup>
-              <FieldLabel htmlFor="counter-pay-amount">
-                {t("payAmount")}
-              </FieldLabel>
+              <FieldLabel htmlFor="bill-pay-amount">{t("payAmount")}</FieldLabel>
               <TextInput
-                id="counter-pay-amount"
+                id="bill-pay-amount"
                 type="number"
                 inputMode="numeric"
                 min={1}
@@ -152,11 +207,9 @@ export function CounterPayDialog({
             </FieldGroup>
 
             <FieldGroup>
-              <FieldLabel htmlFor="counter-pay-method">
-                {t("payMethod")}
-              </FieldLabel>
+              <FieldLabel htmlFor="bill-pay-method">{t("payMethod")}</FieldLabel>
               <SelectInput
-                id="counter-pay-method"
+                id="bill-pay-method"
                 value={method}
                 onChange={(event) =>
                   setMethod(
@@ -176,16 +229,97 @@ export function CounterPayDialog({
             </FieldGroup>
 
             <FieldGroup>
-              <FieldLabel htmlFor="counter-pay-tip">{t("payTip")}</FieldLabel>
+              <FieldLabel htmlFor="bill-pay-tip">{t("payTip")}</FieldLabel>
               <TextInput
-                id="counter-pay-tip"
+                id="bill-pay-tip"
                 type="number"
                 inputMode="numeric"
                 min={0}
                 value={tip}
                 onChange={(event) => setTip(event.target.value)}
               />
+              {amountValid ? (
+                <div
+                  role="group"
+                  aria-label={t("payTipPresets")}
+                  className="flex flex-wrap gap-2"
+                >
+                  <Chip active={tipNumber === 0} onClick={() => setTip("")}>
+                    {t("payTipNone")}
+                  </Chip>
+                  {TIP_PERCENTS.map((percent) => {
+                    const value = Math.round((amountNumber * percent) / 100);
+                    return (
+                      <Chip
+                        key={percent}
+                        active={tipNumber === value && value > 0}
+                        onClick={() => setTip(String(value))}
+                      >
+                        {percent}%
+                      </Chip>
+                    );
+                  })}
+                </div>
+              ) : null}
             </FieldGroup>
+
+            {isCash ? (
+              <FieldGroup>
+                <FieldLabel htmlFor="bill-pay-received">
+                  {t("payReceived")}
+                </FieldLabel>
+                <TextInput
+                  id="bill-pay-received"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={received}
+                  onChange={(event) => setReceived(event.target.value)}
+                />
+                {tenders.length > 0 ? (
+                  <div
+                    role="group"
+                    aria-label={t("payCashTenders")}
+                    className="flex flex-wrap gap-2"
+                  >
+                    <Chip
+                      active={receivedNumber === due && received !== ""}
+                      onClick={() => setReceived(String(due))}
+                    >
+                      {t("payExact")}
+                    </Chip>
+                    {tenders.map((value) => (
+                      <Chip
+                        key={value}
+                        active={receivedNumber === value}
+                        onClick={() => setReceived(String(value))}
+                      >
+                        {formatMoney(value, "CLP")}
+                      </Chip>
+                    ))}
+                  </div>
+                ) : null}
+                {hasReceived ? (
+                  <p
+                    role="status"
+                    className={cn(
+                      "text-lg font-semibold tabular-nums",
+                      receivedShort ? "text-destructive" : "text-foreground",
+                    )}
+                  >
+                    {receivedShort
+                      ? t("payMissing", { amount: formatMoney(-change, "CLP") })
+                      : t("payChange", { amount: formatMoney(change, "CLP") })}
+                  </p>
+                ) : null}
+              </FieldGroup>
+            ) : null}
+
+            {due > 0 ? (
+              <p className="text-sm font-semibold tabular-nums">
+                {t("payTotalDue", { amount: formatMoney(due, "CLP") })}
+              </p>
+            ) : null}
 
             <DialogFooter>
               <Button

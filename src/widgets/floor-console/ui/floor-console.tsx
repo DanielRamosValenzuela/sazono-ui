@@ -11,15 +11,18 @@ import {
 } from "@tanstack/react-query";
 import {
   AlertCircle,
+  Ban,
   Bell,
   CheckCheck,
   CheckCircle2,
   Clock,
   Copy,
   CircleDot,
+  Download,
   ClipboardList,
   DoorOpen,
   Plus,
+  Printer,
   QrCode,
   RefreshCcw,
   Tag,
@@ -49,6 +52,7 @@ import type { StatusTone } from "@/shared/lib/status-tone";
 import Image from "next/image";
 import { StatCard } from "@/shared/ui/stat-card";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { BillPayDialog } from "@/features/bill-payment/ui/bill-pay-dialog";
 import { adminApi } from "@/shared/api/admin-api";
 import { billingApi } from "@/shared/api/billing-api";
 import { floorApi } from "@/shared/api/floor-api";
@@ -61,6 +65,11 @@ import {
 } from "@/shared/lib/branch-access";
 import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import { formatMoney, formatAppDateTime } from "@/shared/lib/format";
+import {
+  buildTableQrUrl,
+  qrFileName,
+  renderTableQr,
+} from "@/shared/lib/table-qr";
 import type { BranchRole } from "@/shared/types/auth";
 import type { BranchOpenBill, CurrentBill } from "@/shared/types/billing";
 import type {
@@ -78,6 +87,7 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
+import { useHistoryOverlay } from "@/shared/lib/use-history-overlay";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import {
   COUNTER_ROLES,
@@ -101,6 +111,7 @@ import {
 import { pollInterval } from "@/shared/lib/poll-interval";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { TableQrPrintSheet } from "./table-qr-print-sheet";
 
 interface CreateTableFormValues {
   code: string;
@@ -117,6 +128,7 @@ type TableFilter = "all" | "available" | "occupied" | "pending" | "stale";
 const STALE_SESSION_MINUTES = 30;
 const FLOOR_REFETCH_INTERVAL = 15_000;
 const LIVE_TIMER_TICK_INTERVAL = 30_000;
+const DETAIL_SHEET_REFETCH_INTERVAL = 10_000;
 
 const TABLE_FILTERS: TableFilter[] = ["all", "available", "occupied", "pending", "stale"];
 
@@ -126,10 +138,12 @@ const FLOOR_CREATE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const FLOOR_MULTI_SOURCE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const FLOOR_ORDER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "WAITER", "CASHIER", "KITCHEN"];
 const FLOOR_SPLIT_BILL_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
+const FLOOR_PAY_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const DISCOUNT_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
+const FLOOR_CANCEL_ORDER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
+const FLOOR_CANCEL_IN_PRODUCTION_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const FLOOR_ABANDON_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_DELIVER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER", "WAITER", "KITCHEN"];
-const FLOOR_ASSIGN_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "WAITER", "CASHIER"];
 const FLOOR_REASSIGN_ANYONE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 
 function getOpenSources(branchAccess: BranchAccess | null): TableSessionSource[] {
@@ -251,6 +265,13 @@ function formatDateTime(locale: string, value: string) {
   });
 }
 
+function formatTime(locale: string, value: string) {
+  return new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(value));
+}
+
 function formatElapsedMinutes(openedAt: string, now: number) {
   const minutes = Math.max(0, Math.floor((now - new Date(openedAt).getTime()) / 60_000));
 
@@ -259,8 +280,11 @@ function formatElapsedMinutes(openedAt: string, now: number) {
   }
 
   const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-  return `${hours}h ${remainder}m`;
+  if (hours >= 24) {
+    return `${Math.floor(hours / 24)}d ${hours % 24}h`;
+  }
+
+  return `${hours}h ${minutes % 60}m`;
 }
 
 function isSessionStale(openedAt: string, now: number) {
@@ -273,7 +297,6 @@ function isBillSettled(bill: CurrentBill | undefined) {
 
 export function FloorConsole() {
   const t = useTranslations("FloorConsole");
-  const tRoles = useTranslations("Shared.roles");
   const tAssign = useTranslations("ConfirmActions.floor.floor-assign-select");
   const tTake = useTranslations("ConfirmActions.floor.floor-take-table");
   const locale = useLocale();
@@ -293,6 +316,10 @@ export function FloorConsole() {
   const [abandonOpen, setAbandonOpen] = useState(false);
   const [splitBillOpen, setSplitBillOpen] = useState(false);
   const [discountOpen, setDiscountOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+  const [qrPrintTableId, setQrPrintTableId] = useState<string | null | undefined>(
+    undefined,
+  );
   const [openTableDialogOpen, setOpenTableDialogOpen] = useState(false);
   const [manageZonesOpen, setManageZonesOpen] = useState(false);
   const [serviceView, setServiceView] = useState<ServiceView>("floor");
@@ -337,6 +364,13 @@ export function FloorConsole() {
     selectedBranch,
     FLOOR_SPLIT_BILL_ROLES,
   );
+  const canPay = hasBranchPermission(selectedBranch, FLOOR_PAY_ROLES);
+  const canCancelOrder = hasBranchPermission(selectedBranch, FLOOR_CANCEL_ORDER_ROLES);
+  const canCancelInProduction = hasBranchPermission(
+    selectedBranch,
+    FLOOR_CANCEL_IN_PRODUCTION_ROLES,
+  );
+  const { confirm: confirmCancelOrder, dialog: cancelOrderDialog } = useConfirm();
 
   const { data: branchesData } = useQuery({
     queryKey: ["floor", "branch-settings"],
@@ -355,14 +389,17 @@ export function FloorConsole() {
   );
 
   const { data: staffListData, isLoading: isStaffListLoading } = useQuery({
-    queryKey: ["admin", "staff-list"],
+    queryKey: ["floor", "branch-staff", selectedBranchId],
     enabled:
       session.isClientReady &&
       Boolean(accessToken) &&
+      Boolean(selectedBranchId) &&
       isTableAssignmentEnabled &&
       canReassignAnyone,
-    queryFn: () => adminApi.listStaff(accessToken!),
+    retry: false,
+    queryFn: () => floorApi.listBranchStaff(accessToken!, selectedBranchId),
   });
+  const [zoneFilter, setZoneFilter] = useState("all");
   const { data: zonesData } = useQuery({
     queryKey: ["floor", "zones", selectedBranchId],
     enabled:
@@ -373,25 +410,14 @@ export function FloorConsole() {
     queryFn: () => floorApi.listZones(accessToken!, selectedBranchId),
   });
 
-  const assignableStaffOptions = useMemo(() => {
-    if (!staffListData) {
-      return [];
-    }
-    return staffListData
-      .filter(
-        (staffUser) =>
-          staffUser.status === "ACTIVE" &&
-          staffUser.branchRoles.some(
-            (branchRole) =>
-              branchRole.branchId === selectedBranchId &&
-              FLOOR_ASSIGN_ROLES.includes(branchRole.role),
-          ),
-      )
-      .map((staffUser) => ({
+  const assignableStaffOptions = useMemo(
+    () =>
+      (staffListData ?? []).map((staffUser) => ({
         staffUserId: staffUser.staffUserId,
         name: `${staffUser.firstName} ${staffUser.lastName}`.trim(),
-      }));
-  }, [staffListData, selectedBranchId]);
+      })),
+    [staffListData],
+  );
 
   const {
     data: tablesData,
@@ -413,6 +439,7 @@ export function FloorConsole() {
   });
 
   const allTables = useMemo(() => tablesData ?? [], [tablesData]);
+  const zones = useMemo(() => zonesData ?? [], [zonesData]);
 
   const { data: openBillsData } = useQuery({
     queryKey: ["billing", "open-bills", selectedBranchId],
@@ -453,16 +480,69 @@ export function FloorConsole() {
     () => (readySummaryData ?? []).filter((entry) => !entry.isCounter),
     [readySummaryData]
   );
-  const visibleReadySummary = useMemo(() => {
-    if (!myTablesOnly || !currentUser) {
-      return readySummary;
+  const myReadySummary = useMemo(() => {
+    if (!currentUser) {
+      return [];
     }
     return readySummary.filter((entry) =>
       isTableAssignmentEnabled
         ? entry.assignedStaffUserId === currentUser.profileId
         : entry.openedByStaffUserId === currentUser.profileId
     );
-  }, [readySummary, myTablesOnly, currentUser, isTableAssignmentEnabled]);
+  }, [readySummary, currentUser, isTableAssignmentEnabled]);
+  const visibleReadySummary = myTablesOnly ? myReadySummary : readySummary;
+
+  const seenReadyRef = useRef<Map<string, number> | null>(null);
+  useEffect(() => {
+    if (!readySummaryData) {
+      seenReadyRef.current = null;
+      return;
+    }
+    const next = new Map(
+      myReadySummary.map((entry) => [entry.tableSessionId, entry.readyUndeliveredCount]),
+    );
+    const previous = seenReadyRef.current;
+    seenReadyRef.current = next;
+    if (!previous) {
+      return;
+    }
+    const fresh = myReadySummary.filter(
+      (entry) => entry.readyUndeliveredCount > (previous.get(entry.tableSessionId) ?? 0),
+    );
+    if (!fresh.length) {
+      return;
+    }
+    try {
+      navigator.vibrate?.([120, 60, 120]);
+    } catch {}
+    for (const entry of fresh) {
+      toast(t("readyToast", { table: entry.tableCode }), {
+        duration: 8000,
+        action: {
+          label: t("readyToastOpen"),
+          onClick: () => {
+            setFocusedTableId(entry.tableId);
+            setDetailSheetOpen(true);
+          },
+        },
+      });
+    }
+  }, [readySummaryData, myReadySummary, t]);
+
+  const readyTotal = myReadySummary.reduce(
+    (total, entry) => total + entry.readyUndeliveredCount,
+    0,
+  );
+  useEffect(() => {
+    if (readyTotal === 0) {
+      return;
+    }
+    const baseTitle = document.title;
+    document.title = `(${readyTotal}) ${baseTitle}`;
+    return () => {
+      document.title = baseTitle;
+    };
+  }, [readyTotal]);
   const readySummaryByTableId = useMemo(() => {
     const map = new Map<string, BranchReadySummaryItem>();
     for (const entry of visibleReadySummary) {
@@ -506,6 +586,38 @@ export function FloorConsole() {
     });
   }, [allTables, tableFilter, searchQuery, openBillsByTableId, now]);
 
+  const activeZoneFilter =
+    zoneFilter === "all" ||
+    zoneFilter === "none" ||
+    zones.some((zone) => zone.zoneId === zoneFilter)
+      ? zoneFilter
+      : "all";
+
+  const tableGroups = useMemo(() => {
+    if (!zones.length) {
+      return [{ id: "all", name: "", tables }];
+    }
+    const groups = [
+      ...zones.map((zone) => ({
+        id: zone.zoneId,
+        name: zone.name,
+        tables: tables.filter((table) => table.zoneId === zone.zoneId),
+      })),
+      {
+        id: "none",
+        name: t("zoneNone"),
+        tables: tables.filter(
+          (table) => !table.zoneId || !zones.some((zone) => zone.zoneId === table.zoneId),
+        ),
+      },
+    ];
+    return groups.filter(
+      (group) =>
+        group.tables.length > 0 &&
+        (activeZoneFilter === "all" || activeZoneFilter === group.id),
+    );
+  }, [zones, tables, activeZoneFilter, t]);
+
   const focusedTableId = allTables.some((table) => table.tableId === rawFocusedTableId)
     ? rawFocusedTableId
     : "";
@@ -523,6 +635,17 @@ export function FloorConsole() {
       currentUser &&
       !focusedTableZone.staffUserIds.includes(currentUser.profileId)
   );
+
+  useHistoryOverlay(detailSheetOpen && Boolean(focusedTable), () =>
+    setDetailSheetOpen(false),
+  );
+  useHistoryOverlay(payOpen, () => setPayOpen(false));
+  useHistoryOverlay(discountOpen, () => setDiscountOpen(false));
+  useHistoryOverlay(splitBillOpen, () => setSplitBillOpen(false));
+  useHistoryOverlay(abandonOpen, () => setAbandonOpen(false));
+  useHistoryOverlay(openTableDialogOpen, () => setOpenTableDialogOpen(false));
+  useHistoryOverlay(manageZonesOpen, () => setManageZonesOpen(false));
+  useHistoryOverlay(qrPrintTableId !== undefined, () => setQrPrintTableId(undefined));
 
   const openTableDetail = (tableId: string) => {
     setFocusedTableId(tableId);
@@ -543,6 +666,7 @@ export function FloorConsole() {
       Boolean(focusedTable?.currentSession) &&
       canReadFloor,
     retry: false,
+    refetchInterval: detailSheetOpen ? DETAIL_SHEET_REFETCH_INTERVAL : false,
     queryFn: () => floorApi.getCurrentSession(accessToken!, focusedTableId),
   });
   const focusedSessionSource =
@@ -561,6 +685,7 @@ export function FloorConsole() {
   const {
     data: currentBill,
     isLoading: isCurrentBillLoading,
+    isFetching: isCurrentBillFetching,
     error: currentBillError,
   } = useQuery({
     queryKey: ["billing", "current-bill", activeSessionId],
@@ -570,12 +695,14 @@ export function FloorConsole() {
       Boolean(activeSessionId) &&
       canReadFloor,
     retry: false,
+    refetchInterval: detailSheetOpen ? DETAIL_SHEET_REFETCH_INTERVAL : false,
     queryFn: () => billingApi.getCurrentBill(accessToken!, activeSessionId),
   });
 
   const {
     data: sessionOrdersData,
     isLoading: isSessionOrdersLoading,
+    isFetching: isSessionOrdersFetching,
   } = useQuery({
     queryKey: ["orders", "session", activeSessionId],
     enabled:
@@ -583,9 +710,18 @@ export function FloorConsole() {
       Boolean(accessToken) &&
       Boolean(activeSessionId) &&
       detailSheetOpen,
+    refetchInterval: detailSheetOpen ? DETAIL_SHEET_REFETCH_INTERVAL : false,
     queryFn: () => ordersApi.listSessionOrders(accessToken!, activeSessionId),
   });
-  const sessionOrders = useMemo(() => sessionOrdersData ?? [], [sessionOrdersData]);
+  const sessionOrders = useMemo(
+    () =>
+      [...(sessionOrdersData ?? [])].sort(
+        (left, right) =>
+          new Date(left.submittedAt ?? left.createdAt).getTime() -
+          new Date(right.submittedAt ?? right.createdAt).getTime(),
+      ),
+    [sessionOrdersData],
+  );
 
   const deliverOrderMutation = useMutation({
     mutationFn: (orderId: string) => ordersApi.deliverOrder(accessToken!, orderId),
@@ -601,6 +737,54 @@ export function FloorConsole() {
       toast.error(apiErrorMessage(error, t("deliverError")));
     },
   });
+
+  const cancelOrderMutation = useMutation({
+    mutationFn: ({ orderId, reason }: { orderId: string; reason?: string }) =>
+      ordersApi.cancelOrder(accessToken!, orderId, { reason }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["orders"] }),
+        queryClient.invalidateQueries({ queryKey: ["billing"] }),
+        queryClient.invalidateQueries({ queryKey: ["kitchen", "tickets"] }),
+        queryClient.invalidateQueries({ queryKey: ["floor", "tables"] }),
+        queryClient.invalidateQueries({ queryKey: ["floor", "counter-sessions"] }),
+      ]);
+      toast.success(t("cancelOrderSuccess"));
+    },
+    onError: (error) => {
+      const code =
+        error instanceof ApiError &&
+        error.details &&
+        typeof error.details === "object" &&
+        "code" in error.details
+          ? (error.details as { code?: unknown }).code
+          : undefined;
+      toast.error(
+        code === "REFUND_REQUIRED"
+          ? t("cancelOrderRefundRequired")
+          : error instanceof Error
+            ? error.message
+            : t("cancelOrderError"),
+      );
+    },
+  });
+
+  const requestCancelOrder = async (order: OrderResponse) => {
+    const result = await confirmCancelOrder({
+      title: t("cancelOrderTitle"),
+      description: t("cancelOrderDescription"),
+      impact: t("cancelOrderImpact", {
+        amount: formatMoney(order.orderTotalAmount, "CLP"),
+      }),
+      confirmLabel: t("cancelOrderConfirm"),
+      tone: "destructive",
+      requireReason: true,
+      maxReasonLength: 250,
+    });
+    if (result) {
+      cancelOrderMutation.mutate({ orderId: order.orderId, reason: result.reason });
+    }
+  };
 
   const createTableForm = useForm<CreateTableFormValues>({
     defaultValues: {
@@ -620,7 +804,7 @@ export function FloorConsole() {
       floorApi.createTable(accessToken!, {
         branchId: selectedBranchId,
         code: values.code.trim(),
-        name: values.name.trim(),
+        name: values.name.trim() || t("createDefaultName", { code: values.code.trim() }),
         capacity: values.capacity,
       }),
     onSuccess: (table) => {
@@ -636,6 +820,11 @@ export function FloorConsole() {
       toast.success(t("createSuccess", { name: table.name }));
     },
     onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) {
+        createTableForm.setError("code", { type: "duplicate", message: t("createDuplicateCode") });
+        createTableForm.setFocus("code");
+        return;
+      }
       toast.error(apiErrorMessage(error, t("createError")));
     },
   });
@@ -740,9 +929,9 @@ export function FloorConsole() {
     },
   });
 
-  const totalTables = tables.length;
-  const availableTables = tables.filter((table) => table.status === "AVAILABLE").length;
-  const occupiedTables = tables.filter((table) => table.status === "OCCUPIED").length;
+  const totalTables = allTables.length;
+  const availableTables = allTables.filter((table) => table.status === "AVAILABLE").length;
+  const occupiedTables = allTables.filter((table) => table.status === "OCCUPIED").length;
 
   if (!session.isClientReady) {
     return (
@@ -799,76 +988,48 @@ export function FloorConsole() {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <Card className="rounded-4xl border border-border/70 bg-card/86 shadow-xl shadow-primary/10 backdrop-blur max-lg:rounded-none max-lg:border-0 max-lg:bg-transparent max-lg:shadow-none max-lg:ring-0">
-        <CardContent className="grid gap-6 p-6 max-lg:p-0 lg:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.9fr)]">
-          <div className="space-y-4 max-lg:hidden">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge className="bg-primary text-primary-foreground">
-                {t("workspaceBadge")}
-              </Badge>
-              <Badge variant="outline">{currentUser.firstName} {currentUser.lastName}</Badge>
-            </div>
-
-            <div>
-              <h2 className="font-heading text-3xl font-semibold tracking-tight">
-                {t("workspaceTitle")}
-              </h2>
-              <p className="mt-2 hidden max-w-2xl text-sm leading-7 text-muted-foreground md:block">
-                {t("workspaceDescription")}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {selectedBranch?.roles.map((role) => (
-                <Badge key={role} variant="secondary">
-                  {tRoles(role)}
-                </Badge>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {branchAccessList.length <= 1 ? (
-              <p className="text-sm text-muted-foreground sm:col-span-2 lg:hidden">
-                {selectedBranch?.branchName}
-              </p>
-            ) : null}
-            <FieldGroup className={branchAccessList.length > 1 ? undefined : "max-lg:hidden"}>
-                <FieldLabel htmlFor="floor-branch">{t("branchLabel")}</FieldLabel>
-                <SelectInput
-                  id="floor-branch"
-                  value={selectedBranchId}
-                  onChange={(event) => setSelectedBranchId(event.target.value)}
-                >
-                  {branchAccessList.map((branch) => (
-                    <option key={branch.branchId} value={branch.branchId}>
-                      {branch.branchName}
-                    </option>
-                  ))}
-                </SelectInput>
-                <FieldHint>{t("branchHint")}</FieldHint>
+      {branchAccessList.length > 1 || availableOpenSources.length > 1 ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
+          {branchAccessList.length > 1 ? (
+            <FieldGroup>
+              <FieldLabel htmlFor="floor-branch">{t("branchLabel")}</FieldLabel>
+              <SelectInput
+                id="floor-branch"
+                value={selectedBranchId}
+                onChange={(event) => setSelectedBranchId(event.target.value)}
+              >
+                {branchAccessList.map((branch) => (
+                  <option key={branch.branchId} value={branch.branchId}>
+                    {branch.branchName}
+                  </option>
+                ))}
+              </SelectInput>
             </FieldGroup>
+          ) : null}
 
-            <FieldGroup className={availableOpenSources.length > 1 ? undefined : "max-lg:hidden"}>
-                <FieldLabel htmlFor="floor-source">{t("sourceLabel")}</FieldLabel>
-                <SelectInput
-                  id="floor-source"
-                  value={selectedSource}
-                  onChange={(event) =>
-                    setSelectedSource(event.target.value as TableSessionSource)
-                  }
-                >
-                  {availableOpenSources.map((source) => (
-                    <option key={source} value={source}>
-                      {source === "WAITER" ? t("sourceWaiter") : t("sourceCashier")}
-                    </option>
-                  ))}
-                </SelectInput>
-                <FieldHint>{t("sourceHint")}</FieldHint>
+          {availableOpenSources.length > 1 ? (
+            <FieldGroup>
+              <FieldLabel htmlFor="floor-source">{t("sourceLabel")}</FieldLabel>
+              <SelectInput
+                id="floor-source"
+                value={selectedSource}
+                onChange={(event) =>
+                  setSelectedSource(event.target.value as TableSessionSource)
+                }
+              >
+                {availableOpenSources.map((source) => (
+                  <option key={source} value={source}>
+                    {source === "WAITER" ? t("sourceWaiter") : t("sourceCashier")}
+                  </option>
+                ))}
+              </SelectInput>
+              <FieldHint>{t("sourceHint")}</FieldHint>
             </FieldGroup>
-          </div>
-        </CardContent>
-      </Card>
+          ) : null}
+        </div>
+      ) : selectedBranch ? (
+        <p className="text-sm font-medium text-muted-foreground">{selectedBranch.branchName}</p>
+      ) : null}
 
       {session.userError ? (
         <InlineError
@@ -898,21 +1059,21 @@ export function FloorConsole() {
             />
           ) : (
           <>
-          <section className="grid gap-4 max-md:order-last md:grid-cols-3">
+          <section className="order-last grid grid-cols-3 gap-2 md:gap-4">
             <StatCard
-              size="lg"
+              size="xs"
               icon={<UtensilsCrossed />}
               label={t("metricTables")}
               value={String(totalTables)}
             />
             <StatCard
-              size="lg"
+              size="xs"
               icon={<CircleDot />}
               label={t("metricAvailable")}
               value={String(availableTables)}
             />
             <StatCard
-              size="lg"
+              size="xs"
               icon={<DoorOpen />}
               label={t("metricOccupied")}
               value={String(occupiedTables)}
@@ -953,7 +1114,7 @@ export function FloorConsole() {
           ) : null}
 
           {canCreateTables ? (
-          <Card variant="hero" className="max-md:order-last">
+          <Card variant="hero" className="order-last">
             <CardHeader>
               <div className="flex items-center gap-2 text-primary">
                 <Plus className="size-4" />
@@ -969,19 +1130,34 @@ export function FloorConsole() {
 
             <CardContent>
               <form
+                noValidate
                 onSubmit={createTableForm.handleSubmit((values) =>
                   createTableMutation.mutate(values)
                 )}
-                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end"
+                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-start"
               >
                 <FieldGroup>
                   <FieldLabel htmlFor="table-code">{t("codeLabel")}</FieldLabel>
                   <TextInput
                     id="table-code"
                     placeholder="M01"
+                    maxLength={20}
+                    aria-invalid={Boolean(createTableForm.formState.errors.code)}
+                    aria-describedby={
+                      createTableForm.formState.errors.code ? "table-code-error" : undefined
+                    }
                     disabled={!canCreateTables || createTableMutation.isPending}
-                    {...createTableForm.register("code", { required: true })}
+                    {...createTableForm.register("code", {
+                      required: t("createCodeRequired"),
+                      validate: (value) => value.trim().length > 0 || t("createCodeRequired"),
+                      onChange: () => createTableForm.clearErrors("code"),
+                    })}
                   />
+                  {createTableForm.formState.errors.code ? (
+                    <p id="table-code-error" role="alert" className="text-xs text-destructive">
+                      {createTableForm.formState.errors.code.message}
+                    </p>
+                  ) : null}
                 </FieldGroup>
 
                 <FieldGroup>
@@ -989,9 +1165,11 @@ export function FloorConsole() {
                   <TextInput
                     id="table-name"
                     placeholder={t("namePlaceholder")}
+                    maxLength={80}
                     disabled={!canCreateTables || createTableMutation.isPending}
-                    {...createTableForm.register("name", { required: true })}
+                    {...createTableForm.register("name")}
                   />
+                  <FieldHint>{t("createNameHint")}</FieldHint>
                 </FieldGroup>
 
                 <FieldGroup>
@@ -1001,13 +1179,23 @@ export function FloorConsole() {
                     type="number"
                     min={1}
                     max={24}
+                    aria-invalid={Boolean(createTableForm.formState.errors.capacity)}
+                    aria-describedby={
+                      createTableForm.formState.errors.capacity ? "table-capacity-error" : undefined
+                    }
                     disabled={!canCreateTables || createTableMutation.isPending}
                     {...createTableForm.register("capacity", {
-                      required: true,
                       valueAsNumber: true,
-                      min: 1,
+                      validate: (value) =>
+                        (Number.isInteger(value) && value >= 1 && value <= 24) ||
+                        t("createCapacityInvalid"),
                     })}
                   />
+                  {createTableForm.formState.errors.capacity ? (
+                    <p id="table-capacity-error" role="alert" className="text-xs text-destructive">
+                      {createTableForm.formState.errors.capacity.message}
+                    </p>
+                  ) : null}
                 </FieldGroup>
 
                 <Button
@@ -1069,18 +1257,56 @@ export function FloorConsole() {
                     {t(`tablesFilter_${filter}`)}
                   </button>
                 ))}
-                {canReassignAnyone && isTableAssignmentEnabled ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="ml-auto"
-                    onClick={() => setManageZonesOpen(true)}
-                  >
-                    {t("zoneManageAction")}
-                  </Button>
-                ) : null}
+                <div className="ml-auto flex flex-wrap gap-2">
+                  {canCreateTables ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-10 sm:min-h-0"
+                      onClick={() => setQrPrintTableId(null)}
+                    >
+                      <QrCode className="size-3.5" />
+                      {t("qrPrintAll")}
+                    </Button>
+                  ) : null}
+                  {canCreateTables ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="min-h-10 sm:min-h-0"
+                      onClick={() => setManageZonesOpen(true)}
+                    >
+                      {t("zoneManageAction")}
+                    </Button>
+                  ) : null}
+                </div>
               </div>
+
+              {zones.length > 0 ? (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {[
+                    { id: "all", label: t("zoneFilterAll") },
+                    ...zones.map((zone) => ({ id: zone.zoneId, label: zone.name })),
+                    { id: "none", label: t("zoneNone") },
+                  ].map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => setZoneFilter(option.id)}
+                      className={cn(
+                        "min-h-10 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition sm:min-h-0",
+                        activeZoneFilter === option.id
+                          ? "border-primary/40 bg-primary text-primary-foreground"
+                          : "border-border/80 bg-card text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
 
               <div className="mt-3 max-w-sm">
                 <TextInput
@@ -1114,12 +1340,20 @@ export function FloorConsole() {
                 <EmptyState description={t("tablesEmpty")} />
               ) : null}
 
-              <div
-                aria-busy={isTablesPlaceholder}
-                inert={isTablesPlaceholder}
-                className={`grid grid-cols-3 gap-3 transition-opacity sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 ${isTablesPlaceholder ? "pointer-events-none opacity-60" : ""}`}
-              >
-                {tables.map((table) => {
+              {tableGroups.map((group) => (
+                <section key={group.id} className="space-y-3">
+                  {group.name ? (
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                      {group.name}
+                      <span className="ml-2 font-medium tabular-nums">{group.tables.length}</span>
+                    </h3>
+                  ) : null}
+                <div
+                  aria-busy={isTablesPlaceholder}
+                  inert={isTablesPlaceholder}
+                  className={`grid grid-cols-3 gap-3 transition-opacity sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 ${isTablesPlaceholder ? "pointer-events-none opacity-60" : ""}`}
+                >
+                {group.tables.map((table) => {
                   const readyEntry = readySummaryByTableId.get(table.tableId);
                   const bill = openBillsByTableId.get(table.tableId);
                   const remaining = bill ? Number(bill.remainingAmount) : 0;
@@ -1187,6 +1421,8 @@ export function FloorConsole() {
                   );
                 })}
               </div>
+                </section>
+              ))}
             </CardContent>
           </Card>
           </>
@@ -1202,7 +1438,11 @@ export function FloorConsole() {
           session={currentSessionData}
           sessionSource={focusedSessionSource}
           activeSessionId={activeSessionId}
-          isSessionFetching={isCurrentSessionFetching}
+          isSessionFetching={
+            isCurrentSessionFetching ||
+            isCurrentBillFetching ||
+            isSessionOrdersFetching
+          }
           isSessionError={isCurrentSessionError}
           sessionError={currentSessionError}
           orders={sessionOrders}
@@ -1217,12 +1457,20 @@ export function FloorConsole() {
           isDelivering={deliverOrderMutation.isPending}
           deliveringOrderId={deliverOrderMutation.variables}
           onAddOrderClick={() => setAddOrderOpen(true)}
+          canCancelOrder={canCancelOrder}
+          canCancelInProduction={canCancelInProduction}
+          cancellingOrderId={
+            cancelOrderMutation.isPending ? cancelOrderMutation.variables.orderId : undefined
+          }
+          onCancelOrder={(order) => void requestCancelOrder(order)}
           bill={currentBill}
           billError={currentBillError}
           canAbandon={hasBranchPermission(selectedBranch, FLOOR_ABANDON_ROLES)}
           canSplitBill={canSplitBill && isSplitBillEnabled}
           canDiscount={hasBranchPermission(selectedBranch, DISCOUNT_ROLES)}
+          canPay={canPay}
           canManageQr={canCreateTables}
+          onQrPrintClick={() => setQrPrintTableId(focusedTable.tableId)}
           isTableAssignmentEnabled={isTableAssignmentEnabled}
           canReassignAnyone={canReassignAnyone}
           currentUserId={currentUser.profileId}
@@ -1297,6 +1545,7 @@ export function FloorConsole() {
           onAbandonClick={() => setAbandonOpen(true)}
           onSplitBillClick={() => setSplitBillOpen(true)}
           onDiscountClick={() => setDiscountOpen(true)}
+          onPayClick={() => setPayOpen(true)}
           onCloseSubmit={(values) => {
             if (!activeSessionId) {
               return;
@@ -1304,14 +1553,19 @@ export function FloorConsole() {
             closeTableMutation.mutate({ sessionId: activeSessionId, values });
           }}
           onRefresh={() => {
-            void queryClient.invalidateQueries({
-              queryKey: ["floor", "current-session", focusedTable.tableId],
-            });
+            void Promise.all([
+              queryClient.invalidateQueries({ queryKey: ["floor", "current-session"] }),
+              queryClient.invalidateQueries({ queryKey: ["orders", "session"] }),
+              queryClient.invalidateQueries({ queryKey: ["billing", "current-bill"] }),
+              queryClient.invalidateQueries({ queryKey: ["payments", "bill-split"] }),
+            ]);
           }}
           onClose={() => setDetailSheetOpen(false)}
           t={t}
         />
       ) : null}
+
+      {cancelOrderDialog}
 
       {addOrderOpen && activeSessionId ? (
         <AddOrderSheet
@@ -1342,7 +1596,31 @@ export function FloorConsole() {
                 }
               : undefined
           }
+          onAbandoned={() => setDetailSheetOpen(false)}
           onClose={() => setAbandonOpen(false)}
+        />
+      ) : null}
+
+      {payOpen && currentBill ? (
+        <BillPayDialog
+          accessToken={accessToken!}
+          branchId={selectedBranchId}
+          billId={currentBill.billId}
+          title={t("payTableTitle", { table: focusedTable?.name ?? "" })}
+          remainingAmount={currentBill.remainingAmount}
+          onClose={() => setPayOpen(false)}
+        />
+      ) : null}
+
+      {qrPrintTableId !== undefined ? (
+        <TableQrPrintSheet
+          tables={
+            qrPrintTableId
+              ? allTables.filter((table) => table.tableId === qrPrintTableId)
+              : allTables
+          }
+          branchName={selectedBranch?.branchName ?? ""}
+          onClose={() => setQrPrintTableId(undefined)}
         />
       ) : null}
 
@@ -1537,33 +1815,21 @@ function InlineError({ title, description }: InlineErrorProps) {
 }
 
 interface TableQrCardProps {
-  locale: string;
   t: ReturnType<typeof useTranslations<"FloorConsole">>;
   table: FloorTable | null;
+  onPrint: () => void;
 }
 
-function TableQrCard({ locale, t, table }: TableQrCardProps) {
-  const qrUrl = useMemo(() => {
-    if (!table || typeof window === "undefined") {
-      return "";
-    }
-
-    return `${window.location.origin}/${locale}/qr?table=${encodeURIComponent(table.qrToken)}`;
-  }, [locale, table]);
+function TableQrCard({ t, table, onPrint }: TableQrCardProps) {
+  const qrUrl = useMemo(
+    () => (table ? buildTableQrUrl(table.qrToken) : ""),
+    [table],
+  );
   const { data: qrDataUrl } = useQuery({
     queryKey: ["floor", "qr-preview", qrUrl],
     enabled: Boolean(qrUrl),
-    queryFn: async () => {
-      const { default: QRCode } = await import("qrcode");
-      return QRCode.toDataURL(qrUrl, {
-        margin: 1,
-        width: 240,
-        color: {
-          dark: "#2b1f18",
-          light: "#f7f1e8",
-        },
-      });
-    },
+    staleTime: Number.POSITIVE_INFINITY,
+    queryFn: () => renderTableQr(qrUrl, 480),
   });
 
   const copyQrUrl = async () => {
@@ -1580,6 +1846,22 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
     }
 
     await navigator.clipboard.writeText(table.qrToken);
+  };
+
+  const downloadQr = async () => {
+    if (!table || !qrUrl) {
+      return;
+    }
+
+    try {
+      const dataUrl = await renderTableQr(qrUrl, 1024);
+      const anchor = document.createElement("a");
+      anchor.href = dataUrl;
+      anchor.download = qrFileName(table.code);
+      anchor.click();
+    } catch {
+      toast.error(t("qrDownloadError"));
+    }
   };
 
   return (
@@ -1607,7 +1889,8 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
                   alt={t("qrAlt", { table: table.name })}
                   width={240}
                   height={240}
-                  className="mx-auto aspect-square w-full rounded-2xl bg-white object-contain p-3"
+                  unoptimized
+                  className="mx-auto aspect-square w-full rounded-2xl bg-white object-contain p-1"
                 />
               ) : (
                 <Skeleton className="aspect-square w-full rounded-2xl">
@@ -1627,23 +1910,32 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
                 </p>
               </div>
 
-              <SessionDetailRow label={t("qrTokenLabel")} value={table.qrToken} />
-              <SessionDetailRow label={t("qrUrlLabel")} value={qrUrl || t("qrGenerating")} />
-
               <div className="flex flex-wrap gap-3">
                 <Button
                   type="button"
-                  variant="outline"
+                  className="min-h-11"
                   onClick={() => {
-                    void copyQrToken().then(() => toast.success(t("qrTokenCopied")));
+                    void downloadQr();
                   }}
-                  disabled={!table.qrToken}
+                  disabled={!qrUrl}
                 >
-                  <Copy className="size-4" />
-                  {t("copyToken")}
+                  <Download className="size-4" />
+                  {t("qrDownload")}
                 </Button>
                 <Button
                   type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={onPrint}
+                  disabled={!qrUrl}
+                >
+                  <Printer className="size-4" />
+                  {t("qrPrint")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
                   onClick={() => {
                     void copyQrUrl().then(() => toast.success(t("qrUrlCopied")));
                   }}
@@ -1653,6 +1945,28 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
                   {t("copyUrl")}
                 </Button>
               </div>
+
+              <details className="rounded-2xl border border-border/70 bg-background/40 p-3">
+                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  {t("qrTechDetails")}
+                </summary>
+                <div className="mt-3 space-y-3">
+                  <SessionDetailRow label={t("qrTokenLabel")} value={table.qrToken} />
+                  <SessionDetailRow label={t("qrUrlLabel")} value={qrUrl || t("qrGenerating")} />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11 rounded-full"
+                    onClick={() => {
+                      void copyQrToken().then(() => toast.success(t("qrTokenCopied")));
+                    }}
+                    disabled={!table.qrToken}
+                  >
+                    <Copy className="size-4" />
+                    {t("copyToken")}
+                  </Button>
+                </div>
+              </details>
             </div>
           </div>
         ) : (
@@ -1663,89 +1977,89 @@ function TableQrCard({ locale, t, table }: TableQrCardProps) {
   );
 }
 
-interface BillAndCloseCardProps {
+interface BillSummaryProps {
   bill: CurrentBill | undefined;
   billError: unknown;
-  canAbandon: boolean;
-  canSplitBill: boolean;
-  canDiscount: boolean;
-  closeForm: ReturnType<typeof useForm<CloseSessionFormValues>>;
-  hasActiveSession: boolean;
-  isClosing: boolean;
+  canPay: boolean;
   isLoadingBill: boolean;
-  isSettled: boolean;
   locale: string;
-  onAbandonClick: () => void;
-  onSplitBillClick: () => void;
-  onDiscountClick: () => void;
-  onSubmit: (values: CloseSessionFormValues) => void;
+  onPayClick: () => void;
   t: ReturnType<typeof useTranslations<"FloorConsole">>;
 }
 
-function BillAndCloseCard({
+function BillSummary({
   bill,
   billError,
-  canAbandon,
-  canSplitBill,
-  canDiscount,
-  closeForm,
-  hasActiveSession,
-  isClosing,
+  canPay,
   isLoadingBill,
-  isSettled,
   locale,
-  onAbandonClick,
-  onSplitBillClick,
-  onDiscountClick,
-  onSubmit,
+  onPayClick,
   t,
-}: BillAndCloseCardProps) {
+}: BillSummaryProps) {
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2 text-primary">
-        <Wallet className="size-4" />
-        <p className="text-xs font-semibold uppercase tracking-[0.22em]">
-          {t("billingEyebrow")}
-        </p>
-      </div>
-
-      {isLoadingBill ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Skeleton className="h-16 w-full rounded-2xl" />
-          <Skeleton className="h-16 w-full rounded-2xl" />
-          <Skeleton className="h-16 w-full rounded-2xl" />
-          <Skeleton className="h-16 w-full rounded-2xl" />
-        </div>
-      ) : null}
-
-      {!hasActiveSession ? (
-        <EmptyState description={t("billingEmpty")} />
-      ) : null}
+    <div className="space-y-3">
+      {isLoadingBill ? <Skeleton className="h-28 w-full rounded-[1.25rem]" /> : null}
 
       {bill ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <SessionDetailRow
-            label={t("billStatus")}
-            value={t(`billStatus_${bill.status}`)}
-          />
-          <SessionDetailRow
-            label={t("billRemaining")}
-            value={formatMoney(bill.remainingAmount, "CLP")}
-          />
+        <div className="space-y-3 rounded-[1.25rem] border border-border/70 bg-background/55 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-primary">
+              <Wallet className="size-4" />
+              <p className="text-xs font-semibold uppercase tracking-[0.22em]">
+                {t("billingEyebrow")}
+              </p>
+            </div>
+            <Badge
+              className={cn(
+                "border-0",
+                bill.status === "PAID"
+                  ? "bg-sky-500/12 text-sky-700 dark:text-sky-300"
+                  : "bg-primary/12 text-primary",
+              )}
+            >
+              {t.has(`billStatus_${bill.status}`) ? t(`billStatus_${bill.status}`) : bill.status}
+            </Badge>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                {t("billRemaining")}
+              </p>
+              <p className="mt-1 font-heading text-2xl tabular-nums">
+                {formatMoney(bill.remainingAmount, "CLP")}
+              </p>
+            </div>
+            <div>
+              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                {t("billTotal")}
+              </p>
+              <p className="mt-1 font-heading text-2xl tabular-nums">
+                {formatMoney(bill.totalAmount, "CLP")}
+              </p>
+            </div>
+          </div>
+
           {Number(bill.discountAmount ?? 0) > 0 ? (
-            <SessionDetailRow
-              label={t("billDiscount")}
-              value={`- ${formatMoney(bill.discountAmount ?? 0, "CLP")}`}
-            />
+            <p className="text-sm text-muted-foreground">
+              {t("billDiscount")}: - {formatMoney(bill.discountAmount ?? 0, "CLP")}
+            </p>
           ) : null}
-          <SessionDetailRow
-            label={t("billTotal")}
-            value={formatMoney(bill.totalAmount, "CLP")}
-          />
-          <SessionDetailRow
-            label={t("billOpenedAt")}
-            value={formatDateTime(locale, bill.openedAt)}
-          />
+
+          <p className="text-xs text-muted-foreground">
+            {t("billOpenedAt")}: {formatDateTime(locale, bill.openedAt)}
+          </p>
+
+          {canPay && bill.status !== "PAID" && Number(bill.remainingAmount) > 0 ? (
+            <Button
+              type="button"
+              className="min-h-11 w-full rounded-full"
+              onClick={onPayClick}
+            >
+              <Wallet className="size-4" />
+              {t("chargeAction")}
+            </Button>
+          ) : null}
         </div>
       ) : null}
 
@@ -1757,7 +2071,43 @@ function BillAndCloseCard({
           }
         />
       ) : null}
+    </div>
+  );
+}
 
+interface BillAndCloseCardProps {
+  bill: CurrentBill | undefined;
+  canAbandon: boolean;
+  canSplitBill: boolean;
+  canDiscount: boolean;
+  closeForm: ReturnType<typeof useForm<CloseSessionFormValues>>;
+  hasActiveSession: boolean;
+  isClosing: boolean;
+  isSettled: boolean;
+  onAbandonClick: () => void;
+  onSplitBillClick: () => void;
+  onDiscountClick: () => void;
+  onSubmit: (values: CloseSessionFormValues) => void;
+  t: ReturnType<typeof useTranslations<"FloorConsole">>;
+}
+
+function BillAndCloseCard({
+  bill,
+  canAbandon,
+  canSplitBill,
+  canDiscount,
+  closeForm,
+  hasActiveSession,
+  isClosing,
+  isSettled,
+  onAbandonClick,
+  onSplitBillClick,
+  onDiscountClick,
+  onSubmit,
+  t,
+}: BillAndCloseCardProps) {
+  return (
+    <div className="space-y-4">
       {bill && canDiscount && bill.status !== "PAID" ? (
         <Button
           type="button"
@@ -1794,18 +2144,23 @@ function BillAndCloseCard({
             </p>
           </div>
 
-          <FieldGroup>
-            <FieldLabel htmlFor="close-reason">{t("closeReasonLabel")}</FieldLabel>
-            <TextInput
-              id="close-reason"
-              placeholder={t("closeReasonPlaceholder")}
-              disabled={isClosing}
-              {...closeForm.register("closeReason")}
-            />
-            <FieldHint>
-              {isSettled ? t("closeHintAllowed") : t("closeHintBlocked")}
-            </FieldHint>
-          </FieldGroup>
+          <details>
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-muted-foreground">
+              {t("closeReasonToggle")}
+            </summary>
+            <FieldGroup>
+              <FieldLabel htmlFor="close-reason">{t("closeReasonLabel")}</FieldLabel>
+              <TextInput
+                id="close-reason"
+                placeholder={t("closeReasonPlaceholder")}
+                disabled={isClosing}
+                {...closeForm.register("closeReason")}
+              />
+            </FieldGroup>
+          </details>
+          <FieldHint>
+            {isSettled ? t("closeHintAllowed") : t("closeHintBlocked")}
+          </FieldHint>
 
           <Button
             type="submit"
@@ -1859,12 +2214,18 @@ interface TableDetailSheetProps {
   isDelivering: boolean;
   deliveringOrderId: string | undefined;
   onAddOrderClick: () => void;
+  canCancelOrder: boolean;
+  canCancelInProduction: boolean;
+  cancellingOrderId: string | undefined;
+  onCancelOrder: (order: OrderResponse) => void;
   bill: CurrentBill | undefined;
   billError: unknown;
   canAbandon: boolean;
   canSplitBill: boolean;
   canDiscount: boolean;
+  canPay: boolean;
   canManageQr: boolean;
+  onQrPrintClick: () => void;
   isTableAssignmentEnabled: boolean;
   canReassignAnyone: boolean;
   currentUserId: string;
@@ -1881,6 +2242,7 @@ interface TableDetailSheetProps {
   onAbandonClick: () => void;
   onSplitBillClick: () => void;
   onDiscountClick: () => void;
+  onPayClick: () => void;
   onCloseSubmit: (values: CloseSessionFormValues) => void;
   onRefresh: () => void;
   onClose: () => void;
@@ -1905,12 +2267,18 @@ function TableDetailSheet({
   isDelivering,
   deliveringOrderId,
   onAddOrderClick,
+  canCancelOrder,
+  canCancelInProduction,
+  cancellingOrderId,
+  onCancelOrder,
   bill,
   billError,
   canAbandon,
   canSplitBill,
   canDiscount,
+  canPay,
   canManageQr,
+  onQrPrintClick,
   isTableAssignmentEnabled,
   canReassignAnyone,
   currentUserId,
@@ -1927,6 +2295,7 @@ function TableDetailSheet({
   onAbandonClick,
   onSplitBillClick,
   onDiscountClick,
+  onPayClick,
   onCloseSubmit,
   onRefresh,
   onClose,
@@ -1934,13 +2303,27 @@ function TableDetailSheet({
 }: TableDetailSheetProps) {
   const hasActiveSession = Boolean(table.currentSession);
   const guestCount = session?.guestCount ?? table.currentSession?.guestCount ?? null;
+  const qrBlock = canManageQr ? (
+    <details className="rounded-2xl border border-border/70 bg-background/40 p-3">
+      <summary className="min-h-11 cursor-pointer text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+        {t("qrEyebrow")}
+      </summary>
+      <div className="mt-3">
+        <TableQrCard t={t} table={table} onPrint={onQrPrintClick} />
+      </div>
+    </details>
+  ) : null;
 
   return (
     <BottomSheet onClose={onClose} labelledBy="table-detail-sheet-title">
       <div className="flex items-center gap-2 text-primary">
         <Sparkles className="size-4" />
         <p className="text-xs font-semibold uppercase tracking-[0.22em]">
-          {hasActiveSession ? t("sessionEyebrow") : t("tableEyebrow")}
+          {hasActiveSession
+            ? t("sessionEyebrow")
+            : table.status === "AVAILABLE"
+              ? t("sessionEyebrowFree")
+              : t("tableEyebrow")}
         </p>
       </div>
 
@@ -1967,7 +2350,9 @@ function TableDetailSheet({
 
       {!hasActiveSession ? (
         <div className="mt-4 space-y-4">
-          <p className="text-sm leading-7 text-muted-foreground">{t("sessionEmpty")}</p>
+          {table.status === "AVAILABLE" ? (
+            <p className="text-sm leading-7 text-muted-foreground">{t("sessionEmpty")}</p>
+          ) : null}
           <Button
             type="button"
             size="lg"
@@ -1978,6 +2363,7 @@ function TableDetailSheet({
             <DoorOpen className="size-4" />
             {t("openAction")}
           </Button>
+          {qrBlock}
         </div>
       ) : (
         <div className="mt-4 space-y-5">
@@ -2080,6 +2466,16 @@ function TableDetailSheet({
             </p>
           ) : null}
 
+          <BillSummary
+            bill={bill}
+            billError={billError}
+            canPay={canPay}
+            isLoadingBill={isLoadingBill}
+            locale={locale}
+            onPayClick={onPayClick}
+            t={t}
+          />
+
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               {t("ordersTitle")}
@@ -2094,15 +2490,38 @@ function TableDetailSheet({
             ) : null}
 
             <ul className="space-y-3">
-              {orders.map((order) => {
+              {orders.map((order, orderIndex) => {
                 const orderIsReady = order.status === "READY";
                 const isDeliveringThis = isDelivering && deliveringOrderId === order.orderId;
+                const orderInProduction = ["IN_PREPARATION", "PARTIALLY_READY", "READY"].includes(
+                  order.status,
+                );
+                const orderCancellable =
+                  canCancelOrder &&
+                  order.status !== "DELIVERED" &&
+                  order.status !== "CANCELLED" &&
+                  (!orderInProduction || canCancelInProduction);
+                const isCancellingThis = cancellingOrderId === order.orderId;
 
                 return (
                   <li
                     key={order.orderId}
                     className="rounded-2xl border border-border/70 bg-background/60 p-3.5"
                   >
+                    <div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="font-semibold">
+                        {t("orderNumber", { number: orderIndex + 1 })} ·{" "}
+                        {formatTime(locale, order.submittedAt ?? order.createdAt)}
+                      </span>
+                      <span
+                        className={cn(
+                          "font-semibold tabular-nums text-foreground",
+                          order.status === "CANCELLED" && "line-through opacity-60",
+                        )}
+                      >
+                        {formatMoney(order.orderTotalAmount, "CLP")}
+                      </span>
+                    </div>
                     <ul className="space-y-1 text-sm">
                       {order.items.map((item) => (
                         <li key={item.orderItemId} className="flex items-start justify-between gap-2">
@@ -2114,6 +2533,11 @@ function TableDetailSheet({
                                 {formatModifierLines(item.modifiers).join(", ")}
                               </span>
                             ) : null}
+                            {item.notes ? (
+                              <span className="block pl-4 text-xs italic text-muted-foreground">
+                                {item.notes}
+                              </span>
+                            ) : null}
                           </span>
                           <Badge variant={ITEM_STATUS_TONE[item.status] ?? "neutral"} className="shrink-0">
                             {t(`itemStatus_${item.status}`)}
@@ -2121,6 +2545,12 @@ function TableDetailSheet({
                         </li>
                       ))}
                     </ul>
+
+                    {order.notes ? (
+                      <p className="mt-2 rounded-xl bg-muted/60 px-3 py-1.5 text-xs italic text-muted-foreground">
+                        {order.notes}
+                      </p>
+                    ) : null}
 
                     {canDeliver && orderIsReady ? (
                       <Button
@@ -2135,35 +2565,37 @@ function TableDetailSheet({
                         {t("deliverAction")}
                       </Button>
                     ) : null}
+
+                    {orderCancellable ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="mt-2 min-h-11 w-full rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        disabled={isCancellingThis}
+                        onClick={() => onCancelOrder(order)}
+                      >
+                        {isCancellingThis ? <Spinner /> : <Ban className="size-3.5" />}
+                        {t("cancelOrderAction")}
+                      </Button>
+                    ) : null}
                   </li>
                 );
               })}
             </ul>
           </div>
 
-          {canManageQr ? (
-            <details className="rounded-2xl border border-border/70 bg-background/40 p-3">
-              <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                {t("qrEyebrow")}
-              </summary>
-              <div className="mt-3">
-                <TableQrCard locale={locale} t={t} table={table} />
-              </div>
-            </details>
-          ) : null}
+          {qrBlock}
 
           <BillAndCloseCard
             bill={bill}
-            billError={billError}
             canAbandon={canAbandon}
             canSplitBill={canSplitBill}
             canDiscount={canDiscount}
             closeForm={closeForm}
             hasActiveSession={hasActiveSession}
             isClosing={isClosing}
-            isLoadingBill={isLoadingBill}
             isSettled={isSettled}
-            locale={locale}
             onAbandonClick={onAbandonClick}
             onSplitBillClick={onSplitBillClick}
             onDiscountClick={onDiscountClick}

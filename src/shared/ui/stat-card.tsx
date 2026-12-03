@@ -8,15 +8,22 @@ type StatCardProps = {
   hint?: string;
   footer?: ReactNode;
   icon?: ReactNode;
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
   isLoading?: boolean;
   className?: string;
 };
 
 const sizeClasses = {
-  sm: { card: "p-4", value: "mt-1.5 text-2xl", skeleton: "mt-3 h-8 w-24" },
-  md: { card: "p-5", value: "mt-2 text-3xl", skeleton: "mt-3 h-9 w-28" },
-  lg: { card: "p-5", value: "mt-2 text-4xl", skeleton: "mt-3 h-10 w-32" },
+  xs: {
+    card: "p-3 sm:p-4",
+    label: "text-xs leading-tight sm:text-sm",
+    icon: "max-sm:hidden",
+    value: "mt-1 text-2xl",
+    skeleton: "mt-2 h-8 w-16",
+  },
+  sm: { card: "p-4", label: "text-sm", icon: "", value: "mt-1.5 text-2xl", skeleton: "mt-3 h-8 w-24" },
+  md: { card: "p-5", label: "text-sm", icon: "", value: "mt-2 text-3xl", skeleton: "mt-3 h-9 w-28" },
+  lg: { card: "p-5", label: "text-sm", icon: "", value: "mt-2 text-4xl", skeleton: "mt-3 h-10 w-32" },
 } as const;
 
 export function StatCard({
@@ -40,9 +47,9 @@ export function StatCard({
       )}
     >
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-muted-foreground">{label}</p>
+        <p className={cn("font-medium text-muted-foreground", sizing.label)}>{label}</p>
         {icon ? (
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary [&_svg]:size-4">
+          <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary [&_svg]:size-4", sizing.icon)}>
             {icon}
           </span>
         ) : null}

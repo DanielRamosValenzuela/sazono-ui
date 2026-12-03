@@ -10,7 +10,6 @@ import {
 import { NotebookPen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
@@ -31,7 +30,7 @@ import type {
   UpsertCategoryTranslationRequest,
   UpsertItemTranslationRequest,
 } from "@/shared/types/menu";
-import { FieldGroup, FieldHint, FieldLabel, SelectInput } from "@/shared/ui/form-controls";
+import { FieldGroup, FieldLabel, SelectInput } from "@/shared/ui/form-controls";
 import { MenuEditorPanel } from "./menu-editor-panel";
 import { MenuVersionsPanel } from "./menu-versions-panel";
 import { StationsPanel } from "./stations-panel";
@@ -504,34 +503,14 @@ export function MenuStudio() {
 
   return (
     <div className="space-y-6">
-      <Card variant="hero">
-        <CardContent className="grid gap-6 p-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(260px,0.85fr)]">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge className="bg-primary text-primary-foreground">
-                {t("workspaceBadge")}
-              </Badge>
-              <Badge variant="outline">
-                {currentUser.firstName} {currentUser.lastName}
-              </Badge>
-            </div>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <NotebookPen className="size-4 shrink-0 text-primary" />
+          {t("workspaceFlow")}
+        </div>
 
-            <div>
-              <h2 className="font-heading text-3xl font-semibold tracking-tight">
-                {t("workspaceTitle")}
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">
-                {t("workspaceDescription")}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <NotebookPen className="size-4 text-primary" />
-              {t("workspaceFlow")}
-            </div>
-          </div>
-
-          <FieldGroup className="self-center">
+        {adminBranches.length > 1 ? (
+          <FieldGroup className="w-full sm:w-72">
             <FieldLabel htmlFor="menu-branch">{t("branchLabel")}</FieldLabel>
             <SelectInput
               id="menu-branch"
@@ -547,10 +526,13 @@ export function MenuStudio() {
                 </option>
               ))}
             </SelectInput>
-            <FieldHint>{t("branchHint")}</FieldHint>
           </FieldGroup>
-        </CardContent>
-      </Card>
+        ) : (
+          <p className="text-sm font-medium text-foreground">
+            {adminBranches[0]?.branchName}
+          </p>
+        )}
+      </div>
 
       {isStationsError ? (
         <InlineError

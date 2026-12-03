@@ -6,6 +6,7 @@ const configuredWhatsapp = (
 
 export const publicEnv = {
   apiBaseUrl: "/api/backend",
+  appUrl: (process.env.NEXT_PUBLIC_APP_URL ?? "").trim().replace(/\/+$/, ""),
   contactWhatsapp:
     configuredWhatsapp && configuredWhatsapp !== WHATSAPP_PLACEHOLDER
       ? configuredWhatsapp

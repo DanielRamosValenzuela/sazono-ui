@@ -30,6 +30,7 @@ type AbandonSessionDialogProps = {
   accessToken: string;
   tableSessionId: string;
   summary?: AbandonSessionSummary;
+  onAbandoned?: () => void;
   onClose: () => void;
 };
 
@@ -37,6 +38,7 @@ export function AbandonSessionDialog({
   accessToken,
   tableSessionId,
   summary,
+  onAbandoned,
   onClose,
 }: AbandonSessionDialogProps) {
   const t = useTranslations("FloorConsole");
@@ -58,6 +60,7 @@ export function AbandonSessionDialog({
         queryClient.invalidateQueries({ queryKey: ["billing", "current-bill"] }),
         queryClient.invalidateQueries({ queryKey: ["orders"] }),
       ]);
+      onAbandoned?.();
       onClose();
     },
     onError: (error) => {

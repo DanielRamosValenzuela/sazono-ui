@@ -35,3 +35,8 @@ export const COUNTER_DISCOUNT_ROLES: BranchRole[] = [
   "SUPERVISOR",
   "CASHIER",
 ];
+export const COUNTER_SPLIT_ROLES: BranchRole[] = [
+  "ADMIN",
+  "SUPERVISOR",
+  "CASHIER",
+];
