@@ -86,6 +86,10 @@ export function getCartTotal(lines: CartLine[]) {
   );
 }
 
+export const ORDER_MAX_QUANTITY = 50;
+export const ORDER_MAX_LINES = 50;
+export const ORDER_MAX_NOTES = 500;
+
 export function setCartQuantity(
   lines: CartLine[],
   item: MenuItemDetail,
@@ -105,12 +109,22 @@ export function setCartQuantity(
   );
 
   if (!exists) {
-    return [...lines, { item, quantity, selectedModifierOptionIds }];
+    if (lines.length >= ORDER_MAX_LINES) {
+      return lines;
+    }
+    return [
+      ...lines,
+      {
+        item,
+        quantity: Math.min(quantity, ORDER_MAX_QUANTITY),
+        selectedModifierOptionIds,
+      },
+    ];
   }
 
   return lines.map((line) =>
     getLineKey(line.item.menuItemId, line.selectedModifierOptionIds) === key
-      ? { ...line, quantity }
+      ? { ...line, quantity: Math.min(quantity, ORDER_MAX_QUANTITY) }
       : line
   );
 }
