@@ -88,7 +88,10 @@ import {
   SplitBillDialog,
   preloadFloorDialogs,
 } from "./lazy-dialogs";
-import { usePrefetchPublishedMenu } from "../model/published-menu";
+import {
+  PUBLISHED_MENU_ROLES,
+  usePrefetchPublishedMenu,
+} from "../model/published-menu";
 import { pollInterval } from "@/shared/lib/poll-interval";
 
 interface CreateTableFormValues {
@@ -331,7 +334,9 @@ export function FloorConsole() {
   usePrefetchPublishedMenu(
     accessToken,
     selectedBranchId,
-    session.isClientReady && canAddOrder
+    session.isClientReady &&
+      canAddOrder &&
+      hasBranchPermission(selectedBranch, PUBLISHED_MENU_ROLES)
   );
   const canSplitBill = hasBranchPermission(
     selectedBranch,

@@ -43,7 +43,10 @@ import {
   COUNTER_ROLES,
 } from "./counter-roles";
 import { pollInterval } from "@/shared/lib/poll-interval";
-import { usePrefetchPublishedMenu } from "@/widgets/floor-console/model/published-menu";
+import {
+  PUBLISHED_MENU_ROLES,
+  usePrefetchPublishedMenu,
+} from "@/widgets/floor-console/model/published-menu";
 
 const COUNTER_REFETCH_INTERVAL = 8_000;
 const CUSTOMER_LABEL_MAX = 40;
@@ -125,7 +128,11 @@ export function CounterBoard({
 }: CounterBoardProps) {
   const t = useTranslations("CounterBoard");
   const queryClient = useQueryClient();
-  usePrefetchPublishedMenu(accessToken, branchId, true);
+  usePrefetchPublishedMenu(
+    accessToken,
+    branchId,
+    hasBranchPermission(branchAccess, PUBLISHED_MENU_ROLES)
+  );
   const [mineOnly, setMineOnly] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [addOrderSessionId, setAddOrderSessionId] = useState<{

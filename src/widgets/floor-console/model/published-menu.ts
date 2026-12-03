@@ -1,9 +1,12 @@
 import { useEffect } from "react";
 import { queryOptions, useQueryClient } from "@tanstack/react-query";
 import { menusApi } from "@/shared/api/menus-api";
+import type { BranchRole } from "@/shared/types/auth";
 
 const PUBLISHED_MENU_STALE_TIME = 5 * 60_000;
 const PREFETCH_DELAY = 2_000;
+
+export const PUBLISHED_MENU_ROLES: BranchRole[] = ["ADMIN", "WAITER"];
 
 export function publishableMenusOptions(accessToken: string, branchId: string) {
   return queryOptions({
