@@ -6,6 +6,7 @@ import type {
   CreateStaffUserRequest,
   RestaurantBootstrapRequest,
   RestaurantBootstrapResponse,
+  StaffPasswordResetResult,
   StaffUser,
   UpdateBranchRequest,
   UpdateStaffUserRequest,
@@ -49,6 +50,18 @@ export const adminApi = {
       method: "PATCH",
       token,
       body: payload,
+    });
+  },
+  resetStaffPassword(token: string, staffUserId: string) {
+    return apiRequest<StaffPasswordResetResult>(
+      `/staff/${staffUserId}/password`,
+      { method: "POST", token, body: {} }
+    );
+  },
+  resetStaffPin(token: string, staffUserId: string) {
+    return apiRequest<void>(`/staff/${staffUserId}/pin`, {
+      method: "DELETE",
+      token,
     });
   },
   getPlatformMetrics(token: string) {

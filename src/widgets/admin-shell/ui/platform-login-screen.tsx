@@ -3,7 +3,13 @@
 import { ChefHat } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Link } from "@/i18n/navigation";
+import {
+  getLastRestaurantSlug,
+  restaurantLoginHref,
+} from "@/features/admin-session/model/last-restaurant";
 import { Spinner } from "@/components/ui/spinner";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
@@ -108,6 +114,19 @@ export function PlatformLoginScreen({
               )}
             </Button>
           </form>
+
+          <div className="mt-6 text-center">
+            <p className="text-sm text-muted-foreground">{t("restaurantPrompt")}</p>
+            <Link
+              href={restaurantLoginHref(getLastRestaurantSlug())}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "mt-2 rounded-full"
+              )}
+            >
+              {t("restaurantLink")}
+            </Link>
+          </div>
         </div>
       </div>
     </main>

@@ -26,6 +26,8 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { StaffCredentialsActions } from "./staff-credentials-actions";
+import { TeamLoginLink } from "./team-login-link";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { EmptyState } from "@/shared/ui/empty-state";
@@ -56,6 +58,7 @@ export function TeamPanel() {
   const queryClient = useQueryClient();
   const session = useAdminSession();
   const adminBranches = session.adminBranches;
+  const selectableBranches = session.selectableAdminBranches;
 
   const staffListQuery = useQuery({
     queryKey: ["admin", "staff", session.user?.restaurantId],
@@ -107,10 +110,11 @@ export function TeamPanel() {
       password: "",
       firstName: "",
       lastName: "",
-      branchId: adminBranches[0]?.branchId ?? "",
+      branchId: selectableBranches[0]?.branchId ?? "",
       role: "WAITER",
     },
   });
+  const selectedRole = form.watch("role");
 
   const staffUsers = staffListQuery.data ?? [];
 
@@ -125,22 +129,33 @@ export function TeamPanel() {
         </p>
       </header>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+      <TeamLoginLink />
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
         <form
-          onSubmit={form.handleSubmit((values) =>
+          onSubmit={form.handleSubmit((values) => {
+            const firstName = values.firstName.trim();
+            const lastName = values.lastName.trim();
+            const branchId = values.branchId || selectableBranches[0]?.branchId;
+
+            if (!firstName || !lastName) {
+              toast.error(t("nameRequired"));
+              return;
+            }
+
+            if (!branchId) {
+              toast.error(t("noActiveBranch"));
+              return;
+            }
+
             createStaffMutation.mutate({
-              email: values.email,
+              email: values.email.trim(),
               password: values.password || undefined,
-              firstName: values.firstName,
-              lastName: values.lastName,
-              branchRoles: [
-                {
-                  branchId: values.branchId,
-                  role: values.role,
-                },
-              ],
-            })
-          )}
+              firstName,
+              lastName,
+              branchRoles: [{ branchId, role: values.role }],
+            });
+          })}
           className="self-start rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-8"
         >
           <h2 className="text-xl font-semibold">{t("formTitle")}</h2>
@@ -155,6 +170,7 @@ export function TeamPanel() {
                 id="staff-email"
                 type="email"
                 required
+                maxLength={254}
                 {...form.register("email")}
               />
             </FieldGroup>
@@ -164,6 +180,7 @@ export function TeamPanel() {
               <TextInput
                 id="staff-first-name"
                 required
+                maxLength={80}
                 {...form.register("firstName")}
               />
             </FieldGroup>
@@ -173,6 +190,7 @@ export function TeamPanel() {
               <TextInput
                 id="staff-last-name"
                 required
+                maxLength={80}
                 {...form.register("lastName")}
               />
             </FieldGroup>
@@ -181,6 +199,7 @@ export function TeamPanel() {
               <FieldLabel htmlFor="staff-password">{t("password")}</FieldLabel>
               <PasswordInput
                 id="staff-password"
+                maxLength={72}
                 {...form.register("password")}
               />
               <FieldHint>{t("passwordHint")}</FieldHint>
@@ -189,12 +208,15 @@ export function TeamPanel() {
             <FieldGroup>
               <FieldLabel htmlFor="staff-branch">{t("branch")}</FieldLabel>
               <SelectInput id="staff-branch" {...form.register("branchId")}>
-                {adminBranches.map((branchRole) => (
-                  <option key={branchRole.branchId} value={branchRole.branchId}>
-                    {branchRole.branchName}
+                {selectableBranches.map((branch) => (
+                  <option key={branch.branchId} value={branch.branchId}>
+                    {branch.branchName}
                   </option>
                 ))}
               </SelectInput>
+              {selectableBranches.length === 0 ? (
+                <FieldHint>{t("noActiveBranch")}</FieldHint>
+              ) : null}
             </FieldGroup>
 
             <FieldGroup>
@@ -206,6 +228,7 @@ export function TeamPanel() {
                   </option>
                 ))}
               </SelectInput>
+              <FieldHint>{t(`roleHelp.${selectedRole}`)}</FieldHint>
             </FieldGroup>
           </div>
 
@@ -213,7 +236,9 @@ export function TeamPanel() {
             type="submit"
             size="lg"
             className="mt-7 w-full sm:w-auto"
-            disabled={createStaffMutation.isPending}
+            disabled={
+              createStaffMutation.isPending || selectableBranches.length === 0
+            }
           >
             {createStaffMutation.isPending ? (
               <>
@@ -268,7 +293,9 @@ export function TeamPanel() {
                   statusLabel={(status) => tStaffStatus(status)}
                   hiddenEmailLabel={t("hiddenEmail")}
                   isSelf={staffUser.staffUserId === session.user?.profileId}
+                  accessToken={session.accessToken!}
                   adminBranches={adminBranches}
+                  selectableBranches={selectableBranches}
                   isSaving={
                     updateStaffMutation.isPending &&
                     updateStaffMutation.variables?.staffUserId ===
@@ -306,7 +333,9 @@ type StaffCardProps = {
   statusLabel: (status: StaffUser["status"]) => string;
   hiddenEmailLabel: string;
   isSelf: boolean;
+  accessToken: string;
   adminBranches: AdminBranch[];
+  selectableBranches: AdminBranch[];
   isSaving: boolean;
   onSave: (payload: UpdateStaffUserRequest) => Promise<boolean>;
 };
@@ -317,7 +346,9 @@ function StaffCard({
   statusLabel,
   hiddenEmailLabel,
   isSelf,
+  accessToken,
   adminBranches,
+  selectableBranches,
   isSaving,
   onSave,
 }: StaffCardProps) {
@@ -373,7 +404,9 @@ function StaffCard({
           staffUser={staffUser}
           roleLabel={roleLabel}
           isSelf={isSelf}
+          accessToken={accessToken}
           adminBranches={adminBranches}
+          selectableBranches={selectableBranches}
           isSaving={isSaving}
           onSave={onSave}
         />
@@ -392,7 +425,9 @@ type StaffEditorProps = {
   staffUser: StaffUser;
   roleLabel: (role: BranchRole) => string;
   isSelf: boolean;
+  accessToken: string;
   adminBranches: AdminBranch[];
+  selectableBranches: AdminBranch[];
   isSaving: boolean;
   onSave: (payload: UpdateStaffUserRequest) => Promise<boolean>;
 };
@@ -401,7 +436,9 @@ function StaffEditor({
   staffUser,
   roleLabel,
   isSelf,
+  accessToken,
   adminBranches,
+  selectableBranches,
   isSaving,
   onSave,
 }: StaffEditorProps) {
@@ -420,7 +457,7 @@ function StaffEditor({
     staffUser.branchRoles.map((branchRole) => ({ ...branchRole }))
   );
   const [newBranchId, setNewBranchId] = useState(
-    adminBranches[0]?.branchId ?? ""
+    selectableBranches[0]?.branchId ?? ""
   );
   const [newRole, setNewRole] = useState<BranchRole>("WAITER");
 
@@ -428,7 +465,9 @@ function StaffEditor({
     adminBranches.some((branch) => branch.branchId === branchId);
 
   const handleAddRole = () => {
-    const branch = adminBranches.find((entry) => entry.branchId === newBranchId);
+    const branch = selectableBranches.find(
+      (entry) => entry.branchId === newBranchId
+    );
     if (!branch) {
       return;
     }
@@ -455,15 +494,43 @@ function StaffEditor({
     );
   };
 
-  const buildPayload = (): UpdateStaffUserRequest => ({
-    firstName: firstName.trim(),
-    lastName: lastName.trim(),
-    status,
-    branchRoles: draftRoles.map((entry) => ({
-      branchId: entry.branchId,
-      role: entry.role,
-    })),
-  });
+  const hasForeignRoles = staffUser.branchRoles.some(
+    (entry) => !canManageBranch(entry.branchId)
+  );
+
+  const buildPayload = (): UpdateStaffUserRequest => {
+    const managedDraft = draftRoles
+      .filter((entry) => canManageBranch(entry.branchId))
+      .map((entry) => ({ branchId: entry.branchId, role: entry.role }));
+    const base = {
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      status,
+    };
+
+    if (!hasForeignRoles) {
+      return {
+        ...base,
+        branchRoles: draftRoles.map((entry) => ({
+          branchId: entry.branchId,
+          role: entry.role,
+        })),
+      };
+    }
+
+    const managedKey = (entry: { branchId: string; role: BranchRole }) =>
+      `${entry.branchId}:${entry.role}`;
+    const originalKeys = new Set(
+      staffUser.branchRoles
+        .filter((entry) => canManageBranch(entry.branchId))
+        .map(managedKey)
+    );
+    const rolesChanged =
+      managedDraft.length !== originalKeys.size ||
+      managedDraft.some((entry) => !originalKeys.has(managedKey(entry)));
+
+    return rolesChanged ? { ...base, branchRoles: managedDraft } : base;
+  };
 
   const riskyChanges = (): string[] => {
     const name = `${staffUser.firstName} ${staffUser.lastName}`;
@@ -538,6 +605,7 @@ function StaffEditor({
           <TextInput
             id={`edit-first-${staffUser.staffUserId}`}
             value={firstName}
+            maxLength={80}
             onChange={(event) => setFirstName(event.target.value)}
           />
         </FieldGroup>
@@ -548,6 +616,7 @@ function StaffEditor({
           <TextInput
             id={`edit-last-${staffUser.staffUserId}`}
             value={lastName}
+            maxLength={80}
             onChange={(event) => setLastName(event.target.value)}
           />
         </FieldGroup>
@@ -574,6 +643,9 @@ function StaffEditor({
       <div>
         <p className="text-sm font-medium">{t("rolesTitle")}</p>
         <FieldHint className="mt-0.5">{t("rolesHint")}</FieldHint>
+        {hasForeignRoles ? (
+          <FieldHint className="mt-0.5">{t("otherBranchRolesHint")}</FieldHint>
+        ) : null}
 
         {draftRoles.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">{t("noRoles")}</p>
@@ -607,7 +679,7 @@ function StaffEditor({
               value={newBranchId}
               onChange={(event) => setNewBranchId(event.target.value)}
             >
-              {adminBranches.map((branch) => (
+              {selectableBranches.map((branch) => (
                 <option key={branch.branchId} value={branch.branchId}>
                   {branch.branchName}
                 </option>
@@ -628,12 +700,25 @@ function StaffEditor({
               ))}
             </SelectInput>
           </div>
-          <Button type="button" variant="outline" size="sm" onClick={handleAddRole}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={selectableBranches.length === 0}
+            onClick={handleAddRole}
+          >
             <Plus className="size-3.5" />
             {t("addRole")}
           </Button>
         </div>
       </div>
+
+      {isSelf ? null : (
+        <StaffCredentialsActions
+          staffUser={staffUser}
+          accessToken={accessToken}
+        />
+      )}
 
       <Button
         type="button"

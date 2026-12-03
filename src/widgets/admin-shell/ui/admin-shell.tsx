@@ -14,6 +14,7 @@ import {
   MapPin,
   Menu,
   FileText,
+  KeyRound,
   Printer,
   Smartphone,
   Receipt,
@@ -33,8 +34,15 @@ import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import type { LoginRequest } from "@/shared/types/auth";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { useAndroidBackButton } from "@/features/android-back/model/use-android-back-button";
+import {
+  getLastRestaurantSlug,
+  restaurantLoginHref,
+} from "@/features/admin-session/model/last-restaurant";
+import { ChangePasswordDialog } from "@/features/admin-session/ui/change-password-dialog";
+import { useSessionExpiryWatcher } from "@/features/admin-session/model/use-session-expiry-watcher";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { AdminShellLoading } from "./admin-shell-loading";
@@ -60,9 +68,12 @@ export function AdminShell({ children, area }: AdminShellProps) {
   const session = useAdminSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const tLogout = useTranslations("ConfirmActions.staff.staff-logout");
+  const router = useRouter();
   usePushRegistration();
   useAndroidBackButton();
+  useSessionExpiryWatcher();
 
   useEffect(() => {
     if (area !== "staff") {
@@ -99,7 +110,16 @@ export function AdminShell({ children, area }: AdminShellProps) {
     },
   });
 
-  if (!session.isClientReady) {
+  const redirectToFirstBranch =
+    area === "staff" && session.isClientReady && session.hasNoBranchRoles;
+
+  useEffect(() => {
+    if (redirectToFirstBranch) {
+      router.replace("/admin");
+    }
+  }, [redirectToFirstBranch, router]);
+
+  if (!session.isClientReady || redirectToFirstBranch) {
     return <AdminShellLoading />;
   }
 
@@ -123,11 +143,8 @@ export function AdminShell({ children, area }: AdminShellProps) {
           {tStaffLoginRequired("description")}
         </p>
         <Link
-          href="/ingresar"
-          className={buttonVariants({
-            size: "lg",
-            className: "mt-6 rounded-full",
-          })}
+          href={restaurantLoginHref(getLastRestaurantSlug())}
+          className={cn(buttonVariants({ size: "lg" }), "mt-6 rounded-full")}
         >
           {tStaffLoginRequired("cta")}
         </Link>
@@ -262,8 +279,12 @@ export function AdminShell({ children, area }: AdminShellProps) {
 
   const handleLogout = () => {
     setLogoutOpen(false);
+    const wasStaff = user.profileType === "staff";
     session.logout();
     toast.success(t("logoutSuccess"));
+    if (wasStaff) {
+      router.replace(restaurantLoginHref(getLastRestaurantSlug()));
+    }
   };
 
   const primaryRole = session.isPlatformAdmin
@@ -328,6 +349,14 @@ export function AdminShell({ children, area }: AdminShellProps) {
               <Button
                 variant="ghost"
                 size="icon-sm"
+                aria-label={t("changePassword")}
+                onClick={() => setChangePasswordOpen(true)}
+              >
+                <KeyRound className="size-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
                 aria-label={t("logout")}
                 onClick={() => setLogoutOpen(true)}
               >
@@ -376,6 +405,16 @@ export function AdminShell({ children, area }: AdminShellProps) {
             >
               <LocaleSwitcher />
               <ThemeToggle />
+              {collapseToHeader ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setChangePasswordOpen(true)}
+                >
+                  <KeyRound className="size-4" />
+                  {t("changePassword")}
+                </Button>
+              ) : null}
               {collapseToHeader ? (
                 <Button variant="outline" size="sm" onClick={() => setLogoutOpen(true)}>
                   <LogOut className="size-4" />
@@ -426,6 +465,17 @@ export function AdminShell({ children, area }: AdminShellProps) {
                 <LocaleSwitcher />
                 <ThemeToggle className="size-11" />
               </div>
+              <Button
+                variant="outline"
+                className="h-11 rounded-full"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setChangePasswordOpen(true);
+                }}
+              >
+                <KeyRound className="size-4" />
+                {t("changePassword")}
+              </Button>
               <div className="flex items-center gap-3 border-t border-border pt-4">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground uppercase">
                   {user.firstName.charAt(0)}
@@ -461,6 +511,11 @@ export function AdminShell({ children, area }: AdminShellProps) {
           {children}
         </main>
       </div>
+      <ChangePasswordDialog
+        open={changePasswordOpen}
+        onOpenChange={setChangePasswordOpen}
+        accessToken={session.accessToken}
+      />
       <ConfirmDialog
         open={logoutOpen}
         onOpenChange={setLogoutOpen}

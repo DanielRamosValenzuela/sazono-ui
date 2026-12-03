@@ -4,19 +4,18 @@ import { useCallback, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Capacitor } from "@capacitor/core";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 import { authApi } from "@/shared/api/auth-api";
 import { ApiError } from "@/shared/api/http-client";
+import { getBranchAccessList, hasBranchPermission } from "@/shared/lib/branch-access";
 import { deviceTokensApi } from "@/shared/api/device-tokens-api";
 import type { AuthResponse } from "@/shared/types/auth";
 import { useClientReady } from "@/shared/lib/use-client-ready";
 import { getCurrentFcmToken } from "@/features/push-notifications/model/device-token-registry";
 import { useAdminSessionStore } from "./admin-session.store";
+import { expireStoredSession, refreshStoredSession } from "./session-manager";
 
 const SESSION_STALE_TIME_MS = 5 * 60_000;
 const SESSION_REFRESH_MARGIN_MS = 60_000;
-
-let inFlightRefresh: Promise<boolean> | null = null;
 
 export function useAdminSession() {
   const t = useTranslations("AdminShell");
@@ -49,37 +48,15 @@ export function useAdminSession() {
     queryClient.clear();
   }, [clearSession, queryClient]);
 
-  const handleSessionExpired = useCallback(() => {
-    clearActiveSession();
-    toast.error(t("sessionExpired"));
-  }, [clearActiveSession, t]);
+  const handleSessionExpired = useCallback(
+    () => expireStoredSession(queryClient, t("sessionExpired")),
+    [queryClient, t]
+  );
 
-  const refreshSession = useCallback(async () => {
-    if (inFlightRefresh) {
-      return inFlightRefresh;
-    }
-
-    if (!refreshToken) {
-      handleSessionExpired();
-      return false;
-    }
-
-    const currentRefreshToken = refreshToken;
-    inFlightRefresh = (async () => {
-      try {
-        const response = await authApi.refresh(currentRefreshToken);
-        setStoreSession(response);
-        return true;
-      } catch {
-        handleSessionExpired();
-        return false;
-      } finally {
-        inFlightRefresh = null;
-      }
-    })();
-
-    return inFlightRefresh;
-  }, [handleSessionExpired, setStoreSession, refreshToken]);
+  const refreshSession = useCallback(
+    () => refreshStoredSession(handleSessionExpired),
+    [handleSessionExpired]
+  );
 
   useEffect(() => {
     if (!isClientReady || !accessToken) {
@@ -131,10 +108,9 @@ export function useAdminSession() {
         syncUser(nextUser);
         return nextUser;
       } catch (error) {
-        if (error instanceof ApiError && error.status === 401) {
-          await refreshSession();
+        if (error instanceof ApiError && error.status === 403) {
+          expireStoredSession(queryClient, t("accountDisabled"));
         }
-
         throw error;
       }
     },
@@ -147,13 +123,14 @@ export function useAdminSession() {
     user?.profileType === "staff"
       ? user.branchRoles.filter((branchRole) => branchRole.role === "ADMIN")
       : [];
-  const supervisorBranches =
-    user?.profileType === "staff"
-      ? user.branchRoles.filter(
-          (branchRole) =>
-            branchRole.role === "ADMIN" || branchRole.role === "SUPERVISOR"
-        )
-      : [];
+  const branchAccessList =
+    user?.profileType === "staff" ? getBranchAccessList(user) : [];
+  const supervisorBranches = branchAccessList.filter((branch) =>
+    hasBranchPermission(branch, ["ADMIN", "SUPERVISOR"])
+  );
+  const selectableAdminBranches = branchAccessList.filter((branch) =>
+    hasBranchPermission(branch, ["ADMIN"])
+  );
 
   const hasAnyRole = (roles: string[]) =>
     user?.profileType === "staff"
@@ -217,6 +194,7 @@ export function useAdminSession() {
       user?.profileType === "staff" && user.branchRoles.length === 0,
     adminBranches,
     supervisorBranches,
+    selectableAdminBranches,
     canAccessFloor,
     canAccessMenuStudio,
     canAccessKitchen,

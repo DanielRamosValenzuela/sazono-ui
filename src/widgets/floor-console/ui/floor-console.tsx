@@ -782,10 +782,19 @@ export function FloorConsole() {
   }
 
   if (!branchAccessList.length) {
+    const onlyInactiveBranches =
+      currentUser.profileType === "staff" && currentUser.branchRoles.length > 0;
+
     return (
       <InlineError
-        title={t("noRolesTitle")}
-        description={t("noRolesDescription")}
+        title={
+          onlyInactiveBranches ? t("inactiveBranchesTitle") : t("noRolesTitle")
+        }
+        description={
+          onlyInactiveBranches
+            ? t("inactiveBranchesDescription")
+            : t("noRolesDescription")
+        }
       />
     );
   }

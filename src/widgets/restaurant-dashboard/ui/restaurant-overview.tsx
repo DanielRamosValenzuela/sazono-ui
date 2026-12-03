@@ -50,7 +50,10 @@ export function RestaurantOverview() {
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
 
-  const branchId = selectedBranchId ?? branches[0]?.branchId ?? null;
+  const branchId =
+    branches.find((branch) => branch.branchId === selectedBranchId)?.branchId ??
+    branches[0]?.branchId ??
+    null;
 
   const resolvedRange = useMemo(() => {
     if (rangePreset === "30d") {

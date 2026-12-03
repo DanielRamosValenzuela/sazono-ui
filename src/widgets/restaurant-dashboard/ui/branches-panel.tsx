@@ -68,9 +68,14 @@ function BranchForm({
   return (
     <form
       onSubmit={form.handleSubmit((values) => {
+        const name = values.name.trim();
+        if (!name) {
+          toast.error(t("nameRequired"));
+          return;
+        }
         onSubmit({
-          name: values.name,
-          address: values.address || undefined,
+          name,
+          address: values.address.trim() || undefined,
           settings: {
             qrOrderingEnabled: values.qrOrderingEnabled,
             qrPaymentMode: QR_PAYMENT_MODES[0],
@@ -93,12 +98,21 @@ function BranchForm({
         <div className="grid gap-4 md:grid-cols-2">
           <FieldGroup>
             <FieldLabel htmlFor="branch-name">{t("name")}</FieldLabel>
-            <TextInput id="branch-name" required {...form.register("name")} />
+            <TextInput
+              id="branch-name"
+              required
+              maxLength={120}
+              {...form.register("name")}
+            />
           </FieldGroup>
 
           <FieldGroup>
             <FieldLabel htmlFor="branch-address">{t("address")}</FieldLabel>
-            <TextInput id="branch-address" {...form.register("address")} />
+            <TextInput
+              id="branch-address"
+              maxLength={250}
+              {...form.register("address")}
+            />
           </FieldGroup>
         </div>
 
@@ -645,6 +659,7 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
           <TextInput
             id={`branch-edit-name-${branch.branchId}`}
             value={name}
+            maxLength={120}
             onChange={(event) => setName(event.target.value)}
           />
         </FieldGroup>
@@ -655,6 +670,7 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
           <TextInput
             id={`branch-edit-address-${branch.branchId}`}
             value={address}
+            maxLength={250}
             onChange={(event) => setAddress(event.target.value)}
           />
         </FieldGroup>

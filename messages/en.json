@@ -864,7 +864,9 @@
     "takeZoneWarning": "Also, this table is outside your usual zone.",
     "billStatus_OPEN": "Open",
     "billStatus_PAID": "Paid",
-    "tableEyebrow": "Table"
+    "tableEyebrow": "Table",
+    "inactiveBranchesTitle": "Your branches are deactivated",
+    "inactiveBranchesDescription": "The branches where you work are deactivated. Ask an administrator to reactivate them."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
@@ -1000,7 +1002,9 @@
     "password": "Password",
     "submit": "Sign in",
     "submitting": "Signing in...",
-    "emailPlaceholder": "you@sazono.com"
+    "emailPlaceholder": "you@sazono.com",
+    "restaurantPrompt": "Do you manage a restaurant?",
+    "restaurantLink": "Go to the restaurant login"
   },
   "RestaurantLoginScreen": {
     "subtitle": "Sign in with your account for this restaurant.",
@@ -1013,7 +1017,11 @@
     "notFoundDescription": "Check the link you were given. If the problem continues, contact Sazono.",
     "inactiveTitle": "This restaurant is deactivated",
     "inactiveDescription": "Contact Sazono to reactivate access.",
-    "pinSetupSuccess": "Your PIN is ready. Next time you can sign in with just that."
+    "pinSetupSuccess": "Your PIN is ready. Next time you can sign in with just that.",
+    "loadErrorTitle": "We couldn't load the sign-in",
+    "loadErrorDescription": "Check your connection and try again.",
+    "retry": "Try again",
+    "findRestaurant": "Find my restaurant"
   },
   "StaffLoginRequired": {
     "title": "Sign in to continue",
@@ -1130,7 +1138,8 @@
     "discountPercentLabel": "Discount without PIN up to (%)",
     "discountAmountLabel": "Discount without PIN up to ($)",
     "discountApprovalHint": "Above this accumulated bill discount the cashier needs an administrator PIN. Leave empty to disable the threshold. A full courtesy always requires it.",
-    "discountApprovalInvalid": "The percent must be between 0 and 100 and the amount must be a whole number."
+    "discountApprovalInvalid": "The percent must be between 0 and 100 and the amount must be a whole number.",
+    "nameRequired": "Enter the branch name."
   },
   "AdminStaff": {
     "badge": "Team management",
@@ -1138,7 +1147,7 @@
     "description": "Add the people on your team and assign them a role in each branch. If the email already has a Sazono account, that person keeps their usual password.",
     "email": "Email",
     "password": "Temporary password",
-    "passwordHint": "If the email already has a Sazono account, this field is optional: the person will keep using their current password.",
+    "passwordHint": "At least 8 characters. If the email already has a Sazono account, this field is ignored: the person joins your restaurant with their current password.",
     "firstName": "First name",
     "lastName": "Last name",
     "branch": "Branch",
@@ -1150,8 +1159,8 @@
     "loading": "Loading...",
     "usersCount": "{count, plural, one {# person} other {# people}}",
     "hiddenEmail": "No visible email",
-    "formTitle": "Invite someone",
-    "formDescription": "Create their account and assign them a branch and a role.",
+    "formTitle": "Add to your team",
+    "formDescription": "Create their account with a temporary password and assign them a branch and a role.",
     "createSuccess": "{name} is now part of the team.",
     "createError": "We couldn't create the account. Please try again.",
     "listError": "We couldn't load the team. Refresh the page to try again.",
@@ -1169,7 +1178,49 @@
     "updateSuccess": "Changes saved.",
     "updateError": "We couldn't save the changes. Please try again.",
     "saveChanges": "Save changes",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "otherBranchRolesHint": "Roles in branches you do not manage are handled by that branch's administrator.",
+    "credentials": {
+      "title": "This person's access",
+      "hint": "If they forgot their password or PIN, reset them here.",
+      "resetPassword": "Reset password",
+      "resetPin": "Reset PIN",
+      "passwordConfirmTitle": "Reset the password?",
+      "passwordConfirmDescription": "A temporary password will be generated for {name}.",
+      "passwordConfirmImpact": "The previous password stops working. You will see the new one only once.",
+      "passwordError": "We could not reset the password. Try again.",
+      "passwordResetDone": "Password reset.",
+      "resultTitle": "Temporary password",
+      "resultDescription": "Give it to {name} and ask them to change it after signing in.",
+      "resultWarning": "You will not see this password again. Copy it before closing.",
+      "copy": "Copy password",
+      "copied": "Password copied.",
+      "copyError": "We could not copy it. Copy it manually.",
+      "done": "Done",
+      "pinConfirmTitle": "Reset the PIN?",
+      "pinConfirmDescription": "{name} will have to create a new PIN the next time they sign in with their password.",
+      "pinResetDone": "{name}'s PIN was reset.",
+      "pinError": "We could not reset the PIN. Try again."
+    },
+    "nameRequired": "Enter the first and last name.",
+    "noActiveBranch": "You need at least one active branch to add people.",
+    "roleHelp": {
+      "ADMIN": "Manages the restaurant, menu, team and payments.",
+      "SUPERVISOR": "Oversees the venue and sees reports.",
+      "CASHIER": "Takes payments, runs the cash register and issues refunds.",
+      "WAITER": "Takes orders and serves tables.",
+      "KITCHEN": "Sees and prepares kitchen tickets.",
+      "BAR": "Sees and prepares bar tickets."
+    },
+    "loginLink": {
+      "title": "Your team's sign-in link",
+      "description": "Share this link so your team can sign in with their email and password.",
+      "copy": "Copy link",
+      "copied": "Link copied.",
+      "copyError": "We couldn't copy the link.",
+      "whatsapp": "Share via WhatsApp",
+      "whatsappText": "Sign in to {restaurant} on Sazono with your email and password: {url}"
+    }
   },
   "AdminPayments": {
     "pageTitle": "Payments",
@@ -1281,7 +1332,9 @@
     "navCash": "Cash register",
     "navInvoicing": "Electronic invoicing",
     "navPrinting": "Printers",
-    "navTerminals": "Card terminals"
+    "navTerminals": "Card terminals",
+    "changePassword": "Change password",
+    "accountDisabled": "Your account was deactivated. Talk to your restaurant administrator."
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -1388,7 +1441,14 @@
     "membersTitle": "Restaurant team",
     "membersEmpty": "This restaurant doesn't have registered people yet.",
     "membersCount": "{count, plural, one {# person} other {# people}}",
-    "hiddenEmail": "Email not available"
+    "hiddenEmail": "Email not available",
+    "deactivateConfirmTitle": "Deactivate this restaurant?",
+    "activateConfirmTitle": "Activate this restaurant?",
+    "deactivateConfirmDescription": "You are about to deactivate {name}. Its team will not be able to work until you reactivate it.",
+    "activateConfirmDescription": "{name} will be available again for its team and customers.",
+    "deactivateImpactStaff": "Staff cannot sign in and open sessions end within seconds.",
+    "deactivateImpactQr": "The QR menu and new diner orders stop being available.",
+    "deactivateImpactBilling": "Open bills can still be paid and Sazono billing continues."
   },
   "AppError": {
     "title": "Something went wrong",
@@ -2977,5 +3037,18 @@
       "TAX_PROVIDER_RUT_MISMATCH": "The API key belongs to a different RUT than the restaurant's.",
       "TAX_FISCAL_DATA_INCOMPLETE": "Complete the restaurant's tax data before enabling production."
     }
+  },
+  "ChangePassword": {
+    "title": "Change password",
+    "description": "Enter your current password and choose a new one. Other open sessions may be signed out.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Repeat the new password",
+    "minHint": "At least {count} characters.",
+    "mismatch": "The passwords do not match.",
+    "submit": "Save password",
+    "cancel": "Cancel",
+    "success": "Your password was updated.",
+    "error": "We could not change the password. Try again."
   }
 }

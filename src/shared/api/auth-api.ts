@@ -25,6 +25,16 @@ export const authApi = {
       body: { refreshToken },
     });
   },
+  changePassword(
+    token: string,
+    payload: { currentPassword: string; newPassword: string }
+  ) {
+    return apiRequest<AuthResponse>("/auth/password/change", {
+      method: "POST",
+      token,
+      body: payload,
+    });
+  },
   setPin(pin: string, token: string) {
     return apiRequest<void>("/auth/pin/set", {
       method: "POST",

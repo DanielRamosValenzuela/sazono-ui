@@ -864,7 +864,9 @@
     "takeZoneWarning": "Además, esta mesa no es parte de tu zona habitual.",
     "billStatus_OPEN": "Abierta",
     "billStatus_PAID": "Pagada",
-    "tableEyebrow": "Mesa"
+    "tableEyebrow": "Mesa",
+    "inactiveBranchesTitle": "Tus sucursales están desactivadas",
+    "inactiveBranchesDescription": "Las sucursales donde trabajas están desactivadas. Pide a un administrador que las reactive."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -1000,7 +1002,9 @@
     "password": "Contraseña",
     "submit": "Entrar",
     "submitting": "Entrando...",
-    "emailPlaceholder": "tucorreo@sazono.cl"
+    "emailPlaceholder": "tucorreo@sazono.cl",
+    "restaurantPrompt": "¿Administras un restaurante?",
+    "restaurantLink": "Ir al ingreso de restaurantes"
   },
   "RestaurantLoginScreen": {
     "subtitle": "Entra con tu cuenta de este restaurante.",
@@ -1013,7 +1017,11 @@
     "notFoundDescription": "Revisa el enlace que te compartieron. Si el problema sigue, contacta a Sazono.",
     "inactiveTitle": "Este restaurante está desactivado",
     "inactiveDescription": "Contacta a Sazono para reactivar el acceso.",
-    "pinSetupSuccess": "Tu PIN quedó listo. La próxima vez puedes entrar solo con él."
+    "pinSetupSuccess": "Tu PIN quedó listo. La próxima vez puedes entrar solo con él.",
+    "loadErrorTitle": "No pudimos cargar el acceso",
+    "loadErrorDescription": "Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "findRestaurant": "Buscar mi restaurante"
   },
   "StaffLoginRequired": {
     "title": "Inicia sesión para continuar",
@@ -1130,7 +1138,8 @@
     "discountPercentLabel": "Descuento sin PIN hasta (%)",
     "discountAmountLabel": "Descuento sin PIN hasta ($)",
     "discountApprovalHint": "Sobre este descuento acumulado en la cuenta, el cajero necesita el PIN de un administrador. Deja vacío para no usar el umbral. La cortesía total siempre lo requiere.",
-    "discountApprovalInvalid": "El porcentaje debe estar entre 0 y 100 y el monto debe ser un entero."
+    "discountApprovalInvalid": "El porcentaje debe estar entre 0 y 100 y el monto debe ser un entero.",
+    "nameRequired": "Escribe el nombre de la sucursal."
   },
   "AdminStaff": {
     "badge": "Gestión del equipo",
@@ -1138,7 +1147,7 @@
     "description": "Agrega a las personas de tu equipo y asígnales un rol en cada sucursal. Si el correo ya tiene una cuenta en Sazono, la persona conserva su contraseña de siempre.",
     "email": "Correo electrónico",
     "password": "Contraseña temporal",
-    "passwordHint": "Si el correo ya tiene una cuenta en Sazono, este campo es opcional: la persona seguirá usando su contraseña actual.",
+    "passwordHint": "Mínimo 8 caracteres. Si el correo ya tiene una cuenta en Sazono, este campo se ignora: la persona se suma a tu restaurante con su contraseña actual.",
     "firstName": "Nombre",
     "lastName": "Apellido",
     "branch": "Sucursal",
@@ -1150,8 +1159,8 @@
     "loading": "Cargando...",
     "usersCount": "{count, plural, one {# persona} other {# personas}}",
     "hiddenEmail": "Sin correo visible",
-    "formTitle": "Invitar a una persona",
-    "formDescription": "Crea su cuenta y asígnale una sucursal y un rol de trabajo.",
+    "formTitle": "Agregar a tu equipo",
+    "formDescription": "Crea su cuenta con una contraseña temporal y asígnale una sucursal y un rol de trabajo.",
     "createSuccess": "{name} ya forma parte del equipo.",
     "createError": "No pudimos crear la cuenta. Inténtalo de nuevo.",
     "listError": "No pudimos cargar el equipo. Recarga la página para intentarlo de nuevo.",
@@ -1169,7 +1178,49 @@
     "updateSuccess": "Cambios guardados.",
     "updateError": "No pudimos guardar los cambios. Inténtalo de nuevo.",
     "saveChanges": "Guardar cambios",
-    "saving": "Guardando…"
+    "saving": "Guardando…",
+    "otherBranchRolesHint": "Los roles en sucursales que no administras los gestiona el administrador de esa sucursal.",
+    "credentials": {
+      "title": "Acceso de esta persona",
+      "hint": "Si olvidó su contraseña o su PIN, restablécelos desde aquí.",
+      "resetPassword": "Restablecer contraseña",
+      "resetPin": "Restablecer PIN",
+      "passwordConfirmTitle": "¿Restablecer la contraseña?",
+      "passwordConfirmDescription": "Se generará una contraseña temporal para {name}.",
+      "passwordConfirmImpact": "La contraseña anterior deja de funcionar. Verás la nueva una sola vez.",
+      "passwordError": "No pudimos restablecer la contraseña. Inténtalo de nuevo.",
+      "passwordResetDone": "Contraseña restablecida.",
+      "resultTitle": "Contraseña temporal",
+      "resultDescription": "Entrégasela a {name} y pídele que la cambie al ingresar.",
+      "resultWarning": "No volverás a ver esta contraseña. Cópiala antes de cerrar.",
+      "copy": "Copiar contraseña",
+      "copied": "Contraseña copiada.",
+      "copyError": "No pudimos copiarla. Cópiala a mano.",
+      "done": "Listo",
+      "pinConfirmTitle": "¿Restablecer el PIN?",
+      "pinConfirmDescription": "{name} tendrá que crear un PIN nuevo la próxima vez que entre con su contraseña.",
+      "pinResetDone": "PIN de {name} restablecido.",
+      "pinError": "No pudimos restablecer el PIN. Inténtalo de nuevo."
+    },
+    "nameRequired": "Escribe el nombre y el apellido.",
+    "noActiveBranch": "Necesitas al menos una sucursal activa para agregar personas.",
+    "roleHelp": {
+      "ADMIN": "Administra el restaurante, el menú, el equipo y los pagos.",
+      "SUPERVISOR": "Supervisa el local y ve los reportes.",
+      "CASHIER": "Cobra, maneja la caja y hace reembolsos.",
+      "WAITER": "Toma pedidos y atiende las mesas.",
+      "KITCHEN": "Ve y prepara las comandas de cocina.",
+      "BAR": "Ve y prepara las comandas de la barra."
+    },
+    "loginLink": {
+      "title": "Enlace de acceso de tu equipo",
+      "description": "Comparte este enlace para que tu equipo entre con su correo y contraseña.",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado.",
+      "copyError": "No pudimos copiar el enlace.",
+      "whatsapp": "Compartir por WhatsApp",
+      "whatsappText": "Entra a {restaurant} en Sazono con tu correo y tu contraseña: {url}"
+    }
   },
   "AdminPayments": {
     "pageTitle": "Pagos",
@@ -1281,7 +1332,9 @@
     "navCash": "Caja",
     "navInvoicing": "Facturación electrónica",
     "navPrinting": "Impresoras",
-    "navTerminals": "Terminales de tarjeta"
+    "navTerminals": "Terminales de tarjeta",
+    "changePassword": "Cambiar contraseña",
+    "accountDisabled": "Tu cuenta fue desactivada. Habla con el administrador de tu restaurante."
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -1388,7 +1441,14 @@
     "membersTitle": "Equipo del restaurante",
     "membersEmpty": "Este restaurante aún no tiene personas registradas.",
     "membersCount": "{count, plural, one {# persona} other {# personas}}",
-    "hiddenEmail": "Correo no disponible"
+    "hiddenEmail": "Correo no disponible",
+    "deactivateConfirmTitle": "¿Desactivar este restaurante?",
+    "activateConfirmTitle": "¿Activar este restaurante?",
+    "deactivateConfirmDescription": "Vas a desactivar {name}. Su equipo dejará de poder operar hasta que lo reactives.",
+    "activateConfirmDescription": "{name} volverá a estar disponible para su equipo y sus clientes.",
+    "deactivateImpactStaff": "El equipo no podrá iniciar sesión y las sesiones abiertas se cerrarán en unos segundos.",
+    "deactivateImpactQr": "El menú QR y los pedidos nuevos de los comensales dejan de estar disponibles.",
+    "deactivateImpactBilling": "Las cuentas abiertas pueden seguir pagándose y la facturación de Sazono continúa."
   },
   "AppError": {
     "title": "Algo salió mal",
@@ -2977,5 +3037,18 @@
       "TAX_PROVIDER_RUT_MISMATCH": "La API key pertenece a otro RUT distinto al del restaurante.",
       "TAX_FISCAL_DATA_INCOMPLETE": "Completa los datos tributarios del restaurante antes de activar producción."
     }
+  },
+  "ChangePassword": {
+    "title": "Cambiar contraseña",
+    "description": "Escribe tu contraseña actual y elige una nueva. Las demás sesiones abiertas pueden cerrarse.",
+    "current": "Contraseña actual",
+    "new": "Contraseña nueva",
+    "confirm": "Repite la contraseña nueva",
+    "minHint": "Mínimo {count} caracteres.",
+    "mismatch": "Las contraseñas no coinciden.",
+    "submit": "Guardar contraseña",
+    "cancel": "Cancelar",
+    "success": "Tu contraseña quedó actualizada.",
+    "error": "No pudimos cambiar la contraseña. Inténtalo de nuevo."
   }
 }
