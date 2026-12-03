@@ -22,7 +22,7 @@ import {
   publishableMenuDetailOptions,
   publishableMenusOptions,
 } from "../model/published-menu";
-import { ApiError, isApiTimeout } from "@/shared/api/http-client";
+import { ApiError } from "@/shared/api/http-client";
 import { useIdempotencyAttempt } from "@/shared/lib/use-idempotency-attempt";
 import { ordersApi } from "@/shared/api/orders-api";
 import {
@@ -99,6 +99,7 @@ export function AddOrderSheet({
   const tc = useTranslations("ConfirmActions.floor.floor-add-order-dismiss");
   const { confirm, dialog } = useConfirm();
   const confirmingRef = useRef(false);
+  const submittingRef = useRef(false);
   const popupRef = useRef<HTMLDivElement>(null);
 
   const [initialDraft] = useState(() => readOrderDraft(tableSessionId));
@@ -231,7 +232,11 @@ export function AddOrderSheet({
         getIdempotencyKey(payload)
       );
     },
+    onSettled: () => {
+      submittingRef.current = false;
+    },
     onSuccess: () => {
+      getIdempotencyKey.reset();
       clearOrderDraft(tableSessionId);
       toast.success(t("addOrderSuccess"));
       void Promise.all([
@@ -253,6 +258,7 @@ export function AddOrderSheet({
     },
     onError: (error) => {
       if (isSessionNotActiveError(error)) {
+        getIdempotencyKey.reset();
         toast.error(t("addOrderSessionClosed"));
         void Promise.all([
           queryClient.invalidateQueries({ queryKey: ["floor", "tables"] }),
@@ -265,13 +271,17 @@ export function AddOrderSheet({
         return;
       }
 
-      if (isApiTimeout(error)) {
+      if (error instanceof ApiError && (error.status === 0 || error.status >= 500)) {
         void queryClient.invalidateQueries({ queryKey: ["orders", "session"] });
         void queryClient.invalidateQueries({
           queryKey: ["billing", "current-bill"],
         });
+        toast.error(t("addOrderUncertain"));
+
+        return;
       }
 
+      getIdempotencyKey.reset();
       toast.error(apiErrorMessage(error, t("addOrderError")));
     },
   });
@@ -286,7 +296,13 @@ export function AddOrderSheet({
       type="button"
       size="lg"
       disabled={createOrderMutation.isPending || cartCount === 0}
-      onClick={() => createOrderMutation.mutate()}
+      onClick={() => {
+        if (submittingRef.current) {
+          return;
+        }
+        submittingRef.current = true;
+        createOrderMutation.mutate();
+      }}
     >
       {createOrderMutation.isPending ? <Spinner /> : null}
       {createOrderMutation.isPending

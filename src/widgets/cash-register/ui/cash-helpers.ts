@@ -1,13 +1,8 @@
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatAppDateTime } from "@/shared/lib/format";
+export { newIdempotencyKey } from "@/shared/lib/idempotency";
 
 export const DENOMINATIONS = [20000, 10000, 5000, 2000, 1000, 500, 100, 50, 10];
-
-export function newIdempotencyKey() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-}
 
 export function digitsOnly(value: string) {
   return value

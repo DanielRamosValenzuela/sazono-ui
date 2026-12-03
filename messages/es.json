@@ -366,7 +366,12 @@
     "cart_removedUnavailable": "Quitamos de tu pedido lo que ya no está disponible: {names}",
     "cart_pricesChanged": "Algunos precios cambiaron. Revisa tu pedido.",
     "cart_menuChanged": "Actualizamos la carta. Revisa tu pedido e inténtalo de nuevo.",
-    "cart_submitTimeout": "La conexión está lenta. Revisa en tus pedidos que el pedido no se haya enviado antes de reintentar."
+    "cart_submitTimeout": "La conexión está lenta. Revisa en tus pedidos que el pedido no se haya enviado antes de reintentar.",
+    "pay_offlineUnavailableToast": "Este local aún no recibe pagos por QR. Pide la cuenta al personal.",
+    "pay_inProgressToast": "Ya hay un pago en curso. Espera unos segundos e inténtalo de nuevo.",
+    "pay_billChangedToast": "La cuenta cambió mientras pagabas. Revisa el saldo actualizado.",
+    "pay_activeChargeToast": "El personal está cobrando esta cuenta ahora. Espera unos segundos e inténtalo de nuevo.",
+    "pay_tipTooHighToast": "La propina no puede superar el monto a pagar."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -421,7 +426,11 @@
     "paid_amount": "Pagaste {amount}",
     "context_table": "Mesa {table}",
     "context_billTotal": "Cuenta total {total}",
-    "context_groupPaid": "ya se pagaron {amount}"
+    "context_groupPaid": "ya se pagaron {amount}",
+    "payOutOfSyncToast": "La cuenta cambió. Pide un nuevo enlace de pago al personal.",
+    "payInProgressToast": "Ya hay un pago en curso para tu parte. Espera unos segundos.",
+    "payUnavailableToast": "Este local aún no recibe pagos por QR. Pídele al personal que cobre tu parte.",
+    "payTipTooHighToast": "La propina no puede superar tu parte."
   },
   "StaffPage": {
     "eyebrow": "Salón",
@@ -928,7 +937,12 @@
     "zoneDeleteActionNamed": "Eliminar zona {name}",
     "zoneToggleDetails": "Mostrar mesas y personal de {name}",
     "zoneTableInOther": "(en {zone})",
-    "zoneTableMoved": "{table} pasó de {from} a {to}."
+    "zoneTableMoved": "{table} pasó de {from} a {to}.",
+    "splitCancel": "Cancelar división",
+    "splitCancelSuccess": "División cancelada. Ya puedes crear una nueva.",
+    "splitCancelError": "No pudimos cancelar la división. Inténtalo de nuevo.",
+    "splitOutOfSync": "La división ya no coincide con el saldo de la cuenta ({amount}). Cancélala y crea una nueva.",
+    "addOrderUncertain": "No pudimos confirmar si el pedido se envió. Revisa los pedidos de la mesa antes de reintentar."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -1631,7 +1645,17 @@
     "payCajaRequired": "Abre tu caja para cobrar en efectivo.",
     "payOpenCaja": "Ir a Caja",
     "payCashRoleBlocked": "Solo caja, supervisor o administrador pueden cobrar en efectivo en esta sucursal. Usa otro medio de pago.",
-    "payNoCajaNote": "No tienes una caja abierta: este cobro en efectivo no entrará a ningún arqueo."
+    "payNoCajaNote": "No tienes una caja abierta: este cobro en efectivo no entrará a ningún arqueo.",
+    "payExceedsRemaining": "Otra persona ya cobró parte de esta cuenta. Saldo actual: {amount}.",
+    "payExceedsRemainingNoAmount": "Otra persona ya cobró parte de esta cuenta. Revisa el saldo e inténtalo de nuevo.",
+    "payActiveCharge": "Hay un cobro con terminal en curso en esta cuenta. Continúalo o cancélalo antes de cobrar de otra forma.",
+    "terminalChargeActive": "Cobro en terminal en curso",
+    "chargeContinue": "Continuar cobro",
+    "payErrorAmountRequired": "Ingresa un monto mayor a cero.",
+    "payErrorAmountExceeds": "El monto no puede superar el saldo pendiente ({amount}).",
+    "payErrorTipExceeds": "La propina no puede superar el monto a cobrar.",
+    "payInProgress": "Ya hay un cobro en curso para esta cuenta. Espera unos segundos e inténtalo de nuevo.",
+    "payUncertain": "No pudimos confirmar si el pago quedó registrado. Revisa el saldo de la cuenta antes de reintentar."
   },
   "Refunds": {
     "title": "Reembolsar pago",
@@ -2877,6 +2901,12 @@
         "title": "Mesa tomada",
         "description": "Ahora la mesa es tuya.",
         "confirm": "Deshacer"
+      },
+      "floor-split-cancel": {
+        "title": "Cancelar la división",
+        "description": "Los enlaces de pago de quienes aún no pagaron dejarán de funcionar. Los pagos ya recibidos se mantienen.",
+        "confirm": "Cancelar división",
+        "impact": "Saldo a repartir de nuevo: {amount}"
       }
     },
     "menu": {

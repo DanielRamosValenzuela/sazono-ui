@@ -366,7 +366,12 @@
     "cart_removedUnavailable": "We removed what is no longer available from your order: {names}",
     "cart_pricesChanged": "Some prices changed. Review your order.",
     "cart_menuChanged": "We updated the menu. Review your order and try again.",
-    "cart_submitTimeout": "The connection is slow. Check your orders to make sure the order was not already sent before trying again."
+    "cart_submitTimeout": "The connection is slow. Check your orders to make sure the order was not already sent before trying again.",
+    "pay_offlineUnavailableToast": "This venue does not accept QR payments yet. Ask the staff for the bill.",
+    "pay_inProgressToast": "A payment is already in progress. Wait a few seconds and try again.",
+    "pay_billChangedToast": "The bill changed while you were paying. Check the updated balance.",
+    "pay_activeChargeToast": "The staff is collecting this bill right now. Wait a few seconds and try again.",
+    "pay_tipTooHighToast": "The tip cannot exceed the amount being paid."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -421,7 +426,11 @@
     "paid_amount": "You paid {amount}",
     "context_table": "Table {table}",
     "context_billTotal": "Bill total {total}",
-    "context_groupPaid": "{amount} already paid"
+    "context_groupPaid": "{amount} already paid",
+    "payOutOfSyncToast": "The bill changed. Ask the staff for a new payment link.",
+    "payInProgressToast": "A payment for your share is already in progress. Wait a few seconds.",
+    "payUnavailableToast": "This venue does not accept QR payments yet. Ask the staff to collect your share.",
+    "payTipTooHighToast": "The tip cannot exceed your share."
   },
   "StaffPage": {
     "eyebrow": "Floor",
@@ -928,7 +937,12 @@
     "zoneDeleteActionNamed": "Delete zone {name}",
     "zoneToggleDetails": "Show tables and staff of {name}",
     "zoneTableInOther": "(in {zone})",
-    "zoneTableMoved": "{table} moved from {from} to {to}."
+    "zoneTableMoved": "{table} moved from {from} to {to}.",
+    "splitCancel": "Cancel split",
+    "splitCancelSuccess": "Split cancelled. You can create a new one now.",
+    "splitCancelError": "We could not cancel the split. Try again.",
+    "splitOutOfSync": "The split no longer matches the bill balance ({amount}). Cancel it and create a new one.",
+    "addOrderUncertain": "We could not confirm whether the order was sent. Check the table's orders before retrying."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
@@ -1631,7 +1645,17 @@
     "payCajaRequired": "Open your cash register to take cash payments.",
     "payOpenCaja": "Go to Cash register",
     "payCashRoleBlocked": "Only cashiers, supervisors and admins can take cash payments at this branch. Use another payment method.",
-    "payNoCajaNote": "You have no open cash register: this cash payment will not be part of any cash count."
+    "payNoCajaNote": "You have no open cash register: this cash payment will not be part of any cash count.",
+    "payExceedsRemaining": "Someone else already collected part of this bill. Current balance: {amount}.",
+    "payExceedsRemainingNoAmount": "Someone else already collected part of this bill. Check the balance and try again.",
+    "payActiveCharge": "A card terminal charge is in progress on this bill. Continue or cancel it before collecting another way.",
+    "terminalChargeActive": "Terminal charge in progress",
+    "chargeContinue": "Continue charge",
+    "payErrorAmountRequired": "Enter an amount greater than zero.",
+    "payErrorAmountExceeds": "The amount cannot exceed the pending balance ({amount}).",
+    "payErrorTipExceeds": "The tip cannot exceed the amount being charged.",
+    "payInProgress": "A payment is already in progress for this bill. Wait a few seconds and try again.",
+    "payUncertain": "We could not confirm whether the payment was recorded. Check the bill balance before retrying."
   },
   "Refunds": {
     "title": "Refund payment",
@@ -2877,6 +2901,12 @@
         "title": "Table taken",
         "description": "The table is now yours.",
         "confirm": "Undo"
+      },
+      "floor-split-cancel": {
+        "title": "Cancel the split",
+        "description": "Payment links for guests who have not paid yet will stop working. Payments already received are kept.",
+        "confirm": "Cancel split",
+        "impact": "Balance to split again: {amount}"
       }
     },
     "menu": {

@@ -19,6 +19,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { discountsApi } from "@/shared/api/discounts-api";
 import { ApiError } from "@/shared/api/http-client";
 import { formatMoney } from "@/shared/lib/format";
+import { newIdempotencyKey } from "@/shared/lib/idempotency";
 import {
   DISCOUNT_REASONS,
   DISCOUNT_REASON_MAX_LENGTH,
@@ -52,12 +53,6 @@ type BillDiscountDialogProps = {
   title?: string;
   onClose: () => void;
 };
-
-function newIdempotencyKey() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-}
 
 function errorDetails(error: unknown) {
   if (!(error instanceof ApiError)) {

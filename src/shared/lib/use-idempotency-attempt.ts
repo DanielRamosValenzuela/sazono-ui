@@ -1,21 +1,26 @@
-import { useCallback, useRef } from "react";
-
-function newKey() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-}
+import { useState } from "react";
+import { newIdempotencyKey } from "@/shared/lib/idempotency";
 
 export function useIdempotencyAttempt() {
-  const attempt = useRef<{ signature: string; key: string } | null>(null);
+  const [getKey] = useState(() => {
+    let attempt: { signature: string; key: string } | null = null;
 
-  return useCallback((payload: unknown) => {
-    const signature = JSON.stringify(payload);
+    const get = (payload: unknown) => {
+      const signature = JSON.stringify(payload);
 
-    if (attempt.current?.signature !== signature) {
-      attempt.current = { signature, key: newKey() };
-    }
+      if (attempt?.signature !== signature) {
+        attempt = { signature, key: newIdempotencyKey() };
+      }
 
-    return attempt.current.key;
-  }, []);
+      return attempt.key;
+    };
+
+    get.reset = () => {
+      attempt = null;
+    };
+
+    return get;
+  });
+
+  return getKey;
 }

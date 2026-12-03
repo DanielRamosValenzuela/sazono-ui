@@ -29,6 +29,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { paymentsApi } from "@/shared/api/payments-api";
 import { formatMoney } from "@/shared/lib/format";
+import type { BillSplitParticipantStatus } from "@/shared/types/billing";
+import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
@@ -90,6 +92,12 @@ function makeEqualParticipants(total: number, count: number): ParticipantDraft[]
 }
 
 
+const PAYABLE_PARTICIPANT_STATUSES: BillSplitParticipantStatus[] = [
+  "PENDING",
+  "PARTIALLY_PAID",
+  "FAILED",
+];
+
 export function SplitBillDialog({
   accessToken,
   billId,
@@ -97,6 +105,8 @@ export function SplitBillDialog({
   onClose,
 }: SplitBillDialogProps) {
   const t = useTranslations("FloorConsole");
+  const tc = useTranslations("ConfirmActions.floor.floor-split-cancel");
+  const { confirm, dialog: confirmDialog } = useConfirm();
   const tStatus = useTranslations("Shared.billSplitParticipantStatus");
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -143,6 +153,34 @@ export function SplitBillDialog({
       toast.error(apiErrorMessage(error, t("splitCreateError")));
     },
   });
+
+  const cancelSplitMutation = useMutation({
+    mutationFn: () => paymentsApi.cancelBillSplit(accessToken, billId),
+    onSuccess: () => {
+      toast.success(t("splitCancelSuccess"));
+      setParticipants(makeEqualParticipants(remainingAmountNumber, 2));
+      setPeopleCountInput("2");
+      void queryClient.invalidateQueries({ queryKey: ["payments", "bill-split"] });
+      void queryClient.invalidateQueries({ queryKey: ["billing"] });
+    },
+    onError: (error) => {
+      toast.error(apiErrorMessage(error, t("splitCancelError")));
+    },
+  });
+
+  const requestCancelSplit = async () => {
+    const accepted = await confirm({
+      title: tc("title"),
+      description: tc("description"),
+      confirmLabel: tc("confirm"),
+      tone: "destructive",
+      impact: tc("impact", { amount: formatMoney(remainingAmountNumber, "CLP") }),
+    });
+
+    if (accepted !== false) {
+      cancelSplitMutation.mutate();
+    }
+  };
 
   const copyParticipantLink = async (participantToken: string) => {
     try {
@@ -191,6 +229,21 @@ export function SplitBillDialog({
     }
     previousPaidSignature.current = paidSignature;
   }, [paidSignature, queryClient]);
+  const splitPayable = activeSplit
+    ? activeSplit.participants.reduce(
+        (total, participant) =>
+          PAYABLE_PARTICIPANT_STATUSES.includes(participant.status)
+            ? total +
+              Math.max(
+                0,
+                Math.round(Number(participant.allocatedAmount)) -
+                  Math.round(Number(participant.paidAmount)),
+              )
+            : total,
+        0,
+      )
+    : 0;
+  const splitOutOfSync = Boolean(activeSplit) && splitPayable !== remainingAmountNumber;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -251,6 +304,16 @@ export function SplitBillDialog({
               </div>
             </div>
             <p className="text-sm text-muted-foreground">{t("splitActiveHint")}</p>
+            {splitOutOfSync ? (
+              <p
+                role="alert"
+                className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              >
+                {t("splitOutOfSync", {
+                  amount: formatMoney(remainingAmountNumber, "CLP"),
+                })}
+              </p>
+            ) : null}
             <ul className="space-y-2">
               {activeSplit.participants.map((participant, index) => {
                 const name =
@@ -324,6 +387,16 @@ export function SplitBillDialog({
                 );
               })}
             </ul>
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 w-full rounded-full text-destructive hover:text-destructive"
+              disabled={cancelSplitMutation.isPending}
+              onClick={() => void requestCancelSplit()}
+            >
+              {cancelSplitMutation.isPending ? <Spinner /> : null}
+              {t("splitCancel")}
+            </Button>
           </div>
         ) : (
           <div className="space-y-4">
@@ -378,16 +451,21 @@ export function SplitBillDialog({
                     className="flex-1"
                   />
                   <TextInput
-                    type="number"
                     inputMode="numeric"
-                    min={0}
+                    autoComplete="off"
                     aria-label={t("splitAmountLabel", { index: index + 1 })}
                     value={participant.amount}
                     onChange={(event) =>
                       setParticipants((prev) =>
                         prev.map((p) =>
                           p.key === participant.key
-                            ? { ...p, amount: event.target.value }
+                            ? {
+                                ...p,
+                                amount: event.target.value
+                                  .replace(/\D/g, "")
+                                  .replace(/^0+(?=\d)/, "")
+                                  .slice(0, 9),
+                              }
                             : p
                         )
                       )
@@ -459,6 +537,7 @@ export function SplitBillDialog({
             </Button>
           </div>
         )}
+        {confirmDialog}
       </DialogContent>
     </Dialog>
   );

@@ -10,6 +10,7 @@ import {
 import {
   CheckCheck,
   ChevronDown,
+  CreditCard,
   Plus,
   SplitSquareHorizontal,
   Tag,
@@ -578,7 +579,10 @@ export function CounterBoard({
           branchId={branchId}
           billId={payTarget.billId}
           title={t("payTitle", { ticket: payTarget.ticketNumber })}
-          remainingAmount={payTarget.bill.remaining}
+          remainingAmount={
+            sessionsQuery.data?.find((item) => item.billId === payTarget.billId)
+              ?.bill.remaining ?? payTarget.bill.remaining
+          }
           onClose={() => setPayTarget(null)}
         />
       ) : null}
@@ -740,6 +744,13 @@ function CounterCard({
           </div>
         )}
 
+        {item.activeTerminalChargeId ? (
+          <Badge className="border-0 bg-amber-500/15 text-amber-700 dark:text-amber-300">
+            <CreditCard className="size-3.5" />
+            {t("terminalChargeActive")}
+          </Badge>
+        ) : null}
+
         {Number(item.bill.discount ?? 0) > 0 ? (
           <div className="flex items-center justify-between gap-2 text-sm">
             <span className="text-muted-foreground">{t("discount")}</span>
@@ -767,7 +778,7 @@ function CounterCard({
               onClick={onPay}
             >
               <Wallet className="size-4" />
-              {t("charge")}
+              {item.activeTerminalChargeId ? t("chargeContinue") : t("charge")}
             </Button>
           ) : null}
           {canDiscount && item.billId && item.bill.status !== "PAID" ? (

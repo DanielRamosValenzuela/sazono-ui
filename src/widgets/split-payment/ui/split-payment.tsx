@@ -20,6 +20,7 @@ import { CardPaymentBrick } from "@/features/mercado-pago-checkout/ui/card-payme
 import { useCardCheckoutPayment } from "@/features/mercado-pago-checkout/model/use-card-checkout-payment";
 import { PaymentMethodOptions } from "@/features/payment-method-picker/ui/payment-method-options";
 import { qrApi } from "@/shared/api/qr-api";
+import { getApiErrorCode } from "@/shared/lib/api-error-code";
 import { formatMoney } from "@/shared/lib/format";
 import { getPaymentProviderLabelKey } from "@/shared/lib/payment-provider-label";
 import { PaymentProviderLogo } from "@/shared/ui/payment-provider-logo";
@@ -53,13 +54,15 @@ type ParticipantView = "paid" | "cancelled" | "closed" | "payable";
 
 function getParticipantView(participant: BillSplitParticipantDetail): ParticipantView {
   const remaining =
-    Number(participant.allocatedAmount) - Number(participant.paidAmount);
+    participant.payableAmount !== undefined
+      ? Number(participant.payableAmount)
+      : Number(participant.allocatedAmount) - Number(participant.paidAmount);
 
   if (participant.status === "PAID") {
     return "paid";
   }
 
-  if (participant.status === "CANCELLED") {
+  if (participant.status === "CANCELLED" || participant.outOfSync) {
     return "cancelled";
   }
 
@@ -181,7 +184,9 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
 
   const participant = participantQuery.data;
   const remaining = participant
-    ? Number(participant.allocatedAmount) - Number(participant.paidAmount)
+    ? participant.payableAmount !== undefined
+      ? Number(participant.payableAmount)
+      : Number(participant.allocatedAmount) - Number(participant.paidAmount)
     : 0;
   const tipAmount = useCustomTip
     ? Math.max(0, Math.floor(Number(customTip) || 0))
@@ -196,6 +201,28 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
 
   const submittedPaidAmountRef = useRef(0);
 
+  const describePayError = (error: unknown) => {
+    const code = getApiErrorCode(error);
+
+    if (code === "SPLIT_OUT_OF_SYNC") {
+      return t("payOutOfSyncToast");
+    }
+
+    if (code === "PAYMENT_IN_PROGRESS") {
+      return t("payInProgressToast");
+    }
+
+    if (code === "TIP_TOO_HIGH") {
+      return t("payTipTooHighToast");
+    }
+
+    if (error instanceof ApiError && error.status === 409 && options.length === 0) {
+      return t("payUnavailableToast");
+    }
+
+    return t("payErrorToast");
+  };
+
   const payMutation = useMutation({
     mutationFn: (tipAmountToPay: number) =>
       qrApi.payBillSplitParticipant(participantToken as string, {
@@ -205,14 +232,14 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       toast.success(t("paySuccessToast"));
       void participantQuery.refetch();
     },
-    onError: async () => {
+    onError: async (error) => {
       const result = await participantQuery.refetch();
 
       if (result.data && getParticipantView(result.data) !== "payable") {
         return;
       }
 
-      toast.error(t("payErrorToast"));
+      toast.error(describePayError(error));
     },
   });
 
@@ -233,6 +260,14 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       );
     },
     onError: (error) => {
+      const code = getApiErrorCode(error);
+
+      if (code === "SPLIT_OUT_OF_SYNC" || code === "PAYMENT_IN_PROGRESS") {
+        toast.error(describePayError(error));
+        void participantQuery.refetch();
+        return;
+      }
+
       if (error instanceof ApiError && error.status === 409) {
         void participantQuery.refetch();
         toast.error(tq("pay_redirectErrorToast"));
@@ -472,6 +507,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
             <TextInput
               id="split-custom-tip"
               inputMode="numeric"
+              maxLength={7}
               pattern="[0-9]*"
               placeholder={t("tipCustomPlaceholder")}
               value={customTip}

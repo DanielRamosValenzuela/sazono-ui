@@ -32,6 +32,7 @@ type TerminalChargePanelProps = {
   terminals: CardTerminal[];
   onPaid: () => void;
   onBack: () => void;
+  onInFlightChange?: (inFlight: boolean) => void;
 };
 
 const POLL_MS = 1500;
@@ -81,6 +82,7 @@ export function TerminalChargePanel({
   terminals,
   onPaid,
   onBack,
+  onInFlightChange,
 }: TerminalChargePanelProps) {
   const t = useTranslations("CardTerminals.charge");
   const queryClient = useQueryClient();
@@ -146,6 +148,19 @@ export function TerminalChargePanel({
     },
     onError: (error) => toast.error(describe(error, t("cancelError"))),
   });
+
+  const inFlight =
+    startMutation.isPending ||
+    charge?.status === "PENDING" ||
+    charge?.status === "SENT";
+
+  useEffect(() => {
+    onInFlightChange?.(inFlight);
+  }, [inFlight, onInFlightChange]);
+
+  useEffect(() => {
+    return () => onInFlightChange?.(false);
+  }, [onInFlightChange]);
 
   useEffect(() => {
     if (charge?.status === "APPROVED" && !notified.current) {

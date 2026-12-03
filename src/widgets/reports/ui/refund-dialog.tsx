@@ -21,6 +21,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { ApiError } from "@/shared/api/http-client";
 import { refundsApi } from "@/shared/api/refunds-api";
 import { formatMoney } from "@/shared/lib/format";
+import { newIdempotencyKey } from "@/shared/lib/idempotency";
 import type { OrderDetailPayment } from "@/shared/types/reports";
 import {
   REFUND_REASON_CODES,
@@ -67,12 +68,6 @@ const APPROVAL_ERROR_CODES = [
   "REFUND_APPROVER_INVALID",
   "REFUND_APPROVAL_BLOCKED",
 ];
-
-function newIdempotencyKey() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-}
 
 function errorDetails(error: unknown) {
   if (!(error instanceof ApiError)) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -21,7 +21,11 @@ import { Link } from "@/i18n/navigation";
 import { cardTerminalsApi } from "@/shared/api/card-terminals-api";
 import { ApiError } from "@/shared/api/http-client";
 import { paymentsApi } from "@/shared/api/payments-api";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { getApiErrorCode, getApiErrorField } from "@/shared/lib/api-error-code";
 import { formatMoney } from "@/shared/lib/format";
+import { newIdempotencyKey } from "@/shared/lib/idempotency";
+import { useConfirm } from "@/shared/ui/confirm-dialog";
 import {
   MANUAL_PAYMENT_METHODS,
   type ManualPaymentMethod,
@@ -33,7 +37,6 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
-import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type BillPayDialogProps = {
   accessToken: string;
@@ -46,6 +49,14 @@ type BillPayDialogProps = {
 
 const TIP_PERCENTS = [5, 10, 15];
 const CASH_STEPS = [1_000, 5_000, 10_000, 20_000];
+const HIGH_TIP_PERCENT = 30;
+
+function integerDigits(value: string) {
+  return value
+    .replace(/\D/g, "")
+    .replace(/^0+(?=\d)/, "")
+    .slice(0, 9);
+}
 
 function cashTenders(due: number) {
   const options = new Set<number>();
@@ -71,7 +82,7 @@ function Chip({
     <Button
       type="button"
       variant={active ? "default" : "outline"}
-      className="min-h-11 rounded-full px-4"
+      className="min-h-11 px-4"
       aria-pressed={active}
       onClick={onClick}
     >
@@ -89,7 +100,9 @@ export function BillPayDialog({
   onClose,
 }: BillPayDialogProps) {
   const t = useTranslations("CounterBoard");
+  const tTip = useTranslations("ConfirmActions.qr.qr-tip-custom");
   const tMethods = useTranslations("Reports.methods");
+  const { confirm, dialog: confirmDialog } = useConfirm();
   const queryClient = useQueryClient();
   const remaining = Math.round(Number(remainingAmount));
   const [amount, setAmount] = useState(String(remaining));
@@ -99,6 +112,27 @@ export function BillPayDialog({
     "CASH",
   );
   const [terminalStage, setTerminalStage] = useState(false);
+  const [chargeInFlight, setChargeInFlight] = useState(false);
+  const resumed = useRef(false);
+  const submittingRef = useRef(false);
+  const keyRef = useRef<{ key: string; fingerprint: string } | null>(null);
+  const activeChargeQuery = useQuery({
+    queryKey: ["terminal-charges", "active-bill", branchId, billId],
+    queryFn: () =>
+      cardTerminalsApi.activeChargeForBill(accessToken, branchId, billId),
+    staleTime: 0,
+    gcTime: 0,
+  });
+  const hasActiveCharge = (activeChargeQuery.data?.length ?? 0) > 0;
+
+  useEffect(() => {
+    if (hasActiveCharge && !resumed.current) {
+      resumed.current = true;
+      setMethod("TERMINAL");
+      setTerminalStage(true);
+    }
+  }, [hasActiveCharge]);
+
   const terminalsQuery = useQuery({
     queryKey: ["card-terminals", "active", branchId],
     queryFn: () => cardTerminalsApi.list(accessToken, branchId, true),
@@ -129,11 +163,18 @@ export function BillPayDialog({
 
   const amountNumber = Number(amount);
   const tipNumber = Number(tip || 0);
-  const amountValid =
-    Number.isFinite(amountNumber) &&
-    amountNumber > 0 &&
-    amountNumber <= remaining;
-  const tipValid = Number.isFinite(tipNumber) && tipNumber >= 0;
+  const amountError =
+    amount === "" || amountNumber <= 0
+      ? "payErrorAmountRequired"
+      : amountNumber > remaining
+        ? "payErrorAmountExceeds"
+        : null;
+  const tipError =
+    amountError === null && tipNumber > amountNumber
+      ? "payErrorTipExceeds"
+      : null;
+  const amountValid = amountError === null;
+  const tipValid = tipError === null;
   const due = (amountValid ? amountNumber : 0) + (tipValid ? tipNumber : 0);
   const receivedNumber = Number(received);
   const hasReceived = isCash && received !== "" && Number.isFinite(receivedNumber);
@@ -143,14 +184,31 @@ export function BillPayDialog({
 
   const tenders = isCash && due > 0 ? cashTenders(due) : [];
 
+  const idempotencyKeyFor = (fingerprint: string) => {
+    if (keyRef.current?.fingerprint !== fingerprint) {
+      keyRef.current = { key: newIdempotencyKey(), fingerprint };
+    }
+
+    return keyRef.current.key;
+  };
+
   const payMutation = useMutation({
     mutationFn: () =>
-      paymentsApi.payBill(accessToken, billId, {
-        amount: String(amountNumber),
-        paymentMethod: method as ManualPaymentMethod,
-        ...(tipNumber > 0 ? { tipAmount: String(tipNumber) } : {}),
-      }),
+      paymentsApi.payBill(
+        accessToken,
+        billId,
+        {
+          amount: String(amountNumber),
+          paymentMethod: method as ManualPaymentMethod,
+          ...(tipNumber > 0 ? { tipAmount: String(tipNumber) } : {}),
+        },
+        idempotencyKeyFor(`${amountNumber}|${tipNumber}|${method}`),
+      ),
+    onSettled: () => {
+      submittingRef.current = false;
+    },
     onSuccess: async () => {
+      keyRef.current = null;
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: ["floor", "counter-sessions"],
@@ -165,19 +223,68 @@ export function BillPayDialog({
       onClose();
     },
     onError: (error) => {
-      const code =
-        error instanceof ApiError &&
-        error.details &&
-        typeof error.details === "object" &&
-        "code" in error.details
-          ? String((error.details as { code: unknown }).code)
-          : null;
+      const code = getApiErrorCode(error);
 
       if (
         code === "CASH_SESSION_REQUIRED" ||
         code === "CASH_SESSION_ROLE_CANNOT_OPEN"
       ) {
+        keyRef.current = null;
         setServerCashCode(code);
+
+        return;
+      }
+
+      if (code === "PAYMENT_IN_PROGRESS") {
+        toast.error(t("payInProgress"));
+
+        return;
+      }
+
+      const uncertain =
+        error instanceof ApiError &&
+        (error.status === 0 || error.status >= 500);
+
+      if (uncertain) {
+        void queryClient.invalidateQueries({
+          queryKey: ["floor", "counter-sessions"],
+        });
+        void queryClient.invalidateQueries({ queryKey: ["billing"] });
+        toast.error(t("payUncertain"));
+
+        return;
+      }
+
+      keyRef.current = null;
+
+      if (code === "TIP_TOO_HIGH") {
+        toast.error(t("payErrorTipExceeds"));
+
+        return;
+      }
+
+      if (code === "PAYMENT_EXCEEDS_REMAINING") {
+        const current = getApiErrorField(error, "remainingAmount");
+        void queryClient.invalidateQueries({
+          queryKey: ["floor", "counter-sessions"],
+        });
+        void queryClient.invalidateQueries({ queryKey: ["billing"] });
+        toast.error(
+          current === null
+            ? t("payExceedsRemainingNoAmount")
+            : t("payExceedsRemaining", { amount: formatMoney(current, "CLP") }),
+        );
+        onClose();
+
+        return;
+      }
+
+      if (code === "BILL_HAS_ACTIVE_CHARGE") {
+        toast.error(t("payActiveCharge"));
+        resumed.current = true;
+        setMethod("TERMINAL");
+        setTerminalStage(true);
+
         return;
       }
 
@@ -185,9 +292,51 @@ export function BillPayDialog({
     },
   });
 
+  const submitPayment = async () => {
+    if (submittingRef.current) {
+      return;
+    }
+    submittingRef.current = true;
+
+    if (tipNumber * 100 > amountNumber * HIGH_TIP_PERCENT) {
+      const ok = await confirm({
+        title: tTip("title"),
+        description: tTip("description"),
+        confirmLabel: tTip("confirm"),
+        tone: "warning",
+        impact: tTip("impact", {
+          tip: formatMoney(tipNumber, "CLP"),
+          percent: Math.round((tipNumber * 100) / amountNumber),
+          total: formatMoney(amountNumber + tipNumber, "CLP"),
+        }),
+      });
+
+      if (ok === false) {
+        submittingRef.current = false;
+
+        return;
+      }
+    }
+
+    if (viaTerminal) {
+      submittingRef.current = false;
+      setTerminalStage(true);
+
+      return;
+    }
+
+    payMutation.mutate();
+  };
+
+  const closeUnlessCharging = () => {
+    if (!chargeInFlight) {
+      onClose();
+    }
+  };
+
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
+    <Dialog open onOpenChange={(open) => !open && closeUnlessCharging()}>
+      <DialogContent showCloseButton={!chargeInFlight}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{t("payDescription")}</DialogDescription>
@@ -201,6 +350,7 @@ export function BillPayDialog({
             amount={amountNumber}
             tip={tipNumber}
             terminals={terminals}
+            onInFlightChange={setChargeInFlight}
             onBack={() => setTerminalStage(false)}
             onPaid={() => {
               void Promise.all([
@@ -220,13 +370,23 @@ export function BillPayDialog({
               <FieldLabel htmlFor="bill-pay-amount">{t("payAmount")}</FieldLabel>
               <TextInput
                 id="bill-pay-amount"
-                type="number"
                 inputMode="numeric"
-                min={1}
-                max={remaining}
+                autoComplete="off"
+                aria-invalid={amountError !== null}
                 value={amount}
-                onChange={(event) => setAmount(event.target.value)}
+                onChange={(event) =>
+                  setAmount(integerDigits(event.target.value))
+                }
               />
+              {amountError !== null ? (
+                <FieldHint role="alert" className="text-destructive">
+                  {amountError === "payErrorAmountExceeds"
+                    ? t("payErrorAmountExceeds", {
+                        amount: formatMoney(remaining, "CLP"),
+                      })
+                    : t("payErrorAmountRequired")}
+                </FieldHint>
+              ) : null}
               <FieldHint>
                 {t("payRemainingHint", {
                   amount: formatMoney(remainingAmount, "CLP"),
@@ -302,11 +462,11 @@ export function BillPayDialog({
               <FieldLabel htmlFor="bill-pay-tip">{t("payTip")}</FieldLabel>
               <TextInput
                 id="bill-pay-tip"
-                type="number"
                 inputMode="numeric"
-                min={0}
+                autoComplete="off"
+                aria-invalid={tipError !== null}
                 value={tip}
-                onChange={(event) => setTip(event.target.value)}
+                onChange={(event) => setTip(integerDigits(event.target.value))}
               />
               {amountValid ? (
                 <div
@@ -331,6 +491,11 @@ export function BillPayDialog({
                   })}
                 </div>
               ) : null}
+              {tipError !== null ? (
+                <FieldHint role="alert" className="text-destructive">
+                  {t("payErrorTipExceeds")}
+                </FieldHint>
+              ) : null}
             </FieldGroup>
 
             {isCash ? (
@@ -340,11 +505,12 @@ export function BillPayDialog({
                 </FieldLabel>
                 <TextInput
                   id="bill-pay-received"
-                  type="number"
                   inputMode="numeric"
-                  min={0}
+                  autoComplete="off"
                   value={received}
-                  onChange={(event) => setReceived(event.target.value)}
+                  onChange={(event) =>
+                    setReceived(integerDigits(event.target.value))
+                  }
                 />
                 {tenders.length > 0 ? (
                   <div
@@ -402,9 +568,7 @@ export function BillPayDialog({
               <Button
                 type="button"
                 disabled={!canSubmit || clientBlocked || payMutation.isPending}
-                onClick={() =>
-                  viaTerminal ? setTerminalStage(true) : payMutation.mutate()
-                }
+                onClick={() => void submitPayment()}
               >
                 {payMutation.isPending ? <Spinner /> : null}
                 {payMutation.isPending
@@ -416,6 +580,7 @@ export function BillPayDialog({
             </DialogFooter>
           </>
         )}
+        {confirmDialog}
       </DialogContent>
     </Dialog>
   );
