@@ -22,7 +22,7 @@ import {
   publishableMenuDetailOptions,
   publishableMenusOptions,
 } from "../model/published-menu";
-import { isApiTimeout } from "@/shared/api/http-client";
+import { ApiError, isApiTimeout } from "@/shared/api/http-client";
 import { useIdempotencyAttempt } from "@/shared/lib/use-idempotency-attempt";
 import { ordersApi } from "@/shared/api/orders-api";
 import {
@@ -37,6 +37,9 @@ import {
   isModifierSelectionValid,
   toggleModifierOption as toggleModifierOptionInSelection,
   setCartQuantity,
+  ORDER_MAX_LINES,
+  ORDER_MAX_NOTES,
+  ORDER_MAX_QUANTITY,
   type CartLine,
 } from "@/shared/lib/cart";
 import { formatMoney } from "@/shared/lib/format";
@@ -61,6 +64,20 @@ import { useHistoryOverlay } from "@/shared/lib/use-history-overlay";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { ModifierGroupsPicker } from "@/shared/ui/modifier-groups-picker";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+
+const scrollIntoViewNearest = (element: HTMLElement | null) =>
+  element?.scrollIntoView({ block: "nearest" });
+
+function isSessionNotActiveError(error: unknown) {
+  if (!(error instanceof ApiError) || error.status !== 400) {
+    return false;
+  }
+  const code =
+    typeof error.details === "object" && error.details !== null
+      ? (error.details as { code?: unknown }).code
+      : undefined;
+  return code === "SESSION_NOT_ACTIVE" || /no est[aá] activa/i.test(error.message);
+}
 
 type AddOrderSheetProps = {
   accessToken: string;
@@ -87,6 +104,7 @@ export function AddOrderSheet({
   const [initialDraft] = useState(() => readOrderDraft(tableSessionId));
   const [cart, setCart] = useState<CartLine[]>(() => initialDraft?.cart ?? []);
   const [notes, setNotes] = useState(() => initialDraft?.notes ?? "");
+  const [notesOpen, setNotesOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [modifierPickerItemId, setModifierPickerItemId] = useState<
     string | null
@@ -166,6 +184,7 @@ export function AddOrderSheet({
 
   const cartCount = getCartCount(cart);
   const cartTotal = getCartTotal(cart);
+  const linesFull = cart.length >= ORDER_MAX_LINES;
 
   const handleDismiss = async () => {
     if (createOrderMutation.isPending || confirmingRef.current) {
@@ -233,6 +252,19 @@ export function AddOrderSheet({
       onClose();
     },
     onError: (error) => {
+      if (isSessionNotActiveError(error)) {
+        toast.error(t("addOrderSessionClosed"));
+        void Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["floor", "tables"] }),
+          queryClient.invalidateQueries({ queryKey: ["floor", "current-session"] }),
+          queryClient.invalidateQueries({ queryKey: ["floor", "counter-sessions"] }),
+          queryClient.invalidateQueries({ queryKey: ["billing"] }),
+          queryClient.invalidateQueries({ queryKey: ["orders", "session"] }),
+        ]);
+        onClose();
+        return;
+      }
+
       if (isApiTimeout(error)) {
         void queryClient.invalidateQueries({ queryKey: ["orders", "session"] });
         void queryClient.invalidateQueries({
@@ -249,29 +281,44 @@ export function AddOrderSheet({
     (Boolean(publishedMenuId) && menuDetailQuery.isPending);
   const hasMenuError = menusQuery.isError || menuDetailQuery.isError;
 
+  const submitButton = (
+    <Button
+      type="button"
+      size="lg"
+      disabled={createOrderMutation.isPending || cartCount === 0}
+      onClick={() => createOrderMutation.mutate()}
+    >
+      {createOrderMutation.isPending ? <Spinner /> : null}
+      {createOrderMutation.isPending
+        ? t("addOrderSubmitting")
+        : t("addOrderSubmit")}
+    </Button>
+  );
+
   return (
     <>
     <Dialog open onOpenChange={(open) => !open && void handleDismiss()}>
       <DialogContent
         ref={popupRef}
         initialFocus={popupRef}
-        className="max-h-[94dvh] max-w-5xl gap-5 overflow-y-auto"
+        className="flex max-h-[100dvh] w-full max-w-5xl flex-col gap-3 overflow-hidden p-4 sm:max-h-[94dvh] sm:w-[calc(100%-1.5rem)] sm:gap-5 sm:p-6"
       >
-        <DialogHeader>
+        <DialogHeader className="shrink-0 pr-10">
           <DialogTitle>
             {counterTicketNumber === undefined
               ? t("addOrderTitle")
               : t("addOrderCounterTitle", { ticket: counterTicketNumber })}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="hidden sm:block">
             {counterTicketNumber === undefined
               ? t("addOrderDescription")
               : t("addOrderCounterDescription")}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <div className="grid min-w-0 content-start gap-3">
+        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3">
             {!isMenuLoading && !hasMenuError && publishedMenuId ? (
               <div className="relative">
                 <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -285,7 +332,13 @@ export function AddOrderSheet({
               </div>
             ) : null}
 
-            <div className="max-h-[45vh] overflow-y-auto lg:max-h-[62vh] rounded-2xl border border-border/60 bg-background/40 p-3">
+            {linesFull ? (
+              <p className="text-xs text-muted-foreground">
+                {t("addOrderLinesLimit", { count: ORDER_MAX_LINES })}
+              </p>
+            ) : null}
+
+            <div className="rounded-2xl lg:max-h-[62vh] lg:overflow-y-auto border border-border/60 bg-background/40 p-3">
               {isMenuLoading ? (
                 <div className="space-y-3 p-2">
                   <Skeleton className="h-5 w-40" />
@@ -377,6 +430,11 @@ export function AddOrderSheet({
                                     variant="outline"
                                     className="size-11 pointer-fine:size-8"
                                     aria-label={item.name}
+                                    disabled={
+                                      linesFull &&
+                                      !isPickerOpen &&
+                                      quantity === 0
+                                    }
                                     onClick={() =>
                                       isPickerOpen
                                         ? closeModifierPicker()
@@ -392,6 +450,7 @@ export function AddOrderSheet({
                                     variant="outline"
                                     className="size-11 pointer-fine:size-8"
                                     aria-label={item.name}
+                                    disabled={linesFull}
                                     onClick={() => handleSetQuantity(item, 1)}
                                   >
                                     <Plus />
@@ -403,12 +462,16 @@ export function AddOrderSheet({
                                       handleSetQuantity(item, next)
                                     }
                                     min={0}
+                                    max={ORDER_MAX_QUANTITY}
                                   />
                                 )}
                               </div>
 
                               {isPickerOpen ? (
-                                <div className="mt-3 space-y-3 rounded-2xl border border-primary/25 bg-primary/5 p-3.5">
+                                <div
+                                  ref={scrollIntoViewNearest}
+                                  className="mt-3 space-y-3 rounded-2xl border border-primary/25 bg-primary/5 p-3.5"
+                                >
                                   <ModifierGroupsPicker
                                     item={item}
                                     selectedIds={pendingSelection}
@@ -432,7 +495,15 @@ export function AddOrderSheet({
                                       type="button"
                                       size="sm"
                                       className="min-h-11 pointer-fine:min-h-0"
-                                      disabled={!canConfirm}
+                                      disabled={
+                                        !canConfirm ||
+                                        (linesFull &&
+                                          getCartQuantity(
+                                            cart,
+                                            item.menuItemId,
+                                            pendingSelection,
+                                          ) === 0)
+                                      }
                                       onClick={() =>
                                         confirmModifierSelection(item)
                                       }
@@ -465,14 +536,26 @@ export function AddOrderSheet({
               )}
             </div>
           </div>
-          <div className="grid min-w-0 content-start gap-4">
-            <FieldGroup>
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
+            {notesOpen || notes ? null : (
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 justify-start rounded-full lg:hidden"
+                onClick={() => setNotesOpen(true)}
+              >
+                <Plus className="size-4" />
+                {t("addOrderAddNote")}
+              </Button>
+            )}
+            <FieldGroup className={cn(!notesOpen && !notes && "hidden lg:block")}>
               <FieldLabel htmlFor="add-order-notes">
                 {t("addOrderNotesLabel")}
               </FieldLabel>
               <TextArea
                 id="add-order-notes"
                 rows={2}
+                maxLength={ORDER_MAX_NOTES}
                 placeholder={t("addOrderNotesPlaceholder")}
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
@@ -534,23 +617,28 @@ export function AddOrderSheet({
                     <p className="text-sm text-foreground">
                       {t("addOrderTotal")}: {formatMoney(cartTotal, "CLP")}
                     </p>
-                    <Button
-                      type="button"
-                      size="lg"
-                      disabled={createOrderMutation.isPending}
-                      onClick={() => createOrderMutation.mutate()}
-                    >
-                      {createOrderMutation.isPending ? <Spinner /> : null}
-                      {createOrderMutation.isPending
-                        ? t("addOrderSubmitting")
-                        : t("addOrderSubmit")}
-                    </Button>
+                    <span className="hidden lg:inline-flex">{submitButton}</span>
                   </div>
                 </div>
               )}
             </div>
           </div>
         </div>
+        </div>
+        {cartCount > 0 ? (
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border/60 pt-3 lg:hidden">
+            <p className="min-w-0 text-sm text-foreground">
+              <span className="text-muted-foreground">
+                {t("addOrderItemsCount", { count: cartCount })}
+              </span>
+              <br />
+              <span className="font-semibold tabular-nums">
+                {t("addOrderTotal")}: {formatMoney(cartTotal, "CLP")}
+              </span>
+            </p>
+            {submitButton}
+          </div>
+        ) : null}
         {dialog}
       </DialogContent>
     </Dialog>

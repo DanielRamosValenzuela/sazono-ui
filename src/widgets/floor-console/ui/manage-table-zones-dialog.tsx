@@ -113,7 +113,9 @@ export function ManageTableZonesDialog({
   const setTableZoneMutation = useMutation({
     mutationFn: ({ tableId, zoneId }: { tableId: string; zoneId: string | null }) =>
       floorApi.setTableZone(accessToken, tableId, { zoneId }),
-    onSuccess: () => invalidateZonesAndTables(),
+    onSuccess: async () => {
+      await invalidateZonesAndTables();
+    },
     onError: (error) => {
       toast.error(apiErrorMessage(error, t("zoneTableUpdateError")));
     },
@@ -137,6 +139,15 @@ export function ManageTableZonesDialog({
   });
 
   const toggleTableInZone = (zone: TableZone, table: FloorTable, checked: boolean) => {
+    if (checked && table.zoneId && table.zoneId !== zone.zoneId) {
+      toast.info(
+        t("zoneTableMoved", {
+          table: table.name,
+          from: zones.find((item) => item.zoneId === table.zoneId)?.name ?? "",
+          to: zone.name,
+        })
+      );
+    }
     setTableZoneMutation.mutate({
       tableId: table.tableId,
       zoneId: checked ? zone.zoneId : null,
@@ -151,6 +162,7 @@ export function ManageTableZonesDialog({
     setStaffDraftByZoneId((prev) => ({ ...prev, [zone.zoneId]: next }));
   };
 
+  const zoneNameById = new Map(zones.map((zone) => [zone.zoneId, zone.name]));
   const zoneToDelete = zones.find((zone) => zone.zoneId === confirmingDeleteZoneId);
 
   const isLoading = zonesQuery.isPending || staffQuery.isPending;
@@ -165,7 +177,15 @@ export function ManageTableZonesDialog({
 
         <FieldGroup>
           <FieldLabel htmlFor="zone-create-name">{t("zoneCreateLabel")}</FieldLabel>
-          <div className="flex gap-2">
+          <form
+            className="flex gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (newZoneName.trim() && !createZoneMutation.isPending) {
+                createZoneMutation.mutate(newZoneName.trim());
+              }
+            }}
+          >
             <TextInput
               id="zone-create-name"
               value={newZoneName}
@@ -173,14 +193,14 @@ export function ManageTableZonesDialog({
               className="flex-1"
             />
             <Button
-              type="button"
+              type="submit"
+              className="min-h-11"
               disabled={!newZoneName.trim() || createZoneMutation.isPending}
-              onClick={() => createZoneMutation.mutate(newZoneName.trim())}
             >
               {createZoneMutation.isPending ? <Spinner /> : <Plus className="size-4" />}
               {t("zoneCreateAction")}
             </Button>
-          </div>
+          </form>
         </FieldGroup>
 
         {isLoading ? (
@@ -188,6 +208,10 @@ export function ManageTableZonesDialog({
             <Skeleton className="h-14 w-full rounded-2xl" />
             <Skeleton className="h-14 w-full rounded-2xl" />
           </div>
+        ) : zones.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-border/70 p-6 text-center text-sm text-muted-foreground">
+            {t("zoneEmpty")}
+          </p>
         ) : (
           <ul className="space-y-3">
             {zones.map((zone) => {
@@ -207,8 +231,14 @@ export function ManageTableZonesDialog({
                     {isRenaming ? (
                       <>
                         <TextInput
+                          aria-label={t("zoneRenameLabel")}
                           value={renameValue}
                           onChange={(event) => setRenameValue(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" && renameValue.trim() && !renameZoneMutation.isPending) {
+                              renameZoneMutation.mutate({ zoneId: zone.zoneId, name: renameValue.trim() });
+                            }
+                          }}
                           className="flex-1"
                           autoFocus
                         />
@@ -216,6 +246,8 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
+                          className="size-11 sm:size-9"
+                          aria-label={t("zoneRenameConfirm")}
                           disabled={!renameValue.trim() || renameZoneMutation.isPending}
                           onClick={() =>
                             renameZoneMutation.mutate({
@@ -230,6 +262,8 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
+                          className="size-11 sm:size-9"
+                          aria-label={t("addOrderCancel")}
                           onClick={() => setRenamingZoneId(null)}
                         >
                           <X className="size-4" />
@@ -244,7 +278,8 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          aria-label={zone.name}
+                          className="size-11 sm:size-9"
+                          aria-label={t("zoneRenameAction", { name: zone.name })}
                           onClick={() => {
                             setRenamingZoneId(zone.zoneId);
                             setRenameValue(zone.name);
@@ -256,8 +291,8 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                          aria-label={t("zoneDeleteAction")}
+                          className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive sm:size-9"
+                          aria-label={t("zoneDeleteActionNamed", { name: zone.name })}
                           onClick={() => setConfirmingDeleteZoneId(zone.zoneId)}
                         >
                           <Trash2 className="size-4" />
@@ -266,7 +301,9 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          aria-label={zone.name}
+                          className="size-11 sm:size-9"
+                          aria-label={t("zoneToggleDetails", { name: zone.name })}
+                          aria-expanded={isExpanded}
                           onClick={() =>
                             setExpandedZoneId((current) =>
                               current === zone.zoneId ? null : zone.zoneId
@@ -296,12 +333,25 @@ export function ManageTableZonesDialog({
                                 type="checkbox"
                                 className="cursor-pointer"
                                 checked={table.zoneId === zone.zoneId}
-                                disabled={setTableZoneMutation.isPending}
+                                disabled={
+                                  setTableZoneMutation.isPending &&
+                                  setTableZoneMutation.variables?.tableId === table.tableId
+                                }
                                 onChange={(event) =>
                                   toggleTableInZone(zone, table, event.target.checked)
                                 }
                               />
-                              <span>{table.name}</span>
+                              <span>
+                                {table.name}
+                                {table.zoneId && table.zoneId !== zone.zoneId ? (
+                                  <span className="text-xs text-muted-foreground">
+                                    {" "}
+                                    {t("zoneTableInOther", {
+                                      zone: zoneNameById.get(table.zoneId) ?? "",
+                                    })}
+                                  </span>
+                                ) : null}
+                              </span>
                             </CheckboxRow>
                           ))}
                         </div>
