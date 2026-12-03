@@ -337,7 +337,8 @@
     "pay_offlineUnavailableToast": "Este local aún no recibe pagos por QR. Pide la cuenta al personal.",
     "pay_inProgressToast": "Ya hay un pago en curso. Espera unos segundos e inténtalo de nuevo.",
     "pay_billChangedToast": "La cuenta cambió mientras pagabas. Revisa el saldo actualizado.",
-    "pay_activeChargeToast": "El personal está cobrando esta cuenta ahora. Espera unos segundos e inténtalo de nuevo."
+    "pay_activeChargeToast": "El personal está cobrando esta cuenta ahora. Espera unos segundos e inténtalo de nuevo.",
+    "pay_tipTooHighToast": "La propina no puede superar el monto a pagar."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -387,7 +388,8 @@
     "payInProgressToast": "Ya hay un pago en curso para tu parte. Espera unos segundos.",
     "payUnavailableToast": "Este local aún no recibe pagos por QR. Pídele al personal que cobre tu parte.",
     "cancelled_title": "Este enlace ya no es válido",
-    "cancelled_description": "La cuenta cambió y la división se canceló. Pide un nuevo enlace de pago al personal del restaurante."
+    "cancelled_description": "La cuenta cambió y la división se canceló. Pide un nuevo enlace de pago al personal del restaurante.",
+    "payTipTooHighToast": "La propina no puede superar tu parte."
   },
   "StaffPage": {
     "eyebrow": "Salón",

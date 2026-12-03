@@ -208,7 +208,7 @@ export function CounterPayDialog({
     },
   });
 
-  const submitManualPayment = async () => {
+  const submitPayment = async () => {
     if (submittingRef.current) {
       return;
     }
@@ -232,6 +232,13 @@ export function CounterPayDialog({
 
         return;
       }
+    }
+
+    if (viaTerminal) {
+      submittingRef.current = false;
+      setTerminalStage(true);
+
+      return;
     }
 
     payMutation.mutate();
@@ -389,11 +396,7 @@ export function CounterPayDialog({
                 type="button"
                 className="rounded-full"
                 disabled={!canSubmit || payMutation.isPending}
-                onClick={() =>
-                  viaTerminal
-                    ? setTerminalStage(true)
-                    : void submitManualPayment()
-                }
+                onClick={() => void submitPayment()}
               >
                 {payMutation.isPending ? <Spinner /> : null}
                 {payMutation.isPending

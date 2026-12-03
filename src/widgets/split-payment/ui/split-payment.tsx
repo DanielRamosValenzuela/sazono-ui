@@ -108,6 +108,10 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       return t("payInProgressToast");
     }
 
+    if (code === "TIP_TOO_HIGH") {
+      return t("payTipTooHighToast");
+    }
+
     if (error instanceof ApiError && error.status === 409 && options.length === 0) {
       return t("payUnavailableToast");
     }
@@ -342,6 +346,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
             <TextInput
               id="split-custom-tip"
               inputMode="numeric"
+              maxLength={7}
               pattern="[0-9]*"
               placeholder={t("tipCustomPlaceholder")}
               value={customTip}

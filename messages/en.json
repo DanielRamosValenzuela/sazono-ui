@@ -337,7 +337,8 @@
     "pay_offlineUnavailableToast": "This venue does not accept QR payments yet. Ask the staff for the bill.",
     "pay_inProgressToast": "A payment is already in progress. Wait a few seconds and try again.",
     "pay_billChangedToast": "The bill changed while you were paying. Check the updated balance.",
-    "pay_activeChargeToast": "The staff is collecting this bill right now. Wait a few seconds and try again."
+    "pay_activeChargeToast": "The staff is collecting this bill right now. Wait a few seconds and try again.",
+    "pay_tipTooHighToast": "The tip cannot exceed the amount being paid."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -387,7 +388,8 @@
     "payInProgressToast": "A payment for your share is already in progress. Wait a few seconds.",
     "payUnavailableToast": "This venue does not accept QR payments yet. Ask the staff to collect your share.",
     "cancelled_title": "This link is no longer valid",
-    "cancelled_description": "The bill changed and the split was cancelled. Ask the restaurant staff for a new payment link."
+    "cancelled_description": "The bill changed and the split was cancelled. Ask the restaurant staff for a new payment link.",
+    "payTipTooHighToast": "The tip cannot exceed your share."
   },
   "StaffPage": {
     "eyebrow": "Floor",
