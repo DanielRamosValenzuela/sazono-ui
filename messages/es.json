@@ -817,7 +817,8 @@
     "splitCancel": "Cancelar división",
     "splitCancelSuccess": "División cancelada. Ya puedes crear una nueva.",
     "splitCancelError": "No pudimos cancelar la división. Inténtalo de nuevo.",
-    "splitOutOfSync": "La división ya no coincide con el saldo de la cuenta ({amount}). Cancélala y crea una nueva."
+    "splitOutOfSync": "La división ya no coincide con el saldo de la cuenta ({amount}). Cancélala y crea una nueva.",
+    "addOrderUncertain": "No pudimos confirmar si el pedido se envió. Revisa los pedidos de la mesa antes de reintentar."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -1401,7 +1402,13 @@
     "payExceedsRemainingNoAmount": "Otra persona ya cobró parte de esta cuenta. Revisa el saldo e inténtalo de nuevo.",
     "payActiveCharge": "Hay un cobro con terminal en curso en esta cuenta. Continúalo o cancélalo antes de cobrar de otra forma.",
     "terminalChargeActive": "Cobro en terminal en curso",
-    "chargeContinue": "Continuar cobro"
+    "chargeContinue": "Continuar cobro",
+    "payErrorAmountRequired": "Ingresa un monto mayor a cero.",
+    "payErrorAmountExceeds": "El monto no puede superar el saldo pendiente ({amount}).",
+    "payErrorTipExceeds": "La propina no puede superar el monto a cobrar.",
+    "payTipNone": "Sin propina",
+    "payInProgress": "Ya hay un cobro en curso para esta cuenta. Espera unos segundos e inténtalo de nuevo.",
+    "payUncertain": "No pudimos confirmar si el pago quedó registrado. Revisa el saldo de la cuenta antes de reintentar."
   },
   "Refunds": {
     "title": "Reembolsar pago",

@@ -3,11 +3,19 @@ import type { BillSplit, CreateBillSplitRequest } from "@/shared/types/billing";
 import type { PaymentResult, PayStaffBillRequest } from "@/shared/types/order";
 
 export const paymentsApi = {
-  payBill(token: string, billId: string, payload: PayStaffBillRequest) {
+  payBill(
+    token: string,
+    billId: string,
+    payload: PayStaffBillRequest,
+    idempotencyKey?: string,
+  ) {
     return apiRequest<PaymentResult>(`/payments/bills/${billId}`, {
       method: "POST",
       token,
       body: payload,
+      ...(idempotencyKey
+        ? { headers: { "Idempotency-Key": idempotencyKey } }
+        : {}),
     });
   },
   createBillSplit(token: string, billId: string, payload: CreateBillSplitRequest) {

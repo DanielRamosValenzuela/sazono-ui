@@ -1,5 +1,6 @@
 "use client";
 
+import { newIdempotencyKey } from "@/shared/lib/idempotency";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Banknote, CircleAlert, TriangleAlert } from "lucide-react";
@@ -64,12 +65,6 @@ const APPROVAL_ERROR_CODES = [
   "REFUND_APPROVER_INVALID",
   "REFUND_APPROVAL_BLOCKED",
 ];
-
-function newIdempotencyKey() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
-}
 
 function errorDetails(error: unknown) {
   if (!(error instanceof ApiError)) {

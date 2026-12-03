@@ -282,14 +282,20 @@ export function SplitBillDialog({
                     className="flex-1"
                   />
                   <TextInput
-                    type="number"
-                    min={0}
+                    inputMode="numeric"
+                    autoComplete="off"
                     value={participant.amount}
                     onChange={(event) =>
                       setParticipants((prev) =>
                         prev.map((p) =>
                           p.key === participant.key
-                            ? { ...p, amount: event.target.value }
+                            ? {
+                                ...p,
+                                amount: event.target.value
+                                  .replace(/\D/g, "")
+                                  .replace(/^0+(?=\d)/, "")
+                                  .slice(0, 9),
+                              }
                             : p
                         )
                       )

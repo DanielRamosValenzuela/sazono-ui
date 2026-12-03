@@ -18,6 +18,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { ApiError } from "@/shared/api/http-client";
 import { menusApi } from "@/shared/api/menus-api";
 import { ordersApi } from "@/shared/api/orders-api";
 import {
@@ -35,6 +36,7 @@ import {
   type CartLine,
 } from "@/shared/lib/cart";
 import { formatMoney } from "@/shared/lib/format";
+import { newIdempotencyKey } from "@/shared/lib/idempotency";
 import {
   buildVisibleCategoryTree,
   flattenCategoryTree,
@@ -70,6 +72,8 @@ export function AddOrderSheet({
   const tc = useTranslations("ConfirmActions.floor.floor-add-order-dismiss");
   const { confirm, dialog } = useConfirm();
   const confirmingRef = useRef(false);
+  const submittingRef = useRef(false);
+  const keyRef = useRef<{ key: string; fingerprint: string } | null>(null);
   const popupRef = useRef<HTMLDivElement>(null);
 
   const [cart, setCart] = useState<CartLine[]>([]);
@@ -181,8 +185,8 @@ export function AddOrderSheet({
   };
 
   const createOrderMutation = useMutation({
-    mutationFn: () =>
-      ordersApi.createWaiterOrder(accessToken, {
+    mutationFn: () => {
+      const payload = {
         tableSessionId,
         items: cart.map((line) => ({
           menuItemId: line.item.menuItemId,
@@ -192,8 +196,24 @@ export function AddOrderSheet({
             : {}),
         })),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
-      }),
+      };
+      const fingerprint = JSON.stringify(payload);
+
+      if (keyRef.current?.fingerprint !== fingerprint) {
+        keyRef.current = { key: newIdempotencyKey(), fingerprint };
+      }
+
+      return ordersApi.createWaiterOrder(
+        accessToken,
+        payload,
+        keyRef.current.key,
+      );
+    },
+    onSettled: () => {
+      submittingRef.current = false;
+    },
     onSuccess: () => {
+      keyRef.current = null;
       toast.success(t("addOrderSuccess"));
       void Promise.all([
         queryClient.invalidateQueries({
@@ -211,6 +231,14 @@ export function AddOrderSheet({
       onClose();
     },
     onError: (error) => {
+      if (error instanceof ApiError && (error.status === 0 || error.status >= 500)) {
+        void queryClient.invalidateQueries({ queryKey: ["orders", "session"] });
+        toast.error(t("addOrderUncertain"));
+
+        return;
+      }
+
+      keyRef.current = null;
       toast.error(error instanceof Error ? error.message : t("addOrderError"));
     },
   });
@@ -510,7 +538,13 @@ export function AddOrderSheet({
                       size="lg"
                       className="rounded-full"
                       disabled={createOrderMutation.isPending}
-                      onClick={() => createOrderMutation.mutate()}
+                      onClick={() => {
+                        if (submittingRef.current) {
+                          return;
+                        }
+                        submittingRef.current = true;
+                        createOrderMutation.mutate();
+                      }}
                     >
                       {createOrderMutation.isPending ? <Spinner /> : null}
                       {createOrderMutation.isPending

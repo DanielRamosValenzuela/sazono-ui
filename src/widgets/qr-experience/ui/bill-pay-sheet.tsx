@@ -268,6 +268,7 @@ export function BillPaySheet({
           <TextInput
             id="qr-bill-custom-tip"
             inputMode="numeric"
+            maxLength={7}
             pattern="[0-9]*"
             placeholder={t("pay_tipCustomPlaceholder")}
             value={customTip}

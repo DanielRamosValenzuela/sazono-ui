@@ -817,7 +817,8 @@
     "splitCancel": "Cancel split",
     "splitCancelSuccess": "Split cancelled. You can create a new one now.",
     "splitCancelError": "We could not cancel the split. Try again.",
-    "splitOutOfSync": "The split no longer matches the bill balance ({amount}). Cancel it and create a new one."
+    "splitOutOfSync": "The split no longer matches the bill balance ({amount}). Cancel it and create a new one.",
+    "addOrderUncertain": "We could not confirm whether the order was sent. Check the table's orders before retrying."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
@@ -1401,7 +1402,13 @@
     "payExceedsRemainingNoAmount": "Someone else already collected part of this bill. Check the balance and try again.",
     "payActiveCharge": "A card terminal charge is in progress on this bill. Continue or cancel it before collecting another way.",
     "terminalChargeActive": "Terminal charge in progress",
-    "chargeContinue": "Continue charge"
+    "chargeContinue": "Continue charge",
+    "payErrorAmountRequired": "Enter an amount greater than zero.",
+    "payErrorAmountExceeds": "The amount cannot exceed the pending balance ({amount}).",
+    "payErrorTipExceeds": "The tip cannot exceed the amount being charged.",
+    "payTipNone": "No tip",
+    "payInProgress": "A payment is already in progress for this bill. Wait a few seconds and try again.",
+    "payUncertain": "We could not confirm whether the payment was recorded. Check the bill balance before retrying."
   },
   "Refunds": {
     "title": "Refund payment",

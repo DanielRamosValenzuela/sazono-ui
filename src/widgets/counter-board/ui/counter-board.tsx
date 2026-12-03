@@ -395,7 +395,10 @@ export function CounterBoard({
           branchId={branchId}
           billId={payTarget.billId}
           ticketNumber={payTarget.ticketNumber}
-          remainingAmount={payTarget.bill.remaining}
+          remainingAmount={
+            sessionsQuery.data?.find((item) => item.billId === payTarget.billId)
+              ?.bill.remaining ?? payTarget.bill.remaining
+          }
           onClose={() => setPayTarget(null)}
         />
       ) : null}
