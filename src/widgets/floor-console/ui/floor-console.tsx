@@ -1635,6 +1635,7 @@ export function FloorConsole() {
           billId={currentBill.billId}
           title={t("payTableTitle", { table: focusedTable?.name ?? "" })}
           remainingAmount={currentBill.remainingAmount}
+          tipPresets={tipPresets}
           onClose={() => setPayOpen(false)}
         />
       ) : null}
