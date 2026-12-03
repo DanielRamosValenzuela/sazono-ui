@@ -644,7 +644,8 @@
     "dndPickedUp": "Elemento seleccionado",
     "dndMoved": "Elemento movido",
     "dndDropped": "Elemento soltado",
-    "dndCancelled": "Reordenamiento cancelado"
+    "dndCancelled": "Reordenamiento cancelado",
+    "itemImageUploaded": "Foto actualizada."
   },
   "FloorConsole": {
     "preparing": "Preparando el espacio del salón...",

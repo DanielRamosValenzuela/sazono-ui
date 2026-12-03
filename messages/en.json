@@ -644,7 +644,8 @@
     "dndPickedUp": "Item picked up",
     "dndMoved": "Item moved",
     "dndDropped": "Item dropped",
-    "dndCancelled": "Reordering cancelled"
+    "dndCancelled": "Reordering cancelled",
+    "itemImageUploaded": "Photo updated."
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",

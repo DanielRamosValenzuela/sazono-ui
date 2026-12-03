@@ -1,5 +1,8 @@
 import { NextRequest } from "next/server";
 import { serverEnv } from "@/shared/config/server-env";
+import { extractClientIp } from "@/shared/lib/client-ip";
+
+const UPSTREAM_TIMEOUT_MS = 60_000;
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -28,6 +31,13 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
   const userAgent = request.headers.get("user-agent");
   const ifNoneMatch =
     request.method === "GET" ? request.headers.get("if-none-match") : null;
+  const proxySecret = serverEnv.proxySecret;
+  const clientIp = proxySecret ? extractClientIp(request.headers) : undefined;
+  const isReadOnly = request.method === "GET" || request.method === "HEAD";
+  const timeout = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
+  const signal = isReadOnly
+    ? AbortSignal.any([request.signal, timeout])
+    : timeout;
 
   let response: Response;
 
@@ -39,14 +49,26 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
         ...(authorization ? { Authorization: authorization } : {}),
         ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
         ...(userAgent ? { "User-Agent": userAgent } : {}),
+        ...(clientIp && proxySecret
+          ? {
+              "X-Sazono-Client-Ip": clientIp,
+              "X-Sazono-Proxy-Secret": proxySecret,
+            }
+          : {}),
         ...(ifNoneMatch ? { "If-None-Match": ifNoneMatch } : {}),
       },
-      ...(request.method === "GET" || request.method === "HEAD"
-        ? {}
-        : { body: request.body, duplex: "half" }),
+      ...(isReadOnly ? {} : { body: request.body, duplex: "half" }),
       cache: "no-store",
+      signal,
     } as RequestInit & { duplex: "half" });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      return Response.json(
+        { message: "El servidor tardó demasiado en responder." },
+        { status: 504 }
+      );
+    }
+
     return Response.json(
       {
         code: "UPSTREAM_UNREACHABLE",
