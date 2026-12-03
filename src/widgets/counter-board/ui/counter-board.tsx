@@ -109,6 +109,7 @@ type CounterBoardProps = {
   branchId: string;
   branchAccess: BranchAccess | null;
   partialDeliveryEnabled?: boolean;
+  tipPresets?: number[];
 };
 
 export function CounterBoard({
@@ -116,6 +117,7 @@ export function CounterBoard({
   branchId,
   branchAccess,
   partialDeliveryEnabled = false,
+  tipPresets,
 }: CounterBoardProps) {
   const t = useTranslations("CounterBoard");
   const queryClient = useQueryClient();
@@ -429,6 +431,7 @@ export function CounterBoard({
           billId={payTarget.billId}
           ticketNumber={payTarget.ticketNumber}
           remainingAmount={payTarget.bill.remaining}
+          tipPresets={tipPresets}
           onClose={() => setPayTarget(null)}
         />
       ) : null}

@@ -38,6 +38,7 @@ type CounterPayDialogProps = {
   billId: string;
   ticketNumber: number;
   remainingAmount: string;
+  tipPresets?: number[];
   onClose: () => void;
 };
 
@@ -47,6 +48,7 @@ export function CounterPayDialog({
   billId,
   ticketNumber,
   remainingAmount,
+  tipPresets = DEFAULT_TIP_PRESETS,
   onClose,
 }: CounterPayDialogProps) {
   const t = useTranslations("CounterBoard");
@@ -182,10 +184,10 @@ export function CounterPayDialog({
               <div
                 className="grid gap-2"
                 style={{
-                  gridTemplateColumns: `repeat(${DEFAULT_TIP_PRESETS.length}, minmax(0, 1fr))`,
+                  gridTemplateColumns: `repeat(${tipPresets.length}, minmax(0, 1fr))`,
                 }}
               >
-                {DEFAULT_TIP_PRESETS.map((percentage) => {
+                {tipPresets.map((percentage) => {
                   const suggested =
                     percentage === 0
                       ? ""

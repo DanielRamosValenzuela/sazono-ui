@@ -31,12 +31,13 @@ export function parseTipPresets(text: string): number[] | null {
 }
 
 export function resolveTipConfig(config: TipConfigSource | undefined) {
-  const presets = Array.from(new Set((config?.tipPresets ?? []).filter(isValidTipPercent))).sort(
-    (left, right) => left - right
-  );
+  const defaultPercent = isValidTipPercent(config?.tipDefaultPercent)
+    ? config.tipDefaultPercent
+    : 0;
+  const configured = (config?.tipPresets ?? []).filter(isValidTipPercent);
+  const presets = Array.from(
+    new Set([...(configured.length > 0 ? configured : DEFAULT_TIP_PRESETS), defaultPercent])
+  ).sort((left, right) => left - right);
 
-  return {
-    presets: presets.length > 0 ? presets : DEFAULT_TIP_PRESETS,
-    defaultPercent: isValidTipPercent(config?.tipDefaultPercent) ? config.tipDefaultPercent : 0,
-  };
+  return { presets, defaultPercent };
 }

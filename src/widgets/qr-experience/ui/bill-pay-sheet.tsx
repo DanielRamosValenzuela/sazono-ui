@@ -30,7 +30,6 @@ import { resolveTipConfig } from "@/shared/lib/tip-config";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { usePayConfirm } from "../lib/use-pay-confirm";
 
-
 type BillPaySheetProps = {
   qrToken: string;
   bill: PaymentBillSummary;

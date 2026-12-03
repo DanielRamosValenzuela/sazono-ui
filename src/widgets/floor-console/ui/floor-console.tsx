@@ -78,6 +78,7 @@ import {
 import { AbandonSessionDialog } from "./abandon-session-dialog";
 import { AddOrderSheet, prefetchOrderMenu } from "./add-order-sheet";
 import { StationDeliverActions } from "./station-deliver-actions";
+import { resolveTipConfig } from "@/shared/lib/tip-config";
 import { ManageTableZonesDialog } from "./manage-table-zones-dialog";
 import { OpenTableDialog } from "./open-table-dialog";
 import { BillDiscountDialog } from "@/widgets/bill-discount";
@@ -337,6 +338,9 @@ export function FloorConsole() {
   const isPartialDeliveryEnabled =
     branchesData?.find((branch) => branch.branchId === selectedBranchId)?.settings
       ?.partialDeliveryEnabled ?? false;
+  const tipPresets = resolveTipConfig(
+    branchesData?.find((branch) => branch.branchId === selectedBranchId)?.settings
+  ).presets;
   const isTableAssignmentEnabled =
     branchesData?.find((branch) => branch.branchId === selectedBranchId)?.settings
       ?.tableAssignmentEnabled ?? false;
@@ -848,6 +852,7 @@ export function FloorConsole() {
               branchId={selectedBranchId}
               branchAccess={selectedBranch}
               partialDeliveryEnabled={isPartialDeliveryEnabled}
+              tipPresets={tipPresets}
             />
           ) : (
           <>
