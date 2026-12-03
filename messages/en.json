@@ -2818,5 +2818,16 @@
     "description": "The link may be mistyped or the page may no longer exist. From here you can go back home or find your restaurant.",
     "home": "Go to home",
     "findRestaurant": "Find my restaurant"
+  },
+  "Meta": {
+    "home": "Sazono | QR menu, orders and shared bills for restaurants",
+    "homeDescription": "Sazono is the restaurant system for Chile: QR digital menu, table ordering, real-time kitchen and bar, cash register and electronic invoicing. 1% monthly on net sales.",
+    "login": "Sign in",
+    "privacy": "Privacy Policy",
+    "terms": "Terms and Conditions",
+    "paymentReturn": "Payment result",
+    "qr": "Menu and order",
+    "split": "Split the bill",
+    "restaurantLogin": "Restaurant sign in"
   }
 }

@@ -2818,5 +2818,16 @@
     "description": "Puede que el enlace esté mal escrito o que la página ya no exista. Desde aquí puedes volver al inicio o buscar tu restaurante.",
     "home": "Ir al inicio",
     "findRestaurant": "Buscar mi restaurante"
+  },
+  "Meta": {
+    "home": "Sazono | Carta QR, pedidos y cuenta compartida para restaurantes",
+    "homeDescription": "Sazono es el sistema para restaurantes en Chile: carta digital con QR, pedidos desde la mesa, cocina y barra en tiempo real, caja y boleta electrónica. 1% mensual sobre ventas netas.",
+    "login": "Ingresar",
+    "privacy": "Política de Privacidad",
+    "terms": "Términos y Condiciones",
+    "paymentReturn": "Resultado del pago",
+    "qr": "Carta y pedido",
+    "split": "Dividir la cuenta",
+    "restaurantLogin": "Ingresar al restaurante"
   }
 }

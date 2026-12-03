@@ -8,7 +8,7 @@ type IngresarPageProps = {
   }>;
 };
 
-export const generateMetadata = pageMetadata("login", { publicPath: "/ingresar" });
+export const generateMetadata = pageMetadata("login");
 
 export default async function IngresarPage({ params }: IngresarPageProps) {
   const { locale } = await params;

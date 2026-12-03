@@ -31,7 +31,7 @@ export function pageMetadata(key: string, options: PageMetadataOptions = {}) {
     const title = t(key);
     const description = descriptionKey ? t(descriptionKey) : undefined;
 
-    if (!publicPath) {
+    if (publicPath === undefined) {
       return {
         title,
         robots: { index: false, follow: false },
@@ -39,7 +39,7 @@ export function pageMetadata(key: string, options: PageMetadataOptions = {}) {
     }
 
     const languages = Object.fromEntries(
-      routing.locales.map((entry) => [entry, `/${entry}${publicPath}`])
+      routing.locales.map((entry) => [entry, `/${entry}${publicPath}`]),
     );
 
     return {
