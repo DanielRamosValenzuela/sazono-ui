@@ -249,7 +249,9 @@ export function MenuEditorPanel({
     retry: false,
     queryFn: () => menusApi.getPublishCheck(accessToken, publishCheckMenuId!),
   });
-  const publishCheck = publishCheckQuery.data ?? null;
+  const publishCheck = publishCheckQuery.isFetching
+    ? null
+    : (publishCheckQuery.data ?? null);
   const publishErrors = publishCheck?.errors ?? [];
   const publishWarnings = publishCheck?.warnings ?? [];
 
