@@ -15,6 +15,7 @@ import {
   getBranchAccessList,
   hasBranchPermission,
 } from "@/shared/lib/branch-access";
+import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import { formatMoney } from "@/shared/lib/format";
 import type { BranchRole } from "@/shared/types/auth";
 import type { CashSession } from "@/shared/types/cash";
@@ -46,10 +47,9 @@ export function CashRegisterPanel() {
       ),
     [session.user],
   );
-  const [rawBranchId, setBranchId] = useState("");
-  const branchId = branches.some((branch) => branch.branchId === rawBranchId)
-    ? rawBranchId
-    : (branches[0]?.branchId ?? "");
+  const [branchId, setBranchId] = useRememberedBranch(
+    branches.map((branch) => branch.branchId),
+  );
   const branch = branches.find((item) => item.branchId === branchId) ?? null;
   const canOpen = hasBranchPermission(branch, OPEN_ROLES);
   const isManager = hasBranchPermission(branch, MANAGER_ROLES);

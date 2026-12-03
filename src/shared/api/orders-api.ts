@@ -6,11 +6,16 @@ import type {
 } from "@/shared/types/order";
 
 export const ordersApi = {
-  createWaiterOrder(token: string, payload: CreateWaiterOrderRequest) {
+  createWaiterOrder(
+    token: string,
+    payload: CreateWaiterOrderRequest,
+    idempotencyKey?: string
+  ) {
     return apiRequest<OrderResponse>("/orders", {
       method: "POST",
       token,
       body: payload,
+      ...(idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : {}),
     });
   },
   cancelOrder(token: string, orderId: string, payload: { reason?: string } = {}) {

@@ -38,7 +38,7 @@ export function RoleGate({ allow, children }: RoleGateProps) {
           </p>
         </div>
         <Link
-          href="/admin"
+          href={session.canViewFullReports ? "/admin" : "/staff"}
           className="inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-medium transition-colors hover:bg-muted"
         >
           {t("backToOverview")}

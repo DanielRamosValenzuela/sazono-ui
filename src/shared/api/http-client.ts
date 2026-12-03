@@ -1,5 +1,8 @@
 import { publicEnv } from "@/shared/config/public-env";
 
+const TIMEOUT_MESSAGE =
+  "La conexión está lenta. Revisa que la acción no se haya aplicado antes de reintentar.";
+
 export class ApiError extends Error {
   status: number;
   details: unknown;
@@ -32,16 +35,31 @@ export class ApiError extends Error {
   }
 }
 
+export function isApiTimeout(error: unknown) {
+  return (
+    error instanceof ApiError &&
+    error.status === 0 &&
+    typeof error.details === "object" &&
+    error.details !== null &&
+    "timeout" in error.details
+  );
+}
+
 type RequestOptions = {
   token?: string;
   body?: unknown;
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   signal?: AbortSignal;
   headers?: Record<string, string>;
+  timeoutMs?: number;
 };
 
 const NETWORK_ERROR_MESSAGE =
   "No se pudo conectar con el servidor. Intenta de nuevo.";
+
+const QUERY_TIMEOUT_MS = 60_000;
+const MUTATION_TIMEOUT_MS = 30_000;
+const UPLOAD_TIMEOUT_MS = 120_000;
 
 function readRetryAfter(response: Response) {
   const seconds = Number(response.headers.get("retry-after"));
@@ -86,11 +104,44 @@ export async function fetchOk(input: string, init?: RequestInit) {
   return response;
 }
 
+function resolveTimeoutMs(
+  timeoutMs: number | undefined,
+  method: string,
+  isFormData: boolean
+) {
+  if (timeoutMs !== undefined) {
+    return timeoutMs;
+  }
+
+  if (isFormData) {
+    return UPLOAD_TIMEOUT_MS;
+  }
+
+  return method === "GET" ? QUERY_TIMEOUT_MS : MUTATION_TIMEOUT_MS;
+}
+
 export async function apiRequest<T>(
   path: string,
-  { token, body, method = "GET", signal, headers }: RequestOptions = {}
+  { token, body, method = "GET", signal, headers, timeoutMs }: RequestOptions = {}
 ): Promise<T> {
   const isFormData = body instanceof FormData;
+  const controller = new AbortController();
+  const limitMs = resolveTimeoutMs(timeoutMs, method, isFormData);
+  let timedOut = false;
+  const timer =
+    limitMs > 0
+      ? setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, limitMs)
+      : null;
+  const forwardAbort = () => controller.abort();
+
+  if (signal?.aborted) {
+    controller.abort();
+  } else {
+    signal?.addEventListener("abort", forwardAbort, { once: true });
+  }
 
   let response: Response;
 
@@ -104,16 +155,40 @@ export async function apiRequest<T>(
       },
       ...(body ? { body: isFormData ? body : JSON.stringify(body) } : {}),
       cache: method === "GET" ? "no-cache" : "no-store",
-      signal,
+      signal: controller.signal,
     });
   } catch (error) {
+    if (timer) {
+      clearTimeout(timer);
+    }
+    signal?.removeEventListener("abort", forwardAbort);
+
+    if (timedOut && !signal?.aborted) {
+      throw new ApiError(TIMEOUT_MESSAGE, 0, { timeout: true });
+    }
+
     throw new ApiError(NETWORK_ERROR_MESSAGE, 0, error);
   }
 
-  const contentType = response.headers.get("content-type") ?? "";
-  const payload = contentType.includes("application/json")
-    ? await response.json()
-    : await response.text();
+  let payload: unknown;
+
+  try {
+    const contentType = response.headers.get("content-type") ?? "";
+    payload = contentType.includes("application/json")
+      ? await response.json()
+      : await response.text();
+  } catch (error) {
+    if (timedOut && !signal?.aborted) {
+      throw new ApiError(TIMEOUT_MESSAGE, 0, { timeout: true });
+    }
+
+    throw error;
+  } finally {
+    if (timer) {
+      clearTimeout(timer);
+    }
+    signal?.removeEventListener("abort", forwardAbort);
+  }
 
   if (!response.ok) {
     throw new ApiError(

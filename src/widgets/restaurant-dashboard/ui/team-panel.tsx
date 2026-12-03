@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,8 @@ import { useAdminSession } from "@/features/admin-session/model/use-admin-sessio
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+
+const MIN_PASSWORD_LENGTH = 8;
 
 const ROLE_OPTIONS: BranchRole[] = [
   "ADMIN",
@@ -116,6 +118,10 @@ export function TeamPanel() {
   });
   const selectedRole = form.watch("role");
 
+  const passwordValue = useWatch({ control: form.control, name: "password" });
+  const passwordTooShort =
+    passwordValue !== "" && passwordValue.length < MIN_PASSWORD_LENGTH;
+
   const staffUsers = staffListQuery.data ?? [];
 
   return (
@@ -163,7 +169,7 @@ export function TeamPanel() {
             {t("formDescription")}
           </p>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
             <FieldGroup className="md:col-span-2">
               <FieldLabel htmlFor="staff-email">{t("email")}</FieldLabel>
               <TextInput
@@ -200,9 +206,16 @@ export function TeamPanel() {
               <PasswordInput
                 id="staff-password"
                 maxLength={72}
+                autoComplete="new-password"
+                aria-invalid={passwordTooShort}
                 {...form.register("password")}
               />
               <FieldHint>{t("passwordHint")}</FieldHint>
+              {passwordTooShort ? (
+                <p role="alert" className="text-xs text-destructive">
+                  {t("passwordTooShort", { min: MIN_PASSWORD_LENGTH })}
+                </p>
+              ) : null}
             </FieldGroup>
 
             <FieldGroup>
@@ -237,7 +250,9 @@ export function TeamPanel() {
             size="lg"
             className="mt-7 w-full sm:w-auto"
             disabled={
-              createStaffMutation.isPending || selectableBranches.length === 0
+              createStaffMutation.isPending ||
+              selectableBranches.length === 0 ||
+              passwordTooShort
             }
           >
             {createStaffMutation.isPending ? (

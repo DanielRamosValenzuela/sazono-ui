@@ -7,6 +7,7 @@ import {
   getBranchAccessList,
   hasBranchPermission,
 } from "@/shared/lib/branch-access";
+import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import { SelectInput } from "@/shared/ui/form-controls";
 import { TabBar, tabId } from "@/shared/ui/tab-bar";
 import { DevicesTab } from "./devices-tab";
@@ -20,7 +21,6 @@ type Tab = (typeof TABS)[number];
 export function PrintingPanel() {
   const t = useTranslations("AdminPrinting");
   const session = useAdminSession();
-  const [selected, setSelected] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("printers");
   const branches =
     session.user?.profileType === "staff"
@@ -28,6 +28,9 @@ export function PrintingPanel() {
           hasBranchPermission(branch, ["ADMIN"]),
         )
       : [];
+  const [selected, setSelected] = useRememberedBranch(
+    branches.map((entry) => entry.branchId)
+  );
   const branch =
     branches.find((entry) => entry.branchId === selected) ?? branches[0];
   const token = session.accessToken;

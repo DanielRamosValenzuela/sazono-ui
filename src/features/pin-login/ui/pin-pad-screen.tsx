@@ -79,49 +79,53 @@ export function PinPadScreen({
         <ThemeToggle />
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center px-6 pb-16">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
-          <ChefHat className="size-7" />
-        </div>
-        <h1 className="mt-5 text-center font-heading text-2xl font-bold tracking-tight">
-          {t("greeting", { firstName })}
-        </h1>
-        <p className="mt-2 max-w-sm text-center text-sm text-muted-foreground">
-          {t("loginSubtitle")}
-        </p>
+      <div className="flex flex-1 flex-col items-center justify-center px-6 pb-16 [@media(max-height:520px)]:flex-row [@media(max-height:520px)]:gap-12 [@media(max-height:520px)]:pb-4">
+        <div className="flex flex-col items-center">
+          <div className="flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg shadow-primary/25">
+            <ChefHat className="size-7" />
+          </div>
+          <h1 className="mt-5 text-center font-heading text-2xl font-bold tracking-tight">
+            {t("greeting", { firstName })}
+          </h1>
+          <p className="mt-2 max-w-sm text-center text-sm text-muted-foreground">
+            {t("loginSubtitle")}
+          </p>
 
-        <div className="mt-8">
-          <PinDots
-            length={PIN_LENGTH}
-            filled={pin.length}
-            hasError={Boolean(message)}
-          />
-        </div>
+          <div className="mt-8">
+            <PinDots
+              length={PIN_LENGTH}
+              filled={pin.length}
+              hasError={Boolean(message)}
+            />
+          </div>
 
-        <p
-          role="alert"
-          className="mt-3 min-h-10 max-w-xs text-center text-sm text-destructive"
-        >
-          {message ?? ""}
-        </p>
-
-        <div className="mt-4">
-          <PinPad
-            value={pin}
-            maxLength={PIN_LENGTH}
-            disabled={isPending || isLocked}
-            onChange={handlePinChange}
-          />
+          <p
+            role="alert"
+            className="mt-3 min-h-10 max-w-xs text-center text-sm text-destructive"
+          >
+            {message ?? ""}
+          </p>
         </div>
 
-        <Button
-          type="button"
-          variant={isLocked ? "default" : "ghost"}
-          className="mt-8"
-          onClick={onUsePassword}
-        >
-          {t("usePassword")}
-        </Button>
+        <div className="flex flex-col items-center">
+          <div className="mt-4 [@media(max-height:520px)]:mt-0">
+            <PinPad
+              value={pin}
+              maxLength={PIN_LENGTH}
+              disabled={isPending || isLocked}
+              onChange={handlePinChange}
+            />
+          </div>
+
+          <Button
+            type="button"
+            variant={isLocked ? "default" : "ghost"}
+            className="mt-8 [@media(max-height:520px)]:mt-2"
+            onClick={onUsePassword}
+          >
+            {t("usePassword")}
+          </Button>
+        </div>
       </div>
     </main>
   );

@@ -26,6 +26,7 @@ import {
 } from "@/shared/types/reports";
 import { formatMoney } from "@/shared/lib/format";
 import { getBranchAccessList, hasBranchPermission } from "@/shared/lib/branch-access";
+import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import { SelectInput, TextInput } from "@/shared/ui/form-controls";
 import { StatCard } from "@/shared/ui/stat-card";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -132,7 +133,10 @@ function ReportsContent() {
         )
       : [];
 
-  const requestedBranch = searchParams.get("branch");
+  const [rememberedBranch, rememberBranch] = useRememberedBranch(
+    branches.map((entry) => entry.branchId)
+  );
+  const requestedBranch = searchParams.get("branch") ?? rememberedBranch;
   const branch =
     branches.find((entry) => entry.branchId === requestedBranch) ?? branches[0] ?? null;
   const branchId = branch?.branchId ?? null;
@@ -241,12 +245,14 @@ function ReportsContent() {
         : { preset: nextPreset }
     );
 
-  const selectBranch = (nextBranch: string) =>
+  const selectBranch = (nextBranch: string) => {
+    rememberBranch(nextBranch);
     updateParams({
       branch: nextBranch,
       ...filtersToParams({}),
       ...clearChipParams,
     });
+  };
 
   const enabled =
     session.isClientReady &&

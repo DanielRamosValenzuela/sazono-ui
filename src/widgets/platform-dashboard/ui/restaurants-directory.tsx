@@ -2,15 +2,19 @@
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Plus, Store, X } from "lucide-react";
+import { ChevronRight, Copy, Plus, Store, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminApi } from "@/shared/api/admin-api";
-import type { RestaurantBootstrapRequest } from "@/shared/types/admin";
+import type {
+  RestaurantBootstrapRequest,
+  RestaurantBootstrapResponse,
+} from "@/shared/types/admin";
 import type { RestaurantSummary } from "@/shared/types/analytics";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { RegisterRestaurantForm } from "./register-restaurant-form";
@@ -25,6 +29,9 @@ export function RestaurantsDirectory() {
   const queryClient = useQueryClient();
   const { accessToken, isClientReady } = useAdminSession();
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [created, setCreated] = useState<RestaurantBootstrapResponse | null>(
+    null
+  );
 
   const restaurantsQuery = useQuery({
     queryKey: ["admin", "restaurants"],
@@ -43,7 +50,7 @@ export function RestaurantsDirectory() {
         queryKey: ["admin", "platform-metrics"],
       });
       setIsFormOpen(false);
-      toast.success(t("registerSuccess", { name: response.restaurantName }));
+      setCreated(response);
     },
     onError: (error) => {
       toast.error(
@@ -81,6 +88,14 @@ export function RestaurantsDirectory() {
         />
       ) : null}
 
+      {created ? (
+        <CreatedRestaurantNotice
+          created={created}
+          locale={locale}
+          onDismiss={() => setCreated(null)}
+        />
+      ) : null}
+
       {restaurantsQuery.isError ? (
         <InlineAlert className="rounded-2xl px-4 py-3 text-sm">
           {t("loadError")}
@@ -113,6 +128,92 @@ export function RestaurantsDirectory() {
         </ul>
       )}
     </div>
+  );
+}
+
+type CreatedRestaurantNoticeProps = {
+  created: RestaurantBootstrapResponse;
+  locale: string;
+  onDismiss: () => void;
+};
+
+function CreatedRestaurantNotice({
+  created,
+  locale,
+  onDismiss,
+}: CreatedRestaurantNoticeProps) {
+  const t = useTranslations("RestaurantsDirectory");
+  const loginUrl = `${window.location.origin}/${locale}/r/${created.restaurantSlug}/login`;
+
+  const copyLoginUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(loginUrl);
+      toast.success(t("createdCopied"));
+    } catch {
+      toast.error(t("registerError"));
+    }
+  };
+
+  return (
+    <section
+      role="status"
+      className="rounded-3xl border border-primary/25 bg-primary/5 p-6 shadow-sm"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">
+            {t("createdTitle", { name: created.restaurantName })}
+          </h2>
+          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">
+            {t("createdDescription")}
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="size-11 shrink-0 sm:size-8"
+          aria-label={t("createdDismiss")}
+          onClick={onDismiss}
+        >
+          <X className="size-4" />
+        </Button>
+      </div>
+
+      <dl className="mt-4 space-y-3 text-sm">
+        <div>
+          <dt className="text-xs text-muted-foreground">{t("createdLoginUrl")}</dt>
+          <dd className="mt-1 flex items-center gap-2 rounded-2xl border border-border/70 bg-background/60 px-4 py-3">
+            <span className="min-w-0 flex-1 truncate">{loginUrl}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              className="size-11 sm:size-8"
+              aria-label={t("createdCopy")}
+              onClick={copyLoginUrl}
+            >
+              <Copy className="size-4" />
+            </Button>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-muted-foreground">{t("createdAdmin")}</dt>
+          <dd className="mt-0.5 font-medium">
+            {created.firstAdmin.firstName} {created.firstAdmin.lastName} ·{" "}
+            {created.firstAdmin.email}
+          </dd>
+        </div>
+      </dl>
+
+      <Link
+        href={`/admin/restaurants/${created.restaurantId}`}
+        className={cn(buttonVariants({ size: "lg" }), "mt-5 rounded-full")}
+      >
+        {t("createdOpen")}
+        <ChevronRight />
+      </Link>
+    </section>
   );
 }
 

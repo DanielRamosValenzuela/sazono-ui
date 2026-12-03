@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { adminApi } from "@/shared/api/admin-api";
@@ -32,6 +33,7 @@ import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const QR_PAYMENT_MODES = ["prepaid_order"] as const;
+const DEFAULT_BUSINESS_DAY_START = 4;
 const MAX_REFUND_LIMIT = 9_999_999_999;
 const REFUND_LIMIT_PATTERN = /^\d{1,10}$/;
 
@@ -45,7 +47,7 @@ type BranchFormValues = {
 
 type BranchFormProps = {
   isPending: boolean;
-  onSubmit: (values: CreateBranchRequest) => void;
+  onSubmit: (values: CreateBranchRequest) => Promise<boolean>;
   variant?: "first" | "additional";
 };
 
@@ -67,13 +69,13 @@ function BranchForm({
 
   return (
     <form
-      onSubmit={form.handleSubmit((values) => {
+      onSubmit={form.handleSubmit(async (values) => {
         const name = values.name.trim();
         if (!name) {
           toast.error(t("nameRequired"));
           return;
         }
-        onSubmit({
+        const created = await onSubmit({
           name,
           address: values.address.trim() || undefined,
           settings: {
@@ -83,7 +85,9 @@ function BranchForm({
             partialDeliveryEnabled: values.partialDeliveryEnabled,
           },
         });
-        form.reset();
+        if (created) {
+          form.reset();
+        }
       })}
       className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-8"
     >
@@ -160,7 +164,7 @@ function BranchForm({
             {t("submitting")}
           </>
         ) : (
-          t("submit")
+          variant === "first" ? t("submit") : t("submitAdditional")
         )}
       </Button>
     </form>
@@ -209,7 +213,12 @@ export function FirstBranchWelcome() {
       <BranchForm
         variant="first"
         isPending={createBranchMutation.isPending}
-        onSubmit={(values) => createBranchMutation.mutate(values)}
+        onSubmit={(values) =>
+          createBranchMutation.mutateAsync(values).then(
+            () => true,
+            () => false
+          )
+        }
       />
     </div>
   );
@@ -285,17 +294,25 @@ export function BranchesPanel() {
         </h2>
 
         {isListLoading ? (
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             <Skeleton className="h-64 w-full rounded-3xl" />
             <Skeleton className="h-64 w-full rounded-3xl" />
           </div>
         ) : (
-          <ul className="grid gap-4 xl:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {branches.map((branch) => (
               <BranchCard
                 key={branch.branchId}
                 branch={branch}
                 canEdit={adminBranchIds.has(branch.branchId)}
+                membersState={
+                  staffQuery.isLoading
+                    ? "loading"
+                    : staffQuery.isError
+                      ? "error"
+                      : "ready"
+                }
+                onRetryMembers={() => staffQuery.refetch()}
                 members={staffUsers.filter((staffUser) =>
                   staffUser.branchRoles.some(
                     (branchRole) => branchRole.branchId === branch.branchId
@@ -323,7 +340,12 @@ export function BranchesPanel() {
         <BranchForm
           variant="additional"
           isPending={createBranchMutation.isPending}
-          onSubmit={(values) => createBranchMutation.mutate(values)}
+          onSubmit={(values) =>
+            createBranchMutation.mutateAsync(values).then(
+              () => true,
+              () => false
+            )
+          }
         />
       )}
     </div>
@@ -334,6 +356,8 @@ type BranchCardProps = {
   branch: BranchSummary;
   canEdit: boolean;
   members: StaffUser[];
+  membersState: "loading" | "error" | "ready";
+  onRetryMembers: () => void;
   isSaving: boolean;
   onSave: (payload: UpdateBranchRequest) => Promise<boolean>;
 };
@@ -342,6 +366,8 @@ function BranchCard({
   branch,
   canEdit,
   members,
+  membersState,
+  onRetryMembers,
   isSaving,
   onSave,
 }: BranchCardProps) {
@@ -351,7 +377,12 @@ function BranchCard({
   const isActive = branch.status === "ACTIVE";
 
   return (
-    <li className="rounded-3xl border border-border/70 bg-card p-5 shadow-sm">
+    <li
+      className={cn(
+        "rounded-3xl border border-border/70 bg-card p-5 shadow-sm",
+        isEditing && canEdit && "xl:col-span-2"
+      )}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-foreground">
@@ -405,11 +436,28 @@ function BranchCard({
       <div className="mt-5 border-t border-border/60 pt-4">
         <p className="text-sm font-semibold">
           {t("membersTitle")}{" "}
-          <span className="font-normal text-muted-foreground">
-            · {t("membersCount", { count: members.length })}
-          </span>
+          {membersState === "ready" ? (
+            <span className="font-normal text-muted-foreground">
+              · {t("membersCount", { count: members.length })}
+            </span>
+          ) : null}
         </p>
-        {members.length === 0 ? (
+        {membersState === "loading" ? (
+          <Skeleton className="mt-3 h-11 w-full rounded-xl" />
+        ) : membersState === "error" ? (
+          <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+            <span role="alert">{t("membersError")}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              onClick={onRetryMembers}
+            >
+              {t("membersRetry")}
+            </Button>
+          </div>
+        ) : members.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">
             {t("membersEmpty")}
           </p>
@@ -445,6 +493,20 @@ function BranchCard({
   );
 }
 
+type EditorSectionProps = {
+  title: string;
+  children: React.ReactNode;
+};
+
+function EditorSection({ title, children }: EditorSectionProps) {
+  return (
+    <section className="space-y-3 border-t border-border/60 pt-4 first:border-t-0 first:pt-0">
+      <h4 className="text-sm font-semibold">{title}</h4>
+      {children}
+    </section>
+  );
+}
+
 type BranchEditorProps = {
   branch: BranchSummary;
   isSaving: boolean;
@@ -459,6 +521,9 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
   const [name, setName] = useState(branch.name);
   const [address, setAddress] = useState(branch.address ?? "");
   const [status, setStatus] = useState<"ACTIVE" | "INACTIVE">(branch.status);
+  const [businessDayStartHour, setBusinessDayStartHour] = useState(
+    branch.settings?.businessDayStartHour ?? DEFAULT_BUSINESS_DAY_START
+  );
   const [qrOrderingEnabled, setQrOrderingEnabled] = useState(
     branch.settings?.qrOrderingEnabled ?? true
   );
@@ -472,8 +537,11 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
     (branch.settings?.autoDeliverAfterMinutes ?? null) !== null
   );
   const [autoDeliverMinutes, setAutoDeliverMinutes] = useState(
-    branch.settings?.autoDeliverAfterMinutes ?? 5
+    String(branch.settings?.autoDeliverAfterMinutes ?? 5)
   );
+  const autoDeliverMinutesValid =
+    !autoDeliverEnabled ||
+    (/^\d{1,4}$/.test(autoDeliverMinutes) && Number(autoDeliverMinutes) >= 1);
   const [tableAssignmentEnabled, setTableAssignmentEnabled] = useState(
     branch.settings?.tableAssignmentEnabled ?? false
   );
@@ -515,11 +583,14 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
     address: address.trim() || null,
     status,
     settings: {
+      businessDayStartHour,
       qrOrderingEnabled,
       qrPaymentMode: QR_PAYMENT_MODES[0],
       splitBillEnabled,
       partialDeliveryEnabled,
-      autoDeliverAfterMinutes: autoDeliverEnabled ? autoDeliverMinutes : null,
+      autoDeliverAfterMinutes: autoDeliverEnabled
+        ? Number(autoDeliverMinutes)
+        : null,
       tableAssignmentEnabled,
       cashierRefundLimit: refundLimitEnabled ? Number(refundLimit) : null,
       refundTipDefault,
@@ -651,6 +722,7 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
           }
         }}
       />
+      <EditorSection title={t("sectionGeneral")}>
       <div className="grid gap-3 sm:grid-cols-2">
         <FieldGroup>
           <FieldLabel htmlFor={`branch-edit-name-${branch.branchId}`}>
@@ -692,8 +764,29 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
             <option value="INACTIVE">{t("statusInactive")}</option>
           </SelectInput>
         </FieldGroup>
+        <FieldGroup>
+          <FieldLabel htmlFor={`branch-edit-business-day-${branch.branchId}`}>
+            {t("businessDayLabel")}
+          </FieldLabel>
+          <SelectInput
+            id={`branch-edit-business-day-${branch.branchId}`}
+            value={businessDayStartHour}
+            onChange={(event) =>
+              setBusinessDayStartHour(Number(event.target.value))
+            }
+          >
+            {Array.from({ length: 24 }, (_, hour) => (
+              <option key={hour} value={hour}>
+                {`${String(hour).padStart(2, "0")}:00`}
+              </option>
+            ))}
+          </SelectInput>
+        </FieldGroup>
+        <FieldHint className="sm:col-span-2">{t("businessDayHint")}</FieldHint>
       </div>
+      </EditorSection>
 
+      <EditorSection title={t("sectionQr")}>
       <div className="grid gap-3 sm:grid-cols-2">
         <CheckboxRow>
           <input
@@ -713,6 +806,11 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
           />
           <span>{t("splitBill")}</span>
         </CheckboxRow>
+      </div>
+      </EditorSection>
+
+      <EditorSection title={t("sectionService")}>
+      <div className="grid gap-3 sm:grid-cols-2">
         <CheckboxRow className="sm:col-span-2">
           <input
             type="checkbox"
@@ -741,11 +839,13 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
             </FieldLabel>
             <TextInput
               id={`branch-edit-auto-deliver-${branch.branchId}`}
-              type="number"
-              min={1}
+              inputMode="numeric"
               value={autoDeliverMinutes}
+              aria-invalid={!autoDeliverMinutesValid}
               onChange={(event) =>
-                setAutoDeliverMinutes(Number(event.target.value) || 1)
+                setAutoDeliverMinutes(
+                  event.target.value.replace(/\D/g, "").slice(0, 4)
+                )
               }
             />
           </FieldGroup>
@@ -767,6 +867,21 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
         <FieldHint className="sm:col-span-2">
           {t("tableAssignmentHint")}
         </FieldHint>
+      </div>
+      </EditorSection>
+
+      <EditorSection title={t("sectionCash")}>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <CheckboxRow className="sm:col-span-2">
+          <input
+            type="checkbox"
+            className="cursor-pointer"
+            checked={requireOpenCashSession}
+            onChange={(event) => setRequireOpenCashSession(event.target.checked)}
+          />
+          <span>{t("requireOpenCashSession")}</span>
+        </CheckboxRow>
+        <FieldHint className="sm:col-span-2">{t("requireOpenCashSessionHint")}</FieldHint>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -816,6 +931,11 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
           <span>{t("refundTipDefault")}</span>
         </CheckboxRow>
         <FieldHint className="sm:col-span-2">{t("refundTipDefaultHint")}</FieldHint>
+      </div>
+      </EditorSection>
+
+      <EditorSection title={t("sectionDiscounts")}>
+      <div className="grid gap-3 sm:grid-cols-2">
         <FieldGroup>
           <FieldLabel htmlFor={`branch-edit-discount-percent-${branch.branchId}`}>
             {t("discountPercentLabel")}
@@ -856,27 +976,16 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
             : t("discountApprovalInvalid")}
         </FieldHint>
       </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <CheckboxRow className="sm:col-span-2">
-          <input
-            type="checkbox"
-            className="cursor-pointer"
-            checked={requireOpenCashSession}
-            onChange={(event) => setRequireOpenCashSession(event.target.checked)}
-          />
-          <span>{t("requireOpenCashSession")}</span>
-        </CheckboxRow>
-        <FieldHint className="sm:col-span-2">{t("requireOpenCashSessionHint")}</FieldHint>
-      </div>
+      </EditorSection>
 
       <Button
         type="button"
-        className="w-full sm:w-auto"
+        className="sticky bottom-3 z-10 w-full shadow-lg sm:static sm:w-auto sm:shadow-none"
         disabled={
           isSaving ||
           !name.trim() ||
           !refundLimitValid ||
+          !autoDeliverMinutesValid ||
           !discountPercentValid ||
           !discountAmountValid
         }

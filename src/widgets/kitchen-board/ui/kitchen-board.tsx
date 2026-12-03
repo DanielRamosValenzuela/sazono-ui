@@ -57,6 +57,7 @@ import {
   hasBranchPermission,
   type BranchAccess,
 } from "@/shared/lib/branch-access";
+import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import type { BranchRole } from "@/shared/types/auth";
 import type { StationTicket, StationTicketStatus } from "@/shared/types/kitchen";
 import { SelectInput } from "@/shared/ui/form-controls";
@@ -115,12 +116,9 @@ export function KitchenBoard() {
     [session.user]
   );
 
-  const [rawSelectedBranchId, setSelectedBranchId] = useState("");
-  const selectedBranchId = branchAccessList.some(
-    (branch) => branch.branchId === rawSelectedBranchId
-  )
-    ? rawSelectedBranchId
-    : branchAccessList[0]?.branchId ?? "";
+  const [selectedBranchId, setSelectedBranchId] = useRememberedBranch(
+    branchAccessList.map((branch) => branch.branchId)
+  );
 
   const selectedBranch: BranchAccess | null =
     branchAccessList.find((branch) => branch.branchId === selectedBranchId) ?? null;
@@ -318,6 +316,24 @@ export function KitchenBoard() {
             {t("printerOfflineBanner")}
           </InlineAlert>
         ) : null}
+        {ticketsQuery.isError ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-3 rounded-2xl border border-destructive/25 bg-destructive/8 p-3 text-sm text-destructive"
+          >
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1">{t("ticketsLoadError")}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              onClick={() => void ticketsQuery.refetch()}
+            >
+              {t("ticketsRetry")}
+            </Button>
+          </div>
+        ) : null}
         <DndContext
           sensors={dragSensors}
           collisionDetection={closestCenter}
@@ -332,7 +348,11 @@ export function KitchenBoard() {
               const columnTickets = ticketsByStatus.get(column.status) ?? [];
 
               return (
-                <KitchenColumn key={column.status} column={column} count={columnTickets.length}>
+                <KitchenColumn
+                  key={column.status}
+                  column={column}
+                  count={ticketsQuery.isPending ? undefined : columnTickets.length}
+                >
                   {ticketsQuery.isPending ? (
                     <>
                       <Skeleton className="h-28 w-full rounded-2xl" />
@@ -340,7 +360,9 @@ export function KitchenBoard() {
                     </>
                   ) : null}
 
-                  {!ticketsQuery.isPending && columnTickets.length === 0 ? (
+                  {!ticketsQuery.isPending &&
+                  !ticketsQuery.isError &&
+                  columnTickets.length === 0 ? (
                     <EmptyState description={t("columnEmpty")} />
                   ) : null}
 
@@ -553,7 +575,7 @@ function CancelTicketDialog({ ticket, onClose, onConfirm }: CancelTicketDialogPr
 
 type KitchenColumnProps = {
   column: (typeof BOARD_COLUMNS)[number];
-  count: number;
+  count?: number;
   children: ReactNode;
 };
 
@@ -577,9 +599,11 @@ function KitchenColumn({ column, count, children }: KitchenColumnProps) {
         <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground">
           {tStatus(column.status)}
         </h2>
-        <span className="ml-auto inline-flex size-5 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground">
-          {count}
-        </span>
+        {count === undefined ? null : (
+          <span className="ml-auto inline-flex size-5 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground">
+            {count}
+          </span>
+        )}
       </div>
 
       <div className="mt-3 min-w-0 space-y-3">{children}</div>

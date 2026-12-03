@@ -62,25 +62,38 @@ export function LeadsList() {
       {leads.length === 0 ? (
         <EmptyState description={t("empty")} className="px-4 py-10" />
       ) : (
-        <div role="region" tabIndex={0} aria-label={t("pageTitle")} className="overflow-x-auto rounded-3xl border border-border/70 bg-card shadow-sm">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border/70 text-left text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase">
-                <th className="px-4 py-3">{t("columnName")}</th>
-                <th className="px-4 py-3">{t("columnEmail")}</th>
-                <th className="px-4 py-3">{t("columnBusiness")}</th>
-                <th className="px-4 py-3">{t("columnIntent")}</th>
-                <th className="px-4 py-3">{t("columnDate")}</th>
-                <th className="px-4 py-3">{t("columnStatus")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {leads.map((lead) => (
-                <LeadRow key={lead.leadId} lead={lead} locale={locale} t={t} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <div role="region" tabIndex={0} aria-label={t("pageTitle")} className="hidden overflow-x-auto rounded-3xl border border-border/70 bg-card shadow-sm md:block">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border/70 text-left text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase">
+                  <th className="px-4 py-3">{t("columnName")}</th>
+                  <th className="px-4 py-3">{t("columnEmail")}</th>
+                  <th className="px-4 py-3">{t("columnBusiness")}</th>
+                  <th className="px-4 py-3">{t("columnIntent")}</th>
+                  <th className="px-4 py-3">{t("columnDate")}</th>
+                  <th className="px-4 py-3">{t("columnStatus")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {leads.map((lead) => (
+                  <LeadRow
+                    key={lead.leadId}
+                    lead={lead}
+                    locale={locale}
+                    t={t}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <ul className="grid grid-cols-1 gap-3 md:hidden">
+            {leads.map((lead) => (
+              <LeadCard key={lead.leadId} lead={lead} locale={locale} t={t} />
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );
@@ -106,11 +119,43 @@ const STATUS_LABEL_KEY: Record<
   CLOSED: "statusClosed",
 };
 
-function LeadRow({ lead, locale, t }: LeadRowProps) {
-  const createdAt = formatAppDateTime(lead.createdAt, locale, {
+function formatCreatedAt(createdAt: string, locale: string) {
+  return formatAppDateTime(createdAt, locale, {
     dateStyle: "medium",
     timeStyle: "short",
   });
+}
+
+function LeadCard({ lead, locale, t }: LeadRowProps) {
+  return (
+    <li className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm">
+      <div className="flex items-start justify-between gap-2">
+        <span className="min-w-0 font-medium break-words">{lead.name}</span>
+        <Badge variant={STATUS_VARIANT[lead.status]} className="shrink-0">
+          {t(STATUS_LABEL_KEY[lead.status])}
+        </Badge>
+      </div>
+      <a
+        href={`mailto:${lead.email}`}
+        className="mt-1 block text-sm break-all text-muted-foreground underline-offset-4 hover:underline"
+      >
+        {lead.email}
+      </a>
+      {lead.businessName ? (
+        <p className="mt-1 text-sm break-words text-muted-foreground">
+          {lead.businessName}
+        </p>
+      ) : null}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <Badge variant="outline">{t(INTENT_LABEL_KEY[lead.intent])}</Badge>
+        <span>{formatCreatedAt(lead.createdAt, locale)}</span>
+      </div>
+    </li>
+  );
+}
+
+function LeadRow({ lead, locale, t }: LeadRowProps) {
+  const createdAt = formatCreatedAt(lead.createdAt, locale);
 
   return (
     <tr className="border-b border-border/50 last:border-0">

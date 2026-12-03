@@ -18,6 +18,7 @@ import { formatMoney, intlNumberLocale } from "@/shared/lib/format";
 import { BarChart, BarList } from "@/shared/ui/charts";
 import { SelectInput, TextInput } from "@/shared/ui/form-controls";
 import { StatCard } from "@/shared/ui/stat-card";
+import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { FirstBranchWelcome } from "./branches-panel";
@@ -44,16 +45,22 @@ export function RestaurantOverview() {
   const tStatus = useTranslations("Shared.orderStatus");
   const locale = useLocale();
   const session = useAdminSession();
-  const branches = session.supervisorBranches;
-  const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
+  const supervisorBranches = session.supervisorBranches;
+  const branches = useMemo(
+    () =>
+      Array.from(
+        new Map(
+          supervisorBranches.map((branch) => [branch.branchId, branch])
+        ).values()
+      ).sort((left, right) => left.branchName.localeCompare(right.branchName)),
+    [supervisorBranches]
+  );
+  const [branchId, setSelectedBranchId] = useRememberedBranch(
+    branches.map((branch) => branch.branchId)
+  );
   const [rangePreset, setRangePreset] = useState<RangePreset>("7d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
-
-  const branchId =
-    branches.find((branch) => branch.branchId === selectedBranchId)?.branchId ??
-    branches[0]?.branchId ??
-    null;
 
   const resolvedRange = useMemo(() => {
     if (rangePreset === "30d") {
@@ -88,20 +95,28 @@ export function RestaurantOverview() {
         title: t("linkTablesTitle"),
         description: t("linkTablesDescription"),
       },
-      {
-        href: "/staff/menu",
-        icon: <BookOpenText className="size-5" />,
-        title: t("linkMenuTitle"),
-        description: t("linkMenuDescription"),
-      },
-      {
-        href: "/admin/team",
-        icon: <Users className="size-5" />,
-        title: t("linkTeamTitle"),
-        description: t("linkTeamDescription"),
-      },
+      ...(session.canAccessMenuStudio
+        ? [
+            {
+              href: "/staff/menu",
+              icon: <BookOpenText className="size-5" />,
+              title: t("linkMenuTitle"),
+              description: t("linkMenuDescription"),
+            },
+          ]
+        : []),
+      ...(session.isRestaurantAdmin
+        ? [
+            {
+              href: "/admin/team",
+              icon: <Users className="size-5" />,
+              title: t("linkTeamTitle"),
+              description: t("linkTeamDescription"),
+            },
+          ]
+        : []),
     ],
-    [t]
+    [t, session.canAccessMenuStudio, session.isRestaurantAdmin]
   );
 
   if (session.hasNoBranchRoles) {
@@ -263,7 +278,7 @@ export function RestaurantOverview() {
         />
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">
           <h2 className="text-lg font-semibold">{t("seriesTitle")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">

@@ -59,6 +59,7 @@ import {
   hasBranchPermission,
   type BranchAccess,
 } from "@/shared/lib/branch-access";
+import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import { formatMoney, formatAppDateTime } from "@/shared/lib/format";
 import type { BranchRole } from "@/shared/types/auth";
 import type { BranchOpenBill, CurrentBill } from "@/shared/types/billing";
@@ -285,7 +286,6 @@ export function FloorConsole() {
     [currentUser]
   );
 
-  const [rawSelectedBranchId, setSelectedBranchId] = useState<string>("");
   const [rawSelectedSource, setSelectedSource] = useState<TableSessionSource>("WAITER");
   const [rawFocusedTableId, setFocusedTableId] = useState<string>("");
   const [detailSheetOpen, setDetailSheetOpen] = useState(false);
@@ -308,11 +308,9 @@ export function FloorConsole() {
     return () => clearInterval(interval);
   }, []);
 
-  const selectedBranchId = branchAccessList.some(
-    (branch) => branch.branchId === rawSelectedBranchId
-  )
-    ? rawSelectedBranchId
-    : branchAccessList[0]?.branchId ?? "";
+  const [selectedBranchId, setSelectedBranchId] = useRememberedBranch(
+    branchAccessList.map((branch) => branch.branchId)
+  );
 
   const selectedBranch =
     branchAccessList.find((branch) => branch.branchId === selectedBranchId) ?? null;

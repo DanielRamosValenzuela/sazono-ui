@@ -22,6 +22,8 @@ import {
   publishableMenuDetailOptions,
   publishableMenusOptions,
 } from "../model/published-menu";
+import { isApiTimeout } from "@/shared/api/http-client";
+import { useIdempotencyAttempt } from "@/shared/lib/use-idempotency-attempt";
 import { ordersApi } from "@/shared/api/orders-api";
 import {
   getCartCount,
@@ -174,9 +176,11 @@ export function AddOrderSheet({
     }
   };
 
+  const getIdempotencyKey = useIdempotencyAttempt();
+
   const createOrderMutation = useMutation({
-    mutationFn: () =>
-      ordersApi.createWaiterOrder(accessToken, {
+    mutationFn: () => {
+      const payload = {
         tableSessionId,
         items: cart.map((line) => ({
           menuItemId: line.item.menuItemId,
@@ -186,7 +190,14 @@ export function AddOrderSheet({
             : {}),
         })),
         ...(notes.trim() ? { notes: notes.trim() } : {}),
-      }),
+      };
+
+      return ordersApi.createWaiterOrder(
+        accessToken,
+        payload,
+        getIdempotencyKey(payload)
+      );
+    },
     onSuccess: () => {
       toast.success(t("addOrderSuccess"));
       void Promise.all([
@@ -207,6 +218,13 @@ export function AddOrderSheet({
       onClose();
     },
     onError: (error) => {
+      if (isApiTimeout(error)) {
+        void queryClient.invalidateQueries({ queryKey: ["orders", "session"] });
+        void queryClient.invalidateQueries({
+          queryKey: ["billing", "current-bill"],
+        });
+      }
+
       toast.error(apiErrorMessage(error, t("addOrderError")));
     },
   });

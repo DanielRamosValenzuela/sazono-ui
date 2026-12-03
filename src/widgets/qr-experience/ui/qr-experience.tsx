@@ -28,6 +28,7 @@ import {
   type CartReconciliation,
 } from "@/shared/lib/cart";
 import { BillPaySheet } from "./bill-pay-sheet";
+import { OnlineStatusBanner } from "@/shared/ui/online-status-banner";
 import { CartSheet } from "./cart-sheet";
 import { ModifierSheet } from "./modifier-sheet";
 import { MenuView } from "./menu-view";
@@ -289,6 +290,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
 
   return (
     <div className="min-h-dvh text-foreground">
+      <OnlineStatusBanner className="sticky top-0 z-30" />
       <div
         className={cn(
           "mx-auto flex min-h-dvh w-full max-w-md flex-col",

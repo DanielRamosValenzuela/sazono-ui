@@ -7,6 +7,8 @@ const UPSTREAM_TIMEOUT_MS = 60_000;
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
+const LONG_POLL_PATH = "print/device/jobs/next";
+
 type RouteContext = {
   params: Promise<{
     path: string[];
@@ -34,10 +36,13 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
   const proxySecret = serverEnv.proxySecret;
   const clientIp = proxySecret ? extractClientIp(request.headers) : undefined;
   const isReadOnly = request.method === "GET" || request.method === "HEAD";
+  const isLongPoll = path.join("/") === LONG_POLL_PATH;
   const timeout = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
-  const signal = isReadOnly
-    ? AbortSignal.any([request.signal, timeout])
-    : timeout;
+  const signal = isLongPoll
+    ? request.signal
+    : isReadOnly
+      ? AbortSignal.any([request.signal, timeout])
+      : timeout;
 
   let response: Response;
 

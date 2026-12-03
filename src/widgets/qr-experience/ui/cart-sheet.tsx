@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Minus, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { ApiError } from "@/shared/api/http-client";
+import { ApiError, isApiTimeout } from "@/shared/api/http-client";
 import { qrApi } from "@/shared/api/qr-api";
+import { useIdempotencyAttempt } from "@/shared/lib/use-idempotency-attempt";
 import { formatMoney } from "@/shared/lib/format";
 import type { MenuItemDetail } from "@/shared/types/menu";
 import type { OrderResponse } from "@/shared/types/order";
@@ -50,13 +51,16 @@ export function CartSheet({
 }: CartSheetProps) {
   const t = useTranslations("QrPage");
   const tc = useTranslations("ConfirmActions.qr.qr-place-order");
+  const queryClient = useQueryClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const total = getCartTotal(cart);
 
+  const getIdempotencyKey = useIdempotencyAttempt();
+
   const createOrder = useMutation({
-    mutationFn: () =>
-      qrApi.createOrder(qrToken, {
+    mutationFn: () => {
+      const payload = {
         items: cart.map((line) => ({
           menuItemId: line.item.menuItemId,
           quantity: line.quantity,
@@ -65,11 +69,20 @@ export function CartSheet({
             : {}),
         })),
         notes: notes.trim() === "" ? undefined : notes.trim(),
-      }),
+      };
+
+      return qrApi.createOrder(qrToken, payload, getIdempotencyKey(payload));
+    },
     onSuccess: (order) => {
       onCreated(order);
     },
     onError: (error) => {
+      if (isApiTimeout(error)) {
+        void queryClient.invalidateQueries({ queryKey: ["qr-orders", qrToken] });
+        toast.error(t("cart_submitTimeout"));
+        return;
+      }
+
       if (
         error instanceof ApiError &&
         [400, 404, 409].includes(error.status)

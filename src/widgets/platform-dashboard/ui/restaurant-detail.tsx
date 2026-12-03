@@ -222,7 +222,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
       <div className="space-y-6">
         <Skeleton className="h-8 w-44" />
         <Skeleton className="h-12 w-72" />
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
           <Skeleton className="h-96 w-full rounded-3xl" />
           <Skeleton className="h-64 w-full rounded-3xl" />
         </div>
@@ -329,7 +329,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
         </p>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
         <form
           onSubmit={form.handleSubmit((values) =>
             handleSave({
@@ -502,7 +502,12 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
             type="submit"
             size="lg"
             className="mt-7 w-full sm:w-auto"
-            disabled={updateMutation.isPending || rutInvalid || actecoInvalid}
+            disabled={
+              updateMutation.isPending ||
+              !form.formState.isDirty ||
+              rutInvalid ||
+              actecoInvalid
+            }
           >
             {updateMutation.isPending ? (
               <>
@@ -549,6 +554,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 : t("statusInactiveDescription")}
             </p>
             <Button
+              type="button"
               variant="outline"
               size="lg"
               className="mt-5 w-full rounded-full"
