@@ -71,9 +71,11 @@ export function RestaurantOverview() {
       ? null
       : !resolvedRange
         ? "rangeIncomplete"
-        : spanDays(resolvedRange.from, resolvedRange.to) > MAX_RANGE_DAYS
-          ? "rangeTooLong"
-          : null;
+        : spanDays(resolvedRange.from, resolvedRange.to) < 1
+          ? "rangeInvalid"
+          : spanDays(resolvedRange.from, resolvedRange.to) > MAX_RANGE_DAYS
+            ? "rangeTooLong"
+            : null;
 
   const analyticsQuery = useQuery({
     queryKey: [

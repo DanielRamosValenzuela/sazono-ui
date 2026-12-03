@@ -1292,7 +1292,8 @@
     "operationalDescription": "Este panel es para administradores. Con tu rol puedes trabajar en la sala, la cocina o la caja desde la vista de mesas.",
     "goToTables": "Ir a las mesas",
     "rangeTooLong": "El rango máximo es de {days} días. Acorta el período para ver los datos.",
-    "rangeIncomplete": "Elige las fechas Desde y Hasta para ver el período personalizado."
+    "rangeIncomplete": "Elige las fechas Desde y Hasta para ver el período personalizado.",
+    "rangeInvalid": "La fecha Desde no puede ser posterior a Hasta."
   },
   "RestaurantDetail": {
     "backToList": "Volver a restaurantes",
