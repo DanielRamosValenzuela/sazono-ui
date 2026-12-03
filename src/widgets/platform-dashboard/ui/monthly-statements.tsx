@@ -11,7 +11,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -45,11 +44,18 @@ const STATUS_CLASS: Record<StatementStatus, string> = {
   VOID: "text-destructive",
 };
 
+function toPeriod(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function currentPeriod() {
+  return toPeriod(new Date());
+}
+
 function defaultPeriod() {
   const now = new Date();
-  const previous = new Date(now.getFullYear(), now.getMonth() - 1, 1);
 
-  return `${previous.getFullYear()}-${String(previous.getMonth() + 1).padStart(2, "0")}`;
+  return toPeriod(new Date(now.getFullYear(), now.getMonth() - 1, 1));
 }
 
 type Translate = ReturnType<typeof useTranslations<"AdminBilling">>;
@@ -62,8 +68,22 @@ function StatusBadge({ status, t }: { status: StatementStatus; t: Translate }) {
   );
 }
 
+function RestaurantName({ row, t }: { row: StatementRow; t: Translate }) {
+  return (
+    <>
+      {row.restaurantName}
+      {row.restaurantStatus === "INACTIVE" ? (
+        <Badge variant="outline" className="ml-2 align-middle text-muted-foreground">
+          {t("restaurantInactive")}
+        </Badge>
+      ) : null}
+    </>
+  );
+}
+
 export function MonthlyStatements() {
   const t = useTranslations("AdminBilling");
+  const tc = useTranslations("ConfirmActions.money");
   const session = useAdminSession();
   const queryClient = useQueryClient();
   const [period, setPeriod] = useState(defaultPeriod);
@@ -86,7 +106,7 @@ export function MonthlyStatements() {
     mutationFn: () => platformBillingApi.finalize(session.accessToken!, period),
     onSuccess: async (result) => {
       setConfirmOpen(false);
-      await refresh();
+      void refresh();
       toast.success(t("finalizeSuccess", { count: result.finalized }));
     },
     onError: (error) => {
@@ -105,7 +125,10 @@ export function MonthlyStatements() {
 
   const data = listQuery.data;
   const rows = data?.rows ?? [];
-  const hasDraft = rows.some((row) => row.status === "DRAFT");
+  const draftRows = rows.filter((row) => row.status === "DRAFT");
+  const hasDraft = draftRows.length > 0;
+  const periodClosed = period < currentPeriod();
+  const draftFee = draftRows.reduce((sum, row) => sum + Number(row.feeAmount), 0);
   const detailRow = rows.find((row) => row.restaurantId === detailId) ?? null;
 
   return (
@@ -125,7 +148,12 @@ export function MonthlyStatements() {
           <input
             type="month"
             value={period}
+            max={currentPeriod()}
             onChange={(event) => {
+              if (!event.target.value) {
+                return;
+              }
+
               setPeriod(event.target.value);
               setExpanded(null);
             }}
@@ -143,12 +171,21 @@ export function MonthlyStatements() {
         </Button>
         <Button
           className="rounded-full"
-          disabled={!hasDraft}
+          disabled={!hasDraft || !periodClosed}
+          aria-describedby={!periodClosed ? "finalize-unavailable" : undefined}
           onClick={() => setConfirmOpen(true)}
         >
           <Lock />
           {t("finalize")}
         </Button>
+        {!periodClosed ? (
+          <span
+            id="finalize-unavailable"
+            className="self-center text-xs text-muted-foreground"
+          >
+            {t("finalizeNotAvailable")}
+          </span>
+        ) : null}
       </div>
 
       {hasDraft ? (
@@ -195,7 +232,7 @@ export function MonthlyStatements() {
                           className="cursor-pointer text-left font-medium hover:underline"
                           onClick={() => setDetailId(row.restaurantId)}
                         >
-                          {row.restaurantName}
+                          <RestaurantName row={row} t={t} />
                         </button>
                       </td>
                       <td className="px-4 py-3.5">
@@ -291,7 +328,7 @@ export function MonthlyStatements() {
                   onClick={() => setDetailId(row.restaurantId)}
                 >
                   <span className="font-medium break-words">
-                    {row.restaurantName}
+                    <RestaurantName row={row} t={t} />
                   </span>
                   <StatusBadge status={row.status} t={t} />
                 </button>
@@ -332,26 +369,20 @@ export function MonthlyStatements() {
         </>
       )}
 
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("finalizeTitle", { period })}</DialogTitle>
-            <DialogDescription>{t("finalizeDescription")}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmOpen(false)}>
-              {t("cancel")}
-            </Button>
-            <Button
-              disabled={finalizeMutation.isPending}
-              onClick={() => finalizeMutation.mutate()}
-            >
-              {finalizeMutation.isPending ? <Spinner /> : null}
-              {t("finalizeConfirm")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        tone="warning"
+        isPending={finalizeMutation.isPending}
+        title={tc("platform-finalize.title", { period })}
+        description={tc("platform-finalize.description")}
+        confirmLabel={tc("platform-finalize.confirm")}
+        impact={tc("platform-finalize.impact", {
+          count: draftRows.length,
+          amount: formatMoney(draftFee),
+        })}
+        onConfirm={() => finalizeMutation.mutateAsync().catch(() => undefined)}
+      />
 
       <Dialog
         open={detailRow !== null}
@@ -361,7 +392,7 @@ export function MonthlyStatements() {
           }
         }}
       >
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl p-4 sm:p-6">
           {detailRow ? (
             <StatementDetailView
               row={detailRow}
@@ -399,8 +430,8 @@ function StatementDetailView({ row, period, token, onChanged }: DetailProps) {
   const statusMutation = useMutation({
     mutationFn: (payload: StatementStatusUpdate) =>
       platformBillingApi.updateStatus(token, row.restaurantId, period, payload),
-    onSuccess: async () => {
-      await onChanged();
+    onSuccess: () => {
+      void onChanged();
       toast.success(t("statusUpdateSuccess"));
     },
     onError: (error) => {
@@ -469,13 +500,14 @@ function StatementDetailView({ row, period, token, onChanged }: DetailProps) {
         <>
           <BreakdownTable
             title={t("byBranch")}
-            rows={detail.branches.map((b) => ({ ...b, key: b.branchId }))}
+            rows={detail.branches.map((b) => ({ ...b, key: b.name }))}
             t={t}
           />
           <BreakdownTable
             title={t("byMethod")}
             rows={detail.methods}
             t={t}
+            translateKey
           />
           <BreakdownTable title={t("byDay")} rows={detail.days} t={t} />
         </>
@@ -556,21 +588,52 @@ function BreakdownTable({
   title,
   rows,
   t,
+  translateKey = false,
 }: {
   title: string;
   rows: StatementGroup[];
   t: Translate;
+  translateKey?: boolean;
 }) {
+  const tm = useTranslations("Reports.methods");
+
   if (rows.length === 0) {
     return null;
   }
+
+  const label = (key: string) =>
+    translateKey && tm.has(key as "CASH") ? tm(key as "CASH") : key;
 
   return (
     <div className="min-w-0">
       <h3 className="mb-1 text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase">
         {title}
       </h3>
-      <div className="max-h-48 overflow-auto rounded-xl border border-border/70">
+      <ul className="grid gap-2 sm:hidden">
+        {rows.map((entry) => (
+          <li
+            key={entry.key}
+            className="rounded-xl border border-border/70 p-3 text-xs"
+          >
+            <p className="font-medium break-words">{label(entry.key)}</p>
+            <dl className="mt-1 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
+              <dt className="text-muted-foreground">{t("columnGross")}</dt>
+              <dd className="text-right tabular-nums">
+                {formatMoney(entry.grossSales)}
+              </dd>
+              <dt className="text-muted-foreground">{t("columnRefunds")}</dt>
+              <dd className="text-right tabular-nums">
+                {formatMoney(entry.refunds)}
+              </dd>
+              <dt className="text-muted-foreground">{t("columnNet")}</dt>
+              <dd className="text-right tabular-nums">
+                {formatMoney(entry.netSales)}
+              </dd>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-xl border border-border/70 sm:block">
         <table className="w-full text-xs">
           <thead>
             <tr className="text-left text-muted-foreground">
@@ -583,7 +646,7 @@ function BreakdownTable({
           <tbody>
             {rows.map((entry) => (
               <tr key={entry.key} className="border-t border-border/50">
-                <td className="px-3 py-1.5">{entry.key}</td>
+                <td className="px-3 py-1.5">{label(entry.key)}</td>
                 <td className="px-3 py-1.5 text-right tabular-nums">
                   {formatMoney(entry.grossSales)}
                 </td>

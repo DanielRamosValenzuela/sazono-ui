@@ -224,7 +224,9 @@
     "statusIssued": "Emitido",
     "statusPaid": "Pagado",
     "statusWaived": "Exonerado",
-    "statusVoid": "Anulado"
+    "statusVoid": "Anulado",
+    "finalizeNotAvailable": "Disponible cuando termine el mes",
+    "restaurantInactive": "Inactivo"
   },
   "AdminLeads": {
     "pageTitle": "Leads",
@@ -1323,7 +1325,12 @@
     "membersTitle": "Equipo del restaurante",
     "membersEmpty": "Este restaurante aún no tiene personas registradas.",
     "membersCount": "{count, plural, one {# persona} other {# personas}}",
-    "hiddenEmail": "Correo no disponible"
+    "hiddenEmail": "Correo no disponible",
+    "branchQuotaUsage": "Usas {used} de {quota} sucursales",
+    "branchQuotaFull": "Cupo completo: {used} de {quota} sucursales",
+    "branchQuotaBelowBranches": "El cupo no puede ser menor a las sucursales actuales ({used}).",
+    "platformFee": "Comisión de plataforma",
+    "platformFeeHint": "Porcentaje sobre ventas netas. Solo lectura."
   },
   "AppError": {
     "title": "Algo salió mal",
@@ -2555,6 +2562,12 @@
         "title": "Vista eliminada",
         "description": "Se eliminó la vista {name}.",
         "confirm": "Deshacer"
+      },
+      "platform-finalize": {
+        "title": "Finalizar {period}",
+        "description": "Se congelarán las cifras de todos los restaurantes como emitidas. Esta acción no se puede deshacer.",
+        "confirm": "Finalizar mes",
+        "impact": "{count, plural, one {# restaurante} other {# restaurantes}}. Comisión total: {amount}."
       }
     },
     "qr": {

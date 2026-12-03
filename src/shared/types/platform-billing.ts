@@ -16,6 +16,7 @@ export type StatementRow = {
   feeBps: number;
   feeAmount: string;
   status: StatementStatus;
+  restaurantStatus?: "ACTIVE" | "INACTIVE";
   frozen: boolean;
   notes: string | null;
   issuedAt: string | null;
