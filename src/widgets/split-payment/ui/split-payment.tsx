@@ -2,7 +2,15 @@
 
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CheckCircle2, HandCoins, QrCode, SearchX } from "lucide-react";
+import {
+  Ban,
+  CheckCircle2,
+  HandCoins,
+  Lock,
+  QrCode,
+  SearchX,
+  WifiOff,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -16,6 +24,8 @@ import { qrApi } from "@/shared/api/qr-api";
 import { formatMoney } from "@/shared/lib/format";
 import { getPaymentProviderLabelKey } from "@/shared/lib/payment-provider-label";
 import { PaymentProviderLogo } from "@/shared/ui/payment-provider-logo";
+import { isTransientApiError } from "@/shared/lib/transient-api-error";
+import type { BillSplitParticipantDetail } from "@/shared/types/billing";
 import { setPaymentRedirectReturnPath } from "@/shared/lib/payment-redirect-return-path";
 import { submitRedirectPaymentForm } from "@/shared/lib/redirect-payment-form";
 import { useClientReady } from "@/shared/lib/use-client-ready";
@@ -30,31 +40,115 @@ import { FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
 import { cn } from "@/lib/utils";
 
 const TIP_PERCENTAGES = [0, 5, 10] as const;
-const PAYABLE_STATUSES = ["PENDING", "PARTIALLY_PAID", "FAILED"];
+const OPEN_BILL_STATUSES = ["OPEN", "PARTIALLY_PAID"];
+const POLL_INTERVAL = 15_000;
 
 type SplitPaymentProps = {
   participantToken?: string;
 };
 
+type ParticipantView = "paid" | "cancelled" | "closed" | "payable";
+
+function getParticipantView(participant: BillSplitParticipantDetail): ParticipantView {
+  const remaining =
+    Number(participant.allocatedAmount) - Number(participant.paidAmount);
+
+  if (participant.status === "PAID") {
+    return "paid";
+  }
+
+  if (participant.status === "CANCELLED") {
+    return "cancelled";
+  }
+
+  if (remaining <= 0) {
+    return "paid";
+  }
+
+  if (
+    participant.billStatus &&
+    !OPEN_BILL_STATUSES.includes(participant.billStatus)
+  ) {
+    return "closed";
+  }
+
+  return "payable";
+}
+
 function StatusScreen({
   icon,
   title,
   description,
+  action,
+  children,
 }: {
   icon: React.ReactNode;
   title: string;
   description: string;
+  action?: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   return (
-    <main className="flex min-h-dvh items-center justify-center px-6 text-foreground">
-      <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
-        <div className="flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
-          {icon}
+    <main className="flex min-h-dvh flex-col px-6 pt-5 text-foreground">
+      <div className="mx-auto flex w-full max-w-md items-center justify-between gap-3">
+        <LocaleSwitcher />
+        <ThemeToggle />
+      </div>
+      <div className="flex flex-1 items-center justify-center pb-16">
+        <div className="flex w-full max-w-sm flex-col items-center gap-4 text-center">
+          <div className="flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary">
+            {icon}
+          </div>
+          <h1 className="font-heading text-2xl font-bold">{title}</h1>
+          <p className="text-sm leading-6 text-muted-foreground">{description}</p>
+          {children}
+          {action}
         </div>
-        <h1 className="font-heading text-2xl font-bold">{title}</h1>
-        <p className="text-sm leading-6 text-muted-foreground">{description}</p>
       </div>
     </main>
+  );
+}
+
+function SplitContext({
+  participant,
+  className,
+}: {
+  participant: BillSplitParticipantDetail;
+  className?: string;
+}) {
+  const t = useTranslations("SplitPayment");
+  const place = [
+    participant.restaurantName,
+    participant.branchName,
+    participant.tableLabel
+      ? t("context_table", { table: participant.tableLabel })
+      : null,
+  ].filter(Boolean);
+  const paidCount = participant.groupPaidParticipantCount;
+  const totalCount = participant.groupParticipantCount;
+
+  if (place.length === 0 && !participant.billTotal) {
+    return null;
+  }
+
+  return (
+    <div className={cn("space-y-0.5 text-sm text-muted-foreground", className)}>
+      {place.length > 0 ? (
+        <p className="break-words font-medium text-foreground">
+          {place.join(" · ")}
+        </p>
+      ) : null}
+      {participant.billTotal ? (
+        <p>
+          {t("context_billTotal", {
+            total: formatMoney(participant.billTotal, participant.currency),
+          })}
+          {typeof paidCount === "number" && typeof totalCount === "number"
+            ? ` · ${t("context_paidCount", { paid: paidCount, total: totalCount })}`
+            : ""}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -74,7 +168,12 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
     queryKey: ["split-participant", participantToken],
     queryFn: () => qrApi.getBillSplitParticipant(participantToken as string),
     enabled: Boolean(participantToken) && isClientReady,
-    retry: false,
+    retry: (failureCount, error) =>
+      isTransientApiError(error) && failureCount < 2,
+    refetchInterval: (query) =>
+      query.state.data && getParticipantView(query.state.data) === "payable"
+        ? POLL_INTERVAL
+        : false,
   });
 
   const participant = participantQuery.data;
@@ -103,7 +202,13 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       toast.success(t("paySuccessToast"));
       void participantQuery.refetch();
     },
-    onError: () => {
+    onError: async () => {
+      const result = await participantQuery.refetch();
+
+      if (result.data && getParticipantView(result.data) !== "payable") {
+        return;
+      }
+
       toast.error(t("payErrorToast"));
     },
   });
@@ -125,6 +230,12 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       );
     },
     onError: (error) => {
+      if (error instanceof ApiError && error.status === 409) {
+        void participantQuery.refetch();
+        toast.error(tq("pay_redirectErrorToast"));
+        return;
+      }
+
       toast.error(
         error instanceof ApiError ? error.message : tq("pay_redirectErrorToast")
       );
@@ -207,7 +318,27 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
     );
   }
 
-  if (participantQuery.isError) {
+  if (participantQuery.isError && !participant) {
+    if (isTransientApiError(participantQuery.error)) {
+      return (
+        <StatusScreen
+          icon={<WifiOff className="size-7" />}
+          title={t("loadError_title")}
+          description={t("loadError_description")}
+          action={
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-2 rounded-full"
+              onClick={() => participantQuery.refetch()}
+            >
+              {tq("error_retry")}
+            </Button>
+          }
+        />
+      );
+    }
+
     return (
       <StatusScreen
         icon={<SearchX className="size-7" />}
@@ -221,15 +352,46 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
     return null;
   }
 
-  const isPayable = PAYABLE_STATUSES.includes(participant.status) && remaining > 0;
+  const view = getParticipantView(participant);
 
-  if (!isPayable) {
+  if (view === "paid") {
     return (
       <StatusScreen
         icon={<CheckCircle2 className="size-7" />}
         title={t("paid_title")}
         description={t("paid_description")}
+      >
+        {Number(participant.paidAmount) > 0 ? (
+          <p className="font-heading text-2xl font-bold tabular-nums">
+            {t("paid_amount", {
+              amount: formatMoney(participant.paidAmount, participant.currency),
+            })}
+          </p>
+        ) : null}
+        <SplitContext participant={participant} />
+      </StatusScreen>
+    );
+  }
+
+  if (view === "cancelled") {
+    return (
+      <StatusScreen
+        icon={<Ban className="size-7" />}
+        title={t("cancelled_title")}
+        description={t("cancelled_description")}
       />
+    );
+  }
+
+  if (view === "closed") {
+    return (
+      <StatusScreen
+        icon={<Lock className="size-7" />}
+        title={t("closed_title")}
+        description={t("closed_description")}
+      >
+        <SplitContext participant={participant} />
+      </StatusScreen>
     );
   }
 
@@ -245,8 +407,8 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
           <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
             <HandCoins className="size-5" />
           </div>
-          <div>
-            <h1 className="font-heading text-2xl font-bold text-foreground">
+          <div className="min-w-0">
+            <h1 className="break-words font-heading text-2xl font-bold text-foreground">
               {t("title", {
                 name: participant.displayName || t("guestFallback"),
               })}
@@ -256,6 +418,8 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
             </p>
           </div>
         </div>
+
+        <SplitContext participant={participant} className="mt-4" />
 
         <FieldGroup className="mt-8">
           <FieldLabel>{t("tipLabel")}</FieldLabel>
@@ -277,7 +441,19 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                       : "cursor-pointer rounded-xl border border-border/80 bg-background/60 px-2 py-2.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   }
                 >
-                  {percentage === 0 ? t("tipNone") : `${percentage}%`}
+                  {percentage === 0 ? (
+                    t("tipNone")
+                  ) : (
+                    <>
+                      {percentage}%
+                      <span className="block text-xs font-normal opacity-80">
+                        {formatMoney(
+                          Math.round((remaining * percentage) / 100),
+                          "CLP"
+                        )}
+                      </span>
+                    </>
+                  )}
                 </button>
               );
             })}

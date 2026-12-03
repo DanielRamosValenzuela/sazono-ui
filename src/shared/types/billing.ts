@@ -67,6 +67,13 @@ export interface BillSplitParticipantDetail {
   status: BillSplitParticipantStatus;
   currency: string;
   billStatus: string;
+  restaurantName?: string | null;
+  branchName?: string | null;
+  tableLabel?: string | null;
+  billTotal?: string | null;
+  groupPaidAmount?: string | null;
+  groupParticipantCount?: number | null;
+  groupPaidParticipantCount?: number | null;
   options: QrPaymentConfigOption[];
 }
 
