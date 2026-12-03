@@ -1568,7 +1568,10 @@
     "navTerminals": "Terminales de tarjeta",
     "changePassword": "Cambiar contraseña",
     "accountDisabled": "Tu cuenta fue desactivada. Habla con el administrador de tu restaurante.",
-    "helpLabel": "Ayuda"
+    "helpLabel": "Ayuda",
+    "inactiveBranchesTitle": "Tus sucursales están desactivadas",
+    "inactiveBranchesDescription": "Las sucursales donde trabajas están desactivadas. Pide a un administrador que las reactive.",
+    "restaurantSuspended": "Tu restaurante está suspendido. Contacta a Sazono para reactivarlo."
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -3434,7 +3437,9 @@
       "TAX_PROVIDER_INVALID_API_KEY": "El proveedor rechazó la API key.",
       "TAX_PROVIDER_UNAVAILABLE": "No se pudo verificar la API key con el proveedor.",
       "TAX_PROVIDER_RUT_MISMATCH": "La API key pertenece a otro RUT distinto al del restaurante.",
-      "TAX_FISCAL_DATA_INCOMPLETE": "Completa los datos tributarios del restaurante antes de activar producción."
+      "TAX_FISCAL_DATA_INCOMPLETE": "Completa los datos tributarios del restaurante antes de activar producción.",
+      "RESTAURANT_INACTIVE": "Tu restaurante está suspendido. Contacta a Sazono para reactivarlo.",
+      "BRANCH_INACTIVE": "Esta sucursal está desactivada. Pide a un administrador que la reactive."
     }
   },
   "ChangePassword": {

@@ -1,7 +1,21 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { authApi } from "@/shared/api/auth-api";
+import { getApiErrorCode } from "@/shared/lib/api-error-code";
 import { useAdminSessionStore } from "./admin-session.store";
+
+export function isRestaurantInactiveError(error: unknown) {
+  return getApiErrorCode(error) === "RESTAURANT_INACTIVE";
+}
+
+export function sessionExpiredMessage(
+  error: unknown,
+  t: (key: "sessionExpired" | "restaurantSuspended") => string
+) {
+  return t(
+    isRestaurantInactiveError(error) ? "restaurantSuspended" : "sessionExpired"
+  );
+}
 
 let inFlightRefresh: Promise<boolean> | null = null;
 
@@ -21,7 +35,9 @@ export function expireStoredSession(
   toast.error(message, { id: "session-expired" });
 }
 
-export function refreshStoredSession(onExpired: () => void): Promise<boolean> {
+export function refreshStoredSession(
+  onExpired: (error?: unknown) => void
+): Promise<boolean> {
   if (inFlightRefresh) {
     return inFlightRefresh;
   }
@@ -38,8 +54,8 @@ export function refreshStoredSession(onExpired: () => void): Promise<boolean> {
       const response = await authApi.refresh(refreshToken);
       setSession(response);
       return true;
-    } catch {
-      onExpired();
+    } catch (error) {
+      onExpired(error);
       return false;
     } finally {
       inFlightRefresh = null;

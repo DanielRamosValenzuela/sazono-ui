@@ -12,7 +12,11 @@ import type { AuthResponse } from "@/shared/types/auth";
 import { useClientReady } from "@/shared/lib/use-client-ready";
 import { getCurrentFcmToken } from "@/features/push-notifications/model/device-token-registry";
 import { useAdminSessionStore } from "./admin-session.store";
-import { expireStoredSession, refreshStoredSession } from "./session-manager";
+import {
+  expireStoredSession,
+  refreshStoredSession,
+  sessionExpiredMessage,
+} from "./session-manager";
 
 const SESSION_STALE_TIME_MS = 5 * 60_000;
 const SESSION_REFRESH_MARGIN_MS = 60_000;
@@ -49,7 +53,8 @@ export function useAdminSession() {
   }, [clearSession, queryClient]);
 
   const handleSessionExpired = useCallback(
-    () => expireStoredSession(queryClient, t("sessionExpired")),
+    (error?: unknown) =>
+      expireStoredSession(queryClient, sessionExpiredMessage(error, t)),
     [queryClient, t]
   );
 
@@ -192,6 +197,10 @@ export function useAdminSession() {
     isRestaurantOwner: user?.isRestaurantOwner !== false,
     hasNoBranchRoles:
       user?.profileType === "staff" && user.branchRoles.length === 0,
+    hasOnlyInactiveBranches:
+      user?.profileType === "staff" &&
+      user.branchRoles.length > 0 &&
+      branchAccessList.length === 0,
     adminBranches,
     supervisorBranches,
     selectableAdminBranches,

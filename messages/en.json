@@ -1568,7 +1568,10 @@
     "navTerminals": "Card terminals",
     "changePassword": "Change password",
     "accountDisabled": "Your account was deactivated. Talk to your restaurant administrator.",
-    "helpLabel": "Help"
+    "helpLabel": "Help",
+    "inactiveBranchesTitle": "Your branches are deactivated",
+    "inactiveBranchesDescription": "The branches where you work are deactivated. Ask an administrator to reactivate them.",
+    "restaurantSuspended": "Your restaurant is suspended. Contact Sazono to reactivate it."
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -3434,7 +3437,9 @@
       "TAX_PROVIDER_INVALID_API_KEY": "The provider rejected the API key.",
       "TAX_PROVIDER_UNAVAILABLE": "Couldn't verify the API key with the provider.",
       "TAX_PROVIDER_RUT_MISMATCH": "The API key belongs to a different RUT than the restaurant's.",
-      "TAX_FISCAL_DATA_INCOMPLETE": "Complete the restaurant's tax data before enabling production."
+      "TAX_FISCAL_DATA_INCOMPLETE": "Complete the restaurant's tax data before enabling production.",
+      "RESTAURANT_INACTIVE": "Your restaurant is suspended. Contact Sazono to reactivate it.",
+      "BRANCH_INACTIVE": "This branch is deactivated. Ask an administrator to reactivate it."
     }
   },
   "ChangePassword": {

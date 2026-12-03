@@ -5,7 +5,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ApiError } from "@/shared/api/http-client";
 import { useAdminSessionStore } from "./admin-session.store";
-import { expireStoredSession, refreshStoredSession } from "./session-manager";
+import {
+  expireStoredSession,
+  isRestaurantInactiveError,
+  refreshStoredSession,
+  sessionExpiredMessage,
+} from "./session-manager";
 
 const UNAUTHORIZED_COOLDOWN_MS = 5_000;
 
@@ -16,8 +21,13 @@ export function useSessionExpiryWatcher() {
   useEffect(() => {
     let lastHandledAt = 0;
 
-    const handleUnauthorized = () => {
+    const handleUnauthorized = (error: unknown) => {
       if (!useAdminSessionStore.getState().accessToken) {
+        return;
+      }
+
+      if (isRestaurantInactiveError(error)) {
+        expireStoredSession(queryClient, t("restaurantSuspended"));
         return;
       }
 
@@ -27,8 +37,11 @@ export function useSessionExpiryWatcher() {
       }
       lastHandledAt = now;
 
-      void refreshStoredSession(() =>
-        expireStoredSession(queryClient, t("sessionExpired"))
+      void refreshStoredSession((refreshError) =>
+        expireStoredSession(
+          queryClient,
+          sessionExpiredMessage(refreshError, t)
+        )
       );
     };
 
@@ -39,7 +52,7 @@ export function useSessionExpiryWatcher() {
         event.action.error instanceof ApiError &&
         event.action.error.status === 401
       ) {
-        handleUnauthorized();
+        handleUnauthorized(event.action.error);
       }
     });
 
@@ -52,7 +65,7 @@ export function useSessionExpiryWatcher() {
           event.action.error instanceof ApiError &&
           event.action.error.status === 401
         ) {
-          handleUnauthorized();
+          handleUnauthorized(event.action.error);
         }
       });
 

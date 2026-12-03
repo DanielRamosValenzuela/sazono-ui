@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { InactiveBranchesGate } from "@/widgets/admin-shell/ui/inactive-branches-gate";
 import { RoleGate } from "@/widgets/admin-shell/ui/role-gate";
 import { CashRegisterPanel } from "@/widgets/cash-register";
 import { pageMetadata } from "@/shared/config/page-metadata";
@@ -17,7 +18,9 @@ export default async function LocaleStaffCashPage({ params }: LocalePageProps) {
 
   return (
     <RoleGate allow="reports">
-      <CashRegisterPanel />
+      <InactiveBranchesGate>
+        <CashRegisterPanel />
+      </InactiveBranchesGate>
     </RoleGate>
   );
 }

@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { InactiveBranchesGate } from "@/widgets/admin-shell/ui/inactive-branches-gate";
 import PrintDevicePage from "@/views/print-device";
 import { pageMetadata } from "@/shared/config/page-metadata";
 
@@ -16,5 +17,9 @@ export default async function LocaleStaffPrintingPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <PrintDevicePage />;
+  return (
+    <InactiveBranchesGate>
+      <PrintDevicePage />
+    </InactiveBranchesGate>
+  );
 }
