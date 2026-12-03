@@ -15,11 +15,11 @@ type AppStateEvent = { isActive: boolean };
 interface AppPlugin {
   addListener(
     eventName: "backButton",
-    listener: (event: BackButtonEvent) => void,
+    listener: (event: BackButtonEvent) => void
   ): Promise<PluginListenerHandle>;
   addListener(
     eventName: "appStateChange",
-    listener: (event: AppStateEvent) => void,
+    listener: (event: AppStateEvent) => void
   ): Promise<PluginListenerHandle>;
   minimizeApp(): Promise<void>;
 }
@@ -45,7 +45,7 @@ function closeTopOverlay() {
       code: "Escape",
       bubbles: true,
       cancelable: true,
-    }),
+    })
   );
 
   return true;
@@ -84,7 +84,7 @@ export function useAndroidBackButton() {
       }
 
       routerRef.current.replace(
-        pathnameRef.current.startsWith("/admin") ? "/admin" : "/staff",
+        pathnameRef.current.startsWith("/admin") ? "/admin" : "/staff"
       );
       return true;
     };
@@ -140,7 +140,7 @@ export function useAndroidBackButton() {
           if (!handleBack(canGoBack)) {
             void NativeApp.minimizeApp().catch(() => undefined);
           }
-        }),
+        })
       );
       track(
         NativeApp.addListener("appStateChange", ({ isActive }) => {
@@ -149,7 +149,7 @@ export function useAndroidBackButton() {
           } else {
             onResume();
           }
-        }),
+        })
       );
     }
 
