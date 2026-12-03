@@ -1052,7 +1052,15 @@
     "soundPermissionDenied": "Turn on Sazono notifications in the phone settings",
     "pushRegistrationError": "Alerts could not be enabled on this device. Check your connection and reopen the app.",
     "ticketsLoadError": "We could not load the tickets. Check your connection.",
-    "ticketsRetry": "Retry"
+    "ticketsRetry": "Retry",
+    "newBadge": "NEW",
+    "newChip": "New ({count})",
+    "tapToEnableSound": "Tap to enable sound",
+    "dragNotAllowed": "You cannot move the ticket to that column; use the card button.",
+    "counterTag": "Virtual table",
+    "elapsedMinutes": "{minutes} min",
+    "elapsedHours": "{hours} h {minutes} min",
+    "inPrep": "Preparing: {time}"
   },
   "AdminPage": {
     "eyebrow": "Admin",

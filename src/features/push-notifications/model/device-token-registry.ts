@@ -1,7 +1,10 @@
 import { useSyncExternalStore } from "react";
 
+const SOUND_STORAGE_KEY = "sazono.pushSoundEnabled";
+
 let currentFcmToken: string | null = null;
 let soundEnabled = true;
+let soundHydrated = false;
 const listeners = new Set<() => void>();
 
 const subscribe = (listener: () => void) => {
@@ -10,6 +13,18 @@ const subscribe = (listener: () => void) => {
     listeners.delete(listener);
   };
 };
+
+function hydrateSound() {
+  if (soundHydrated || typeof window === "undefined") {
+    return;
+  }
+
+  soundHydrated = true;
+
+  try {
+    soundEnabled = window.localStorage.getItem(SOUND_STORAGE_KEY) !== "false";
+  } catch {}
+}
 
 export function setCurrentFcmToken(token: string | null) {
   currentFcmToken = token;
@@ -21,10 +36,18 @@ export function getCurrentFcmToken(): string | null {
 }
 
 export function setPushSoundEnabled(value: boolean) {
+  soundHydrated = true;
   soundEnabled = value;
+
+  try {
+    window.localStorage.setItem(SOUND_STORAGE_KEY, String(value));
+  } catch {}
+
+  listeners.forEach((listener) => listener());
 }
 
 export function isPushSoundEnabled(): boolean {
+  hydrateSound();
   return soundEnabled;
 }
 
@@ -55,4 +78,8 @@ export function usePushPermission(): PushPermission {
     () => pushPermission,
     () => "unknown"
   );
+}
+
+export function usePushSoundEnabled(): boolean {
+  return useSyncExternalStore(subscribe, isPushSoundEnabled, () => true);
 }
