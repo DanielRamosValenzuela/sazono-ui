@@ -117,7 +117,10 @@ export function MergeSessionDialog({
       }),
     onSuccess: async (response) => {
       onMerged(response.targetTableId);
-      await invalidateTransferQueries(queryClient);
+      await invalidateTransferQueries(
+        queryClient,
+        response.merged ? response.sourceTableId : undefined,
+      );
       toast.success(
         response.merged
           ? t("mergeSuccess", { table: selectedTable?.name ?? "" })

@@ -100,7 +100,10 @@ export function MoveSessionDialog({
         queryClient.setQueryData(["floor", "current-session", response.tableId], response);
       }
       onMoved(response.tableId);
-      await invalidateTransferQueries(queryClient);
+      await invalidateTransferQueries(
+        queryClient,
+        response.moved ? response.previousTableId : undefined,
+      );
       const targetName =
         tables.find((table) => table.tableId === response.tableId)?.name ?? "";
       toast.success(

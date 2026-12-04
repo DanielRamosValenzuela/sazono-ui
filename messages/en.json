@@ -3409,7 +3409,7 @@
       "floor-merge-session": {
         "title": "Merge the bills?",
         "description": "The orders of {from} will move to the bill of {to} and {from} will be freed. This cannot be undone.",
-        "impact": "{orders, plural, one {# order} other {# orders}} worth {amount} are added to the bill of {to}.",
+        "impact": "{orders, plural, one {# order worth {amount} is} other {# orders worth {amount} are}} added to the bill of {to}.",
         "confirm": "Merge bills"
       }
     },

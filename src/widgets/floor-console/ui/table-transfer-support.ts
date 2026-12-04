@@ -11,10 +11,19 @@ const TRANSFER_QUERY_KEYS = [
   ["orders", "branch-ready-summary"],
 ] as const;
 
-export function invalidateTransferQueries(queryClient: QueryClient) {
+export function invalidateTransferQueries(
+  queryClient: QueryClient,
+  freedTableId?: string,
+) {
   return Promise.all(
     TRANSFER_QUERY_KEYS.map((queryKey) =>
-      queryClient.invalidateQueries({ queryKey: [...queryKey] }),
+      queryClient.invalidateQueries({
+        queryKey: [...queryKey],
+        predicate: (query) =>
+          !freedTableId ||
+          query.queryKey[1] !== "current-session" ||
+          query.queryKey[2] !== freedTableId,
+      }),
     ),
   );
 }
