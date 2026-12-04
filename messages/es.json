@@ -3952,5 +3952,9 @@
     "lockedMessage": "PIN bloqueado por demasiados intentos. Entra con tu contraseña o espera para reintentar.",
     "lockedCountdown": "Podrás reintentar en {time}",
     "lastAttempt": "PIN incorrecto. Es tu último intento antes del bloqueo."
+  },
+  "BranchGeneral": {
+    "timeZoneLabel": "Zona horaria",
+    "timeZoneHint": "Solo lectura. La define el restaurante y rige los reportes, el Z diario y el día de negocio. Pide a Sazono que la cambie si no es correcta."
   }
 }

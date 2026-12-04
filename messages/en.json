@@ -3952,5 +3952,9 @@
     "lockedMessage": "PIN locked after too many attempts. Sign in with your password or wait to try again.",
     "lockedCountdown": "You can try again in {time}",
     "lastAttempt": "Incorrect PIN. This is your last attempt before the lockout."
+  },
+  "BranchGeneral": {
+    "timeZoneLabel": "Time zone",
+    "timeZoneHint": "Read-only. It is set at the restaurant level and drives reports, the daily Z report and the business day. Ask Sazono to change it if it is wrong."
   }
 }
