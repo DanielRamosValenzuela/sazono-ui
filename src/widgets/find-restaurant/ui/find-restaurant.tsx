@@ -95,6 +95,7 @@ export function FindRestaurant() {
               setHasSearched(false);
               searchMutation.mutate(values.q.trim());
             })}
+            noValidate
             className="mt-8 space-y-3 rounded-3xl border border-border/70 bg-card p-6 shadow-lg shadow-primary/8 sm:p-8"
           >
             <FieldGroup>

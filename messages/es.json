@@ -50,7 +50,14 @@
     "increase": "Aumentar cantidad",
     "loading": "Cargando",
     "skipToContent": "Saltar al contenido",
-    "navMain": "Navegación principal"
+    "navMain": "Navegación principal",
+    "validation": {
+      "required": "Completa este campo.",
+      "email": "Ingresa un correo válido, por ejemplo nombre@dominio.cl.",
+      "minLength": "Usa al menos {min} caracteres.",
+      "digitsRange": "Ingresa entre {min} y {max} dígitos.",
+      "mismatch": "Las dos entradas no coinciden."
+    }
   },
   "HomePage": {
     "navTagline": "Carta, salón y cuenta",
