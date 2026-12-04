@@ -67,7 +67,7 @@ El frontend necesita contratos claros para:
 - dashboard de `platform_admin` (`widgets/platform-dashboard`) y dashboard del restaurante (`widgets/restaurant-dashboard`) con metricas, graficos y CRUD sobre restaurantes/sucursales/staff
 - flujo completo de comensal QR (`widgets/qr-experience`): carta, carrito, pago con propina, seguimiento de pedidos
 - backoffice de carta (`widgets/menu-studio`) y sala/mesas (`widgets/floor-console`) ya implementados y enlazados desde el sidebar
-- sistema de diseño propio minimo: `components/ui/spinner.tsx`, `components/ui/skeleton.tsx`, `shared/ui/charts.tsx` (barras), `shared/ui/stat-card.tsx`, `shared/ui/confirm-button.tsx` (confirmacion en dos pasos para acciones delicadas)
+- sistema de diseño propio minimo: `components/ui/spinner.tsx`, `components/ui/skeleton.tsx`, `shared/ui/charts.tsx` (barras), `shared/ui/stat-card.tsx`, `shared/ui/confirm-button.tsx` (confirmacion en dos pasos para acciones delicadas). **Superado por doc 21:** las acciones delicadas se confirman hoy con `shared/ui/confirm-dialog.tsx` (`ConfirmDialog` y `useConfirm`) y `ConfirmButton` solo quedó en la facturación electrónica; el catálogo vigente de componentes (`InlineAlert`, `EmptyState`, `TabBar`, `BottomSheet`, `StatCard` y los controles de formulario) está en la sección A del doc 21
 - `shared/lib/format.ts` centraliza `formatMoney`; mapea cada moneda a su locale nativo (CLP→es-CL, USD→en-US, etc.) porque el locale de interfaz (`es`/`en` sin region) no alcanza para que `Intl` elija el simbolo correcto
 - `app/[locale]/error.tsx` como red de seguridad ante errores no capturados
 
@@ -113,3 +113,9 @@ Ya resuelto (ver doc 18 y doc 19):
   backend sí expone el endpoint de cobro para ese caso — es un gap conocido
   documentado en detalle en doc 19, sección "Gap conocido: split bill no
   soporta Transbank"
+
+  **Superado por doc 19:** ese gap quedó cerrado el 2026-10-06.
+  `split-payment.tsx` ya usa `options[]`, el selector `PaymentMethodOptions` y
+  el redirect de Transbank (`setPaymentRedirectReturnPath` y
+  `submitRedirectPaymentForm`); ver la sección "Split bill con Transbank
+  (resuelto 2026-10-06)" del doc 19.

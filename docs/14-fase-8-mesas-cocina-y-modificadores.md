@@ -73,6 +73,11 @@ no los reemplaza.
   `FLOOR_READ_ROLES` y `FLOOR_ORDER_ROLES`.
 - Efecto: cocina pasa de 1 a 2 items en el sidebar (Cocina + Mesas).
 
+**Superado (commit `651b3e4`, ver doc 06 y doc 21):** `"KITCHEN"` ya no está en
+`canAccessFloor` (hoy `ADMIN`, `SUPERVISOR`, `WAITER` y `CASHIER`), así que
+cocina vuelve a tener un solo item (Cocina). `FLOOR_READ_ROLES` y
+`FLOOR_ORDER_ROLES` de `floor-console.tsx` sí conservan `"KITCHEN"`.
+
 ## E. Sidebar colapsa a header simple con 1 sola opcion
 
 `widgets/admin-shell/ui/admin-shell.tsx`: el item "Resumen" (`navOverview`,
@@ -86,6 +91,12 @@ de navegacion (desktop) ni la fila de chips (mobile) — solo logo, sucursal
 y boton de cerrar sesion. Un mesero puro (`WAITER`, solo conserva "Mesas")
 ve el sidebar colapsado; cocina (tras el punto D, con 2 opciones) mantiene
 el sidebar normal.
+
+**Superado (commit `651b3e4`):** como cocina volvió a tener una sola opción,
+el shell colapsa a header para quien solo ve Cocina (`KITCHEN` y `BAR`), y
+`/staff` redirige a esas personas a `/staff/kitchen` (`StaffHomeGate`).
+Además, "Resumen" ya no depende solo de `isRestaurantAdmin`: un supervisor que
+no es `ADMIN` también lo ve (`canViewFullReports`).
 
 ## F. Notificacion de "pedido listo" + timer configurable
 
