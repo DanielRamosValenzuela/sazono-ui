@@ -822,7 +822,8 @@
     "itemEditActionNamed": "Editar producto {name}",
     "itemMoveToLabel": "Mover a",
     "itemMoveError": "No pudimos mover el producto a esa categoría. Debe ser de la misma carta.",
-    "modifierOneHint": "El cliente elige una sola opción. Usa «Obligatorio» para exigir que elija una."
+    "modifierOneHint": "El cliente elige una sola opción. Usa «Obligatorio» para exigir que elija una.",
+    "publishIssue_UNKNOWN": "Hay un problema en el menú que impide publicarlo. Revisa productos, grupos y estaciones."
   },
   "FloorConsole": {
     "preparing": "Preparando el espacio del salón...",
@@ -3199,7 +3200,8 @@
     "loadMoreError": "No pudimos cargar más documentos. Intenta de nuevo.",
     "endOfList": "{count, plural, one {Mostrando # documento} other {Mostrando # documentos}}",
     "openBill": "Ver cuenta",
-    "openBillAria": "Ver el detalle de la cuenta: {label}"
+    "openBillAria": "Ver el detalle de la cuenta: {label}",
+    "lastErrorGeneric": "El documento no se pudo emitir. Reintenta o revisa los datos fiscales."
   },
   "ConfirmActions": {
     "money": {
@@ -3646,7 +3648,10 @@
       "PAYLOAD_TOO_LARGE": "El archivo o el contenido es demasiado grande.",
       "BRANCH_QUOTA_BELOW_COUNT": "No puedes bajar el cupo por debajo de las sucursales que ya existen ({branchCount}).",
       "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan."
-    }
+    },
+    "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
+    "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
+    "tooLarge": "El archivo o los datos son demasiado grandes."
   },
   "ChangePassword": {
     "title": "Cambiar contraseña",

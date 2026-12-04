@@ -23,6 +23,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { useServerDetailText } from "@/shared/lib/server-detail-text";
 import { getApiErrorCode } from "@/shared/lib/api-error-code";
 import { newIdempotencyKey } from "@/shared/lib/idempotency";
 
@@ -284,6 +285,7 @@ function ChargeStatus({
   describe,
 }: ChargeStatusProps) {
   const t = useTranslations("CardTerminals.charge");
+  const detail = useServerDetailText();
   const secondsLeft = useSecondsLeft(charge.expiresAt);
   const total = formatMoney(charge.totalAmount, "CLP");
 
@@ -357,8 +359,10 @@ function ChargeStatus({
     <div className="space-y-4 text-center" role="alert">
       <XCircle className="mx-auto size-10 text-destructive" />
       <p className="font-medium">{t(`final.${charge.status}`)}</p>
-      {charge.failureReason ? (
-        <p className="text-sm text-muted-foreground">{charge.failureReason}</p>
+      {detail(charge.failureReason) ? (
+        <p className="text-sm text-muted-foreground">
+          {detail(charge.failureReason)}
+        </p>
       ) : null}
       <div className="flex flex-col-reverse justify-center gap-2 sm:flex-row">
         <Button
@@ -391,6 +395,7 @@ function UnknownResolver({
   describe,
 }: UnknownResolverProps) {
   const t = useTranslations("CardTerminals.charge");
+  const detail = useServerDetailText();
   const queryClient = useQueryClient();
   const [choice, setChoice] = useState<"APPROVED" | "NOT_CHARGED">(
     "NOT_CHARGED",
@@ -478,9 +483,9 @@ function UnknownResolver({
         <div className="space-y-1 text-sm">
           <p className="font-medium">{t("unknownTitle")}</p>
           <p className="text-muted-foreground">{t("unknownBody")}</p>
-          {charge.failureReason ? (
+          {detail(charge.failureReason) ? (
             <p className="text-xs text-muted-foreground">
-              {charge.failureReason}
+              {detail(charge.failureReason)}
             </p>
           ) : null}
         </div>

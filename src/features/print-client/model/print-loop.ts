@@ -1,4 +1,5 @@
 import { ApiError } from "@/shared/api/http-client";
+import { toPrintErrorCode } from "@/shared/lib/print-error";
 import { printDeviceApi } from "@/shared/api/print-device-api";
 import type { PrintDeviceJob } from "@/shared/types/print-device";
 import { resolvePrintTransport } from "../transports/registry";
@@ -71,7 +72,7 @@ function backoffMs(failures: number) {
 }
 
 function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : "ERROR";
+  return toPrintErrorCode(error);
 }
 
 function isRevoked(error: unknown) {

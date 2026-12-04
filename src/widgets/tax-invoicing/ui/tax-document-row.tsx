@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FileText, RotateCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useServerDetailText } from "@/shared/lib/server-detail-text";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { statusTone } from "@/shared/lib/status-tone";
@@ -44,6 +45,7 @@ export function TaxDocumentRow({
 }: TaxDocumentRowProps) {
   const t = useTranslations("TaxInvoicing");
   const locale = useLocale();
+  const detail = useServerDetailText();
   const queryClient = useQueryClient();
 
   const describeError = (error: unknown, fallback: string) => {
@@ -168,7 +170,9 @@ export function TaxDocumentRow({
 
       {doc.lastError && doc.status !== "ISSUED" ? (
         <InlineAlert role="alert" className="rounded-xl px-3 py-2 text-xs break-words">
-          {inManualReview ? t("manualReviewNotice") : doc.lastError}
+          {inManualReview
+            ? t("manualReviewNotice")
+            : (detail(doc.lastError) ?? t("lastErrorGeneric"))}
         </InlineAlert>
       ) : null}
 

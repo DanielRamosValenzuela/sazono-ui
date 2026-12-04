@@ -822,7 +822,8 @@
     "itemEditActionNamed": "Edit item {name}",
     "itemMoveToLabel": "Move to",
     "itemMoveError": "We could not move the item to that category. It must belong to the same menu.",
-    "modifierOneHint": "The diner picks a single option. Use \"Required\" to force a choice."
+    "modifierOneHint": "The diner picks a single option. Use \"Required\" to force a choice.",
+    "publishIssue_UNKNOWN": "There is a problem in the menu that prevents publishing. Check items, groups and stations."
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",
@@ -3199,7 +3200,8 @@
     "loadMoreError": "We could not load more documents. Try again.",
     "endOfList": "{count, plural, one {Showing # document} other {Showing # documents}}",
     "openBill": "View bill",
-    "openBillAria": "View bill details: {label}"
+    "openBillAria": "View bill details: {label}",
+    "lastErrorGeneric": "The document could not be issued. Retry or check the tax details."
   },
   "ConfirmActions": {
     "money": {
@@ -3646,7 +3648,10 @@
       "PAYLOAD_TOO_LARGE": "The file or content is too large.",
       "BRANCH_QUOTA_BELOW_COUNT": "You can't lower the quota below the branches that already exist ({branchCount}).",
       "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota."
-    }
+    },
+    "notFound": "We couldn't find what you were looking for. It may no longer exist.",
+    "conflict": "This changed while you were working on it. Refresh and try again.",
+    "tooLarge": "The file or data is too large."
   },
   "ChangePassword": {
     "title": "Change password",
