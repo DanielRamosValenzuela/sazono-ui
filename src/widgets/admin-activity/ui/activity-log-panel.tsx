@@ -17,7 +17,11 @@ import {
   hasBranchPermission,
 } from "@/shared/lib/branch-access";
 import { formatAppDateTime } from "@/shared/lib/format";
-import type { AuditLogEntry } from "@/shared/types/audit-logs";
+import type {
+  AuditLogActorKind,
+  AuditLogBill,
+  AuditLogEntry,
+} from "@/shared/types/audit-logs";
 import { EmptyState } from "@/shared/ui/empty-state";
 import {
   FieldGroup,
@@ -30,91 +34,45 @@ import { dayBoundIso } from "./day-bounds";
 
 const PAGE_SIZE = 30;
 
-const KNOWN_ACTIONS = [
-  "BILL_SPLIT_CANCELLED",
-  "BRANCH_CASH_SETTINGS_CHANGED",
-  "BRANCH_DISCOUNT_SETTINGS_CHANGED",
-  "BRANCH_REFUND_SETTINGS_CHANGED",
-  "BRANCH_TIP_SETTINGS_CHANGED",
-  "CARD_TERMINAL_CREATED",
-  "CARD_TERMINAL_DELETED",
-  "CARD_TERMINAL_UPDATED",
-  "CASH_MOVEMENT_CREATED",
-  "CASH_SESSION_OPENED",
-  "DISCOUNT_APPLIED",
-  "DISCOUNT_APPROVED",
-  "DISCOUNT_DENIED",
-  "DISCOUNT_RECALCULATED",
-  "DISCOUNT_SPLIT_CANCELLED",
-  "DISCOUNT_VOIDED",
-  "MENU_DELETED",
-  "MENU_ITEM_AVAILABILITY_CHANGED",
-  "MENU_PUBLISHED",
-  "MODIFIER_OPTION_AVAILABILITY_CHANGED",
-  "ORDER_AUTO_DELIVERED",
-  "ORDER_CANCELLED",
-  "PAYMENT_ACCOUNT_DISCONNECTED",
-  "PAYMENT_ACCOUNT_PAUSED",
-  "PAYMENT_ACCOUNT_RESUMED",
-  "PAYMENT_CHARGE_AUTO_REFUNDED",
-  "PAYMENT_CHARGE_ORPHANED",
-  "PAYMENT_DISPUTED",
-  "PIN_CHANGED",
-  "PIN_SET",
-  "PLATFORM_STATEMENTS_FINALIZED",
-  "PLATFORM_STATEMENT_REISSUED",
-  "PLATFORM_STATEMENT_STATUS_CHANGED",
-  "PRINTER_CREATED",
-  "PRINTER_DELETED",
-  "PRINTER_OFFLINE",
-  "PRINTER_UPDATED",
-  "PRINT_DEVICE_DELETED",
-  "PRINT_DEVICE_PAIRED",
-  "PRINT_DEVICE_PAIRING_CREATED",
-  "PRINT_DEVICE_REVOKED",
-  "PRINT_DEVICE_UPDATED",
-  "PRINT_JOB_REPRINTED",
-  "PRINT_JOB_RETRIED",
-  "PRINT_STATION_UPDATED",
-  "PRINT_TEST_ENQUEUED",
-  "REFUND_APPROVAL_FAILED",
-  "REFUND_APPROVED",
-  "REFUND_DENIED",
-  "REFUND_EXTERNAL_BOUND",
-  "REFUND_EXTERNAL_SKIPPED",
-  "REFUND_SUCCEEDED",
-  "STAFF_CREATED",
-  "STAFF_IDENTITY_LINKED",
-  "STAFF_PASSWORD_RESET",
-  "STAFF_PIN_RESET",
-  "STAFF_ROLES_CHANGED",
-  "STAFF_STATUS_CHANGED",
-  "STAFF_UPDATED",
-  "STATION_TICKET_CANCELLED",
-  "STATION_TICKET_REPORTED",
-  "STATION_TICKET_RETURNED",
-  "TABLE_DELETED",
-  "TABLE_QR_ROTATED",
-  "TABLE_SESSION_ABANDONED",
-  "TABLE_SESSION_CLOSED",
-  "TABLE_SESSION_REASSIGNED",
-  "TABLE_UPDATED",
-  "TAX_DOCUMENTS_RETRY_ALL",
-  "TAX_DOCUMENT_ISSUED",
-  "TAX_DOCUMENT_NEEDS_MANUAL_RETRY",
-  "TAX_DOCUMENT_REISSUED",
-  "TAX_DOCUMENT_REJECTED",
-  "TAX_DOCUMENT_RETRY_REQUESTED",
-  "TAX_PROVIDER_CONNECTED",
-  "TAX_PROVIDER_DISCONNECTED",
-  "TERMINAL_CHARGE_CANCELLED",
-  "TERMINAL_CHARGE_RESOLVED_MANUALLY",
-  "TERMINAL_RESOLVE_DENIED",
-];
+type Filters = {
+  action: string;
+  source: "" | AuditLogActorKind;
+  actor: string;
+  from: string;
+  to: string;
+};
 
-type Filters = { action: string; actor: string; from: string; to: string };
+const EMPTY_FILTERS: Filters = {
+  action: "",
+  source: "",
+  actor: "",
+  from: "",
+  to: "",
+};
 
-const EMPTY_FILTERS: Filters = { action: "", actor: "", from: "", to: "" };
+const SOURCES: AuditLogActorKind[] = ["STAFF", "PLATFORM", "SYSTEM"];
+
+function billContext(
+  bill: AuditLogBill | null | undefined,
+  t: ReturnType<typeof useTranslations>,
+) {
+  if (!bill) {
+    return null;
+  }
+  const parts: string[] = [];
+  if (typeof bill.number === "number") {
+    parts.push(t("billInfo", { number: bill.number }));
+  }
+  const place = bill.isCounter
+    ? typeof bill.ticketNumber === "number"
+      ? t("counterTicket", { number: bill.ticketNumber })
+      : null
+    : bill.tableName;
+  if (place) {
+    parts.push(place);
+  }
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
 
 function JsonBlock({ label, value }: { label: string; value: unknown }) {
   if (value === null || value === undefined) {
@@ -142,6 +100,15 @@ function ActivityRow({
 }) {
   const t = useTranslations("AdminActivity");
   const locale = useLocale();
+  const kind: AuditLogActorKind =
+    entry.actorKind ?? (entry.actorName ? "STAFF" : "SYSTEM");
+  const actorText =
+    kind === "PLATFORM"
+      ? t("actorPlatform")
+      : kind === "STAFF"
+        ? (entry.actorName ?? t("actorUnknown"))
+        : t("system");
+  const billText = billContext(entry.bill, t);
   const hasDetail =
     entry.before !== null ||
     entry.after !== null ||
@@ -162,11 +129,14 @@ function ActivityRow({
         </time>
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <span>{entry.actorName ?? t("system")}</span>
+        <span>{actorText}</span>
         {entry.actorRole ? (
           <Badge variant="secondary">{t(`roles.${entry.actorRole}`)}</Badge>
         ) : null}
       </div>
+      {billText ? (
+        <p className="mt-1 text-sm text-muted-foreground">{billText}</p>
+      ) : null}
       {entry.reason ? (
         <p className="mt-2 text-sm break-words">
           {t("reason", { reason: entry.reason })}
@@ -194,6 +164,7 @@ function ActivityRow({
 
 export function ActivityLogPanel() {
   const t = useTranslations("AdminActivity");
+  const locale = useLocale();
   const session = useAdminSession();
   const token = session.accessToken;
   const [selected, setSelected] = useState<string | null>(null);
@@ -228,6 +199,7 @@ export function ActivityLogPanel() {
       auditLogsApi.list(token!, branchId, {
         action: filters.action || undefined,
         actorStaffUserId: filters.actor || undefined,
+        source: filters.source || undefined,
         from: filters.from ? dayBoundIso(filters.from, false) : undefined,
         to: filters.to ? dayBoundIso(filters.to, true) : undefined,
         cursor: pageParam,
@@ -241,11 +213,10 @@ export function ActivityLogPanel() {
 
   const actionOptions = useMemo(
     () =>
-      KNOWN_ACTIONS.map((action) => ({
-        action,
-        label: t.has(`actions.${action}`) ? t(`actions.${action}`) : action,
-      })).sort((left, right) => left.label.localeCompare(right.label)),
-    [t],
+      Object.entries(t.raw("actions") as Record<string, string>)
+        .map(([action, label]) => ({ action, label }))
+        .sort((left, right) => left.label.localeCompare(right.label, locale)),
+    [t, locale],
   );
   const staff = useMemo(
     () =>
@@ -270,6 +241,11 @@ export function ActivityLogPanel() {
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
           {t("pageDescription")}
         </p>
+        {session.isRestaurantOwner ? null : (
+          <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">
+            {t("scopeNote")}
+          </p>
+        )}
       </header>
 
       {!branch ? (
@@ -299,7 +275,7 @@ export function ActivityLogPanel() {
           ) : null}
 
           <SectionCard title={t("filtersTitle")}>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <FieldGroup>
                 <FieldLabel htmlFor="activity-action">
                   {t("filterAction")}
@@ -313,6 +289,27 @@ export function ActivityLogPanel() {
                   {actionOptions.map((option) => (
                     <option key={option.action} value={option.action}>
                       {option.label}
+                    </option>
+                  ))}
+                </SelectInput>
+              </FieldGroup>
+              <FieldGroup>
+                <FieldLabel htmlFor="activity-source">
+                  {t("filterSource")}
+                </FieldLabel>
+                <SelectInput
+                  id="activity-source"
+                  value={filters.source}
+                  onChange={(event) =>
+                    update({
+                      source: event.target.value as Filters["source"],
+                    })
+                  }
+                >
+                  <option value="">{t("allSources")}</option>
+                  {SOURCES.map((source) => (
+                    <option key={source} value={source}>
+                      {t(`sources.${source}`)}
                     </option>
                   ))}
                 </SelectInput>
