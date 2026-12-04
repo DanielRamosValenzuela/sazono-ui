@@ -745,6 +745,7 @@ function RefundForm({
               })
             : t("dailyLimitRemaining", {
                 remaining: formatMoney(dailyLimit.remaining),
+                used: formatMoney(dailyLimit.used),
                 limit: formatMoney(dailyLimit.limit),
               })}
         </p>

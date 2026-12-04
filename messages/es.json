@@ -2153,7 +2153,7 @@
     "cancelOrdersConfirmTitle": "¿Anular los pedidos activos?",
     "cancelOrdersConfirmDescription": "{count, plural, one {Se anulará # pedido activo de esta cuenta, aunque no sea el que reembolsaste, y cocina dejará de prepararlo.} other {Se anularán # pedidos activos de esta cuenta, aunque no sean los que reembolsaste, y cocina dejará de prepararlos.}}",
     "cancelOrdersConfirm": "Anular y avisar a cocina",
-    "dailyLimitRemaining": "Te quedan {remaining} de tu tope diario de reembolsos ({limit}).",
+    "dailyLimitRemaining": "Te quedan {remaining} de tu tope diario de reembolsos. Usado hoy: {used} de {limit}.",
     "dailyLimitExceeded": "Este reembolso supera lo que te queda del tope diario ({remaining}): necesitará el PIN de un administrador."
   },
   "Reports": {

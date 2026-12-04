@@ -2153,7 +2153,7 @@
     "cancelOrdersConfirmTitle": "Cancel the active orders?",
     "cancelOrdersConfirmDescription": "{count, plural, one {# active order of this bill will be cancelled, even if it is not the one you refunded, and the kitchen will stop preparing it.} other {# active orders of this bill will be cancelled, even if they are not the ones you refunded, and the kitchen will stop preparing them.}}",
     "cancelOrdersConfirm": "Cancel and notify kitchen",
-    "dailyLimitRemaining": "You have {remaining} left of your daily refund limit ({limit}).",
+    "dailyLimitRemaining": "You have {remaining} left of your daily refund limit. Used today: {used} of {limit}.",
     "dailyLimitExceeded": "This refund exceeds what is left of your daily limit ({remaining}): it will need an administrator PIN."
   },
   "Reports": {
