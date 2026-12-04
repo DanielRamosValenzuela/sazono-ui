@@ -745,7 +745,7 @@ function ActiveView({
                     prefetch={false}
                     className={cn(
                       buttonVariants({ size: "lg" }),
-                      "min-h-11 flex-1"
+                      "min-h-11 basis-full"
                     )}
                   >
                     {t("split_participant_pay")}
