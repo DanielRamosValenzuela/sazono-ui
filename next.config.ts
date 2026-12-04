@@ -1,10 +1,11 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { envValue } from "./src/shared/config/env-value";
 
 const DEFAULT_IMAGE_HOSTS = "cuiwvxblhkqxenaspnmi.supabase.co";
 const isDev = process.env.NODE_ENV !== "production";
 
-const imageHosts = (process.env.IMAGE_HOSTS ?? DEFAULT_IMAGE_HOSTS)
+const imageHosts = (envValue(process.env.IMAGE_HOSTS) ?? DEFAULT_IMAGE_HOSTS)
   .split(",")
   .map((host) => host.trim())
   .filter(Boolean);

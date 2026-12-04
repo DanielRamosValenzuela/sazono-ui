@@ -3,8 +3,9 @@
 import { LifeBuoy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { envValue } from "@/shared/config/env-value";
 
-const SUPPORT_CONTACT = (process.env.NEXT_PUBLIC_SUPPORT_CONTACT ?? "").trim();
+const SUPPORT_CONTACT = envValue(process.env.NEXT_PUBLIC_SUPPORT_CONTACT) ?? "";
 
 function toSupportHref(contact: string) {
   if (contact.includes("@")) {
