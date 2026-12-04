@@ -436,10 +436,12 @@ export function PaymentsPanel() {
         )}
       </div>
 
-      <PaymentIntegrityCard
-        token={session.accessToken}
-        enabled={session.isClientReady}
-      />
+      {session.isRestaurantAdmin ? (
+        <PaymentIntegrityCard
+          token={session.accessToken}
+          enabled={session.isClientReady}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={pauseTarget !== null}
