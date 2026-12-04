@@ -39,3 +39,4 @@ capacidad flujo x proveedor, gaps conocidos consolidados) ver
 ## Objetivo
 
 Estos documentos existen para que una IA que trabaje en el frontend tenga suficiente contexto de producto y arquitectura sin cargar detalles internos del backend que no necesita para avanzar.
+- [R5 D01 Horarios y ventanas por categoría (admin)](r5-d01-horarios-admin.md)
