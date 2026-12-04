@@ -1311,7 +1311,21 @@
     "reportError": "We couldn't send the report. Tell a supervisor in person.",
     "cancelDialogDescriptionPaid": "This order is already paid: the bill does not change. It will leave the kitchen flow and the refund is done from the cash desk.",
     "cancelDialogDescriptionBill": "It will leave the kitchen flow and its items will be removed from the table's bill.",
-    "cancelRefundNotice": "Ticket cancelled. The order was paid: refund the money from the cash desk."
+    "cancelRefundNotice": "Ticket cancelled. The order was paid: refund the money from the cash desk.",
+    "soldOutButton": "Sold out",
+    "soldOutTitle": "Sold-out products",
+    "soldOutDescription": "What has run out at this branch. Turn a product back on when it returns, or search for one to mark it as sold out.",
+    "soldOutSearchLabel": "Search product or option",
+    "soldOutSearchPlaceholder": "Search to mark as sold out",
+    "soldOutEmpty": "Nothing is sold out right now.",
+    "soldOutNoResults": "We could not find that product.",
+    "soldOutNoMenu": "This branch has no published menu yet.",
+    "soldOutLoadError": "We could not load the menu. Check your connection.",
+    "soldOutOptionOf": "Option in {group}",
+    "soldOutSwitchLabel": "Availability of {name}",
+    "kioskEnter": "Full screen",
+    "kioskExit": "Exit full screen",
+    "statusTabsLabel": "Ticket status"
   },
   "AdminPage": {
     "eyebrow": "Admin",

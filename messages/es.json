@@ -1311,7 +1311,21 @@
     "reportError": "No pudimos enviar el aviso. Avisa a un supervisor en persona.",
     "cancelDialogDescriptionPaid": "Este pedido ya está pagado: la cuenta no cambia. Se quitará del flujo de cocina y el reembolso lo hace Caja.",
     "cancelDialogDescriptionBill": "Se quitará del flujo de cocina y sus productos se descontarán de la cuenta de la mesa.",
-    "cancelRefundNotice": "Ticket cancelado. El pedido estaba pagado: devuelve el dinero desde Caja."
+    "cancelRefundNotice": "Ticket cancelado. El pedido estaba pagado: devuelve el dinero desde Caja.",
+    "soldOutButton": "Agotados",
+    "soldOutTitle": "Productos agotados",
+    "soldOutDescription": "Lo que se acabó en esta sucursal. Reactiva un producto cuando vuelva, o busca uno para marcarlo como agotado.",
+    "soldOutSearchLabel": "Buscar producto u opción",
+    "soldOutSearchPlaceholder": "Buscar para marcar como agotado",
+    "soldOutEmpty": "No hay nada agotado ahora.",
+    "soldOutNoResults": "No encontramos ese producto.",
+    "soldOutNoMenu": "Esta sucursal aún no tiene una carta publicada.",
+    "soldOutLoadError": "No pudimos cargar la carta. Revisa tu conexión.",
+    "soldOutOptionOf": "Opción de {group}",
+    "soldOutSwitchLabel": "Disponibilidad de {name}",
+    "kioskEnter": "Pantalla completa",
+    "kioskExit": "Salir de pantalla completa",
+    "statusTabsLabel": "Estado de los tickets"
   },
   "AdminPage": {
     "eyebrow": "Administración",
