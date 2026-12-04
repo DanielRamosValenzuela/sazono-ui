@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { authApi } from "@/shared/api/auth-api";
+import { ApiError } from "@/shared/api/http-client";
 import { getApiErrorCode } from "@/shared/lib/api-error-code";
 import { useAdminSessionStore } from "./admin-session.store";
 
@@ -18,6 +19,13 @@ export function sessionExpiredMessage(
 }
 
 let inFlightRefresh: Promise<boolean> | null = null;
+
+function isTransientRefreshError(error: unknown) {
+  return (
+    error instanceof ApiError &&
+    (error.status === 0 || error.status === 429 || error.status >= 500)
+  );
+}
 
 export function expireStoredSession(
   queryClient: QueryClient,
@@ -55,7 +63,9 @@ export function refreshStoredSession(
       setSession(response);
       return true;
     } catch (error) {
-      onExpired(error);
+      if (!isTransientRefreshError(error)) {
+        onExpired(error);
+      }
       return false;
     } finally {
       inFlightRefresh = null;
