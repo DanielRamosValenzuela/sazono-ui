@@ -2898,7 +2898,11 @@
     "jobKind": {
       "COMANDA": "Comanda",
       "VOID": "Anulación",
-      "TEST": "Prueba"
+      "TEST": "Prueba",
+      "PRECUENTA": "Cuenta",
+      "RECEIPT": "Comprobante",
+      "CREDIT_NOTE": "Reembolso",
+      "Z_REPORT": "Z diario"
     },
     "transport": {
       "SIMULATED": "Simulada (sin papel)",
@@ -2994,7 +2998,9 @@
       "bluetoothSearch": "Buscar impresoras",
       "bluetoothSearching": "Buscando…",
       "bluetoothPick": "Elige una impresora emparejada",
-      "bluetoothNone": "No encontramos impresoras Bluetooth emparejadas. Empareja la impresora en los ajustes Bluetooth de la tablet y busca de nuevo."
+      "bluetoothNone": "No encontramos impresoras Bluetooth emparejadas. Empareja la impresora en los ajustes Bluetooth de la tablet y busca de nuevo.",
+      "printReceipts": "Imprime cuentas y comprobantes",
+      "printReceiptsHint": "Se usa para la cuenta del cliente, el comprobante de pago, el reembolso y el Z diario. Puede ser la misma impresora de una estación."
     },
     "stationsTitle": "Estaciones y número de comanda",
     "stationsDescription": "Define el código de cada estación y en qué impresoras sale su comanda.",
@@ -3139,7 +3145,8 @@
     "filterTo": "Hasta (fecha)",
     "jobsEmptyFiltered": "No hay impresiones con estos filtros.",
     "stalePending": "Esta impresión sigue en cola porque ningún dispositivo la ha tomado. Revisa que la tablet de impresión esté abierta con el cliente de impresión activo, o que la impresora esté en línea.",
-    "tcpDisabledWarning": "El servidor no tiene habilitada la impresión por red directa: esta impresora no imprimirá. Usa Tablet Android o Computador."
+    "tcpDisabledWarning": "El servidor no tiene habilitada la impresión por red directa: esta impresora no imprimirá. Usa Tablet Android o Computador.",
+    "receiptsBadge": "Cuentas"
   },
   "TaxInvoicing": {
     "pageTitle": "Facturación electrónica",
@@ -3697,7 +3704,9 @@
       "INVALID_JSON": "El cuerpo de la solicitud no es válido.",
       "PAYLOAD_TOO_LARGE": "El archivo o el contenido es demasiado grande.",
       "BRANCH_QUOTA_BELOW_COUNT": "No puedes bajar el cupo por debajo de las sucursales que ya existen ({branchCount}).",
-      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan."
+      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan.",
+      "STATION_NOT_IN_BRANCH": "Alguna estación no pertenece a la sucursal.",
+      "PRINTING_TCP_DISABLED": "La impresión por red directa desde el servidor no está habilitada en este entorno."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
@@ -3899,7 +3908,11 @@
       "TAX_PROVIDER_DISCONNECTED": "Proveedor de boletas desconectado",
       "TERMINAL_CHARGE_CANCELLED": "Cobro en terminal cancelado",
       "TERMINAL_CHARGE_RESOLVED_MANUALLY": "Cobro en terminal resuelto manualmente",
-      "TERMINAL_RESOLVE_DENIED": "Resolución de cobro en terminal rechazada"
+      "TERMINAL_RESOLVE_DENIED": "Resolución de cobro en terminal rechazada",
+      "BILL_PRECUENTA_PRINTED": "Cuenta impresa",
+      "BILL_RECEIPT_PRINTED": "Comprobante impreso",
+      "REFUND_SLIP_PRINTED": "Comprobante de reembolso impreso",
+      "Z_REPORT_PRINTED": "Z diario impreso"
     },
     "pageTitle": "Registro de actividad",
     "pageDescription": "Quién hizo qué en la sucursal: cambios de ajustes, reembolsos, descuentos, cancelaciones y más. Solo lo ve el administrador.",

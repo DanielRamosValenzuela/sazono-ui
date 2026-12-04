@@ -64,6 +64,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
     queryFn: () => printingApi.getCapabilities(token!, branchId),
   });
   const tcpEnabled = capabilitiesQuery.data?.tcpEnabled ?? true;
+  const billPrinting = capabilitiesQuery.data?.billPrinting === true;
 
   const stations = stationsQuery.data ?? [];
   const printers = printersQuery.data ?? [];
@@ -166,6 +167,9 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
                   {!printer.active ? (
                     <Badge variant="outline">{t("inactive")}</Badge>
                   ) : null}
+                  {printer.printReceipts ? (
+                    <Badge variant="outline">{t("receiptsBadge")}</Badge>
+                  ) : null}
                 </div>
               </div>
 
@@ -257,6 +261,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
         printer={editing}
         stations={stations}
         tcpEnabled={tcpEnabled}
+        billPrinting={billPrinting}
       />
 
       <ReceiptPreviewDialog

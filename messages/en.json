@@ -2898,7 +2898,11 @@
     "jobKind": {
       "COMANDA": "Ticket",
       "VOID": "Void slip",
-      "TEST": "Test"
+      "TEST": "Test",
+      "PRECUENTA": "Bill",
+      "RECEIPT": "Receipt",
+      "CREDIT_NOTE": "Refund",
+      "Z_REPORT": "Daily Z"
     },
     "transport": {
       "SIMULATED": "Simulated (no paper)",
@@ -2994,7 +2998,9 @@
       "bluetoothSearch": "Find printers",
       "bluetoothSearching": "Searching…",
       "bluetoothPick": "Choose a paired printer",
-      "bluetoothNone": "We found no paired Bluetooth printers. Pair the printer in the tablet Bluetooth settings and search again."
+      "bluetoothNone": "We found no paired Bluetooth printers. Pair the printer in the tablet Bluetooth settings and search again.",
+      "printReceipts": "Prints bills and receipts",
+      "printReceiptsHint": "Used for the customer bill, the payment receipt, refunds and the daily Z. It can be the same printer as a station."
     },
     "stationsTitle": "Stations and ticket number",
     "stationsDescription": "Set each station code and which printers its ticket comes out on.",
@@ -3139,7 +3145,8 @@
     "filterTo": "To (date)",
     "jobsEmptyFiltered": "No print jobs match these filters.",
     "stalePending": "This job is still queued because no device has picked it up. Check that the print tablet is open with the print client running, or that the printer is online.",
-    "tcpDisabledWarning": "The server has direct network printing disabled: this printer will not print. Use Android tablet or Computer instead."
+    "tcpDisabledWarning": "The server has direct network printing disabled: this printer will not print. Use Android tablet or Computer instead.",
+    "receiptsBadge": "Bills"
   },
   "TaxInvoicing": {
     "pageTitle": "Electronic invoicing",
@@ -3697,7 +3704,9 @@
       "INVALID_JSON": "The request body is not valid.",
       "PAYLOAD_TOO_LARGE": "The file or content is too large.",
       "BRANCH_QUOTA_BELOW_COUNT": "You can't lower the quota below the branches that already exist ({branchCount}).",
-      "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota."
+      "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota.",
+      "STATION_NOT_IN_BRANCH": "A station does not belong to this branch.",
+      "PRINTING_TCP_DISABLED": "Direct network printing from the server is not enabled in this environment."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
@@ -3899,7 +3908,11 @@
       "TAX_PROVIDER_DISCONNECTED": "Tax provider disconnected",
       "TERMINAL_CHARGE_CANCELLED": "Terminal charge cancelled",
       "TERMINAL_CHARGE_RESOLVED_MANUALLY": "Terminal charge resolved manually",
-      "TERMINAL_RESOLVE_DENIED": "Terminal charge resolution denied"
+      "TERMINAL_RESOLVE_DENIED": "Terminal charge resolution denied",
+      "BILL_PRECUENTA_PRINTED": "Bill printed",
+      "BILL_RECEIPT_PRINTED": "Receipt printed",
+      "REFUND_SLIP_PRINTED": "Refund receipt printed",
+      "Z_REPORT_PRINTED": "Daily Z printed"
     },
     "pageTitle": "Activity log",
     "pageDescription": "Who did what in the branch: settings changes, refunds, discounts, cancellations and more. Only administrators can see it.",
