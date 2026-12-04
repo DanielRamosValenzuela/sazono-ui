@@ -1761,7 +1761,10 @@
         "PAYMENT_ACCOUNT_ERROR": "{count, plural, one {# cuenta de pago con problemas} other {# cuentas de pago con problemas}}",
         "STALE_TABLES": "{count, plural, one {# mesa abierta hace demasiado tiempo} other {# mesas abiertas hace demasiado tiempo}}",
         "UNAVAILABLE_MENU_ITEMS": "{count, plural, one {# producto agotado en el menú} other {# productos agotados en el menú}}"
-      }
+      },
+      "allClear": "Todo en orden: sin alertas",
+      "unavailable": "No se pudieron comprobar las alertas",
+      "summary": "{count, plural, one {# alerta requiere atención} other {# alertas requieren atención}}"
     },
     "rangeTooLong": "El rango máximo es de {days} días. Acorta el período para ver los datos.",
     "rangeIncomplete": "Elige las fechas Desde y Hasta para ver el período personalizado.",

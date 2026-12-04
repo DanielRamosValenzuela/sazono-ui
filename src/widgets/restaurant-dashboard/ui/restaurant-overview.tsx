@@ -256,8 +256,6 @@ export function RestaurantOverview() {
         </div>
       </header>
 
-      {branchId ? <SetupChecklist branchId={branchId} /> : null}
-
       {rangeIssue ? (
         <InlineAlert tone="info" className="rounded-2xl px-4 py-3 text-sm">
           {t(rangeIssue, { days: MAX_RANGE_DAYS })}
@@ -269,12 +267,6 @@ export function RestaurantOverview() {
           {t("loadError")}
         </InlineAlert>
       ) : null}
-
-      <AttentionPanel
-        token={session.accessToken ?? null}
-        branchId={branchId}
-        enabled={session.isClientReady}
-      />
 
       <section
         aria-label={t("statsAria")}
@@ -321,6 +313,14 @@ export function RestaurantOverview() {
           isLoading={analyticsQuery.isLoading}
         />
       </section>
+
+      <AttentionPanel
+        token={session.accessToken ?? null}
+        branchId={branchId}
+        enabled={session.isClientReady}
+      />
+
+      {branchId ? <SetupChecklist branchId={branchId} /> : null}
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">

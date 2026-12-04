@@ -1761,7 +1761,10 @@
         "PAYMENT_ACCOUNT_ERROR": "{count, plural, one {# payment account with problems} other {# payment accounts with problems}}",
         "STALE_TABLES": "{count, plural, one {# table open for too long} other {# tables open for too long}}",
         "UNAVAILABLE_MENU_ITEMS": "{count, plural, one {# menu item sold out} other {# menu items sold out}}"
-      }
+      },
+      "allClear": "All clear: no alerts",
+      "unavailable": "Could not check alerts",
+      "summary": "{count, plural, one {# alert needs attention} other {# alerts need attention}}"
     },
     "rangeTooLong": "The maximum range is {days} days. Shorten the period to see the data.",
     "rangeIncomplete": "Pick both From and To dates to see the custom period.",
