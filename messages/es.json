@@ -1219,7 +1219,7 @@
     "revokedToast": "Este equipo fue desvinculado por un administrador y dejó de imprimir.",
     "indicatorRevoked": "Equipo desvinculado: ya no imprime. Toca para emparejarlo de nuevo.",
     "pairNetworkError": "No pudimos conectar con el servidor. Revisa tu internet e intenta de nuevo.",
-    "pairHint": "Escribe el código de 6 dígitos y el nombre del equipo para continuar.",
+    "pairHint": "Escribe el código de 6 dígitos para continuar.",
     "transport": {
       "SIMULATED": "Simulada",
       "BROWSER": "Navegador",

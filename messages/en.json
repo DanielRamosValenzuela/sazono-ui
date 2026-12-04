@@ -1219,7 +1219,7 @@
     "revokedToast": "This device was unpaired by an administrator and stopped printing.",
     "indicatorRevoked": "Device unpaired: it no longer prints. Tap to pair it again.",
     "pairNetworkError": "We could not reach the server. Check your internet and try again.",
-    "pairHint": "Enter the 6-digit code and the device name to continue.",
+    "pairHint": "Enter the 6-digit code to continue.",
     "transport": {
       "SIMULATED": "Simulated",
       "BROWSER": "Browser",

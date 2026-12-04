@@ -175,7 +175,7 @@ export function SetupChecklist({ branchId }: { branchId: string }) {
     {
       key: "staff",
       href: "/admin/team",
-      state: toState(staffQuery, (staffQuery.data?.length ?? 0) > 1),
+      state: toState(staffQuery, (staffQuery.data?.filter((member) => member.status !== "DISABLED").length ?? 0) > 1),
     },
     {
       key: "cash",
