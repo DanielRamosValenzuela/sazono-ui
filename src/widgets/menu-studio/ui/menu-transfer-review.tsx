@@ -52,7 +52,7 @@ function StationOptions({
   const selectId = `${idPrefix}-fallback-station`;
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <CheckboxRow>
         <input
           type="checkbox"
@@ -148,7 +148,7 @@ export function MenuTransferReview({
       ));
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {notice ? (
         <InlineAlert
           tone={notice.tone}

@@ -65,7 +65,7 @@ function IssueList({
         ].filter(Boolean);
 
         return (
-          <li key={`${issue.code}-${index}`} className="break-words">
+          <li key={`${issue.code}-${index}`} className="[overflow-wrap:anywhere]">
             {location.length ? (
               <span className="font-semibold">{location.join(" · ")}: </span>
             ) : null}
@@ -132,7 +132,7 @@ export function MenuTransferReport({
       <p className="text-sm text-muted-foreground">{summaryParts.join(" · ")}</p>
 
       {summary.stations.length ? (
-        <div className="grid gap-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
             {t("transferStationsTitle")}
           </p>
@@ -142,7 +142,7 @@ export function MenuTransferReport({
                 key={station.name}
                 className="flex flex-wrap items-center justify-between gap-2 text-sm"
               >
-                <span className="min-w-0 break-words font-medium">
+                <span className="min-w-0 [overflow-wrap:anywhere] font-medium">
                   {station.name}
                 </span>
                 <Badge variant={STATION_BADGE_VARIANT[station.resolution]}>

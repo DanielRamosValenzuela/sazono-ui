@@ -146,7 +146,7 @@ function ExportPanel({
   const disabled = isNative || !menuId || pending !== null;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <FieldGroup>
         <FieldLabel htmlFor="menu-transfer-export-menu">
           {t("transferExportMenuLabel")}
@@ -323,7 +323,7 @@ function ImportPanel({
   };
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <FieldGroup>
         <FieldLabel htmlFor="menu-transfer-file-button">
           {t("transferFileLabel")}
@@ -352,7 +352,7 @@ function ImportPanel({
             <FileUp />
             {t("transferChooseFile")}
           </Button>
-          <span className="min-w-0 break-words text-sm text-muted-foreground" aria-live="polite">
+          <span className="min-w-0 [overflow-wrap:anywhere] text-sm text-muted-foreground" aria-live="polite">
             {file ? `${file.name} · ${formatBytes(file.size)}` : t("transferNoFile")}
           </span>
         </div>
@@ -482,7 +482,7 @@ function CopyPanel({
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <h3 className="text-sm font-semibold">{t("transferCopyHeading")}</h3>
 
       <FieldGroup>
@@ -582,7 +582,7 @@ export function MenuTransferDialog({
         }
       }}
     >
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="grid-cols-[minmax(0,1fr)] sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("transferTitle")}</DialogTitle>
           <DialogDescription>{t("transferDescription")}</DialogDescription>
