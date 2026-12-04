@@ -1,7 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, ChevronDown, ChevronRight, TriangleAlert } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  TriangleAlert,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -74,7 +79,10 @@ export function AttentionPanel({
         {failed ? (
           <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
         ) : (
-          <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden="true" />
+          <CheckCircle2
+            className="size-4 shrink-0 text-success"
+            aria-hidden="true"
+          />
         )}
         {failed ? t("unavailable") : t("allClear")}
       </section>
@@ -97,7 +105,10 @@ export function AttentionPanel({
           <span className="truncate">{t("summary", { count: total })}</span>
         </span>
         <ChevronDown
-          className={cn("size-4 shrink-0 transition-transform", expanded && "rotate-180")}
+          className={cn(
+            "size-4 shrink-0 transition-transform",
+            expanded && "rotate-180",
+          )}
           aria-hidden="true"
         />
       </button>
