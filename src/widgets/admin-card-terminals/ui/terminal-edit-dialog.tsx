@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { cardTerminalsApi } from "@/shared/api/card-terminals-api";
-import { ApiError } from "@/shared/api/http-client";
 import type { CardTerminal } from "@/shared/types/card-terminals";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import {
