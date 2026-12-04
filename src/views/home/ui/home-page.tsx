@@ -27,6 +27,7 @@ import { Footer } from "@/widgets/footer";
 import { SiteHeader } from "@/widgets/site-header";
 import { ClientLoginLink } from "./client-login-link";
 import { ContactSection } from "./contact-section";
+import { HeroCarousel } from "./hero-carousel";
 
 export function HomePage() {
   const t = useTranslations("HomePage");
@@ -194,7 +195,10 @@ function HeroSection({
         </dl>
       </div>
 
-      <HeroPreviewCard t={t} />
+      <div className="flex min-w-0 flex-col gap-6">
+        <HeroCarousel />
+        <HeroPreviewCard t={t} />
+      </div>
     </section>
   );
 }
