@@ -541,7 +541,7 @@ export function KitchenBoard() {
             inert={ticketsQuery.isPlaceholderData}
             className={`grid grid-cols-[minmax(0,1fr)] gap-4 transition-opacity lg:grid-cols-[repeat(3,minmax(0,1fr))] ${ticketsQuery.isPlaceholderData ? "pointer-events-none opacity-60" : ""}`}
           >
-            {BOARD_COLUMNS.map((column) => {
+            {BOARD_COLUMNS.map((column, columnIndex) => {
               const columnTickets = ticketsByStatus.get(column.status) ?? [];
               const dropAllowed =
                 draggingStatus === null ||
@@ -554,6 +554,7 @@ export function KitchenBoard() {
                   column={column}
                   count={ticketsQuery.isPending ? undefined : columnTickets.length}
                   dropAllowed={dropAllowed}
+                  collapsedOnPhone={ticketsQuery.isPending && columnIndex > 0}
                 >
                   {ticketsQuery.isPending ? (
                     <>
@@ -715,7 +716,7 @@ export function KitchenBoard() {
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              className="size-11 rounded-full text-muted-foreground sm:size-8"
+                              className="size-11 rounded-full text-muted-foreground pointer-fine:sm:size-8"
                               aria-label={t("reportTicket")}
                               title={t("reportTicket")}
                               disabled={isUpdating}
@@ -948,10 +949,11 @@ type KitchenColumnProps = {
   column: (typeof BOARD_COLUMNS)[number];
   count?: number;
   dropAllowed: boolean;
+  collapsedOnPhone?: boolean;
   children: ReactNode;
 };
 
-function KitchenColumn({ column, count, dropAllowed, children }: KitchenColumnProps) {
+function KitchenColumn({ column, count, dropAllowed, collapsedOnPhone, children }: KitchenColumnProps) {
   const tStatus = useTranslations("Shared.stationTicketStatus");
   const { setNodeRef, isOver } = useDroppable({ id: column.status });
   const Icon = column.icon;
@@ -964,7 +966,8 @@ function KitchenColumn({ column, count, dropAllowed, children }: KitchenColumnPr
         isOver && dropAllowed
           ? "border-primary/50 bg-primary/5"
           : "border-border/70 bg-card/70",
-        !dropAllowed && "opacity-60"
+        !dropAllowed && "opacity-60",
+        collapsedOnPhone && "max-lg:hidden"
       )}
     >
       <div
@@ -977,7 +980,9 @@ function KitchenColumn({ column, count, dropAllowed, children }: KitchenColumnPr
         <h2 className="text-sm leading-tight font-semibold uppercase tracking-wide text-foreground xl:text-base">
           {tStatus(column.status)}
         </h2>
-        {count === undefined ? null : (
+        {count === undefined ? (
+          <span className="ml-auto size-7" aria-hidden="true" />
+        ) : (
           <span className="ml-auto inline-flex size-7 items-center justify-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">
             {count}
           </span>

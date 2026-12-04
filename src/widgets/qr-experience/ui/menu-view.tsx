@@ -112,7 +112,7 @@ function MenuItemRow({
               type="button"
               size="sm"
               variant="outline"
-              className="min-h-10 sm:min-h-0 border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
+              className="min-h-11 pointer-fine:min-h-0 border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
               aria-label={t("menu_customize", { name: item.name })}
               onClick={() => onCustomize?.(item)}
             >
@@ -125,7 +125,7 @@ function MenuItemRow({
             type="button"
             size="sm"
             variant="outline"
-            className="min-h-10 sm:min-h-0 border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
+            className="min-h-11 pointer-fine:min-h-0 border-primary/40 text-primary hover:bg-primary/10 hover:text-primary"
             onClick={() => onSetQuantity?.(item, 1)}
           >
             <Plus data-icon="inline-start" />

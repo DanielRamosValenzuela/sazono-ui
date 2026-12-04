@@ -775,6 +775,7 @@ export function MenuStudio() {
             isMenuDetailPlaceholder && "pointer-events-none opacity-60"
           )}
         >
+          {isMenusLoading ? <Skeleton className="h-[72px] w-full xl:hidden" /> : null}
           {menus.length > 1 ? (
             <FieldGroup className="xl:hidden">
               <FieldLabel htmlFor="menu-version-switch">
@@ -799,7 +800,7 @@ export function MenuStudio() {
             menu={menuDetail ?? null}
             stations={stations}
             stationsFailed={isStationsError}
-            isLoading={isMenuDetailLoading && Boolean(selectedMenuId)}
+            isLoading={isMenusLoading || (isMenuDetailLoading && Boolean(selectedMenuId))}
             isError={isMenuDetailError && Boolean(selectedMenuId)}
             onRetry={() => void refetchMenuDetail()}
             isAddingCategory={createCategoryMutation.isPending}

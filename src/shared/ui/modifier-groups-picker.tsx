@@ -73,7 +73,7 @@ function GroupFieldset({
         level > 1 && "ml-3 border-l-2 border-primary/30 pl-2",
       )}
     >
-      <legend className="text-xs font-semibold text-foreground">
+      <legend className="max-w-full min-w-0 break-words text-xs font-semibold text-foreground">
         {group.name}
         {group.isRequired ? (
           <>

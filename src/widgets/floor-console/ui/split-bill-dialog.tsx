@@ -341,7 +341,7 @@ export function SplitBillDialog({
                           type="button"
                           size="icon-sm"
                           variant="outline"
-                          className="size-11 sm:size-9"
+                          className="size-11 pointer-fine:sm:size-9"
                           aria-label={t("splitShowQr", { name })}
                           aria-pressed={isQrOpen}
                           onClick={() =>
@@ -355,7 +355,7 @@ export function SplitBillDialog({
                             type="button"
                             size="icon-sm"
                             variant="outline"
-                            className="size-11 sm:size-9"
+                            className="size-11 pointer-fine:sm:size-9"
                             aria-label={t("splitShareLink", { name })}
                             onClick={() => shareParticipantLink(participant.participantToken, name)}
                           >
@@ -366,7 +366,7 @@ export function SplitBillDialog({
                           type="button"
                           size="icon-sm"
                           variant="outline"
-                          className="size-11 sm:size-9"
+                          className="size-11 pointer-fine:sm:size-9"
                           aria-label={t("splitCopyLink")}
                           onClick={() => copyParticipantLink(participant.participantToken)}
                         >
@@ -476,7 +476,7 @@ export function SplitBillDialog({
                     type="button"
                     size="icon-sm"
                     variant="ghost"
-                    className="size-11 shrink-0 text-destructive sm:size-10"
+                    className="size-11 shrink-0 text-destructive pointer-fine:sm:size-10"
                     aria-label={t("splitRemoveParticipant", { index: index + 1 })}
                     disabled={participants.length <= 2}
                     onClick={() =>

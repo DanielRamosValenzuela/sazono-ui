@@ -25,6 +25,7 @@ type ContactFormValues = {
   businessName: string;
   phone: string;
   message: string;
+  website: string;
 };
 
 export function ContactSection() {
@@ -39,6 +40,7 @@ export function ContactSection() {
       businessName: "",
       phone: "",
       message: "",
+      website: "",
     },
   });
 
@@ -72,6 +74,7 @@ export function ContactSection() {
       phone: values.phone.trim() || undefined,
       intent,
       message: values.message.trim() || undefined,
+      website: values.website.trim() || undefined,
     });
   };
 
@@ -217,6 +220,18 @@ export function ContactSection() {
                     {...form.register("phone")}
                   />
                 </FieldGroup>
+              </div>
+
+              <div
+                aria-hidden="true"
+                className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+              >
+                <input
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  {...form.register("website")}
+                />
               </div>
 
               <FieldGroup>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowRight, ChefHat, MapPinOff, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -15,6 +15,11 @@ import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import type { RestaurantSearchResult } from "@/shared/types/auth";
 import { Link } from "@/i18n/navigation";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { useClientReady } from "@/shared/lib/use-client-ready";
+import {
+  getLastRestaurantSlug,
+  restaurantLoginHref,
+} from "@/features/admin-session/model/last-restaurant";
 
 type SearchFormValues = {
   q: string;
@@ -24,6 +29,19 @@ export function FindRestaurant() {
   const t = useTranslations("FindRestaurantScreen");
   const [hasSearched, setHasSearched] = useState(false);
   const form = useForm<SearchFormValues>({ defaultValues: { q: "" } });
+  const isClientReady = useClientReady();
+  const lastSlug = isClientReady ? getLastRestaurantSlug() : null;
+
+  const lastRestaurantQuery = useQuery({
+    queryKey: ["restaurant-by-slug", lastSlug],
+    enabled: Boolean(lastSlug),
+    retry: false,
+    queryFn: () => authApi.getRestaurantBySlug(lastSlug!),
+  });
+  const lastRestaurant =
+    lastSlug && lastRestaurantQuery.data?.isActive
+      ? lastRestaurantQuery.data
+      : null;
 
   const searchMutation = useMutation({
     mutationFn: (query: string) => authApi.searchRestaurants(query),
@@ -60,6 +78,18 @@ export function FindRestaurant() {
             </p>
           </div>
 
+          {lastRestaurant ? (
+            <Link
+              href={restaurantLoginHref(lastSlug)}
+              className="mt-8 flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3.5 text-sm font-medium text-primary shadow-sm transition-colors hover:bg-primary/15"
+            >
+              <span className="min-w-0 break-words">
+                {t("continueIn", { restaurant: lastRestaurant.name })}
+              </span>
+              <ArrowRight className="size-4 shrink-0" />
+            </Link>
+          ) : null}
+
           <form
             onSubmit={form.handleSubmit((values) => {
               setHasSearched(false);
@@ -75,6 +105,7 @@ export function FindRestaurant() {
                   aria-invalid={form.formState.errors.q ? true : undefined}
                   aria-describedby="find-restaurant-hint"
                   autoComplete="off"
+                  maxLength={80}
                   {...form.register("q", {
                     validate: (value) => value.trim().length >= 2,
                   })}

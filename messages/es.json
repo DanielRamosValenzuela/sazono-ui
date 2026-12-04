@@ -208,7 +208,8 @@
     "emptyContactCta": "Contactar a Sazono",
     "goToLogin": "Ir a iniciar sesión",
     "minCharsHint": "Escribe al menos 2 letras",
-    "searchError": "No pudimos buscar tu restaurante. Intenta de nuevo."
+    "searchError": "No pudimos buscar tu restaurante. Intenta de nuevo.",
+    "continueIn": "Continuar en {restaurant}"
   },
   "AdminBilling": {
     "pageTitle": "Facturación",
@@ -807,7 +808,8 @@
     "modifierOptionDeleteImpactChildren": "También se eliminarán sus sub-elecciones.",
     "modifierOptionDeleteConfirm": "Eliminar opción",
     "modifierOptionDeleteSuccess": "Opción {name} eliminada.",
-    "modifierOptionDeleteError": "No pudimos eliminar la opción. Inténtalo de nuevo."
+    "modifierOptionDeleteError": "No pudimos eliminar la opción. Inténtalo de nuevo.",
+    "itemEditActionNamed": "Editar producto {name}"
   },
   "FloorConsole": {
     "preparing": "Preparando el espacio del salón...",
@@ -1761,7 +1763,10 @@
         "PAYMENT_ACCOUNT_ERROR": "{count, plural, one {# cuenta de pago con problemas} other {# cuentas de pago con problemas}}",
         "STALE_TABLES": "{count, plural, one {# mesa abierta hace demasiado tiempo} other {# mesas abiertas hace demasiado tiempo}}",
         "UNAVAILABLE_MENU_ITEMS": "{count, plural, one {# producto agotado en el menú} other {# productos agotados en el menú}}"
-      }
+      },
+      "allClear": "Todo en orden: sin alertas",
+      "unavailable": "No se pudieron comprobar las alertas",
+      "summary": "{count, plural, one {# alerta requiere atención} other {# alertas requieren atención}}"
     },
     "rangeTooLong": "El rango máximo es de {days} días. Acorta el período para ver los datos.",
     "rangeIncomplete": "Elige las fechas Desde y Hasta para ver el período personalizado.",
@@ -3439,7 +3444,8 @@
       "liveWarning": "Este terminal cobrará dinero real a las tarjetas de tus clientes. Revisa que el ID sea el de tu terminal.",
       "liveConfirmTitle": "Este terminal cobrará dinero real",
       "liveConfirmDescription": "Con el modo de prueba apagado, cada cobro se hace en la cuenta de Mercado Pago conectada del restaurante. Un ID equivocado deja un terminal activo que no funciona.",
-      "liveConfirmAction": "Sí, cobrar de verdad"
+      "liveConfirmAction": "Sí, cobrar de verdad",
+      "editNamed": "Editar terminal {name}"
     }
   },
   "NotFound": {

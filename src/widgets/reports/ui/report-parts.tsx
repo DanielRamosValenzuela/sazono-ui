@@ -175,7 +175,7 @@ export function ToggleGroup<T extends string>({
           key={option.value}
           size="sm"
           variant={value === option.value ? "default" : "outline"}
-          className="min-h-10 sm:min-h-0"
+          className="min-h-11 pointer-fine:min-h-0"
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
         >

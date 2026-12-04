@@ -22,10 +22,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { Footer } from "@/widgets/footer";
 import { SiteHeader } from "@/widgets/site-header";
+import { ClientLoginLink } from "./client-login-link";
 import { ContactSection } from "./contact-section";
 
 export function HomePage() {
@@ -148,7 +148,7 @@ function HeroSection({
           {t("badge")}
         </Badge>
 
-        <h1 className="mt-6 max-w-4xl font-heading text-[2.5rem] leading-[0.95] font-semibold tracking-[-0.04em] text-balance break-words text-foreground sm:text-6xl md:text-7xl lg:text-[5.5rem]">
+        <h1 className="mt-6 max-w-4xl font-heading text-[2.5rem] leading-[0.95] font-semibold tracking-[-0.04em] text-balance break-words text-foreground sm:text-6xl md:text-7xl xl:text-[5.5rem]">
           {t("title")}
         </h1>
 
@@ -167,15 +167,14 @@ function HeroSection({
             {t("ctaDemo")}
             <ArrowRight className="size-4" />
           </a>
-          <Link
-            href="/ingresar"
+          <ClientLoginLink
             className={cn(
               buttonVariants({ variant: "ghost", size: "lg" }),
               "h-12 rounded-full px-6"
             )}
           >
             {t("ctaClient")}
-          </Link>
+          </ClientLoginLink>
         </div>
 
         <dl className="mt-10 grid gap-4 sm:grid-cols-3">
@@ -570,15 +569,14 @@ function ClosingSection({
               >
                 {t("closing_cta_demo")}
               </a>
-              <Link
-                href="/ingresar"
+              <ClientLoginLink
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),
                   "h-11 rounded-full border-primary-foreground/25 bg-transparent px-5 text-primary-foreground hover:bg-primary-foreground/8 hover:text-primary-foreground"
                 )}
               >
                 {t("closing_cta_client")}
-              </Link>
+              </ClientLoginLink>
             </div>
           </div>
         </div>

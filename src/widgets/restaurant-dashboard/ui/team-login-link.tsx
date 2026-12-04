@@ -27,13 +27,13 @@ export function TeamLoginLink() {
     queryFn: () => authApi.getRestaurantBySlug(slug!),
   });
 
-  if (!slug || !restaurantQuery.data) {
+  if (!slug) {
     return null;
   }
 
   const url = `${window.location.origin}/${locale}/r/${encodeURIComponent(slug)}/login`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
-    t("whatsappText", { restaurant: restaurantQuery.data.name, url })
+    t("whatsappText", { restaurant: restaurantQuery.data?.name ?? slug, url })
   )}`;
 
   const copy = async () => {

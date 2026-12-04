@@ -123,7 +123,7 @@ export function SavedViewsMenu({
         render={
           <Button
             variant="outline"
-            className="h-11 max-sm:w-11 max-sm:px-0 sm:h-9"
+            className="h-11 max-sm:w-11 max-sm:px-0 pointer-fine:sm:h-9"
           >
             <Bookmark />
             <span className="sr-only sm:not-sr-only">{t("views.title")}</span>
@@ -175,7 +175,7 @@ export function SavedViewsMenu({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="size-11 shrink-0 text-muted-foreground sm:size-9"
+                        className="size-11 shrink-0 text-muted-foreground pointer-fine:sm:size-9"
                         aria-label={t("views.delete", { name: view.name })}
                         onClick={() => remove(view)}
                       >

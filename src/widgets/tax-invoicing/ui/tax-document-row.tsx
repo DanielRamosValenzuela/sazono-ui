@@ -157,7 +157,7 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
             <Button
               size="sm"
               variant="outline"
-              className="h-11 sm:h-10"
+              className="h-11 pointer-fine:sm:h-10"
               disabled={pdfMutation.isPending}
               onClick={() => pdfMutation.mutate()}
             >
@@ -169,7 +169,7 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
             <Button
               size="sm"
               variant="outline"
-              className="h-11 sm:h-10"
+              className="h-11 pointer-fine:sm:h-10"
               disabled={retryMutation.isPending}
               onClick={() => retryMutation.mutate()}
             >
@@ -181,7 +181,7 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
             <ConfirmButton
               size="sm"
               variant="outline"
-              className="h-11 rounded-full sm:h-10"
+              className="h-11 rounded-full pointer-fine:sm:h-10"
               confirmLabel={t("reissueConfirm")}
               disabled={reissueMutation.isPending}
               onConfirm={() => reissueMutation.mutate()}

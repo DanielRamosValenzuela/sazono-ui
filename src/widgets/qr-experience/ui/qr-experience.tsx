@@ -194,7 +194,12 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
   const receiptQuery = useQuery({
     queryKey: ["qr-receipt", qrToken, receiptBillId],
     queryFn: () => qrApi.getReceipt(qrToken as string, receiptBillId as string),
-    enabled: Boolean(qrToken) && Boolean(receiptBillId) && menuQuery.isSuccess,
+    enabled:
+      Boolean(qrToken) &&
+      Boolean(receiptBillId) &&
+      menuQuery.isSuccess &&
+      billQuery.isSuccess &&
+      (billQuery.data?.status ?? "PAID") === "PAID",
     retry: false,
   });
 

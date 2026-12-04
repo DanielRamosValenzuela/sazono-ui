@@ -208,7 +208,8 @@
     "emptyContactCta": "Contact Sazono",
     "goToLogin": "Go to sign in",
     "minCharsHint": "Type at least 2 letters",
-    "searchError": "We couldn't search for your restaurant. Please try again."
+    "searchError": "We couldn't search for your restaurant. Please try again.",
+    "continueIn": "Continue to {restaurant}"
   },
   "AdminBilling": {
     "pageTitle": "Billing",
@@ -807,7 +808,8 @@
     "modifierOptionDeleteImpactChildren": "Its sub-choices will be deleted too.",
     "modifierOptionDeleteConfirm": "Delete option",
     "modifierOptionDeleteSuccess": "Option {name} deleted.",
-    "modifierOptionDeleteError": "We could not delete the option. Please try again."
+    "modifierOptionDeleteError": "We could not delete the option. Please try again.",
+    "itemEditActionNamed": "Edit item {name}"
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",
@@ -1761,7 +1763,10 @@
         "PAYMENT_ACCOUNT_ERROR": "{count, plural, one {# payment account with problems} other {# payment accounts with problems}}",
         "STALE_TABLES": "{count, plural, one {# table open for too long} other {# tables open for too long}}",
         "UNAVAILABLE_MENU_ITEMS": "{count, plural, one {# menu item sold out} other {# menu items sold out}}"
-      }
+      },
+      "allClear": "All clear: no alerts",
+      "unavailable": "Could not check alerts",
+      "summary": "{count, plural, one {# alert needs attention} other {# alerts need attention}}"
     },
     "rangeTooLong": "The maximum range is {days} days. Shorten the period to see the data.",
     "rangeIncomplete": "Pick both From and To dates to see the custom period.",
@@ -3439,7 +3444,8 @@
       "liveWarning": "This terminal will charge your customers' cards with real money. Check that the ID is your terminal's.",
       "liveConfirmTitle": "This terminal will charge real money",
       "liveConfirmDescription": "With test mode off, every charge goes through the restaurant's connected Mercado Pago account. A wrong ID leaves an active terminal that does not work.",
-      "liveConfirmAction": "Yes, charge for real"
+      "liveConfirmAction": "Yes, charge for real",
+      "editNamed": "Edit terminal {name}"
     }
   },
   "NotFound": {

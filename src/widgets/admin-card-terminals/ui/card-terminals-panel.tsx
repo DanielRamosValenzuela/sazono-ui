@@ -166,6 +166,7 @@ export function CardTerminalsPanel() {
                 type="button"
                 variant="outline"
                 className="h-11"
+                aria-label={t("editNamed", { name: terminal.name })}
                 onClick={() => setEditing(terminal)}
               >
                 <Pencil />

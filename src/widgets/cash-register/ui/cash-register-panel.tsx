@@ -144,7 +144,7 @@ export function CashRegisterPanel() {
       ) : null}
 
       {currentQuery.isLoading ? (
-        <Skeleton className="h-56 w-full rounded-3xl" />
+        <Skeleton className="h-96 w-full rounded-3xl" />
       ) : currentQuery.isError ? (
         <div
           role="alert"

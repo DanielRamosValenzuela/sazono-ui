@@ -46,28 +46,38 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
       ? AbortSignal.any([request.signal, timeout])
       : timeout;
 
+  const init = {
+    method: request.method,
+    headers: {
+      ...(contentType ? { "Content-Type": contentType } : {}),
+      ...(authorization ? { Authorization: authorization } : {}),
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+      ...(userAgent ? { "User-Agent": userAgent } : {}),
+      ...(clientIp && proxySecret
+        ? {
+            "X-Sazono-Client-Ip": clientIp,
+            "X-Sazono-Proxy-Secret": proxySecret,
+          }
+        : {}),
+      ...(ifNoneMatch ? { "If-None-Match": ifNoneMatch } : {}),
+    },
+    ...(isReadOnly ? {} : { body: request.body, duplex: "half" }),
+    cache: isReadOnly ? "no-cache" : "no-store",
+    signal,
+  } as RequestInit & { duplex: "half" };
+
   let response: Response;
 
   try {
-    response = await fetch(targetUrl, {
-      method: request.method,
-      headers: {
-        ...(contentType ? { "Content-Type": contentType } : {}),
-        ...(authorization ? { Authorization: authorization } : {}),
-        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
-        ...(userAgent ? { "User-Agent": userAgent } : {}),
-        ...(clientIp && proxySecret
-          ? {
-              "X-Sazono-Client-Ip": clientIp,
-              "X-Sazono-Proxy-Secret": proxySecret,
-            }
-          : {}),
-        ...(ifNoneMatch ? { "If-None-Match": ifNoneMatch } : {}),
-      },
-      ...(isReadOnly ? {} : { body: request.body, duplex: "half" }),
-      cache: "no-store",
-      signal,
-    } as RequestInit & { duplex: "half" });
+    try {
+      response = await fetch(targetUrl, init);
+    } catch (error) {
+      if (!isReadOnly || isLongPoll || signal.aborted) {
+        throw error;
+      }
+
+      response = await fetch(targetUrl, init);
+    }
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError") {
       return Response.json(

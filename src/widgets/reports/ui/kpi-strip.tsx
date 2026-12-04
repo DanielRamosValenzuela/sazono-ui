@@ -136,26 +136,29 @@ export function KpiStrip({
   }
 
   if (!data) {
-    if (!query.isLoading) {
+    if (!query.isPending) {
       return null;
     }
 
     return (
-      <section
-        aria-label={t("statsAria")}
-        aria-busy="true"
-        className="grid grid-cols-2 gap-4 xl:grid-cols-3"
-      >
-        {KPI_DEFINITIONS.map((definition, index) => (
-          <Skeleton
-            key={definition.key}
-            className={cn(
-              "h-28 w-full rounded-3xl",
-              index >= 2 && "hidden sm:block",
-            )}
-          />
-        ))}
-      </section>
+      <div className="space-y-2" aria-busy="true">
+        <section
+          aria-label={t("statsAria")}
+          className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3"
+        >
+          {KPI_DEFINITIONS.map((definition, index) => (
+            <Skeleton
+              key={definition.key}
+              className={cn(
+                "h-36 w-full rounded-3xl sm:h-28",
+                index >= 2 && "hidden sm:block",
+              )}
+            />
+          ))}
+        </section>
+        <Skeleton className="h-10 w-full rounded-full sm:hidden" />
+        <Skeleton className="h-4 w-48" />
+      </div>
     );
   }
 

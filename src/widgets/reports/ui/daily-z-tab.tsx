@@ -225,11 +225,11 @@ export function DailyZTab({
           <p className="text-sm font-medium">{t("zTodayOnly")}</p>
         )}
         <div className="ml-auto flex flex-wrap gap-2">
-          <Button variant="outline" className="min-h-10 sm:min-h-0" disabled={!data} onClick={exportCsv}>
+          <Button variant="outline" className="min-h-11 pointer-fine:min-h-0" disabled={!data} onClick={exportCsv}>
             <Download />
             {t("exportCsv")}
           </Button>
-          <Button variant="outline" className="min-h-10 sm:min-h-0" disabled={!data} onClick={() => window.print()}>
+          <Button variant="outline" className="min-h-11 pointer-fine:min-h-0" disabled={!data} onClick={() => window.print()}>
             <Printer />
             {t("zPrint")}
           </Button>

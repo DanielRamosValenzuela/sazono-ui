@@ -306,7 +306,7 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 sm:h-10"
+                  className="h-11 pointer-fine:sm:h-10"
                   onClick={() => setPreview({ type: "job", jobId: job.id })}
                 >
                   <Eye />
@@ -316,7 +316,7 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-11 sm:h-10"
+                    className="h-11 pointer-fine:sm:h-10"
                     onClick={() => setReprinting(job)}
                   >
                     <PrinterIcon />
@@ -327,7 +327,7 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
                   <Button
                     type="button"
                     variant="outline"
-                    className="h-11 sm:h-10"
+                    className="h-11 pointer-fine:sm:h-10"
                     disabled={retryMutation.isPending}
                     onClick={() => retryMutation.mutate(job.id)}
                   >

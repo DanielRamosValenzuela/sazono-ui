@@ -23,7 +23,7 @@ src/
 
 ## Documentacion
 
-- [UI docs](D:\Programacion\Sazono\sazono-ui\docs\README.md)
+- [UI docs](./docs/README.md)
 
 ## Scripts
 

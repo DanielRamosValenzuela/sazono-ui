@@ -246,7 +246,7 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          className="size-11 sm:size-9"
+                          className="size-11 pointer-fine:sm:size-9"
                           aria-label={t("zoneRenameConfirm")}
                           disabled={!renameValue.trim() || renameZoneMutation.isPending}
                           onClick={() =>
@@ -262,7 +262,7 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          className="size-11 sm:size-9"
+                          className="size-11 pointer-fine:sm:size-9"
                           aria-label={t("addOrderCancel")}
                           onClick={() => setRenamingZoneId(null)}
                         >
@@ -278,7 +278,7 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          className="size-11 sm:size-9"
+                          className="size-11 pointer-fine:sm:size-9"
                           aria-label={t("zoneRenameAction", { name: zone.name })}
                           onClick={() => {
                             setRenamingZoneId(zone.zoneId);
@@ -291,7 +291,7 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive sm:size-9"
+                          className="size-11 text-destructive hover:bg-destructive/10 hover:text-destructive pointer-fine:sm:size-9"
                           aria-label={t("zoneDeleteActionNamed", { name: zone.name })}
                           onClick={() => setConfirmingDeleteZoneId(zone.zoneId)}
                         >
@@ -301,7 +301,7 @@ export function ManageTableZonesDialog({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          className="size-11 sm:size-9"
+                          className="size-11 pointer-fine:sm:size-9"
                           aria-label={t("zoneToggleDetails", { name: zone.name })}
                           aria-expanded={isExpanded}
                           onClick={() =>
