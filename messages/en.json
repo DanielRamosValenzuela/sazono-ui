@@ -3697,7 +3697,12 @@
       "INVALID_JSON": "The request body is not valid.",
       "PAYLOAD_TOO_LARGE": "The file or content is too large.",
       "BRANCH_QUOTA_BELOW_COUNT": "You can't lower the quota below the branches that already exist ({branchCount}).",
-      "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota."
+      "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota.",
+      "TABLE_ASSIGNED_TO_OTHER_STAFF": "This table is already assigned to another waiter. Ask an admin or supervisor to reassign it to you.",
+      "TABLE_ASSIGN_SELF_ONLY": "You can only assign the table to yourself. Ask an admin or supervisor to reassign it to someone else.",
+      "TABLE_ASSIGNMENT_CHANGED": "Someone else changed this table's assignment. We refreshed the floor: check who is attending it and try again.",
+      "TERMINAL_EXTERNAL_ID_UNKNOWN": "Mercado Pago does not recognize that terminal ID on your account. Check that it is typed correctly and that the terminal is linked to your Mercado Pago account.",
+      "TERMINAL_PROVIDER_UNAVAILABLE": "We could not verify the terminal with Mercado Pago right now, so it was not registered. Try again in a few minutes."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
@@ -3956,5 +3961,10 @@
   "BranchGeneral": {
     "timeZoneLabel": "Time zone",
     "timeZoneHint": "Read-only. It is set at the restaurant level and drives reports, the daily Z report and the business day. Ask Sazono to change it if it is wrong."
+  },
+  "FloorAssignment": {
+    "attendedBy": "Attended by {name}",
+    "attendedByOther": "Attended by another waiter",
+    "readOnlyHint": "Only an admin or supervisor can reassign it."
   }
 }

@@ -3697,7 +3697,12 @@
       "INVALID_JSON": "El cuerpo de la solicitud no es válido.",
       "PAYLOAD_TOO_LARGE": "El archivo o el contenido es demasiado grande.",
       "BRANCH_QUOTA_BELOW_COUNT": "No puedes bajar el cupo por debajo de las sucursales que ya existen ({branchCount}).",
-      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan."
+      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan.",
+      "TABLE_ASSIGNED_TO_OTHER_STAFF": "Esta mesa ya está asignada a otro mesero. Pide a un administrador o supervisor que te la reasigne.",
+      "TABLE_ASSIGN_SELF_ONLY": "Solo puedes asignarte la mesa a ti. Pide a un administrador o supervisor que la reasigne a otra persona.",
+      "TABLE_ASSIGNMENT_CHANGED": "Otra persona cambió la asignación de esta mesa. Actualizamos el salón: revisa quién la atiende e inténtalo de nuevo.",
+      "TERMINAL_EXTERNAL_ID_UNKNOWN": "Mercado Pago no reconoce ese ID de terminal en tu cuenta. Revisa que esté bien escrito y que el terminal esté vinculado a tu cuenta de Mercado Pago.",
+      "TERMINAL_PROVIDER_UNAVAILABLE": "No pudimos verificar el terminal con Mercado Pago en este momento, así que no se registró. Inténtalo de nuevo en unos minutos."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
@@ -3956,5 +3961,10 @@
   "BranchGeneral": {
     "timeZoneLabel": "Zona horaria",
     "timeZoneHint": "Solo lectura. La define el restaurante y rige los reportes, el Z diario y el día de negocio. Pide a Sazono que la cambie si no es correcta."
+  },
+  "FloorAssignment": {
+    "attendedBy": "Atendida por {name}",
+    "attendedByOther": "Atendida por otro mesero",
+    "readOnlyHint": "Solo un administrador o supervisor puede reasignarla."
   }
 }
