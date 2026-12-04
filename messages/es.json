@@ -478,7 +478,16 @@
     "backHomeButton": "Ir al inicio",
     "noInfoTitle": "No hay información de pago",
     "noInfoDescription": "Este enlace no trae datos de un pago. Si pagaste, revisa con el mesero.",
-    "scanToReturnHint": "Escanea el código QR de tu mesa para volver a tu pedido."
+    "scanToReturnHint": "Escanea el código QR de tu mesa para volver a tu pedido.",
+    "approvedOrderSent": "Tu pedido ya fue enviado a la cocina.",
+    "approvedBillRemaining": "Aún falta por pagar de la cuenta: {amount}.",
+    "approvedBillSettled": "La cuenta de la mesa quedó pagada completa.",
+    "approvedSplit": "Tu parte de la cuenta quedó pagada.",
+    "placeTable": "Mesa {table}",
+    "notFoundTitle": "No encontramos este pago",
+    "notFoundDescription": "Si te cobraron, avisa al personal y muéstrales tu comprobante del banco.",
+    "approvedUnreconciledTitle": "Tu pago fue aprobado, pero no pudimos registrarlo",
+    "approvedUnreconciledDescription": "No vuelvas a pagar. Avisa al personal del local y muéstrales tu comprobante del banco para que lo regularicen."
   },
   "SplitPayment": {
     "noToken_title": "Falta el enlace de pago",
@@ -521,7 +530,13 @@
     "payInProgressToast": "Ya hay un pago en curso para tu parte. Espera unos segundos.",
     "payUnavailableToast": "Este local aún no recibe pagos por QR. Pídele al personal que cobre tu parte.",
     "payTipTooHighToast": "La propina no puede superar tu parte.",
-    "payNoGateway": "Este local aún no recibe pagos por QR. Pídele al personal que cobre tu parte."
+    "payNoGateway": "Este local aún no recibe pagos por QR. Pídele al personal que cobre tu parte.",
+    "receipt_title": "Comprobante",
+    "receipt_paidAt": "Fecha y hora",
+    "receipt_code": "Código de comprobante",
+    "receipt_reference": "Referencia de la pasarela",
+    "payCheckStatus": "Revisar estado del pago",
+    "payTryAnotherCard": "Probar con otra tarjeta"
   },
   "StaffPage": {
     "eyebrow": "Salón",
@@ -3697,7 +3712,8 @@
       "INVALID_JSON": "El cuerpo de la solicitud no es válido.",
       "PAYLOAD_TOO_LARGE": "El archivo o el contenido es demasiado grande.",
       "BRANCH_QUOTA_BELOW_COUNT": "No puedes bajar el cupo por debajo de las sucursales que ya existen ({branchCount}).",
-      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan."
+      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan.",
+      "PARTICIPANT_NOT_PAYABLE": "Este pago ya se completó o fue cancelado. Actualizamos la pantalla."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
