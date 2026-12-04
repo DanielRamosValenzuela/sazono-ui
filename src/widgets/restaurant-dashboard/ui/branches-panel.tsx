@@ -399,6 +399,7 @@ function BranchCard({
 }: BranchCardProps) {
   const t = useTranslations("AdminBranch");
   const tRoles = useTranslations("Shared.roles");
+  const tStaffStatus = useTranslations("Shared.staffStatus");
   const [isEditing, setIsEditing] = useState(false);
   const isActive = branch.status === "ACTIVE";
 
@@ -506,6 +507,11 @@ function BranchCard({
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">
                     {member.firstName} {member.lastName}
                   </span>
+                  {member.status === "DISABLED" ? (
+                    <Badge variant="neutral" className="shrink-0">
+                      {tStaffStatus("DISABLED")}
+                    </Badge>
+                  ) : null}
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {rolesHere.join(" · ")}
                   </span>

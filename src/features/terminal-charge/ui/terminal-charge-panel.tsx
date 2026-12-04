@@ -191,7 +191,7 @@ export function TerminalChargePanel({
     setChargeId(null);
   };
 
-  if (resumeQuery.isLoading) {
+  if (resumeQuery.isLoading || (chargeId && chargeQuery.isPending)) {
     return (
       <div className="flex justify-center py-8">
         <Spinner />

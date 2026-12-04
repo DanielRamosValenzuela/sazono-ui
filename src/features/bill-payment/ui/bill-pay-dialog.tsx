@@ -48,6 +48,7 @@ type BillPayDialogProps = {
   title: string;
   remainingAmount: string;
   tipPresets?: number[];
+  tipDefaultPercent?: number;
   onClose: () => void;
 };
 
@@ -101,6 +102,7 @@ export function BillPayDialog({
   title,
   remainingAmount,
   tipPresets = DEFAULT_TIP_PRESETS,
+  tipDefaultPercent = 0,
   onClose,
 }: BillPayDialogProps) {
   const t = useTranslations("CounterBoard");
@@ -110,7 +112,11 @@ export function BillPayDialog({
   const queryClient = useQueryClient();
   const remaining = Math.round(Number(remainingAmount));
   const [amount, setAmount] = useState(String(remaining));
-  const [tip, setTip] = useState("");
+  const [tip, setTip] = useState(() =>
+    tipDefaultPercent > 0
+      ? String(Math.round((remaining * tipDefaultPercent) / 100))
+      : "",
+  );
   const [received, setReceived] = useState("");
   const [method, setMethod] = useState<ManualPaymentMethod | "TERMINAL">(
     "CASH",

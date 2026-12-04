@@ -42,6 +42,7 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { EmptyHint, FieldError, textRules } from "./studio-primitives";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const STATION_NAME_MAX_LENGTH = 80;
 
@@ -219,7 +220,7 @@ export function StationsPanel({
         setInUse({ station, ...usage });
       } else {
         toast.error(
-          error instanceof Error ? error.message : t("stationUpdateError"),
+          apiErrorMessage(error, t("stationUpdateError")),
         );
         setInUse(null);
       }

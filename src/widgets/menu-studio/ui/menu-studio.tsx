@@ -355,11 +355,20 @@ export function MenuStudio() {
       void invalidateMenus();
       toast.success(t("itemUpdateSuccess", { name: item.name }));
     },
-    onError: (error) => {
+    onError: (error, { payload }) => {
       if (error instanceof ApiError && error.status === 409) {
         void invalidateMenus();
       }
-      toast.error(apiErrorMessage(error, t("itemUpdateError")));
+      const isMoveRejected =
+        error instanceof ApiError &&
+        error.status === 400 &&
+        payload.menuCategoryId !== undefined;
+      toast.error(
+        apiErrorMessage(
+          error,
+          t(isMoveRejected ? "itemMoveError" : "itemUpdateError")
+        )
+      );
     },
   });
 
@@ -534,7 +543,7 @@ export function MenuStudio() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("itemTranslationError")
+        apiErrorMessage(error, t("itemTranslationError"))
       );
     },
   });
@@ -557,7 +566,7 @@ export function MenuStudio() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("categoryTranslationError")
+        apiErrorMessage(error, t("categoryTranslationError"))
       );
     },
   });

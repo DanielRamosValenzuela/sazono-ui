@@ -416,7 +416,17 @@
     "assist_already": "We already notified the staff a moment ago. Wait a few seconds before asking again.",
     "assist_error": "We could not notify the staff. Please try again.",
     "pay_noGatewayBill": "This venue does not accept QR payments yet. Ask staff for the bill to pay.",
-    "pay_noGatewayOrder": "This venue does not accept QR payments yet. Staff will confirm your order and let you know; you do not need to pay from here."
+    "pay_noGatewayOrder": "This venue does not accept QR payments yet. Staff will confirm your order and let you know; you do not need to pay from here.",
+    "header_table": "Table {code}",
+    "cancelOrder_action": "Cancel order",
+    "cancelOrder_confirmTitle": "Cancel this order?",
+    "cancelOrder_confirmDescription": "The order is not paid yet, so you will not be charged and it will not reach the kitchen.",
+    "cancelOrder_confirmAction": "Yes, cancel order",
+    "cancelOrder_keep": "Keep order",
+    "cancelOrder_successToast": "Order cancelled.",
+    "cancelOrder_inProgressToast": "A payment is in progress for this order. Wait a few seconds and try again.",
+    "cancelOrder_notCancellableToast": "This order can no longer be cancelled.",
+    "cancelOrder_errorToast": "We could not cancel the order. Please try again."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -809,7 +819,10 @@
     "modifierOptionDeleteConfirm": "Delete option",
     "modifierOptionDeleteSuccess": "Option {name} deleted.",
     "modifierOptionDeleteError": "We could not delete the option. Please try again.",
-    "itemEditActionNamed": "Edit item {name}"
+    "itemEditActionNamed": "Edit item {name}",
+    "itemMoveToLabel": "Move to",
+    "itemMoveError": "We could not move the item to that category. It must belong to the same menu.",
+    "modifierOneHint": "The diner picks a single option. Use \"Required\" to force a choice."
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",
@@ -844,7 +857,7 @@
     "capacityHint": "Indicate how many people fit at the table, as a reference.",
     "createSubmit": "Create table",
     "createSubmitting": "Creating table...",
-    "createSuccess": "Table {name} created.",
+    "createSuccess": "{name} created.",
     "createError": "We couldn't create the table. Please try again.",
     "sessionEyebrow": "Table in progress",
     "sessionSource": "Opened by",
@@ -1138,7 +1151,8 @@
     "assistType_BILL": "Asks for the bill",
     "assistElapsed": "{minutes, plural, =0 {just now} other {# min ago}}",
     "assistAck": "Done",
-    "assistAckError": "We could not mark the request as done. Please try again."
+    "assistAckError": "We could not mark the request as done. Please try again.",
+    "splitCreatedHint": "Split created. Share each person's link so they can pay their share."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
@@ -1210,7 +1224,7 @@
     "revokedToast": "This device was unpaired by an administrator and stopped printing.",
     "indicatorRevoked": "Device unpaired: it no longer prints. Tap to pair it again.",
     "pairNetworkError": "We could not reach the server. Check your internet and try again.",
-    "pairHint": "Enter the 6-digit code and the device name to continue.",
+    "pairHint": "Enter the 6-digit code to continue.",
     "transport": {
       "SIMULATED": "Simulated",
       "BROWSER": "Browser",
@@ -1714,7 +1728,8 @@
     "navActivity": "Activity",
     "inactiveBranchesTitle": "Your branches are deactivated",
     "inactiveBranchesDescription": "The branches where you work are deactivated. Ask an administrator to reactivate them.",
-    "restaurantSuspended": "Your restaurant is suspended. Contact Sazono to reactivate it."
+    "restaurantSuspended": "Your restaurant is suspended. Contact Sazono to reactivate it.",
+    "changePin": "Change PIN"
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -3621,7 +3636,11 @@
       "CATEGORY_HAS_ITEMS": "The category changed and now has products. Review the menu and try again.",
       "RESTAURANT_INACTIVE": "Your restaurant is suspended. Contact Sazono to reactivate it.",
       "BRANCH_INACTIVE": "This branch is deactivated. Ask an administrator to reactivate it.",
-      "SESSION_RENEWED": "Your session was renewed. Please try the action again."
+      "SESSION_RENEWED": "Your session was renewed. Please try the action again.",
+      "WEAK_PIN": "That PIN is too easy to guess. Avoid repeats and sequences like 1111 or 1234.",
+      "CURRENT_PASSWORD_INVALID": "The current password is incorrect.",
+      "CURRENT_PASSWORD_REQUIRED": "Enter your current password to continue.",
+      "PASSWORD_REJECTED": "The new password is not valid or is the same as the current one."
     }
   },
   "ChangePassword": {
@@ -3855,5 +3874,18 @@
       "BAR": "Bar"
     },
     "filtersTitle": "Filters"
+  },
+  "ChangePin": {
+    "title": "Change PIN",
+    "description": "Enter your current password and choose a new PIN to sign in quickly on this device.",
+    "current": "Current password",
+    "new": "New PIN",
+    "confirm": "Repeat the new PIN",
+    "hint": "4 to 6 digits. Avoid repeats and sequences like 1111 or 1234.",
+    "mismatch": "The PINs do not match.",
+    "submit": "Save PIN",
+    "cancel": "Cancel",
+    "success": "Your PIN was updated.",
+    "error": "We could not change the PIN. Please try again."
   }
 }

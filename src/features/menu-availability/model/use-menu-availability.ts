@@ -10,6 +10,7 @@ import type {
   ModifierGroup,
   ModifierOption,
 } from "@/shared/types/menu";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const MENU_CACHE_KEYS = [
   ["menus", "detail"],
@@ -134,7 +135,7 @@ export function useMenuAvailability(accessToken: string) {
           : undefined,
       );
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : t("error"));
+      toast.error(apiErrorMessage(error, t("error")));
     } finally {
       setPending(id, false);
     }

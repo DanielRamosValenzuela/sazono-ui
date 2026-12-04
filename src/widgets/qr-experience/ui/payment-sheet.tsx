@@ -31,6 +31,7 @@ import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { usePayConfirm } from "../lib/use-pay-confirm";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { useQrPayErrorText } from "../lib/use-qr-pay-error-text";
+import { useCancelQrOrder } from "../lib/use-cancel-qr-order";
 
 const AWAITING_ORDER_STATUSES = ["AWAITING_PAYMENT", "PAYMENT_FAILED"];
 
@@ -72,6 +73,7 @@ export function PaymentSheet({
     : Math.round((orderTotal * tipPercentage) / 100);
   const totalDue = orderTotal + tipAmount;
   const payConfirm = usePayConfirm(orderTotal, tipAmount, useCustomTip);
+  const cancel = useCancelQrOrder(qrToken, onClose);
 
   const options = paymentConfigQuery.data?.options ?? [];
   const noGateway = paymentConfigQuery.isSuccess && options.length === 0;
@@ -153,7 +155,7 @@ export function PaymentSheet({
   });
 
   const isCardBusy = cardPhase !== "idle";
-  const isBusy = isCardBusy || startRedirect.isPending;
+  const isBusy = isCardBusy || startRedirect.isPending || cancel.isCancelling;
 
   const startRedirectConfirmed = async (provider: PaymentGatewayProvider) => {
     if (await payConfirm.confirmTip()) {
@@ -218,6 +220,17 @@ export function PaymentSheet({
         onClick={onClose}
       >
         {t("pay_later")}
+      </Button>
+      <Button
+        type="button"
+        size="lg"
+        variant="ghost"
+        className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+        disabled={isBusy || payConfirm.asking}
+        onClick={() => void cancel.cancelOrder(order.orderId)}
+      >
+        {cancel.isCancelling ? <Spinner /> : null}
+        {t("cancelOrder_action")}
       </Button>
     </div>
   );
@@ -431,6 +444,7 @@ export function PaymentSheet({
       ) : null}
 
       {payConfirm.dialog}
+      {cancel.dialog}
     </BottomSheet>
   );
 }

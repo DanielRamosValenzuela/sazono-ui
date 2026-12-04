@@ -85,6 +85,7 @@ function GroupForm({
   initial,
   pending,
   submitLabel,
+  serverError,
   onSubmit,
   onCancel,
 }: {
@@ -92,6 +93,7 @@ function GroupForm({
   initial: GroupFormValues;
   pending: boolean;
   submitLabel: string;
+  serverError?: string | null;
   onSubmit: (values: GroupFormValues) => void;
   onCancel?: () => void;
 }) {
@@ -214,6 +216,9 @@ function GroupForm({
             </option>
           ))}
         </SelectInput>
+        {selectionType === "ONE" ? (
+          <FieldHint>{t("modifierOneHint")}</FieldHint>
+        ) : null}
       </FieldGroup>
       {selectionType === "MANY" ? (
         <>
@@ -274,6 +279,11 @@ function GroupForm({
       <FieldHint className="sm:col-span-2">
         {t("modifierChangesAllMenus")}
       </FieldHint>
+      {serverError ? (
+        <p role="alert" className="text-sm text-destructive sm:col-span-2">
+          {serverError}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-2 sm:col-span-2">
         <Button
           type="submit"
@@ -377,7 +387,9 @@ function ModifierGroupBlock({
       toast.success(t("modifierGroupUpdateSuccess", { name: updated.name }));
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, t("modifierGroupUpdateError")));
+      if (!(error instanceof ApiError && error.status === 400)) {
+        toast.error(apiErrorMessage(error, t("modifierGroupUpdateError")));
+      }
     },
   });
 
@@ -427,8 +439,19 @@ function ModifierGroupBlock({
             initial={group}
             pending={updateGroupMutation.isPending}
             submitLabel={t("modifierGroupSave")}
+            serverError={
+              updateGroupMutation.error
+                ? apiErrorMessage(
+                    updateGroupMutation.error,
+                    t("modifierGroupUpdateError"),
+                  )
+                : null
+            }
             onSubmit={(values) => updateGroupMutation.mutate(values)}
-            onCancel={() => setIsEditingGroup(false)}
+            onCancel={() => {
+              updateGroupMutation.reset();
+              setIsEditingGroup(false);
+            }}
           />
         </div>
       ) : (
@@ -631,9 +654,9 @@ function ModifierOptionRow({
       toast.success(t("modifierGroupCreateSuccess", { name: group.name }));
     },
     onError: (error) => {
-      toast.error(
-        apiErrorMessage(error, t("modifierGroupCreateError")),
-      );
+      if (!(error instanceof ApiError && error.status === 400)) {
+        toast.error(apiErrorMessage(error, t("modifierGroupCreateError")));
+      }
     },
   });
 
@@ -1010,8 +1033,19 @@ function ModifierOptionRow({
                 initial={EMPTY_GROUP}
                 pending={createChildMutation.isPending}
                 submitLabel={t("modifierGroupCreateSubmit")}
+                serverError={
+                  createChildMutation.error
+                    ? apiErrorMessage(
+                        createChildMutation.error,
+                        t("modifierGroupCreateError"),
+                      )
+                    : null
+                }
                 onSubmit={(values) => createChildMutation.mutate(values)}
-                onCancel={() => setShowNewChild(false)}
+                onCancel={() => {
+                  createChildMutation.reset();
+                  setShowNewChild(false);
+                }}
               />
             ) : (
               <Button
@@ -1121,9 +1155,9 @@ export function ModifierGroupsEditor({
       toast.success(t("modifierGroupCreateSuccess", { name: group.name }));
     },
     onError: (error) => {
-      toast.error(
-        apiErrorMessage(error, t("modifierGroupCreateError")),
-      );
+      if (!(error instanceof ApiError && error.status === 400)) {
+        toast.error(apiErrorMessage(error, t("modifierGroupCreateError")));
+      }
     },
   });
 
@@ -1181,8 +1215,19 @@ export function ModifierGroupsEditor({
             initial={EMPTY_GROUP}
             pending={createGroupMutation.isPending}
             submitLabel={t("modifierGroupCreateSubmit")}
+            serverError={
+              createGroupMutation.error
+                ? apiErrorMessage(
+                    createGroupMutation.error,
+                    t("modifierGroupCreateError"),
+                  )
+                : null
+            }
             onSubmit={(values) => createGroupMutation.mutate(values)}
-            onCancel={() => setIsCreatingGroup(false)}
+            onCancel={() => {
+              createGroupMutation.reset();
+              setIsCreatingGroup(false);
+            }}
           />
         </div>
       ) : null}

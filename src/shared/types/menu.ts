@@ -147,6 +147,9 @@ export interface MenuDetail {
   publishedAt: string | null;
   isDefaultMenu: boolean;
   qrOrderingEnabled?: boolean;
+  restaurantName?: string;
+  branchName?: string;
+  table?: { code: string; name: string };
   categories: MenuCategoryDetail[];
 }
 
@@ -218,6 +221,7 @@ export interface UpdateMenuItemRequest {
   sku?: string | null;
   itemType?: MenuItemType;
   preparationStationId?: string;
+  menuCategoryId?: string;
   isAvailable?: boolean;
   sortOrder?: number;
   dietaryTags?: DietaryTag[];

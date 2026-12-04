@@ -119,6 +119,7 @@ export function SplitBillDialog({
   });
 
   const [qrParticipantId, setQrParticipantId] = useState<string | null>(null);
+  const [createdHere, setCreatedHere] = useState(false);
   const [peopleCountInput, setPeopleCountInput] = useState("2");
   const peopleCount = Math.min(
     SPLIT_MAX_PARTICIPANTS,
@@ -146,6 +147,7 @@ export function SplitBillDialog({
         })),
       }),
     onSuccess: () => {
+      setCreatedHere(true);
       toast.success(t("splitCreateSuccess"));
       void queryClient.invalidateQueries({ queryKey: ["payments", "bill-split"] });
     },
@@ -157,6 +159,7 @@ export function SplitBillDialog({
   const cancelSplitMutation = useMutation({
     mutationFn: () => paymentsApi.cancelBillSplit(accessToken, billId),
     onSuccess: () => {
+      setCreatedHere(false);
       toast.success(t("splitCancelSuccess"));
       setParticipants(makeEqualParticipants(remainingAmountNumber, 2));
       setPeopleCountInput("2");
@@ -303,7 +306,9 @@ export function SplitBillDialog({
                 </p>
               </div>
             </div>
-            <p className="text-sm text-muted-foreground">{t("splitActiveHint")}</p>
+            <p className="text-sm text-muted-foreground">
+              {t(createdHere ? "splitCreatedHint" : "splitActiveHint")}
+            </p>
             {splitOutOfSync ? (
               <p
                 role="alert"
