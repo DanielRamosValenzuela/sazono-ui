@@ -70,8 +70,14 @@ export interface SalesByOrderRow {
   methods: ReportMethodAmount[];
 }
 
+export interface PartialCollections {
+  bills: number;
+  amount: string;
+}
+
 export interface SalesByOrderTotals {
   bills: number;
+  partialCollections?: PartialCollections;
   paymentsCount: number;
   total: string;
   discounts: string;
@@ -763,6 +769,7 @@ export interface DailyZSales {
     firstNumber: number | null;
     lastNumber: number | null;
   };
+  partialCollections?: PartialCollections;
   netAmount: string;
   exemptAmount: string;
   vatAmount: string;

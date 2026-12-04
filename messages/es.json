@@ -1722,15 +1722,22 @@
     "activeRestaurants": "{count, plural, one {# activo} other {# activos}}",
     "branches": "Sucursales",
     "staff": "Personas registradas",
-    "processedTotal": "Pagos procesados",
+    "processedTotal": "Ventas netas procesadas",
     "paymentsCount": "{count, plural, one {# pago} other {# pagos}}",
-    "monthlyTitle": "Pagos por mes",
-    "monthlyDescription": "Total procesado por los restaurantes en los últimos 12 meses.",
+    "monthlyTitle": "Ventas netas por mes",
+    "monthlyDescription": "Ventas netas procesadas por los restaurantes en los últimos 12 meses.",
     "topTitle": "Restaurantes con más ventas",
     "topDescription": "Los cinco restaurantes que más pagos han procesado.",
     "paymentsShort": "{count, plural, one {# pago} other {# pagos}}",
     "noData": "Aún no hay datos para mostrar.",
-    "loadError": "No pudimos cargar las métricas. Recarga la página para intentarlo de nuevo."
+    "loadError": "No pudimos cargar las métricas. Recarga la página para intentarlo de nuevo.",
+    "businessAria": "Indicadores de facturación y contactos",
+    "lastMonthFee": "Comisión del último mes cerrado",
+    "lastMonthFeeHint": "Comisión de Sazono de {month}",
+    "pendingStatements": "Estados de cuenta pendientes",
+    "pendingStatementsLink": "Ir a facturación",
+    "newLeads": "Contactos nuevos",
+    "newLeadsLink": "Ver contactos"
   },
   "RestaurantsDirectory": {
     "title": "Restaurantes",
@@ -2575,7 +2582,10 @@
     "kpiShowAll": "Ver todos los indicadores",
     "kpiShowLess": "Ver menos",
     "businessDayCaption": "Día de negocio de {from} a {to}: las ventas de madrugada cuentan en el día anterior.",
-    "zStraddleNote": "Una cuenta pagada en partes que cruza la medianoche se asigna completa al día de su último pago; el efectivo esperado se calcula por la hora de cada pago."
+    "zStraddleNote": "Una cuenta pagada en partes que cruza la medianoche se asigna completa al día de su último pago; el efectivo esperado se calcula por la hora de cada pago.",
+    "zPartialCollections": "Cobros de cuentas no cerradas",
+    "zPartialCollectionsHint": "{count, plural, one {# cuenta} other {# cuentas}}",
+    "partialCollectionsLine": "Cobros de cuentas no cerradas: {amount} en {count, plural, one {# cuenta} other {# cuentas}}. Están incluidos en los totales, pero no en el conteo de cuentas."
   },
   "CashRegister": {
     "title": "Caja",

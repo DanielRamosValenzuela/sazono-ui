@@ -1,13 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Banknote, MapPin, Store, Users } from "lucide-react";
+import { Banknote, FileText, Inbox, MapPin, Percent, Store, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 import { adminApi } from "@/shared/api/admin-api";
 import { formatMoney, intlNumberLocale } from "@/shared/lib/format";
 import { BarChart, BarList } from "@/shared/ui/charts";
 import { StatCard } from "@/shared/ui/stat-card";
+import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 
@@ -30,6 +31,12 @@ export function PlatformOverview() {
   });
 
   const metrics = metricsQuery.data;
+  const totals = metrics?.totals;
+  const hasBillingMetrics =
+    metricsQuery.isLoading || totals?.lastClosedMonthFee !== undefined;
+  const feePeriod = totals?.lastClosedMonthPeriod
+    ? formatMonthLabel(totals.lastClosedMonthPeriod, locale)
+    : null;
   const compact = new Intl.NumberFormat(intlNumberLocale(locale), {
     notation: "compact",
     maximumFractionDigits: 1,
@@ -95,6 +102,57 @@ export function PlatformOverview() {
           isLoading={metricsQuery.isLoading}
         />
       </section>
+
+      {hasBillingMetrics ? (
+        <section
+          aria-label={t("businessAria")}
+          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        >
+          <StatCard
+            label={t("lastMonthFee")}
+            value={
+              totals?.lastClosedMonthFee !== undefined
+                ? formatMoney(totals.lastClosedMonthFee)
+                : "—"
+            }
+            hint={
+              feePeriod
+                ? t("lastMonthFeeHint", { month: feePeriod })
+                : undefined
+            }
+            icon={<Percent />}
+            isLoading={metricsQuery.isLoading}
+          />
+          <StatCard
+            label={t("pendingStatements")}
+            value={String(totals?.pendingStatementsCount ?? "—")}
+            footer={
+              <Link
+                href="/admin/billing"
+                className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t("pendingStatementsLink")}
+              </Link>
+            }
+            icon={<FileText />}
+            isLoading={metricsQuery.isLoading}
+          />
+          <StatCard
+            label={t("newLeads")}
+            value={String(totals?.newLeadsCount ?? "—")}
+            footer={
+              <Link
+                href="/admin/leads"
+                className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t("newLeadsLink")}
+              </Link>
+            }
+            icon={<Inbox />}
+            isLoading={metricsQuery.isLoading}
+          />
+        </section>
+      ) : null}
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">

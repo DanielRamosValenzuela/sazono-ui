@@ -1722,15 +1722,22 @@
     "activeRestaurants": "{count, plural, one {# active} other {# active}}",
     "branches": "Branches",
     "staff": "Registered people",
-    "processedTotal": "Payments processed",
+    "processedTotal": "Net sales processed",
     "paymentsCount": "{count, plural, one {# payment} other {# payments}}",
-    "monthlyTitle": "Payments by month",
-    "monthlyDescription": "Total processed by restaurants over the last 12 months.",
+    "monthlyTitle": "Net sales by month",
+    "monthlyDescription": "Net sales processed by restaurants over the last 12 months.",
     "topTitle": "Top-selling restaurants",
     "topDescription": "The five restaurants that processed the most payments.",
     "paymentsShort": "{count, plural, one {# payment} other {# payments}}",
     "noData": "No data to show yet.",
-    "loadError": "We couldn't load the metrics. Refresh the page to try again."
+    "loadError": "We couldn't load the metrics. Refresh the page to try again.",
+    "businessAria": "Billing and leads indicators",
+    "lastMonthFee": "Last closed month fee",
+    "lastMonthFeeHint": "Sazono fee for {month}",
+    "pendingStatements": "Pending statements",
+    "pendingStatementsLink": "Go to billing",
+    "newLeads": "New leads",
+    "newLeadsLink": "View leads"
   },
   "RestaurantsDirectory": {
     "title": "Restaurants",
@@ -2575,7 +2582,10 @@
     "kpiShowAll": "Show all metrics",
     "kpiShowLess": "Show less",
     "businessDayCaption": "Business day from {from} to {to}: late-night sales count toward the previous day.",
-    "zStraddleNote": "A bill paid in parts across midnight is assigned in full to the day of its last payment; expected cash is calculated by the time of each payment."
+    "zStraddleNote": "A bill paid in parts across midnight is assigned in full to the day of its last payment; expected cash is calculated by the time of each payment.",
+    "zPartialCollections": "Collections on unclosed bills",
+    "zPartialCollectionsHint": "{count, plural, one {# bill} other {# bills}}",
+    "partialCollectionsLine": "Collections on unclosed bills: {amount} across {count, plural, one {# bill} other {# bills}}. They are included in the totals but not in the bill count."
   },
   "CashRegister": {
     "title": "Cash register",

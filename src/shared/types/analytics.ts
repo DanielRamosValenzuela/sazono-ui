@@ -48,6 +48,7 @@ export type RestaurantDetail = {
   slug: string;
   branchQuota: number;
   platformFeeBps?: number;
+  branchCount?: number;
   status: RestaurantStatus;
   currency: string;
   timezone: string;
@@ -95,6 +96,10 @@ export type PlatformMetrics = {
     staffUsers: number;
     paymentsAmount: string;
     paymentsCount: number;
+    lastClosedMonthPeriod?: string;
+    lastClosedMonthFee?: string;
+    pendingStatementsCount?: number;
+    newLeadsCount?: number;
   };
   monthlyPayments: MonthlyPaymentsPoint[];
   topRestaurants: TopRestaurant[];

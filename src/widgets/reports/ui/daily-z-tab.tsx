@@ -49,6 +49,13 @@ export function buildDailyZCsv(data: DailyZResponse, t: Translate): string {
     push(t("zTips"), Number(data.sales.tipAmount));
     push(t("zCollected"), Number(data.sales.collected));
     push(t("zDiscounts"), data.sales.discountCount, Number(data.sales.discounts));
+    if (data.sales.partialCollections) {
+      push(
+        t("zPartialCollections"),
+        data.sales.partialCollections.bills,
+        Number(data.sales.partialCollections.amount)
+      );
+    }
     push(t("zRefunds"), data.refunds.count, Number(data.refunds.amount));
     push(t("zRefundNet"), Number(data.refunds.netAmount));
     push(t("zRefundVat"), Number(data.refunds.vatAmount));
@@ -287,6 +294,15 @@ export function DailyZTab({
                   value={formatMoney(data.sales.discounts)}
                   hint={t("zDiscountsHint", { count: data.sales.discountCount })}
                 />
+                {data.sales.partialCollections ? (
+                  <StatCard
+                    label={t("zPartialCollections")}
+                    value={formatMoney(data.sales.partialCollections.amount)}
+                    hint={t("zPartialCollectionsHint", {
+                      count: data.sales.partialCollections.bills,
+                    })}
+                  />
+                ) : null}
                 <StatCard
                   label={t("zRefunds")}
                   value={formatMoney(data.refunds.amount)}
