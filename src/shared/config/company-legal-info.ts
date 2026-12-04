@@ -6,6 +6,9 @@ export const companyLegalInfo = {
   jurisdictionCity: null as string | null,
 };
 
-export function legalField(value: string | null, pendingLabel: string): string {
+export function legalField(
+  value: string | null,
+  pendingLabel: string
+): string {
   return value ?? pendingLabel;
 }
