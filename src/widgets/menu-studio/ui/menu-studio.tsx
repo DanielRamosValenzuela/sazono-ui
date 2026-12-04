@@ -36,6 +36,7 @@ import type {
 } from "@/shared/types/menu";
 import { FieldGroup, FieldLabel, SelectInput } from "@/shared/ui/form-controls";
 import { MenuEditorPanel } from "./menu-editor-panel";
+import { MenuTransferDialog, type TransferDone } from "./menu-transfer-dialog";
 import { MenuVersionsPanel } from "./menu-versions-panel";
 import { StationsPanel } from "./stations-panel";
 import {
@@ -48,6 +49,7 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 interface AdminBranch {
   branchId: string;
   branchName: string;
+  branchStatus?: "ACTIVE" | "INACTIVE";
 }
 
 function getAdminBranches(profile: AuthenticatedProfile): AdminBranch[] {
@@ -61,6 +63,7 @@ function getAdminBranches(profile: AuthenticatedProfile): AdminBranch[] {
     branchMap.set(branchRole.branchId, {
       branchId: branchRole.branchId,
       branchName: branchRole.branchName,
+      branchStatus: branchRole.branchStatus,
     });
   }
 
@@ -104,6 +107,7 @@ export function MenuStudio() {
 
   const [rawSelectedMenuId, setSelectedMenuId] = useState("");
   const [stationsOpen, setStationsOpen] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
   const editorRef = useRef<HTMLDivElement>(null);
 
   const selectMenu = (menuId: string) => {
@@ -188,6 +192,40 @@ export function MenuStudio() {
         queryKey: ["orders", "published-menu"],
       }),
     ]);
+
+  const transferBranches = useMemo(
+    () => adminBranches.filter((branch) => branch.branchStatus !== "INACTIVE"),
+    [adminBranches]
+  );
+
+  const handleTransferDone = (done: TransferDone) => {
+    void invalidateMenus();
+    void queryClient.invalidateQueries({ queryKey: ["menus", "stations"] });
+    void queryClient.invalidateQueries({ queryKey: ["menus", "modifier-groups"] });
+    writeRememberedMenuId(done.branchId, done.menuId);
+    setTransferOpen(false);
+
+    if (done.kind === "import" && done.branchId === selectedBranchId) {
+      selectMenu(done.menuId);
+      toast.success(t("transferImportSuccess", { name: done.menuName }));
+      return;
+    }
+
+    const message =
+      done.kind === "copy"
+        ? t("transferCopySuccess", { name: done.menuName, branch: done.branchName })
+        : t("transferImportSuccess", { name: done.menuName });
+
+    toast.success(message, {
+      action: {
+        label: t("transferViewBranch"),
+        onClick: () => {
+          setSelectedBranchId(done.branchId);
+          setSelectedMenuId("");
+        },
+      },
+    });
+  };
 
   const createStationMutation = useMutation({
     mutationFn: (payload: CreatePreparationStationRequest) =>
@@ -771,6 +809,7 @@ export function MenuStudio() {
                 renameMenuMutation.mutate({ menuId, name }, options)
               }
               onDelete={(menuId, options) => deleteMenuMutation.mutate(menuId, options)}
+              onOpenTransfer={() => setTransferOpen(true)}
             />
           </div>
         </div>
@@ -888,6 +927,19 @@ export function MenuStudio() {
           />
         </div>
       </section>
+
+      {transferOpen && accessToken ? (
+        <MenuTransferDialog
+          accessToken={accessToken}
+          menus={menus}
+          selectedMenuId={selectedMenuId}
+          branchId={selectedBranchId}
+          branches={transferBranches}
+          onClose={() => setTransferOpen(false)}
+          onDone={handleTransferDone}
+          onUncertain={() => void invalidateMenus()}
+        />
+      ) : null}
     </div>
   );
 }

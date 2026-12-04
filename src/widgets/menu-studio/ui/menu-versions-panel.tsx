@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   Archive,
+  ArrowLeftRight,
   BookOpenText,
   CheckCircle2,
   ChevronDown,
@@ -108,6 +109,7 @@ type MenuVersionsPanelProps = {
   onDuplicate: (menuId: string, name: string, options?: MutationOptions) => void;
   onRename: (menuId: string, name: string, options?: MutationOptions) => void;
   onDelete: (menuId: string, options?: MutationOptions) => void;
+  onOpenTransfer: () => void;
 };
 
 type NameDialogProps = {
@@ -243,6 +245,7 @@ export function MenuVersionsPanel({
   onDuplicate,
   onRename,
   onDelete,
+  onOpenTransfer,
 }: MenuVersionsPanelProps) {
   const t = useTranslations("MenuStudio");
   const locale = useLocale();
@@ -418,6 +421,17 @@ export function MenuVersionsPanel({
         ) : (
           <EmptyHint>{t("versionsEmpty")}</EmptyHint>
         )}
+
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="min-h-11 justify-self-start"
+          onClick={onOpenTransfer}
+        >
+          <ArrowLeftRight />
+          {t("transferOpen")}
+        </Button>
 
         <form
           onSubmit={form.handleSubmit((values) => {
