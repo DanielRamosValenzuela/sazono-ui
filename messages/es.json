@@ -3947,5 +3947,10 @@
     "cancel": "Cancelar",
     "success": "Tu PIN quedó actualizado.",
     "error": "No pudimos cambiar el PIN. Inténtalo de nuevo."
+  },
+  "PinLockout": {
+    "lockedMessage": "PIN bloqueado por demasiados intentos. Entra con tu contraseña o espera para reintentar.",
+    "lockedCountdown": "Podrás reintentar en {time}",
+    "lastAttempt": "PIN incorrecto. Es tu último intento antes del bloqueo."
   }
 }

@@ -31,6 +31,7 @@ export function PinPadScreen({
   onUsePassword,
 }: PinPadScreenProps) {
   const t = useTranslations("PinLogin");
+  const tLock = useTranslations("PinLockout");
   const [pin, setPin] = useState("");
   const [now, setNow] = useState(() => Date.now());
 
@@ -53,7 +54,7 @@ export function PinPadScreen({
   const countdown = `${Math.floor(remainingSeconds / 60)}:${String(
     remainingSeconds % 60
   ).padStart(2, "0")}`;
-  const message = isLocked ? t("locked", { time: countdown }) : errorMessage;
+  const message = isLocked ? tLock("lockedMessage") : errorMessage;
 
   const handlePinChange = (nextPin: string) => {
     if (isLocked) {
@@ -105,6 +106,15 @@ export function PinPadScreen({
           >
             {message ?? ""}
           </p>
+          {isLocked ? (
+            <p
+              role="timer"
+              aria-live="off"
+              className="mt-1 text-center text-sm font-semibold tabular-nums text-destructive"
+            >
+              {tLock("lockedCountdown", { time: countdown })}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col items-center">

@@ -13,6 +13,7 @@ const publicOnly = [
   "PaymentReturn",
   "RestaurantLoginScreen",
   "PinLogin",
+  "PinLockout",
 ];
 
 const adminOnly = [
@@ -63,6 +64,7 @@ const areas = {
       "AdminShell",
       "RestaurantLoginScreen",
       "PinLogin",
+      "PinLockout",
     ],
   },
   diner: {

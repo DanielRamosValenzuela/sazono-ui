@@ -28,6 +28,7 @@ import {
   savePinLoginCandidate,
   type PinLoginCandidate,
 } from "@/features/pin-login/model/pin-login-preferences";
+import { readPinFailure } from "@/features/pin-login/model/pin-failure";
 import { PinPadScreen } from "@/features/pin-login/ui/pin-pad-screen";
 import { SetupPinScreen } from "@/features/pin-login/ui/setup-pin-screen";
 
@@ -35,8 +36,6 @@ type RestaurantLoginProps = {
   slug: string;
   initialRestaurant?: RestaurantBySlug;
 };
-
-const DEFAULT_PIN_LOCK_SECONDS = 15 * 60;
 
 type LoginMode = "password" | "pin-login" | "setup-pin";
 
@@ -53,6 +52,7 @@ export function RestaurantLogin({
   const t = useTranslations("RestaurantLoginScreen");
   const tShell = useTranslations("AdminShell");
   const tPin = useTranslations("PinLogin");
+  const tPinLockout = useTranslations("PinLockout");
   const router = useRouter();
   const session = useAdminSession();
 
@@ -148,37 +148,21 @@ export function RestaurantLogin({
       router.push(postLoginPath(response.user));
     },
     onError: (error) => {
-      const details =
-        error instanceof ApiError &&
-        typeof error.details === "object" &&
-        error.details !== null
-          ? (error.details as {
-              attemptsRemaining?: unknown;
-              retryAfterSeconds?: unknown;
-            })
-          : null;
+      const failure = readPinFailure(error);
 
-      if (
-        error instanceof ApiError &&
-        (error.code === "PIN_LOCKED" ||
-          error.status === 429 ||
-          (!error.code && /bloqueado/i.test(error.message)))
-      ) {
-        const seconds =
-          typeof details?.retryAfterSeconds === "number"
-            ? details.retryAfterSeconds
-            : (error.retryAfter ?? DEFAULT_PIN_LOCK_SECONDS);
-
+      if (failure?.kind === "locked") {
         setPinLoginError(null);
-        setPinLockedUntil(Date.now() + seconds * 1000);
+        setPinLockedUntil(failure.lockedUntil);
         return;
       }
 
-      if (error instanceof ApiError && error.code === "PIN_INVALID") {
+      if (failure?.kind === "invalid") {
         setPinLoginError(
-          typeof details?.attemptsRemaining === "number"
-            ? tPin("invalidAttempts", { count: details.attemptsRemaining })
-            : tPin("invalid")
+          failure.attemptsRemaining === 1
+            ? tPinLockout("lastAttempt")
+            : failure.attemptsRemaining !== null
+              ? tPin("invalidAttempts", { count: failure.attemptsRemaining })
+              : tPin("invalid")
         );
         return;
       }

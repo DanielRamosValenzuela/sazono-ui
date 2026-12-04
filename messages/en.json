@@ -3947,5 +3947,10 @@
     "cancel": "Cancel",
     "success": "Your PIN was updated.",
     "error": "We could not change the PIN. Please try again."
+  },
+  "PinLockout": {
+    "lockedMessage": "PIN locked after too many attempts. Sign in with your password or wait to try again.",
+    "lockedCountdown": "You can try again in {time}",
+    "lastAttempt": "Incorrect PIN. This is your last attempt before the lockout."
   }
 }
