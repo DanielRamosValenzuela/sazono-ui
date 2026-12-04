@@ -9,6 +9,10 @@ import type {
   CreateFloorTableRequest,
   CreateTableZoneRequest,
   FloorTable,
+  MergeTableSessionsRequest,
+  MergeTableSessionsResponse,
+  MoveTableSessionRequest,
+  MoveTableSessionResponse,
   OpenCounterSessionRequest,
   OpenTableSessionRequest,
   RenameCounterSessionRequest,
@@ -104,6 +108,28 @@ export const floorApi = {
     payload: AbandonTableSessionRequest
   ) {
     return apiRequest<TableSessionDetail>(`/floor/table-sessions/${tableSessionId}/abandon`, {
+      method: "POST",
+      token,
+      body: payload,
+    });
+  },
+  moveTableSession(
+    token: string,
+    tableSessionId: string,
+    payload: MoveTableSessionRequest
+  ) {
+    return apiRequest<MoveTableSessionResponse>(`/floor/table-sessions/${tableSessionId}/move`, {
+      method: "POST",
+      token,
+      body: payload,
+    });
+  },
+  mergeTableSessions(
+    token: string,
+    tableSessionId: string,
+    payload: MergeTableSessionsRequest
+  ) {
+    return apiRequest<MergeTableSessionsResponse>(`/floor/table-sessions/${tableSessionId}/merge`, {
       method: "POST",
       token,
       body: payload,
