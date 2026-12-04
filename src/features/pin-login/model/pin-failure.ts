@@ -45,15 +45,14 @@ export function readPinFailure(
     (!error.code && /bloqueado/i.test(error.message));
 
   if (isLocked) {
-    const seconds =
-      retryAfterSeconds ?? error.retryAfter ?? DEFAULT_PIN_LOCK_SECONDS;
+    const seconds = retryAfterSeconds ?? error.retryAfter;
 
     return {
       kind: "locked",
       lockedUntil:
-        lockedUntil !== null && lockedUntil > now
+        seconds === null && lockedUntil !== null && lockedUntil > now
           ? lockedUntil
-          : now + Math.max(1, seconds) * 1000,
+          : now + Math.max(1, seconds ?? DEFAULT_PIN_LOCK_SECONDS) * 1000,
     };
   }
 

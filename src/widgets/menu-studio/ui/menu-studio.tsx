@@ -399,6 +399,7 @@ export function MenuStudio() {
 
   const reorderCategoriesMutation = useMutation({
     mutationKey: reorderMutationKey,
+    scope: { id: "menu-reorder" },
     mutationFn: ({
       menuId,
       payload,
@@ -428,6 +429,7 @@ export function MenuStudio() {
 
   const reorderItemsMutation = useMutation({
     mutationKey: reorderMutationKey,
+    scope: { id: "menu-reorder" },
     mutationFn: ({
       menuCategoryId,
       payload,
