@@ -2,6 +2,10 @@
 
 import { useEffect } from "react";
 import { Capacitor } from "@capacitor/core";
+import {
+  formatAppVersion,
+  readNativeAppVersion,
+} from "@/features/app-update/model/native-app-version";
 import { acquireKeepAwake } from "../native/keep-awake";
 import { printDeviceApi } from "@/shared/api/print-device-api";
 import { registerBuiltinPrintTransports } from "../transports/builtin";
@@ -97,8 +101,10 @@ export function usePrintClientRunner() {
 }
 
 export async function pairPrintDevice(code: string, name: string) {
+  const nativeVersion = readNativeAppVersion();
   const response = await printDeviceApi.pair({
     code,
+    ...(nativeVersion ? { appVersion: formatAppVersion(nativeVersion) } : {}),
     ...(name ? { name } : {}),
     kind: Capacitor.isNativePlatform() ? "ANDROID_APP" : "BROWSER",
   });

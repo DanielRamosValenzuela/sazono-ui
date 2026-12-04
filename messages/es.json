@@ -1780,7 +1780,18 @@
     "inactiveBranchesTitle": "Tus sucursales están desactivadas",
     "inactiveBranchesDescription": "Las sucursales donde trabajas están desactivadas. Pide a un administrador que las reactive.",
     "restaurantSuspended": "Tu restaurante está suspendido. Contacta a Sazono para reactivarlo.",
-    "changePin": "Cambiar PIN"
+    "changePin": "Cambiar PIN",
+    "appUpdate": {
+      "title": "Actualiza la app",
+      "description": "Esta versión de la app Sazono Staff ya no es compatible con el servidor. Instala la versión nueva para seguir trabajando.",
+      "currentVersion": "Tu versión: {version}",
+      "latestVersion": "Versión disponible: {version}",
+      "download": "Descargar actualización",
+      "noDownload": "Pide a tu administrador el archivo de la nueva versión.",
+      "recheck": "Comprobar de nuevo",
+      "rechecking": "Comprobando…",
+      "stillOutdated": "Todavía necesitas actualizar la app."
+    }
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",

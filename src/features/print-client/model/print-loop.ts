@@ -1,4 +1,8 @@
 import { ApiError } from "@/shared/api/http-client";
+import {
+  formatAppVersion,
+  readNativeAppVersion,
+} from "@/features/app-update/model/native-app-version";
 import { toPrintErrorCode } from "@/shared/lib/print-error";
 import { printDeviceApi } from "@/shared/api/print-device-api";
 import type { PrintDeviceJob } from "@/shared/types/print-device";
@@ -117,7 +121,12 @@ async function sendHeartbeat(token: string) {
     }),
   );
 
-  await printDeviceApi.heartbeat(token, { printers: reports });
+  const nativeVersion = readNativeAppVersion();
+
+  await printDeviceApi.heartbeat(token, {
+    ...(nativeVersion ? { appVersion: formatAppVersion(nativeVersion) } : {}),
+    printers: reports,
+  });
 }
 
 async function flushPendingAcks(token: string) {

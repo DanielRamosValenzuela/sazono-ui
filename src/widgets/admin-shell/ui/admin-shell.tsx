@@ -62,6 +62,8 @@ import { AdminShellLoading } from "./admin-shell-loading";
 import { PlatformLoginScreen } from "./platform-login-screen";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { SupportHelp } from "./support-help";
+import { AppUpdateRequired } from "@/features/app-update/ui/app-update-required";
+import { useAppUpdateGate } from "@/features/app-update/model/use-app-update-gate";
 
 type NavItem = {
   href: string;
@@ -107,6 +109,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
   usePushRegistration();
   useAndroidBackButton();
   useSessionExpiryWatcher();
+  const updateGate = useAppUpdateGate();
 
   useEffect(() => {
     if (area !== "staff") {
@@ -146,6 +149,18 @@ export function AdminShell({ children, area }: AdminShellProps) {
       router.replace("/admin");
     }
   }, [redirectToFirstBranch, router]);
+
+  if (updateGate.required && updateGate.version) {
+    return (
+      <AppUpdateRequired
+        version={updateGate.version}
+        config={updateGate.config}
+        isRechecking={updateGate.isRechecking}
+        rechecked={updateGate.rechecked}
+        onRecheck={updateGate.recheck}
+      />
+    );
+  }
 
   if (!session.isClientReady || redirectToFirstBranch) {
     return <AdminShellLoading />;
