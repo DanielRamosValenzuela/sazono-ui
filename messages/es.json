@@ -1691,6 +1691,7 @@
     "noRoles": "Esta cuenta todavía no tiene un rol en ninguna sucursal. El siguiente paso es crear la primera sucursal."
   },
   "AdminShell": {
+    "attentionSummary": "{count, plural, one {# alerta requiere atención} other {# alertas requieren atención}}",
     "navOverview": "Resumen",
     "navRestaurants": "Restaurantes",
     "navLeads": "Leads",

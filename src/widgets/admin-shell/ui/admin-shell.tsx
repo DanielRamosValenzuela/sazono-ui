@@ -87,10 +87,13 @@ export function AdminShell({ children, area }: AdminShellProps) {
   const tLogout = useTranslations("ConfirmActions.staff.staff-logout");
   const router = useRouter();
   const pathname = usePathname();
-  const tAttention = useTranslations("RestaurantOverview.attention");
   const attentionBranchIds = Array.from(
-    new Set(session.supervisorBranches.map((branch) => branch.branchId))
-  ).sort();
+    new Map(
+      session.supervisorBranches.map((branch) => [branch.branchId, branch])
+    ).values()
+  )
+    .sort((left, right) => left.branchName.localeCompare(right.branchName))
+    .map((branch) => branch.branchId);
   const [attentionBranchId] = useRememberedBranch(attentionBranchIds);
   const { total: attentionTotal } = useBranchAttention({
     token: session.accessToken ?? null,
@@ -466,7 +469,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
               <Button
                 variant="outline"
                 className="ml-auto h-11 gap-1.5 rounded-full border-warning/40 bg-warning/10 px-3 lg:hidden"
-                aria-label={tAttention("summary", { count: attentionTotal })}
+                aria-label={t("attentionSummary", { count: attentionTotal })}
                 onClick={openAttention}
               >
                 <TriangleAlert className="size-4 text-warning" aria-hidden="true" />
@@ -649,7 +652,7 @@ type NavSectionProps = {
 function NavSection({ title, items, t, onNavigate }: NavSectionProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const tAttention = useTranslations("RestaurantOverview.attention");
+  const tShell = useTranslations("AdminShell");
   const hrefs = items.map((item) => item.href).join("|");
 
   useEffect(() => {
@@ -696,7 +699,9 @@ function NavSection({ title, items, t, onNavigate }: NavSectionProps) {
                 {item.attentionCount ? (
                   <span
                     role="img"
-                    aria-label={tAttention("summary", { count: item.attentionCount })}
+                    aria-label={tShell("attentionSummary", {
+                      count: item.attentionCount,
+                    })}
                     className="ml-auto size-2.5 shrink-0 rounded-full bg-destructive ring-2 ring-sidebar"
                   />
                 ) : null}

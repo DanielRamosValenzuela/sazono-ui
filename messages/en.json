@@ -1691,6 +1691,7 @@
     "noRoles": "This account doesn't have a role in any branch yet. The next step is to create the first branch."
   },
   "AdminShell": {
+    "attentionSummary": "{count, plural, one {# alert needs attention} other {# alerts need attention}}",
     "navOverview": "Overview",
     "navRestaurants": "Restaurants",
     "navLeads": "Leads",
