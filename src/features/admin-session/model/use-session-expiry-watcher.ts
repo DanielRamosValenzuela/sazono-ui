@@ -8,6 +8,7 @@ import { getApiErrorCode } from "@/shared/lib/api-error-code";
 import { useAdminSessionStore } from "./admin-session.store";
 import {
   expireStoredSession,
+  isAccountDisabledError,
   isRestaurantInactiveError,
   refreshStoredSession,
   renewSessionToken,
@@ -40,6 +41,11 @@ export function useSessionExpiryWatcher() {
 
       if (isRestaurantInactiveError(error)) {
         expireStoredSession(queryClient, t("restaurantSuspended"));
+        return;
+      }
+
+      if (isAccountDisabledError(error)) {
+        expireStoredSession(queryClient, t("accountDisabled"));
         return;
       }
 

@@ -1795,7 +1795,12 @@
       "recheck": "Comprobar de nuevo",
       "rechecking": "Comprobando…",
       "stillOutdated": "Todavía necesitas actualizar la app."
-    }
+    },
+    "logoutEverywhereLabel": "Cerrar sesión también en mis otros dispositivos",
+    "logoutEverywhereHint": "Útil si perdiste un teléfono o dejaste tu cuenta abierta en otro equipo.",
+    "logoutEverywhereError": "No pudimos cerrar tus otras sesiones. Revisa tu conexión e inténtalo de nuevo.",
+    "sessionClosedElsewhere": "Tu sesión fue cerrada desde otro dispositivo. Inicia sesión de nuevo.",
+    "sessionReused": "Cerramos tu sesión por seguridad porque se usó desde otro lugar. Inicia sesión de nuevo."
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -3733,7 +3738,11 @@
       "AUDIT_DATE_INVALID": "La fecha indicada no es válida.",
       "AUDIT_RANGE_INVALID": "La fecha inicial no puede ser posterior a la final.",
       "BILL_NOT_PAYABLE": "La cuenta ya no admite pagos: puede que ya esté pagada, abandonada o anulada.",
-      "PAYMENT_IN_PROGRESS": "Hay un pago en curso sobre esta cuenta. Espera unos segundos e inténtalo de nuevo."
+      "PAYMENT_IN_PROGRESS": "Hay un pago en curso sobre esta cuenta. Espera unos segundos e inténtalo de nuevo.",
+      "ACCOUNT_DISABLED": "Tu cuenta fue desactivada. Habla con el administrador de tu restaurante.",
+      "SESSION_REVOKED": "Tu sesión fue cerrada. Inicia sesión de nuevo.",
+      "REFRESH_TOKEN_REUSED": "Cerramos tu sesión por seguridad porque se usó desde otro lugar. Inicia sesión de nuevo.",
+      "REFRESH_TOKEN_INVALID": "Tu sesión no es válida o expiró. Inicia sesión de nuevo."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
@@ -3953,7 +3962,9 @@
       "REFUND_REQUESTED": "Reembolso solicitado",
       "REFUND_RETRIED": "Reembolso reintentado",
       "RESTAURANT_UPDATED": "Datos del restaurante actualizados por Sazono",
-      "TERMINAL_RESOLVE_APPROVAL_FAILED": "Aprobación de resolución de cobro fallida"
+      "TERMINAL_RESOLVE_APPROVAL_FAILED": "Aprobación de resolución de cobro fallida",
+      "AUTH_LOGOUT_ALL": "Sesión cerrada en todos los dispositivos",
+      "AUTH_SESSION_REUSE_DETECTED": "Sesión cerrada por uso repetido del token"
     },
     "pageTitle": "Registro de actividad",
     "pageDescription": "Quién hizo qué en la sucursal: cambios de ajustes, reembolsos, descuentos, cancelaciones y más. Solo lo ve el administrador.",

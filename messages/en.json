@@ -1795,7 +1795,12 @@
       "recheck": "Check again",
       "rechecking": "Checking…",
       "stillOutdated": "You still need to update the app."
-    }
+    },
+    "logoutEverywhereLabel": "Also sign out of my other devices",
+    "logoutEverywhereHint": "Useful if you lost a phone or left your account open on another device.",
+    "logoutEverywhereError": "We could not sign out your other sessions. Check your connection and try again.",
+    "sessionClosedElsewhere": "Your session was closed from another device. Please sign in again.",
+    "sessionReused": "We closed your session for security because it was used from somewhere else. Please sign in again."
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -3733,7 +3738,11 @@
       "AUDIT_DATE_INVALID": "The date you entered is not valid.",
       "AUDIT_RANGE_INVALID": "The start date cannot be after the end date.",
       "BILL_NOT_PAYABLE": "This bill no longer accepts payments: it may already be paid, abandoned or voided.",
-      "PAYMENT_IN_PROGRESS": "A payment is in progress on this bill. Wait a few seconds and try again."
+      "PAYMENT_IN_PROGRESS": "A payment is in progress on this bill. Wait a few seconds and try again.",
+      "ACCOUNT_DISABLED": "Your account was deactivated. Talk to your restaurant administrator.",
+      "SESSION_REVOKED": "Your session was closed. Please sign in again.",
+      "REFRESH_TOKEN_REUSED": "We closed your session for security because it was used from somewhere else. Please sign in again.",
+      "REFRESH_TOKEN_INVALID": "Your session is not valid or expired. Please sign in again."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
@@ -3953,7 +3962,9 @@
       "REFUND_REQUESTED": "Refund requested",
       "REFUND_RETRIED": "Refund retried",
       "RESTAURANT_UPDATED": "Restaurant details updated by Sazono",
-      "TERMINAL_RESOLVE_APPROVAL_FAILED": "Charge resolution approval failed"
+      "TERMINAL_RESOLVE_APPROVAL_FAILED": "Charge resolution approval failed",
+      "AUTH_LOGOUT_ALL": "Signed out of all devices",
+      "AUTH_SESSION_REUSE_DETECTED": "Session closed after repeated token use"
     },
     "pageTitle": "Activity log",
     "pageDescription": "Who did what in the branch: settings changes, refunds, discounts, cancellations and more. Only administrators can see it.",

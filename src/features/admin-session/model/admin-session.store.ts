@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { Capacitor } from "@capacitor/core";
 import type { AuthenticatedProfile, AuthResponse } from "@/shared/types/auth";
 import { resolveSessionStorage } from "./secure-storage";
 
@@ -90,3 +91,11 @@ export const useAdminSessionStore = create<AdminSessionState>()(
     }
   )
 );
+
+if (typeof window !== "undefined" && !Capacitor.isNativePlatform()) {
+  window.addEventListener("storage", (event) => {
+    if (event.key === null || event.key === "sazono-admin-session") {
+      void useAdminSessionStore.persist.rehydrate();
+    }
+  });
+}
