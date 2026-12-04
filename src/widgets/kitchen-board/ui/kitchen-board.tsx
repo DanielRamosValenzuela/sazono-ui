@@ -185,7 +185,7 @@ function useNow(intervalMs: number) {
 export function KitchenBoard() {
   useKeepAwake(true);
   const t = useTranslations("KitchenBoard");
-  const tStatusRoot = useTranslations("Shared.stationTicketStatus");
+  const tStatus = useTranslations("Shared.stationTicketStatus");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const session = useAdminSession();
@@ -517,7 +517,6 @@ export function KitchenBoard() {
   }
 
   const showStation = !selectedStationId;
-  const tStatus = tStatusRoot;
 
   return (
     <div
