@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Banknote, CircleAlert, TriangleAlert } from "lucide-react";
+import { Banknote, CircleAlert, Printer, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { PrintActionButton } from "@/features/bill-print/ui/print-action-button";
+import { billPrintApi } from "@/shared/api/bill-print-api";
 import { ApiError } from "@/shared/api/http-client";
 import { refundsApi } from "@/shared/api/refunds-api";
 import { formatMoney } from "@/shared/lib/format";
@@ -146,6 +148,7 @@ function RefundForm({
 }: RefundFormProps) {
   const t = useTranslations("Refunds");
   const tReports = useTranslations("Reports");
+  const tPrint = useTranslations("BillPrint");
   const queryClient = useQueryClient();
   const [idempotencyKey] = useState(newIdempotencyKey);
   const [amount, setAmount] = useState("");
@@ -463,6 +466,22 @@ function RefundForm({
             <RefundCancelOrders token={token} branchId={branchId} orders={activeOrders} />
           ) : null}
         </div>
+        {settled ? (
+          <PrintActionButton
+            token={token}
+            branchId={branchId}
+            label={tPrint("creditNote")}
+            icon={<Printer aria-hidden="true" />}
+            run={(printerId) =>
+              billPrintApi.printCreditNote(
+                token!,
+                branchId,
+                liveRefund.refundId,
+                printerId
+              )
+            }
+          />
+        ) : null}
         <DialogFooter>
           <Button className="h-11" onClick={onClose}>
             {t("close")}

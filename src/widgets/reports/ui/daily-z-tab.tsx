@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PrintActionButton } from "@/features/bill-print/ui/print-action-button";
+import { billPrintApi } from "@/shared/api/bill-print-api";
 import { reportsApi, retryReportRequest } from "@/shared/api/reports-api";
 import { formatMoney } from "@/shared/lib/format";
 import type { DailyZResponse } from "@/shared/types/reports";
@@ -74,6 +76,14 @@ export function buildDailyZCsv(data: DailyZResponse, t: Translate): string {
       push(row.category, row.quantity, Number(row.amount));
     }
     push("");
+    if (data.byItem && data.byItem.length > 0) {
+      push(t("zByItem"));
+      push(t("zItem"), t("zQuantity"), t("zAmount"));
+      for (const row of data.byItem) {
+        push(row.name, row.quantity, Number(row.amount));
+      }
+      push("");
+    }
   }
 
   push(t("zCashClosing"));
@@ -231,7 +241,22 @@ export function DailyZTab({
         ) : (
           <p className="text-sm font-medium">{t("zTodayOnly")}</p>
         )}
-        <div className="ml-auto flex flex-wrap gap-2">
+        <div className="ml-auto flex flex-wrap items-start gap-2">
+          <PrintActionButton
+            token={token}
+            branchId={branchId}
+            label={t("zSendToPrinter")}
+            icon={<Printer aria-hidden="true" />}
+            disabled={!data}
+            className="print:hidden"
+            buttonClassName="pointer-fine:min-h-0"
+            run={(printerId) =>
+              billPrintApi.printZReport(token!, branchId, {
+                date: fullAccess ? data?.date : undefined,
+                printerId,
+              })
+            }
+          />
           <Button variant="outline" className="min-h-11 pointer-fine:min-h-0" disabled={!data} onClick={exportCsv}>
             <Download />
             {t("exportCsv")}
@@ -463,6 +488,29 @@ export function DailyZTab({
                   ) : null}
                 </tbody>
               </SectionTable>
+
+              {data.byItem && data.byItem.length > 0 ? (
+                <SectionTable title={t("zByItem")}>
+                  <thead>
+                    <tr>
+                      <HeadCell>{t("zItem")}</HeadCell>
+                      <HeadCell align="right">{t("zQuantity")}</HeadCell>
+                      <HeadCell align="right">{t("zAmount")}</HeadCell>
+                      <HeadCell align="right">{t("zShare")}</HeadCell>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.byItem.map((row, index) => (
+                      <tr key={`${row.name}-${index}`}>
+                        <BodyCell>{row.name}</BodyCell>
+                        <BodyCell align="right">{row.quantity}</BodyCell>
+                        <BodyCell align="right">{formatMoney(row.amount)}</BodyCell>
+                        <BodyCell align="right">{row.share.toFixed(1)}%</BodyCell>
+                      </tr>
+                    ))}
+                  </tbody>
+                </SectionTable>
+              ) : null}
             </>
           ) : null}
 

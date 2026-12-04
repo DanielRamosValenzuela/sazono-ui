@@ -28,6 +28,7 @@ import { newIdempotencyKey } from "@/shared/lib/idempotency";
 import { DEFAULT_TIP_PRESETS } from "@/shared/lib/tip-config";
 import type { PaymentResult } from "@/shared/types/order";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
+import { BillPrintButtons } from "@/features/bill-print/ui/bill-print-buttons";
 import { BillTaxDocuments } from "@/widgets/tax-invoicing/ui/bill-tax-documents";
 import {
   MANUAL_PAYMENT_METHODS,
@@ -373,6 +374,18 @@ export function BillPayDialog({
               canRetry={false}
               awaitDocuments
             />
+            <BillPrintButtons
+              token={accessToken}
+              branchId={branchId}
+              billId={billId}
+              status={
+                paid.remaining !== null && paid.remaining > 0
+                  ? "PARTIALLY_PAID"
+                  : "PAID"
+              }
+              hasPayments
+              show="receipt"
+            />
             <DialogFooter>
               <Button type="button" onClick={onClose}>
                 {t("payDone")}
@@ -594,6 +607,15 @@ export function BillPayDialog({
                 {t("payTotalDue", { amount: formatMoney(due, "CLP") })}
               </p>
             ) : null}
+
+            <BillPrintButtons
+              token={accessToken}
+              branchId={branchId}
+              billId={billId}
+              status="OPEN"
+              hasPayments={false}
+              show="preBill"
+            />
 
             <DialogFooter>
               <Button
