@@ -57,7 +57,6 @@
       "required": "Fill in this field.",
       "email": "Enter a valid email address, for example name@domain.com.",
       "minLength": "Use at least {min} characters.",
-      "digitsRange": "Enter between {min} and {max} digits.",
       "mismatch": "The two entries don't match."
     }
   },

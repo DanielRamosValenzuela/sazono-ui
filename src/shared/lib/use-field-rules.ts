@@ -33,26 +33,5 @@ export function useFieldRules() {
         return value.length >= min || t("minLength", { min });
       },
     }),
-    minChars: (min: number) => ({
-      validate: (value: string) => {
-        if (!value.trim()) {
-          return t("required");
-        }
-
-        return value.trim().length >= min || t("minLength", { min });
-      },
-    }),
-    digits: (min: number, max: number) => ({
-      validate: (value: string) => {
-        if (!value) {
-          return t("required");
-        }
-
-        return (
-          new RegExp(`^\d{${min},${max}}$`).test(value) ||
-          t("digitsRange", { min, max })
-        );
-      },
-    }),
   };
 }
