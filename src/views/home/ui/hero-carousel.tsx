@@ -132,8 +132,8 @@ export function HeroCarousel({ className }: { className?: string }) {
       aria-roledescription="carousel"
       aria-label={t("carousel_label")}
       className={cn("flex flex-col gap-3", className)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      onPointerEnter={(event) => setHovered(event.pointerType === "mouse")}
+      onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
       onBlur={handleBlur}
     >
