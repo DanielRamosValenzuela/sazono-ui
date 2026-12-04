@@ -2656,7 +2656,10 @@
     "zStraddleNote": "Una cuenta pagada en partes que cruza la medianoche se asigna completa al día de su último pago; el efectivo esperado se calcula por la hora de cada pago.",
     "zPartialCollections": "Cobros de cuentas no cerradas",
     "zPartialCollectionsHint": "{count, plural, one {# cuenta} other {# cuentas}}",
-    "partialCollectionsLine": "Cobros de cuentas no cerradas: {amount} en {count, plural, one {# cuenta} other {# cuentas}}. Están incluidos en los totales, pero no en el conteo de cuentas."
+    "partialCollectionsLine": "Cobros de cuentas no cerradas: {amount} en {count, plural, one {# cuenta} other {# cuentas}}. Están incluidos en los totales, pero no en el conteo de cuentas.",
+    "zSendToPrinter": "Enviar a impresora de cuentas",
+    "zByItem": "Por producto",
+    "zItem": "Producto"
   },
   "CashRegister": {
     "title": "Caja",
@@ -3697,7 +3700,18 @@
       "INVALID_JSON": "El cuerpo de la solicitud no es válido.",
       "PAYLOAD_TOO_LARGE": "El archivo o el contenido es demasiado grande.",
       "BRANCH_QUOTA_BELOW_COUNT": "No puedes bajar el cupo por debajo de las sucursales que ya existen ({branchCount}).",
-      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan."
+      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan.",
+      "BILL_NOT_OPEN": "Esta cuenta ya está pagada o cerrada. Imprime el comprobante.",
+      "BILL_EMPTY": "La cuenta no tiene productos para imprimir.",
+      "BILL_NOT_PAID": "La cuenta aún no tiene pagos registrados.",
+      "REFUND_NOT_COMPLETED": "El reembolso aún no está completado.",
+      "NO_RECEIPT_PRINTER": "No hay una impresora de cuentas activa.",
+      "RECEIPT_PRINTER_REQUIRED": "Elige la impresora y vuelve a intentar.",
+      "PRINTER_NOT_FOR_RECEIPTS": "Esa impresora no imprime cuentas. Elige otra.",
+      "PRINTER_NOT_FOUND": "La impresora ya no existe. Elige otra.",
+      "STATION_NOT_IN_BRANCH": "Alguna estación no pertenece a la sucursal.",
+      "INVALID_DATE": "La fecha no es válida: no puede ser futura.",
+      "PRINTING_TCP_DISABLED": "La impresión por red directa desde el servidor no está habilitada en este entorno."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
@@ -3947,5 +3961,22 @@
     "cancel": "Cancelar",
     "success": "Tu PIN quedó actualizado.",
     "error": "No pudimos cambiar el PIN. Inténtalo de nuevo."
+  },
+  "BillPrint": {
+    "group": "Impresión de documentos",
+    "preBill": "Imprimir cuenta",
+    "receipt": "Imprimir comprobante",
+    "creditNote": "Imprimir comprobante de reembolso",
+    "printer": "Impresora",
+    "sentLabel": "Enviado",
+    "sent": "Enviado a {printer}",
+    "sentOffline": "{printer} está sin conexión. Se imprimirá cuando vuelva, hasta 15 minutos.",
+    "alreadySent": "Ya se envió hace un momento a {printer}.",
+    "noPrinter": "No hay una impresora de cuentas. Pide a un administrador que marque una en Impresión.",
+    "noPrinterAdmin": "Configurar impresora",
+    "printersError": "No se pudo cargar la lista de impresoras. Toca para reintentar.",
+    "errors": {
+      "generic": "No se pudo enviar a la impresora. Intenta de nuevo."
+    }
   }
 }
