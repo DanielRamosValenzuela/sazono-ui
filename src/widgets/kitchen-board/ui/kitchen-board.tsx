@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-query";
 import {
   DndContext,
+  DragOverlay,
   PointerSensor,
   closestCenter,
   useDraggable,
@@ -20,7 +21,6 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { CSS } from "@dnd-kit/utilities";
 import {
   AlertCircle,
   Ban,
@@ -32,6 +32,8 @@ import {
   Flame,
   GripVertical,
   IceCreamCone,
+  Maximize2,
+  Minimize2,
   Soup,
   Undo2,
   VolumeX,
@@ -71,6 +73,9 @@ import type { PreparationStationType } from "@/shared/types/menu";
 import type { StationTicket, StationTicketStatus } from "@/shared/types/kitchen";
 import { SelectInput, TextArea } from "@/shared/ui/form-controls";
 import { useNewTicketAlert } from "../model/use-new-ticket-alert";
+import { useFillViewportHeight } from "../model/use-fill-viewport-height";
+import { SoldOutPanel } from "./sold-out-panel";
+import { StatusTabs } from "./status-tabs";
 import { TicketPrintIcon, TicketReprintButton } from "./ticket-print-controls";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { EmptyState } from "@/shared/ui/empty-state";
@@ -95,7 +100,9 @@ const SETTLE_DELAY_MS = 500;
 const CLOCK_TICK_MS = 30_000;
 const WARN_MINUTES = 10;
 const LATE_MINUTES = 20;
-const COLUMN_HEADER_TOP = "top-[calc(4.2rem+var(--safe-top,0px))]";
+const TABS_TOP = "top-[calc(4.2rem+var(--safe-top,0px))]";
+const BOARD_BOTTOM_PADDING_PX = 32;
+const KIOSK_BOTTOM_PADDING_PX = 16;
 
 const STATION_ICONS: Partial<Record<PreparationStationType, typeof ChefHat>> = {
   KITCHEN: ChefHat,
@@ -126,6 +133,13 @@ function formatTime(locale: string, value: string | null) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function ticketMainLabel(ticket: StationTicket) {
+  return (
+    ticket.displayNumber ??
+    (ticket.isCounter ? `#${ticket.ticketNumber ?? ""}` : ticket.tableCode)
+  );
 }
 
 function allowedTargets(status: StationTicketStatus): StationTicketStatus[] {
@@ -171,6 +185,7 @@ function useNow(intervalMs: number) {
 export function KitchenBoard() {
   useKeepAwake(true);
   const t = useTranslations("KitchenBoard");
+  const tStatus = useTranslations("Shared.stationTicketStatus");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const session = useAdminSession();
@@ -194,6 +209,47 @@ export function KitchenBoard() {
   const [selectedStationId, setSelectedStationId] = useState("");
   const [cancelTarget, setCancelTarget] = useState<StationTicket | null>(null);
   const [reportTarget, setReportTarget] = useState<StationTicket | null>(null);
+  const [mobileStatus, setMobileStatus] = useState<StationTicketStatus>("PENDING");
+  const [kiosk, setKiosk] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useFillViewportHeight(
+    gridRef,
+    kiosk ? KIOSK_BOTTOM_PADDING_PX : BOARD_BOTTOM_PADDING_PX,
+    kiosk
+  );
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        setKiosk(false);
+      }
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
+
+  const toggleKiosk = async () => {
+    if (kiosk) {
+      setKiosk(false);
+
+      if (document.fullscreenElement) {
+        await document.exitFullscreen().catch(() => undefined);
+      }
+
+      return;
+    }
+
+    setKiosk(true);
+
+    try {
+      await document.documentElement.requestFullscreen?.();
+    } catch {
+      return;
+    }
+  };
 
   const stationsQuery = useQuery({
     queryKey: ["kitchen", "stations", selectedBranchId],
@@ -377,7 +433,11 @@ export function KitchenBoard() {
   }, [tickets]);
 
   const now = useNow(CLOCK_TICK_MS);
-  const [draggingStatus, setDraggingStatus] = useState<StationTicketStatus | null>(null);
+  const [activeDragId, setActiveDragId] = useState<string | null>(null);
+  const activeDragTicket = activeDragId
+    ? (tickets.find((candidate) => candidate.stationTicketId === activeDragId) ?? null)
+    : null;
+  const draggingStatus = activeDragTicket?.status ?? null;
 
   const alert = useNewTicketAlert({
     tickets,
@@ -391,15 +451,13 @@ export function KitchenBoard() {
   );
 
   const handleDragStart = (event: DragStartEvent) => {
-    const ticket = tickets.find((candidate) => candidate.stationTicketId === event.active.id);
-
-    setDraggingStatus(ticket?.status ?? null);
+    setActiveDragId(String(event.active.id));
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
-    setDraggingStatus(null);
+    setActiveDragId(null);
 
     if (!over) {
       return;
@@ -435,9 +493,12 @@ export function KitchenBoard() {
   };
 
   const scrollToNewTicket = () => {
-    document
-      .getElementById(`kitchen-ticket-${alert.newIds[0]}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setMobileStatus("PENDING");
+    requestAnimationFrame(() =>
+      document
+        .getElementById(`kitchen-ticket-${alert.newIds[0]}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" })
+    );
   };
 
   const formatElapsed = (minutes: number) =>
@@ -458,9 +519,15 @@ export function KitchenBoard() {
   const showStation = !selectedStationId;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="min-w-52">
+    <div
+      className={cn(
+        "space-y-4",
+        kiosk &&
+          "fixed inset-0 z-40 space-y-3 overflow-y-auto bg-background p-4 pt-[max(1rem,var(--safe-top,0px))] pr-[max(1rem,var(--safe-right,0px))] pl-[max(1rem,var(--safe-left,0px))]"
+      )}
+    >
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+        <div className="min-w-36 flex-1 sm:min-w-52 sm:flex-none">
           <SelectInput
             aria-label={t("branchLabel")}
             value={selectedBranchId}
@@ -475,7 +542,7 @@ export function KitchenBoard() {
         </div>
 
         {stationsQuery.isError ? null : (
-          <div className="min-w-52">
+          <div className="min-w-36 flex-1 sm:min-w-52 sm:flex-none">
             <SelectInput
               aria-label={t("stationLabel")}
               value={selectedStationId}
@@ -492,9 +559,33 @@ export function KitchenBoard() {
           </div>
         )}
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:ml-auto sm:w-auto">
           <PrintStatusIndicator />
           <SoundToggle />
+          {canReadKitchen && accessToken ? (
+            <SoldOutPanel
+              accessToken={accessToken}
+              branchId={selectedBranchId}
+              stationId={selectedStationId}
+              enabled={session.isClientReady}
+            />
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-11 rounded-full"
+            aria-pressed={kiosk}
+            aria-label={t(kiosk ? "kioskExit" : "kioskEnter")}
+            title={t(kiosk ? "kioskExit" : "kioskEnter")}
+            onClick={() => void toggleKiosk()}
+          >
+            {kiosk ? (
+              <Minimize2 className="size-4" aria-hidden="true" />
+            ) : (
+              <Maximize2 className="size-4" aria-hidden="true" />
+            )}
+          </Button>
         </div>
       </div>
 
@@ -534,14 +625,34 @@ export function KitchenBoard() {
           collisionDetection={closestCenter}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
-          onDragCancel={() => setDraggingStatus(null)}
+          onDragCancel={() => setActiveDragId(null)}
         >
           <div
+            className={cn(
+              "sticky z-10 -mx-4 bg-background px-4 py-2 lg:hidden",
+              kiosk ? "top-0" : TABS_TOP
+            )}
+          >
+            <StatusTabs
+              label={t("statusTabsLabel")}
+              value={mobileStatus}
+              onChange={setMobileStatus}
+              tabs={BOARD_COLUMNS.map((column) => ({
+                id: column.status,
+                label: tStatus(column.status),
+                count: ticketsQuery.isPending
+                  ? undefined
+                  : (ticketsByStatus.get(column.status) ?? []).length,
+              }))}
+            />
+          </div>
+          <div
+            ref={gridRef}
             aria-busy={ticketsQuery.isPlaceholderData}
             inert={ticketsQuery.isPlaceholderData}
-            className={`grid grid-cols-[minmax(0,1fr)] gap-4 transition-opacity lg:grid-cols-[repeat(3,minmax(0,1fr))] ${ticketsQuery.isPlaceholderData ? "pointer-events-none opacity-60" : ""}`}
+            className={`grid grid-cols-[minmax(0,1fr)] gap-4 transition-opacity lg:grid-cols-[repeat(3,minmax(0,1fr))] lg:mb-0 lg:grid-rows-[minmax(0,1fr)] ${ticketsQuery.isPlaceholderData ? "pointer-events-none opacity-60" : ""}`}
           >
-            {BOARD_COLUMNS.map((column, columnIndex) => {
+            {BOARD_COLUMNS.map((column) => {
               const columnTickets = ticketsByStatus.get(column.status) ?? [];
               const dropAllowed =
                 draggingStatus === null ||
@@ -554,7 +665,7 @@ export function KitchenBoard() {
                   column={column}
                   count={ticketsQuery.isPending ? undefined : columnTickets.length}
                   dropAllowed={dropAllowed}
-                  collapsedOnPhone={ticketsQuery.isPending && columnIndex > 0}
+                  activeOnPhone={mobileStatus === column.status}
                 >
                   {ticketsQuery.isPending ? (
                     <>
@@ -577,9 +688,7 @@ export function KitchenBoard() {
                       ticket.status === "IN_PROGRESS" ? minutesSince(now, ticket.startedAt) : null;
                     const urgency = urgencyOf(ticket.status, waitMinutes);
                     const StationIcon = STATION_ICONS[ticket.stationType] ?? ChefHat;
-                    const mainLabel =
-                      ticket.displayNumber ??
-                      (ticket.isCounter ? `#${ticket.ticketNumber ?? ""}` : ticket.tableCode);
+                    const mainLabel = ticketMainLabel(ticket);
                     const placeLabel = ticket.isCounter
                       ? t("counterTag")
                       : ticket.displayNumber
@@ -761,6 +870,9 @@ export function KitchenBoard() {
               );
             })}
           </div>
+          <DragOverlay>
+            {activeDragTicket ? <TicketDragPreview ticket={activeDragTicket} /> : null}
+          </DragOverlay>
         </DndContext>
         </>
       )}
@@ -949,11 +1061,11 @@ type KitchenColumnProps = {
   column: (typeof BOARD_COLUMNS)[number];
   count?: number;
   dropAllowed: boolean;
-  collapsedOnPhone?: boolean;
+  activeOnPhone: boolean;
   children: ReactNode;
 };
 
-function KitchenColumn({ column, count, dropAllowed, collapsedOnPhone, children }: KitchenColumnProps) {
+function KitchenColumn({ column, count, dropAllowed, activeOnPhone, children }: KitchenColumnProps) {
   const tStatus = useTranslations("Shared.stationTicketStatus");
   const { setNodeRef, isOver } = useDroppable({ id: column.status });
   const Icon = column.icon;
@@ -962,20 +1074,15 @@ function KitchenColumn({ column, count, dropAllowed, collapsedOnPhone, children 
     <div
       ref={setNodeRef}
       className={cn(
-        "min-w-0 rounded-3xl border px-4 pb-4 transition-colors",
+        "flex min-w-0 flex-col rounded-3xl border transition-colors lg:h-full lg:min-h-0 lg:overflow-hidden",
         isOver && dropAllowed
           ? "border-primary/50 bg-primary/5"
           : "border-border/70 bg-card/70",
         !dropAllowed && "opacity-60",
-        collapsedOnPhone && "max-lg:hidden"
+        !activeOnPhone && "max-lg:hidden"
       )}
     >
-      <div
-        className={cn(
-          "sticky z-10 -mx-4 flex items-center gap-2 rounded-t-[1.7rem] border-b border-border/60 bg-card px-4 pt-4 pb-3",
-          COLUMN_HEADER_TOP
-        )}
-      >
+      <div className="flex shrink-0 items-center gap-2 border-b border-border/60 bg-card px-4 pt-4 pb-3 max-lg:hidden">
         <Icon className="size-5 text-primary" />
         <h2 className="text-sm leading-tight font-semibold uppercase tracking-wide text-foreground xl:text-base">
           {tStatus(column.status)}
@@ -989,8 +1096,29 @@ function KitchenColumn({ column, count, dropAllowed, collapsedOnPhone, children 
         )}
       </div>
 
-      <div className="mt-3 min-w-0 space-y-3">{children}</div>
+      <div className="min-w-0 space-y-3 px-4 pt-4 pb-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:pt-3">
+        {children}
+      </div>
     </div>
+  );
+}
+
+function TicketDragPreview({ ticket }: { ticket: StationTicket }) {
+  return (
+    <article
+      className="min-w-0 cursor-grabbing rounded-2xl border border-primary/60 bg-background p-3.5 pl-8 shadow-xl"
+    >
+      <p className="font-mono text-xl font-bold tabular-nums break-all">
+        {ticketMainLabel(ticket)}
+      </p>
+      <ul className="mt-2 space-y-1 text-base break-words">
+        {ticket.items.slice(0, 4).map((item) => (
+          <li key={item.stationTicketItemId} className="min-w-0">
+            <span className="font-bold tabular-nums">{item.quantity}×</span> {item.name}
+          </li>
+        ))}
+      </ul>
+    </article>
   );
 }
 
@@ -1010,7 +1138,7 @@ function DraggableTicketCard({
   children,
 }: DraggableTicketCardProps) {
   const t = useTranslations("KitchenBoard");
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: ticket.stationTicketId,
     disabled,
   });
@@ -1019,12 +1147,9 @@ function DraggableTicketCard({
     <article
       ref={setNodeRef}
       id={`kitchen-ticket-${ticket.stationTicketId}`}
-      style={{
-        transform: CSS.Translate.toString(transform),
-        opacity: isDragging ? 0.6 : 1,
-      }}
+      style={{ opacity: isDragging ? 0.4 : 1 }}
       className={cn(
-        "relative min-w-0 scroll-mt-48 rounded-2xl border bg-background/70 p-3.5 pl-12 shadow-sm sm:pl-8",
+        "relative min-w-0 scroll-mt-48 rounded-2xl border bg-background/70 p-3.5 shadow-sm lg:pl-8",
         urgency === "late" && "border-destructive/70",
         urgency === "warn" && "border-amber-500/70",
         urgency === "normal" && "border-border/70",
@@ -1038,7 +1163,7 @@ function DraggableTicketCard({
       ) : null}
       <button
         type="button"
-        className="absolute top-1.5 left-0.5 flex size-11 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted pointer-fine:top-3.5 pointer-fine:left-1.5 pointer-fine:size-auto pointer-fine:p-1 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
+        className="absolute top-1.5 left-0.5 flex size-11 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted pointer-fine:top-3.5 pointer-fine:left-1.5 pointer-fine:size-auto pointer-fine:p-1 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40 max-lg:hidden"
         aria-label={t("ticketDragHandle")}
         disabled={disabled}
         {...attributes}

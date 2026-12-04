@@ -7,7 +7,7 @@ export function KitchenBoardPage() {
   return (
     <div className="space-y-4">
       <header>
-        <h1 className="font-heading text-2xl font-bold tracking-tight">
+        <h1 className="font-heading text-xl font-bold tracking-tight sm:text-2xl">
           {t("pageTitle")}
         </h1>
         <p className="sr-only">{t("pageDescription")}</p>
