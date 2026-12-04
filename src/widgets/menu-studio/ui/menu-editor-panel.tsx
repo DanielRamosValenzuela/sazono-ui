@@ -35,11 +35,14 @@ import {
   PackagePlus,
   Pencil,
   Trash2,
+  Clock,
   Rocket,
   UtensilsCrossed,
   EyeOff,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { formatAvailabilitySummary } from "@/shared/lib/availability-format";
+import { CategoryAvailabilityDialog } from "./category-availability-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -389,6 +392,7 @@ export function MenuEditorPanel({
               }
               moveTargets={moveTargets}
               canEdit={isDraft}
+              canSchedule={Boolean(menu) && menu?.status !== "ARCHIVED"}
               availability={menu?.status === "PUBLISHED" ? availability : null}
               stations={activeStations}
               stationsFailed={stationsFailed}
@@ -728,6 +732,7 @@ type CategorySectionProps = {
   moveTargets: ParentOption[];
   children?: ReactNode;
   canEdit: boolean;
+  canSchedule: boolean;
   availability: ReturnType<typeof useMenuAvailability> | null;
   stations: PreparationStation[];
   stationsFailed: boolean;
@@ -790,6 +795,7 @@ function CategorySection({
   moveTargets,
   children,
   canEdit,
+  canSchedule,
   availability,
   stations,
   stationsFailed,
@@ -816,6 +822,8 @@ function CategorySection({
   onDeleteCategoryTranslation,
 }: CategorySectionProps) {
   const t = useTranslations("MenuStudio");
+  const locale = useLocale();
+  const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false);
   const [isFormOpen, setFormOpen] = useState(false);
   const [isEditingCategory, setEditingCategory] = useState(false);
   const [isCollapsedByUser, setCollapsedByUser] = useState(defaultCollapsed);
@@ -1170,8 +1178,38 @@ function CategorySection({
                 )}
               </Button>
             ) : null}
+            {canSchedule && category.availability !== undefined ? (
+              <Button
+                type="button"
+                size="icon-xs"
+                variant="ghost"
+                className="size-11 pointer-fine:size-7"
+                aria-label={t("categoryAvailabilityAction", {
+                  name: category.name,
+                })}
+                onClick={() => setScheduleDialogOpen(true)}
+              >
+                <Clock />
+              </Button>
+            ) : null}
+            {scheduleDialogOpen ? (
+              <CategoryAvailabilityDialog
+                accessToken={accessToken}
+                menuCategoryId={category.menuCategoryId}
+                categoryName={category.name}
+                availability={category.availability ?? null}
+                onClose={() => setScheduleDialogOpen(false)}
+              />
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {category.availability ? (
+              <Badge variant="secondary" className="gap-1">
+                <Clock className="size-3" />
+                {formatAvailabilitySummary(category.availability, locale) ||
+                  t("categoryAvailabilityEveryDay")}
+              </Badge>
+            ) : null}
             {category.children.length ? (
               <Badge variant="secondary">
                 {t("categorySubcategoriesCount", {
