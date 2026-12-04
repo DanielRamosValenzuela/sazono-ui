@@ -23,6 +23,7 @@
 19. [19 Transbank y Checkout Multi-Proveedor](19-transbank-y-checkout-multi-proveedor.md)
 20. [20 Fix: Race Condition en Refresh de Sesión](20-fix-race-condition-refresh-sesion.md)
 21. [21 Auditoría de la UI: Arquitectura y Convenciones](21-auditoria-arquitectura-y-convenciones-ui.md)
+23. [23 Glosario de textos (es / en)](23-glosario-de-textos.md)
 
 Fuera de la numeración: [Glosario de textos de la interfaz](glosario.md), con las reglas para escribir `messages/es.json` y `messages/en.json`.
 
