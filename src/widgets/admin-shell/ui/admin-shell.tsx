@@ -19,6 +19,7 @@ import {
   KeyRound,
   Printer,
   Smartphone,
+  TriangleAlert,
   Receipt,
   ScrollText,
   X,
@@ -47,6 +48,12 @@ import {
 } from "@/features/admin-session/model/last-restaurant";
 import { ChangePasswordDialog } from "@/features/admin-session/ui/change-password-dialog";
 import { ChangePinDialog } from "@/features/admin-session/ui/change-pin-dialog";
+import { useBranchAttention } from "@/features/branch-attention/model/use-branch-attention";
+import {
+  ATTENTION_PANEL_ID,
+  OPEN_ATTENTION_EVENT,
+} from "@/features/branch-attention/model/attention-panel-target";
+import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import { useSessionExpiryWatcher } from "@/features/admin-session/model/use-session-expiry-watcher";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
@@ -60,6 +67,7 @@ type NavItem = {
   labelKey: string;
   icon: ReactNode;
   exact?: boolean;
+  attentionCount?: number;
 };
 
 type AdminShellProps = PropsWithChildren<{
@@ -78,6 +86,20 @@ export function AdminShell({ children, area }: AdminShellProps) {
   const [changePinOpen, setChangePinOpen] = useState(false);
   const tLogout = useTranslations("ConfirmActions.staff.staff-logout");
   const router = useRouter();
+  const pathname = usePathname();
+  const tAttention = useTranslations("RestaurantOverview.attention");
+  const attentionBranchIds = Array.from(
+    new Set(session.supervisorBranches.map((branch) => branch.branchId))
+  ).sort();
+  const [attentionBranchId] = useRememberedBranch(attentionBranchIds);
+  const { total: attentionTotal } = useBranchAttention({
+    token: session.accessToken ?? null,
+    branchId: attentionBranchId || null,
+    enabled:
+      session.isClientReady &&
+      !session.isPlatformAdmin &&
+      session.canViewFullReports,
+  });
   usePushRegistration();
   useAndroidBackButton();
   useSessionExpiryWatcher();
@@ -192,6 +214,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
             labelKey: "navOverview",
             icon: <LayoutDashboard className="size-4" />,
             exact: true,
+            attentionCount: attentionTotal,
           },
           {
             href: "/admin/team",
@@ -236,6 +259,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
               labelKey: "navOverview",
               icon: <LayoutDashboard className="size-4" />,
               exact: true,
+              attentionCount: attentionTotal,
             },
           ]
         : [];
@@ -297,6 +321,14 @@ export function AdminShell({ children, area }: AdminShellProps) {
       : [];
 
   const collapseToHeader = adminNav.length === 0 && operationsNav.length <= 1;
+
+  const openAttention = () => {
+    if (pathname === "/admin") {
+      window.dispatchEvent(new Event(OPEN_ATTENTION_EVENT));
+      return;
+    }
+    router.push(`/admin#${ATTENTION_PANEL_ID}`);
+  };
 
   const handleLogout = () => {
     setLogoutOpen(false);
@@ -430,6 +462,19 @@ export function AdminShell({ children, area }: AdminShellProps) {
               </div>
             </div>
             {!collapseToHeader ? <div className="hidden lg:block" /> : null}
+            {attentionTotal > 0 ? (
+              <Button
+                variant="outline"
+                className="ml-auto h-11 gap-1.5 rounded-full border-warning/40 bg-warning/10 px-3 lg:hidden"
+                aria-label={tAttention("summary", { count: attentionTotal })}
+                onClick={openAttention}
+              >
+                <TriangleAlert className="size-4 text-warning" aria-hidden="true" />
+                <span className="text-sm font-semibold tabular-nums">
+                  {attentionTotal}
+                </span>
+              </Button>
+            ) : null}
             <div
               className={
                 "hidden items-center gap-2 lg:flex"
@@ -604,6 +649,7 @@ type NavSectionProps = {
 function NavSection({ title, items, t, onNavigate }: NavSectionProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const tAttention = useTranslations("RestaurantOverview.attention");
   const hrefs = items.map((item) => item.href).join("|");
 
   useEffect(() => {
@@ -647,6 +693,13 @@ function NavSection({ title, items, t, onNavigate }: NavSectionProps) {
               >
                 {item.icon}
                 {t(item.labelKey)}
+                {item.attentionCount ? (
+                  <span
+                    role="img"
+                    aria-label={tAttention("summary", { count: item.attentionCount })}
+                    className="ml-auto size-2.5 shrink-0 rounded-full bg-destructive ring-2 ring-sidebar"
+                  />
+                ) : null}
               </Link>
             </li>
           );
