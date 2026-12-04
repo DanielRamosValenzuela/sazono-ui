@@ -2,6 +2,7 @@ import type {
   CardCheckoutFields,
   QrPaymentConfigOption,
 } from "@/shared/types/payments";
+import type { BillSplitSummary } from "@/shared/types/qr-split";
 
 export type BillStatus = "OPEN" | "PARTIALLY_PAID" | "PAID";
 
@@ -20,9 +21,10 @@ export interface CurrentBill {
   openedAt: string;
   closedAt: string | null;
   closeReason: string | null;
+  activeSplit?: BillSplitSummary | null;
 }
 
-export type BillSplitMode = "BY_AMOUNT";
+export type BillSplitMode = "BY_AMOUNT" | "BY_ITEM";
 
 export type BillSplitStatus = "OPEN" | "PARTIALLY_PAID" | "PAID" | "CANCELLED";
 
@@ -47,6 +49,7 @@ export interface BillSplit {
   billId: string;
   splitMode: BillSplitMode;
   status: BillSplitStatus;
+  createdBySource?: "DINER" | "STAFF";
   participants: BillSplitParticipant[];
 }
 
@@ -76,6 +79,8 @@ export interface BillSplitParticipantDetail {
   outOfSync?: boolean;
   tipDefaultPercent?: number;
   tipPresets?: number[];
+  splitMode?: BillSplitMode;
+  items?: { description: string; quantity: number; amount: string }[];
   options: QrPaymentConfigOption[];
 }
 
@@ -97,4 +102,5 @@ export interface BranchOpenBill {
   isCounter: boolean;
   ticketNumber: number | null;
   customerLabel: string | null;
+  activeSplit?: BillSplitSummary | null;
 }

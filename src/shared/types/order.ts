@@ -5,6 +5,7 @@ import type {
 } from "@/shared/types/menu";
 import type { CardCheckoutFields } from "@/shared/types/payments";
 import type { ManualPaymentMethod } from "@/shared/types/reports";
+import type { BillSplitSummary } from "@/shared/types/qr-split";
 
 export type OrderStatus =
   | "DRAFT"
@@ -152,6 +153,8 @@ export interface PaymentBillSummary {
   tipAmount: string;
   totalAmount: string;
   remainingAmount: string;
+  splitBillEnabled?: boolean;
+  activeSplit?: BillSplitSummary | null;
 }
 
 export interface PaidOrderSummary {
