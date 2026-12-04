@@ -458,7 +458,15 @@
     "cancelOrder_successToast": "Pedido cancelado.",
     "cancelOrder_inProgressToast": "Hay un pago en curso para este pedido. Espera unos segundos e inténtalo de nuevo.",
     "cancelOrder_notCancellableToast": "Este pedido ya no se puede cancelar.",
-    "cancelOrder_errorToast": "No pudimos cancelar el pedido. Inténtalo de nuevo."
+    "cancelOrder_errorToast": "No pudimos cancelar el pedido. Inténtalo de nuevo.",
+    "menu_searchLabel": "Buscar en la carta",
+    "menu_searchPlaceholder": "Buscar plato, bebida o ingrediente",
+    "menu_searchClear": "Borrar búsqueda",
+    "menu_searchResults": "{count, plural, one {# resultado} other {# resultados}}",
+    "menu_searchEmpty_title": "No encontramos «{query}»",
+    "menu_searchEmpty_description": "Prueba con otra palabra o revisa la ortografía.",
+    "menu_searchEmpty_clear": "Ver toda la carta",
+    "menu_searchNoSafety": "La búsqueda no reemplaza avisar al mesero si tienes alergias."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
