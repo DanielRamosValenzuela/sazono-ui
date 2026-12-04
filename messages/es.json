@@ -14,7 +14,9 @@
       "WAITER": "Mesero",
       "KITCHEN": "Cocina",
       "BAR": "Barra",
-      "CASHIER": "Cajero"
+      "CASHIER": "Cajero",
+      "PLATFORM_ADMIN": "Administrador de plataforma",
+      "unknown": "Sin rol"
     },
     "staffStatus": {
       "INVITED": "Invitación enviada",
