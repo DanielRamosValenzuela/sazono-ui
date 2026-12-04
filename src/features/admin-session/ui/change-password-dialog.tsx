@@ -22,6 +22,7 @@ import {
   FieldLabel,
   PasswordInput,
 } from "@/shared/ui/form-controls";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 72;
@@ -58,7 +59,7 @@ export function ChangePasswordDialog({
       onOpenChange(false);
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("error"));
+      toast.error(apiErrorMessage(error, t("error"), { credentials: true }));
     },
   });
 

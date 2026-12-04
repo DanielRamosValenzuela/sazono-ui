@@ -793,9 +793,7 @@ export function FloorConsole() {
       toast.error(
         code === "REFUND_REQUIRED"
           ? t("cancelOrderRefundRequired")
-          : error instanceof Error
-            ? error.message
-            : t("cancelOrderError"),
+          : apiErrorMessage(error, t("cancelOrderError")),
       );
     },
   });

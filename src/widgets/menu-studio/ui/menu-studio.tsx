@@ -534,7 +534,7 @@ export function MenuStudio() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("itemTranslationError")
+        apiErrorMessage(error, t("itemTranslationError"))
       );
     },
   });
@@ -557,7 +557,7 @@ export function MenuStudio() {
     },
     onError: (error) => {
       toast.error(
-        error instanceof Error ? error.message : t("categoryTranslationError")
+        apiErrorMessage(error, t("categoryTranslationError"))
       );
     },
   });

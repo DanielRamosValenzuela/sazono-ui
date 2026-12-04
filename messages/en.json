@@ -1680,7 +1680,8 @@
     "navActivity": "Activity",
     "inactiveBranchesTitle": "Your branches are deactivated",
     "inactiveBranchesDescription": "The branches where you work are deactivated. Ask an administrator to reactivate them.",
-    "restaurantSuspended": "Your restaurant is suspended. Contact Sazono to reactivate it."
+    "restaurantSuspended": "Your restaurant is suspended. Contact Sazono to reactivate it.",
+    "changePin": "Change PIN"
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -3558,7 +3559,11 @@
       "CATEGORY_HAS_ITEMS": "The category changed and now has products. Review the menu and try again.",
       "RESTAURANT_INACTIVE": "Your restaurant is suspended. Contact Sazono to reactivate it.",
       "BRANCH_INACTIVE": "This branch is deactivated. Ask an administrator to reactivate it.",
-      "SESSION_RENEWED": "Your session was renewed. Please try the action again."
+      "SESSION_RENEWED": "Your session was renewed. Please try the action again.",
+      "WEAK_PIN": "That PIN is too easy to guess. Avoid repeats and sequences like 1111 or 1234.",
+      "CURRENT_PASSWORD_INVALID": "The current password is incorrect.",
+      "CURRENT_PASSWORD_REQUIRED": "Enter your current password to continue.",
+      "PASSWORD_REJECTED": "The new password is not valid or is the same as the current one."
     }
   },
   "ChangePassword": {
@@ -3792,5 +3797,18 @@
       "BAR": "Bar"
     },
     "filtersTitle": "Filters"
+  },
+  "ChangePin": {
+    "title": "Change PIN",
+    "description": "Enter your current password and choose a new PIN to sign in quickly on this device.",
+    "current": "Current password",
+    "new": "New PIN",
+    "confirm": "Repeat the new PIN",
+    "hint": "4 to 6 digits. Avoid repeats and sequences like 1111 or 1234.",
+    "mismatch": "The PINs do not match.",
+    "submit": "Save PIN",
+    "cancel": "Cancel",
+    "success": "Your PIN was updated.",
+    "error": "We could not change the PIN. Please try again."
   }
 }

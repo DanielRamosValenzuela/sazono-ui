@@ -35,11 +35,11 @@ export const authApi = {
       body: payload,
     });
   },
-  setPin(pin: string, token: string) {
+  setPin(pin: string, token: string, currentPassword?: string) {
     return apiRequest<void>("/auth/pin/set", {
       method: "POST",
       token,
-      body: { pin },
+      body: currentPassword ? { pin, currentPassword } : { pin },
     });
   },
   pinLogin(staffUserId: string, pin: string) {

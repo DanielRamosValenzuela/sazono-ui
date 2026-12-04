@@ -17,6 +17,7 @@ import {
 import { adminApi } from "@/shared/api/admin-api";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import type { StaffUser } from "@/shared/types/admin";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 type StaffCredentialsActionsProps = {
   staffUser: StaffUser;
@@ -49,7 +50,7 @@ export function StaffCredentialsActions({
       toast.success(t("passwordResetDone"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("passwordError"));
+      toast.error(apiErrorMessage(error, t("passwordError")));
     },
   });
 
@@ -61,7 +62,7 @@ export function StaffCredentialsActions({
       toast.success(t("pinResetDone", { name }));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("pinError"));
+      toast.error(apiErrorMessage(error, t("pinError")));
     },
   });
 

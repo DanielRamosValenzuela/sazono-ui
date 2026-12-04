@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -98,11 +99,7 @@ function TerminalEditForm({
     },
     onError: (error) => {
       setConfirmLive(false);
-      toast.error(
-        error instanceof ApiError && error.message
-          ? error.message
-          : t("updateError")
-      );
+      toast.error(apiErrorMessage(error, t("updateError")));
     },
   });
 

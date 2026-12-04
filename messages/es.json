@@ -1680,7 +1680,8 @@
     "navActivity": "Actividad",
     "inactiveBranchesTitle": "Tus sucursales están desactivadas",
     "inactiveBranchesDescription": "Las sucursales donde trabajas están desactivadas. Pide a un administrador que las reactive.",
-    "restaurantSuspended": "Tu restaurante está suspendido. Contacta a Sazono para reactivarlo."
+    "restaurantSuspended": "Tu restaurante está suspendido. Contacta a Sazono para reactivarlo.",
+    "changePin": "Cambiar PIN"
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -3558,7 +3559,11 @@
       "CATEGORY_HAS_ITEMS": "La categoría cambió y ahora tiene productos. Revisa la carta e inténtalo de nuevo.",
       "RESTAURANT_INACTIVE": "Tu restaurante está suspendido. Contacta a Sazono para reactivarlo.",
       "BRANCH_INACTIVE": "Esta sucursal está desactivada. Pide a un administrador que la reactive.",
-      "SESSION_RENEWED": "Tu sesión se renovó. Vuelve a intentar la acción."
+      "SESSION_RENEWED": "Tu sesión se renovó. Vuelve a intentar la acción.",
+      "WEAK_PIN": "Ese PIN es muy fácil de adivinar. Evita repeticiones y secuencias como 1111 o 1234.",
+      "CURRENT_PASSWORD_INVALID": "La contraseña actual no es correcta.",
+      "CURRENT_PASSWORD_REQUIRED": "Escribe tu contraseña actual para continuar.",
+      "PASSWORD_REJECTED": "La contraseña nueva no es válida o es igual a la actual."
     }
   },
   "ChangePassword": {
@@ -3792,5 +3797,18 @@
       "BAR": "Barra"
     },
     "filtersTitle": "Filtros"
+  },
+  "ChangePin": {
+    "title": "Cambiar PIN",
+    "description": "Escribe tu contraseña actual y elige un PIN nuevo para entrar rápido en este dispositivo.",
+    "current": "Contraseña actual",
+    "new": "PIN nuevo",
+    "confirm": "Repite el PIN nuevo",
+    "hint": "Entre 4 y 6 dígitos. Evita repeticiones y secuencias como 1111 o 1234.",
+    "mismatch": "Los PIN no coinciden.",
+    "submit": "Guardar PIN",
+    "cancel": "Cancelar",
+    "success": "Tu PIN quedó actualizado.",
+    "error": "No pudimos cambiar el PIN. Inténtalo de nuevo."
   }
 }

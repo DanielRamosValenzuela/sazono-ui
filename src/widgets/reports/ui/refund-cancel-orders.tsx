@@ -11,6 +11,7 @@ import { useAdminSession } from "@/features/admin-session/model/use-admin-sessio
 import { ordersApi } from "@/shared/api/orders-api";
 import { getBranchAccessList, hasBranchPermission } from "@/shared/lib/branch-access";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const CANCELLABLE_BY_ANYONE = ["DRAFT", "AWAITING_PAYMENT", "PAYMENT_FAILED", "CONFIRMED", "ROUTED"];
 const PRODUCTION_CANCEL_ROLES = ["ADMIN", "SUPERVISOR"] as const;
@@ -49,7 +50,7 @@ export function RefundCancelOrders({ token, branchId, orders }: RefundCancelOrde
       toast.success(t("cancelOrdersDone"));
     },
     onError: (error) => {
-      toast.error(error instanceof Error ? error.message : t("cancelOrdersError"));
+      toast.error(apiErrorMessage(error, t("cancelOrdersError")));
     },
     onSettled: () =>
       Promise.all([
