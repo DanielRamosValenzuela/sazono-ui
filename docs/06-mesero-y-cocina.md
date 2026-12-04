@@ -13,9 +13,9 @@ directamente. Ambas piezas consumen contratos de backend que ya existian
 
 - Nuevo link "Cocina" en el sidebar (`widgets/admin-shell`), gateado por
   `session.canAccessKitchen` (mismo patron que "Mesas"/`canAccessFloor`, ver
-  doc 14 punto E): el propio sidebar decide si mostrarlo segun el rol en la
-  sucursal seleccionada (`ADMIN`, `SUPERVISOR`, `KITCHEN`, `BAR`), no queda
-  a criterio del widget.
+  doc 14 punto E): el propio sidebar decide si mostrarlo según los roles del
+  usuario en sus sucursales (`hasAnyRole`: `ADMIN`, `SUPERVISOR`, `KITCHEN`,
+  `BAR`), no queda a criterio del widget.
 - Selector de sucursal + filtro opcional por estacion de preparacion
   (`menusApi.listPreparationStations`).
 - **3 columnas** (Pendiente / En preparacion / Listo; la columna "Aceptado"
@@ -30,17 +30,27 @@ directamente. Ambas piezas consumen contratos de backend que ya existian
 - Cancelar un ticket solo se muestra si el usuario tiene rol
   `ADMIN`/`SUPERVISOR`, igual que la regla del backend.
 - Se refresca solo cada 8s (`refetchInterval`, sin websockets ni
-  infraestructura nueva).
-- Cocina (rol `KITCHEN`) ahora tambien tiene acceso a "Mesas" (Floor Console)
-  y puede agregar pedidos igual que un mesero — ver doc 14. Con esto, el
-  sidebar de un usuario `KITCHEN` pasa a tener 2 items en vez de 1.
+  infraestructura nueva); el sondeo se pausa mientras hay un cambio de estado
+  en curso y se detiene ante un 403 (`pollInterval`, ver doc 21, D.4).
+- **Corregido:** el rol `KITCHEN` ya no da acceso a "Mesas" (Floor Console),
+  como se describía aquí y en el doc 14 (secciones D y E). El commit `651b3e4`
+  quitó `KITCHEN` de `canAccessFloor`, que hoy es `ADMIN`, `SUPERVISOR`,
+  `WAITER` y `CASHIER`. Un usuario con solo roles de estación (`KITCHEN` o
+  `BAR`) ve únicamente "Cocina": el shell se reduce a una cabecera sin barra
+  lateral (`collapseToHeader` en `admin-shell.tsx`) y `/staff` lo redirige a
+  `/staff/kitchen` (`StaffHomeGate`). Las constantes de rol de
+  `floor-console.tsx` (`FLOOR_READ_ROLES`, `FLOOR_ORDER_ROLES` y
+  `FLOOR_DELIVER_ROLES`) siguen incluyendo `KITCHEN` (`FLOOR_ORDER_ROLES`
+  coincide con `ORDER_TAKING_ROLES` del backend), pero la consola solo se
+  alcanza con un rol de sala.
 
 ## Pedido de mesero (`widgets/floor-console/ui/add-order-sheet.tsx`)
 
 - Boton "Agregar pedido" dentro del detalle de mesa de Floor Console (ver
   seccion siguiente), visible solo si hay una mesa con sesion activa y el
-  staff tiene rol `ADMIN`/`SUPERVISOR`/`WAITER`/`CASHIER` en la sucursal
-  (mismo set que exige `create-waiter-order.service.ts` en el backend).
+  staff tiene rol `ADMIN`/`SUPERVISOR`/`WAITER`/`CASHIER`/`KITCHEN` en la
+  sucursal (`FLOOR_ORDER_ROLES`; mismo set que `ORDER_TAKING_ROLES`, el que
+  exige `create-waiter-order.service.ts` en el backend).
 - Dialog (nuevo primitivo `components/ui/dialog.tsx` sobre `@base-ui/react`,
   no existia ninguno en el proyecto) con la carta publicada de la sucursal
   agrupada por categoria, selector de cantidad por producto, notas del
@@ -51,9 +61,11 @@ directamente. Ambas piezas consumen contratos de backend que ya existian
   de poder confirmar. El resumen del carrito al fondo del sheet lista cada
   linea con sus modificadores elegidos y un boton para quitarla, en vez de
   solo un total.
-- Envia con `POST /orders`; al confirmar invalida la cuenta actual y la lista
-  de ordenes de la sesion, por lo que el ticket nuevo aparece solo en el
-  tablero de cocina sin recargar nada.
+- Envia con `POST /orders` y una `Idempotency-Key` (`useIdempotencyAttempt`, ver
+  doc 21, C.3); al confirmar invalida la cuenta actual y la lista de ordenes de
+  la sesion, por lo que el ticket nuevo aparece solo en el tablero de cocina sin
+  recargar nada. El carrito y las notas se guardan como borrador por sesión de
+  mesa en `sessionStorage` (`shared/lib/order-draft.ts`).
 
 ## Mesas del salon (`widgets/floor-console/ui/floor-console.tsx`)
 
@@ -97,8 +109,13 @@ mesero.
 - la sesion administrativa quedo centralizada en `use-admin-session.ts`; se
   elimino el fetch duplicado de `auth/me` dentro de `floor-console` y
   `menu-studio`
-- la expiracion del token ahora se controla con `expiresAt` del login y
-  revalidaciones puntuales, en vez de polling cada 60s a `auth/me`
+- la expiracion del token ahora se controla con el vencimiento del access
+  token (`expiresAt` del login o, si falta, el `exp` del JWT), un refresh
+  proactivo 60s antes y revalidaciones puntuales, en vez de polling cada 60s
+  a `auth/me`; un 401 en cualquier llamada con token, incluidas las de
+  `floor-console` y `menu-studio`, renueva la sesión una sola vez
+  (`session-manager.ts`). Ver doc 02 ("Sesion administrativa actual") y doc 21,
+  C.4 y C.5
 
 ## Bug de backend encontrado y corregido en el camino
 
@@ -126,3 +143,13 @@ Backlog vigente, detallado en doc 15:
 
 Asignacion formal de mesas a un mesero especifico (el hueco de
 `openedByStaffUserId` mencionado en doc 14) ya se resolvio — ver doc 15.
+
+## Estado actual después de la auditoría
+
+Lo que se agregó sobre este slice (cancelación y aviso de tickets en cocina,
+mesa virtual y cobro con terminal, gestión de mesas, asistencia del comensal,
+roles por pantalla y el botón Atrás de Android) está documentado en el
+[doc 21](21-auditoria-arquitectura-y-convenciones-ui.md), secciones E.3, E.4,
+E.8, E.9, E.10 y E.14. Las convenciones para tocar estas pantallas (targets
+táctiles de 44 px, `ConfirmDialog`, `Idempotency-Key`, sondeo con
+`pollInterval`) están en las secciones A, C y D.
