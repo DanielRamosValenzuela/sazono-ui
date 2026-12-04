@@ -21,6 +21,10 @@ import {
 const SESSION_STALE_TIME_MS = 5 * 60_000;
 const SESSION_REFRESH_MARGIN_MS = 60_000;
 
+function readStoredAccessToken() {
+  return useAdminSessionStore.getState().accessToken ?? "";
+}
+
 export function useAdminSession() {
   const t = useTranslations("AdminShell");
   const queryClient = useQueryClient();
@@ -100,7 +104,7 @@ export function useAdminSession() {
   ]);
 
   const currentUserQuery = useQuery({
-    queryKey: ["session", "me", accessToken],
+    queryKey: ["session", "me"],
     enabled: isClientReady && Boolean(accessToken),
     retry: false,
     initialData: storedUser ?? undefined,
@@ -109,7 +113,7 @@ export function useAdminSession() {
     refetchOnWindowFocus: true,
     queryFn: async () => {
       try {
-        const nextUser = await authApi.getCurrentUser(accessToken!);
+        const nextUser = await authApi.getCurrentUser(readStoredAccessToken());
         syncUser(nextUser);
         return nextUser;
       } catch (error) {
@@ -165,8 +169,8 @@ export function useAdminSession() {
     }
 
     const nextUser = await queryClient.fetchQuery({
-      queryKey: ["session", "me", accessToken],
-      queryFn: () => authApi.getCurrentUser(accessToken),
+      queryKey: ["session", "me"],
+      queryFn: () => authApi.getCurrentUser(readStoredAccessToken()),
       staleTime: 0,
     });
 

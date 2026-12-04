@@ -178,6 +178,34 @@ export async function apiRequest<T>(
   }
 }
 
+export async function apiDownload(path: string, token: string) {
+  const send = (accessToken: string) =>
+    fetchOk(`${publicEnv.apiBaseUrl}${path}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+
+  try {
+    return await (await send(token)).blob();
+  } catch (error) {
+    if (
+      !(error instanceof ApiError) ||
+      error.status !== 401 ||
+      !unauthorizedHandler
+    ) {
+      throw error;
+    }
+
+    const renewedToken = await unauthorizedHandler(token, error);
+
+    if (!renewedToken) {
+      throw error;
+    }
+
+    return (await send(renewedToken)).blob();
+  }
+}
+
 async function sendRequest<T>(
   path: string,
   { token, body, method = "GET", signal, headers, timeoutMs }: RequestOptions

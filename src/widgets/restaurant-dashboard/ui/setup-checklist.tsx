@@ -15,6 +15,7 @@ import { printingApi } from "@/shared/api/printing-api";
 import { taxDocumentsApi } from "@/shared/api/tax-documents-api";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { useAdminSessionStore } from "@/features/admin-session/model/admin-session.store";
 
 type StepState = "done" | "pending" | "unknown";
 
@@ -41,6 +42,10 @@ function writeDismissed(branchId: string) {
   } catch {
     return;
   }
+}
+
+function readToken() {
+  return useAdminSessionStore.getState().accessToken ?? "";
 }
 
 function subscribeNever() {
@@ -76,61 +81,61 @@ export function SetupChecklist({ branchId }: { branchId: string }) {
     session.isClientReady &&
     Boolean(token) &&
     session.adminBranches.some((branch) => branch.branchId === branchId);
-  const base = ["admin", "setup-checklist", token, branchId];
+  const base = ["admin", "setup-checklist", branchId];
 
   const stationsQuery = useQuery({
     queryKey: [...base, "stations"],
     enabled,
     retry: false,
-    queryFn: () => printingApi.listStations(token!, branchId),
+    queryFn: () => printingApi.listStations(readToken(), branchId),
   });
   const menusQuery = useQuery({
     queryKey: [...base, "menus"],
     enabled,
     retry: false,
-    queryFn: () => menusApi.listMenus(token!, branchId),
+    queryFn: () => menusApi.listMenus(readToken(), branchId),
   });
   const tablesQuery = useQuery({
     queryKey: [...base, "tables"],
     enabled,
     retry: false,
-    queryFn: () => floorApi.listTables(token!, branchId),
+    queryFn: () => floorApi.listTables(readToken(), branchId),
   });
   const mercadoPagoQuery = useQuery({
     queryKey: [...base, "mercado-pago"],
     enabled,
     retry: false,
-    queryFn: () => paymentAccountsApi.getMercadoPagoStatus(token!),
+    queryFn: () => paymentAccountsApi.getMercadoPagoStatus(readToken()),
   });
   const transbankQuery = useQuery({
     queryKey: [...base, "transbank"],
     enabled,
     retry: false,
-    queryFn: () => paymentAccountsApi.getTransbankStatus(token!),
+    queryFn: () => paymentAccountsApi.getTransbankStatus(readToken()),
   });
   const printersQuery = useQuery({
     queryKey: [...base, "printers"],
     enabled,
     retry: false,
-    queryFn: () => printingApi.listPrinters(token!, branchId),
+    queryFn: () => printingApi.listPrinters(readToken(), branchId),
   });
   const staffQuery = useQuery({
     queryKey: [...base, "staff"],
     enabled,
     retry: false,
-    queryFn: () => adminApi.listStaff(token!),
+    queryFn: () => adminApi.listStaff(readToken()),
   });
   const cashQuery = useQuery({
     queryKey: [...base, "cash"],
     enabled,
     retry: false,
-    queryFn: () => cashApi.listSessions(token!, branchId),
+    queryFn: () => cashApi.listSessions(readToken(), branchId),
   });
   const taxQuery = useQuery({
     queryKey: [...base, "tax"],
     enabled,
     retry: false,
-    queryFn: () => taxDocumentsApi.getProvider(token!, branchId),
+    queryFn: () => taxDocumentsApi.getProvider(readToken(), branchId),
   });
 
   const paymentConnected = [mercadoPagoQuery.data, transbankQuery.data].some(

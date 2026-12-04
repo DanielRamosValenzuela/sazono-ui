@@ -170,7 +170,6 @@ export function usePushRegistration() {
           fcmTokenRef.current = token.value;
           setCurrentFcmToken(token.value);
           if (process.env.NODE_ENV !== "production") {
-            console.log("[push] FCM registration token:", token.value);
             toast.success("Push registrado", {
               description: token.value,
               duration: 15000,
@@ -191,8 +190,6 @@ export function usePushRegistration() {
       const receivedListener = await PushNotifications.addListener(
         "pushNotificationReceived",
         (notification) => {
-          console.log("[push] notification received:", notification);
-
           const pushType = notification.data?.type;
 
           invalidateForPush(queryClientRef.current, pushType);

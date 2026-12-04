@@ -3,7 +3,7 @@ import type {
   QrPaymentConfigOption,
 } from "@/shared/types/payments";
 
-export type BillStatus = "OPEN" | "PAID";
+export type BillStatus = "OPEN" | "PARTIALLY_PAID" | "PAID";
 
 export interface CurrentBill {
   billId: string;

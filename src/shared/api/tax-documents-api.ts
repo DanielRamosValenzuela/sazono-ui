@@ -1,5 +1,4 @@
-import { publicEnv } from "@/shared/config/public-env";
-import { apiRequest, fetchOk } from "@/shared/api/http-client";
+import { apiDownload, apiRequest } from "@/shared/api/http-client";
 import type {
   ConnectTaxProviderRequest,
   TaxDocument,
@@ -87,11 +86,6 @@ export const taxDocumentsApi = {
     });
   },
   async fetchPdf(token: string, id: string) {
-    const response = await fetchOk(
-      `${publicEnv.apiBaseUrl}/tax-documents/${id}/pdf`,
-      { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }
-    );
-
-    return response.blob();
+    return apiDownload(`/tax-documents/${id}/pdf`, token);
   },
 };
