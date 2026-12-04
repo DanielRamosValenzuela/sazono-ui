@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { ApiError, isApiTimeout } from "@/shared/api/http-client";
 import { qrApi } from "@/shared/api/qr-api";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { getApiErrorCode } from "@/shared/lib/api-error-code";
 import { useIdempotencyAttempt } from "@/shared/lib/use-idempotency-attempt";
 import { formatMoney } from "@/shared/lib/format";
 import type { MenuItemDetail } from "@/shared/types/menu";
@@ -30,7 +32,7 @@ type CartSheetProps = {
   cart: CartLine[];
   notes: string;
   onNotesChange: (notes: string) => void;
-  onStaleMenu: () => void;
+  onStaleMenu: (message?: string) => void;
   onSetQuantity: (
     item: MenuItemDetail,
     quantity: number,
@@ -83,6 +85,19 @@ export function CartSheet({
       if (isApiTimeout(error)) {
         void queryClient.invalidateQueries({ queryKey: ["qr-orders", qrToken] });
         toast.error(t("cart_submitTimeout"));
+        return;
+      }
+
+      const errorCode = getApiErrorCode(error);
+
+      if (errorCode === "QR_ORDERING_CLOSED" || errorCode === "ITEM_OUT_OF_SCHEDULE") {
+        setConfirmOpen(false);
+        onStaleMenu(apiErrorMessage(error));
+
+        if (errorCode === "QR_ORDERING_CLOSED") {
+          onClose();
+        }
+
         return;
       }
 

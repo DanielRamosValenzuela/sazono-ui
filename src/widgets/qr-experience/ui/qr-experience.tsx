@@ -17,6 +17,7 @@ import type { MenuItemDetail } from "@/shared/types/menu";
 import type { QrOrderResponse } from "@/shared/types/order";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
+import { useScheduleWhenLabel } from "../lib/use-schedule-when-label";
 import {
   CART_LINE_MAX_QUANTITY,
   getCartCount,
@@ -47,6 +48,7 @@ import { StatusBanner } from "./status-banner";
 const ORDERS_REFETCH_INTERVAL = 10_000;
 const BILL_REFETCH_INTERVAL = 10_000;
 const MENU_REFETCH_INTERVAL = 5 * 60_000;
+const SCHEDULE_MENU_REFETCH_INTERVAL = 60_000;
 
 type QrExperienceProps = {
   qrToken?: string;
@@ -128,7 +130,10 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
     queryFn: () => qrApi.getMenu(qrToken as string, locale),
     enabled: Boolean(qrToken),
     refetchOnWindowFocus: true,
-    refetchInterval: MENU_REFETCH_INTERVAL,
+    refetchInterval: (query) =>
+      query.state.data?.hasSchedule
+        ? SCHEDULE_MENU_REFETCH_INTERVAL
+        : MENU_REFETCH_INTERVAL,
     retry: (failureCount, error) =>
       error instanceof ApiError && error.status === 404
         ? false
@@ -136,6 +141,18 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
   });
 
   const menuData = menuQuery.data;
+  const scheduleWhenLabel = useScheduleWhenLabel(menuData?.timeZone);
+  const closedWhen =
+    menuData?.orderingClosedReason === "OUTSIDE_HOURS" && menuData.nextOpenAt
+      ? scheduleWhenLabel(menuData.nextOpenAt)
+      : "";
+  const closedNotice =
+    menuData?.orderingClosedReason === "OUTSIDE_HOURS"
+      ? closedWhen
+        ? t("order_closedHoursNotice", { when: closedWhen })
+        : t("order_closedHoursNoticeNoDate")
+      : t("order_disabledNotice");
+  const closedNow = menuData?.qrOrderingEnabled === false;
   const documentTitle = menuData?.restaurantName
     ? menuData.table
       ? `${menuData.restaurantName} - ${t("header_table", { code: menuData.table.code })}`
@@ -156,9 +173,18 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
 
   const [reconciledMenu, setReconciledMenu] = useState(menuData);
   const [cartNotice, setCartNotice] = useState<CartReconciliation | null>(null);
+  const [closedCartNotice, setClosedCartNotice] = useState<{
+    message: string;
+  } | null>(null);
 
   if (menuData && menuData !== reconciledMenu) {
     setReconciledMenu(menuData);
+
+    if (closedNow && cartOpen) {
+      setCartOpen(false);
+      setClosedCartNotice({ message: closedNotice });
+    }
+
     const result = reconcileCart(cart, menuData);
 
     if (result.changed) {
@@ -182,6 +208,12 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
       toast.info(t("cart_pricesChanged"));
     }
   }, [cartNotice, t]);
+
+  useEffect(() => {
+    if (closedCartNotice) {
+      toast.warning(closedCartNotice.message);
+    }
+  }, [closedCartNotice]);
 
   const ordersQuery = useQuery({
     queryKey: ["qr-orders", qrToken],
@@ -276,9 +308,11 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
 
   const menu = menuData;
   const orderingDisabled = menu.qrOrderingEnabled === false;
+  const hiddenCategories = menu.hiddenCategories ?? [];
   const cartCount = getCartCount(cart);
   const cartTotal = getCartTotal(cart);
-  const showCartBar = cartCount > 0 && !cartOpen && !payingOrder && !billSheetOpen;
+  const showCartBar =
+    cartCount > 0 && !orderingDisabled && !cartOpen && !payingOrder && !billSheetOpen;
   const livePayingOrder = payingOrder
     ? (ordersQuery.data?.find(
         (candidate) => candidate.orderId === payingOrder.orderId
@@ -318,8 +352,8 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
     setModifierItem(null);
   };
 
-  const handleStaleMenu = () => {
-    toast.warning(t("cart_menuChanged"));
+  const handleStaleMenu = (message?: string) => {
+    toast.warning(message ?? t("cart_menuChanged"));
     void queryClient.invalidateQueries({ queryKey: ["qr-menu", qrToken] });
   };
 
@@ -411,8 +445,41 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
         <main id="main-content" tabIndex={-1} className="flex-1 pb-10 pt-2">
           {orderingDisabled ? (
             <p className="mx-4 mb-3 rounded-xl border border-border/70 bg-card px-4 py-3 text-sm text-muted-foreground">
-              {t("order_disabledNotice")}
+              {closedNotice}
             </p>
+          ) : null}
+          {hiddenCategories.length > 0 ? (
+            <section
+              aria-labelledby="qr-hidden-by-schedule-title"
+              className="mx-4 mb-3 rounded-xl border border-border/70 bg-card px-4 py-3"
+            >
+              <h2
+                id="qr-hidden-by-schedule-title"
+                className="text-sm font-semibold text-foreground"
+              >
+                {t("menu_hiddenByScheduleTitle")}
+              </h2>
+              <ul className="mt-1 space-y-0.5 text-sm text-muted-foreground">
+                {hiddenCategories.map((category) => {
+                  const when = category.nextAvailableAt
+                    ? scheduleWhenLabel(category.nextAvailableAt)
+                    : "";
+
+                  return (
+                    <li key={category.menuCategoryId} className="break-words">
+                      {when
+                        ? t("menu_hiddenByScheduleItem", {
+                            name: category.name,
+                            when,
+                          })
+                        : t("menu_hiddenByScheduleItemNoDate", {
+                            name: category.name,
+                          })}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           ) : null}
           <MenuView
             readOnly={orderingDisabled}
@@ -458,7 +525,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
         />
       ) : null}
 
-      {cartOpen ? (
+      {cartOpen && !orderingDisabled ? (
         <CartSheet
           qrToken={qrToken}
           cart={cart}

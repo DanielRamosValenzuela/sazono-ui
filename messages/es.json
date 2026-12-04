@@ -458,7 +458,17 @@
     "cancelOrder_successToast": "Pedido cancelado.",
     "cancelOrder_inProgressToast": "Hay un pago en curso para este pedido. Espera unos segundos e inténtalo de nuevo.",
     "cancelOrder_notCancellableToast": "Este pedido ya no se puede cancelar.",
-    "cancelOrder_errorToast": "No pudimos cancelar el pedido. Inténtalo de nuevo."
+    "cancelOrder_errorToast": "No pudimos cancelar el pedido. Inténtalo de nuevo.",
+    "when_today": "hoy a las {time}",
+    "when_tomorrow": "mañana a las {time}",
+    "when_weekday": "el {weekday} a las {time}",
+    "order_closedHoursNotice": "Ahora estamos fuera de horario. Volvemos a recibir pedidos {when}.",
+    "order_closedHoursNoticeNoDate": "Ahora estamos fuera de horario y no recibimos pedidos por QR.",
+    "menu_hiddenByScheduleTitle": "Disponible más tarde",
+    "menu_hiddenByScheduleItem": "{name}: desde {when}",
+    "menu_hiddenByScheduleItemNoDate": "{name}",
+    "menu_emptyBySchedule_title": "Ahora no hay platos disponibles",
+    "menu_emptyBySchedule_description": "Las categorías de abajo se habilitan más tarde. Vuelve a mirar en un rato."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -1188,7 +1198,10 @@
     "splitCreatedHint": "División creada. Comparte el enlace de cada persona para que pague su parte.",
     "zoneDuplicate": "Ya existe una zona con ese nombre.",
     "zoneTableAssigned": "{table} se asignó a {to}.",
-    "zoneTableUnassigned": "{table} quedó sin zona."
+    "zoneTableUnassigned": "{table} quedó sin zona.",
+    "addOrderHiddenBySchedule": "Fuera de horario: {items}",
+    "addOrderHiddenByScheduleItem": "{name} ({when})",
+    "addOrderItemOutOfScheduleRemoved": "Quitamos del pedido los productos que ya salieron de horario."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -3697,7 +3710,9 @@
       "INVALID_JSON": "El cuerpo de la solicitud no es válido.",
       "PAYLOAD_TOO_LARGE": "El archivo o el contenido es demasiado grande.",
       "BRANCH_QUOTA_BELOW_COUNT": "No puedes bajar el cupo por debajo de las sucursales que ya existen ({branchCount}).",
-      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan."
+      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan.",
+      "QR_ORDERING_CLOSED": "Por ahora no recibimos pedidos por QR. Pídele al equipo del local.",
+      "ITEM_OUT_OF_SCHEDULE": "“{itemName}” ya no está disponible en este horario ({categoryName}). Actualizamos la carta."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",

@@ -458,7 +458,17 @@
     "cancelOrder_successToast": "Order cancelled.",
     "cancelOrder_inProgressToast": "A payment is in progress for this order. Wait a few seconds and try again.",
     "cancelOrder_notCancellableToast": "This order can no longer be cancelled.",
-    "cancelOrder_errorToast": "We could not cancel the order. Please try again."
+    "cancelOrder_errorToast": "We could not cancel the order. Please try again.",
+    "when_today": "today at {time}",
+    "when_tomorrow": "tomorrow at {time}",
+    "when_weekday": "on {weekday} at {time}",
+    "order_closedHoursNotice": "We are outside opening hours right now. We take orders again {when}.",
+    "order_closedHoursNoticeNoDate": "We are outside opening hours right now and are not taking QR orders.",
+    "menu_hiddenByScheduleTitle": "Available later",
+    "menu_hiddenByScheduleItem": "{name}: from {when}",
+    "menu_hiddenByScheduleItemNoDate": "{name}",
+    "menu_emptyBySchedule_title": "No dishes available right now",
+    "menu_emptyBySchedule_description": "The categories below open up later. Check back in a while."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -1188,7 +1198,10 @@
     "splitCreatedHint": "Split created. Share each person's link so they can pay their share.",
     "zoneDuplicate": "A zone with that name already exists.",
     "zoneTableAssigned": "{table} was assigned to {to}.",
-    "zoneTableUnassigned": "{table} now has no zone."
+    "zoneTableUnassigned": "{table} now has no zone.",
+    "addOrderHiddenBySchedule": "Out of schedule: {items}",
+    "addOrderHiddenByScheduleItem": "{name} ({when})",
+    "addOrderItemOutOfScheduleRemoved": "We removed the products that just went out of schedule from the order."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
@@ -3697,7 +3710,9 @@
       "INVALID_JSON": "The request body is not valid.",
       "PAYLOAD_TOO_LARGE": "The file or content is too large.",
       "BRANCH_QUOTA_BELOW_COUNT": "You can't lower the quota below the branches that already exist ({branchCount}).",
-      "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota."
+      "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota.",
+      "QR_ORDERING_CLOSED": "We are not taking QR orders right now. Please ask the venue staff.",
+      "ITEM_OUT_OF_SCHEDULE": "\"{itemName}\" is not available at this time ({categoryName}). We refreshed the menu."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
