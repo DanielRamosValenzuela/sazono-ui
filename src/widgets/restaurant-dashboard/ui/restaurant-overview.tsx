@@ -181,6 +181,14 @@ export function RestaurantOverview() {
         </div>
 
         <div className="flex flex-wrap items-end gap-3">
+          {session.selectableAdminBranches.length >= 2 ? (
+            <Link
+              href="/admin/consolidated"
+              className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-card px-5 text-sm font-medium transition-colors hover:bg-muted"
+            >
+              {t("consolidatedLink")}
+            </Link>
+          ) : null}
           {branches.length > 1 ? (
             <div className="w-full sm:w-56">
               <label htmlFor="overview-branch" className="sr-only">

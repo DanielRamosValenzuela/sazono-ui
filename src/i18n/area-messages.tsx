@@ -24,6 +24,7 @@ const adminOnly = [
   "AdminPayments",
   "AdminPrinting",
   "AdminStaff",
+  "Consolidated",
   "PlatformOverview",
   "RestaurantDetail",
   "RestaurantOverview",
