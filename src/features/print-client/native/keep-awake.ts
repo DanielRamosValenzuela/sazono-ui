@@ -13,6 +13,10 @@ function isNative() {
   );
 }
 
+export function isKeepAwakeSupported() {
+  return isNative() || (typeof navigator !== "undefined" && "wakeLock" in navigator);
+}
+
 async function requestWebLock() {
   if (holders === 0 || sentinel || !("wakeLock" in navigator)) {
     return;

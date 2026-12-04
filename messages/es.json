@@ -1188,7 +1188,11 @@
     "splitCreatedHint": "División creada. Comparte el enlace de cada persona para que pague su parte.",
     "zoneDuplicate": "Ya existe una zona con ese nombre.",
     "zoneTableAssigned": "{table} se asignó a {to}.",
-    "zoneTableUnassigned": "{table} quedó sin zona."
+    "zoneTableUnassigned": "{table} quedó sin zona.",
+    "keepAwakeLabel": "Pantalla encendida",
+    "keepAwakeTitle": "Mantiene la pantalla encendida mientras estés en Mesas o Mostrador (gasta más batería)",
+    "keepAwakeOnToast": "La pantalla seguirá encendida en Mesas y Mostrador.",
+    "keepAwakeOffToast": "La pantalla volverá a apagarse sola."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
@@ -1270,7 +1274,7 @@
       "CLOUDPRNT": "CloudPRNT"
     },
     "nativeTipsTitle": "Impresión en la app",
-    "nativeTipsBody": "Deja la app abierta y la pantalla encendida mientras la cocina imprime. En los ajustes de Android, desactiva el ahorro de batería para Sazono para que no se detenga.",
+    "nativeTipsBody": "Deja la app abierta y la pantalla encendida mientras la cocina imprime. En los ajustes de Android, desactiva el ahorro de batería para Sazono para que no se detenga. Si imprimes por Bluetooth, empareja antes la impresora en los ajustes Bluetooth de la tablet.",
     "pairKindMismatch": "Este código es para otro tipo de dispositivo (por ejemplo una tablet Android). Pide uno nuevo desde Administración, Impresión.",
     "nameOptionalHint": "Opcional: déjalo vacío para usar el nombre que puso el administrador."
   },
@@ -3005,7 +3009,8 @@
       "bluetoothSearch": "Buscar impresoras",
       "bluetoothSearching": "Buscando…",
       "bluetoothPick": "Elige una impresora emparejada",
-      "bluetoothNone": "No encontramos impresoras Bluetooth emparejadas. Empareja la impresora en los ajustes Bluetooth de la tablet y busca de nuevo."
+      "bluetoothNone": "No encontramos impresoras Bluetooth emparejadas. Empareja la impresora en los ajustes Bluetooth de la tablet y busca de nuevo.",
+      "bluetoothAppOnly": "La búsqueda de impresoras solo está disponible en la app Sazono de la tablet. Desde un computador escribe la dirección Bluetooth que muestran los ajustes de la impresora."
     },
     "stationsTitle": "Estaciones y número de comanda",
     "stationsDescription": "Define el código de cada estación y en qué impresoras sale su comanda.",

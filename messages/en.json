@@ -1188,7 +1188,11 @@
     "splitCreatedHint": "Split created. Share each person's link so they can pay their share.",
     "zoneDuplicate": "A zone with that name already exists.",
     "zoneTableAssigned": "{table} was assigned to {to}.",
-    "zoneTableUnassigned": "{table} now has no zone."
+    "zoneTableUnassigned": "{table} now has no zone.",
+    "keepAwakeLabel": "Screen on",
+    "keepAwakeTitle": "Keeps the screen on while you are on Tables or Counter (uses more battery)",
+    "keepAwakeOnToast": "The screen will stay on in Tables and Counter.",
+    "keepAwakeOffToast": "The screen will turn off on its own again."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",
@@ -1270,7 +1274,7 @@
       "CLOUDPRNT": "CloudPRNT"
     },
     "nativeTipsTitle": "Printing in the app",
-    "nativeTipsBody": "Keep the app open and the screen on while the kitchen prints. In the Android settings, turn off battery saving for Sazono so it does not stop.",
+    "nativeTipsBody": "Keep the app open and the screen on while the kitchen prints. In Android settings, turn off battery saving for Sazono so it does not stop. If you print over Bluetooth, pair the printer first in the tablet Bluetooth settings.",
     "pairKindMismatch": "This code is for a different kind of device (for example an Android tablet). Ask for a new one in Administration, Printing.",
     "nameOptionalHint": "Optional: leave it empty to use the name the administrator chose."
   },
@@ -3005,7 +3009,8 @@
       "bluetoothSearch": "Find printers",
       "bluetoothSearching": "Searching…",
       "bluetoothPick": "Choose a paired printer",
-      "bluetoothNone": "We found no paired Bluetooth printers. Pair the printer in the tablet Bluetooth settings and search again."
+      "bluetoothNone": "We found no paired Bluetooth printers. Pair the printer in the tablet Bluetooth settings and search again.",
+      "bluetoothAppOnly": "Printer search is only available in the Sazono app on the tablet. From a computer, type the Bluetooth address shown in the printer settings."
     },
     "stationsTitle": "Stations and ticket number",
     "stationsDescription": "Set each station code and which printers its ticket comes out on.",
