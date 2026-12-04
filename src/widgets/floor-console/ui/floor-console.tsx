@@ -117,6 +117,7 @@ import { pollInterval } from "@/shared/lib/poll-interval";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { TableQrPrintSheet } from "./table-qr-print-sheet";
+import { FloorKeepAwakeToggle } from "./floor-keep-awake-toggle";
 
 interface CreateTableFormValues {
   code: string;
@@ -1017,6 +1018,8 @@ export function FloorConsole() {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0 flex-1">
       {branchAccessList.length > 1 || availableOpenSources.length > 1 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:max-w-3xl">
           {branchAccessList.length > 1 ? (
@@ -1059,6 +1062,9 @@ export function FloorConsole() {
       ) : selectedBranch ? (
         <p className="text-sm font-medium text-muted-foreground">{selectedBranch.branchName}</p>
       ) : null}
+      </div>
+      {canReadFloor ? <FloorKeepAwakeToggle /> : null}
+      </div>
 
       {session.userError ? (
         <InlineError

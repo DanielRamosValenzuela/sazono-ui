@@ -512,7 +512,9 @@ function PrinterForm({
                 </SelectInput>
               ) : null}
             </div>
-          ) : null}
+          ) : (
+            <FieldHint>{t("form.bluetoothAppOnly")}</FieldHint>
+          )}
         </FieldGroup>
       ) : null}
 

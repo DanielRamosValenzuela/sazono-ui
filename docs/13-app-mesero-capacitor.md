@@ -222,6 +222,27 @@ de build.
   para *enviar* pushes reales todavía (ver plan de fases, paso 2, abajo, y
   `sazono-staff-app/README.md` para el detalle completo).
 
+- **Ronda 5 (2026-12): almacenamiento seguro, versión mínima y pantallas del
+  personal.** Sesión, credenciales y cola de ack de impresión, bandera de vista
+  previa y candidato del PIN se guardan cifrados con el plugin propio
+  `SecureStorage` (Keystore de Android) a través de
+  `src/shared/lib/native-secure-kv.ts`; la primera lectura migra lo que
+  estuviera en `@capacitor/preferences`, y sin el plugin (app vieja, web) todo
+  sigue en Preferences como antes. La versión mínima la define el backend
+  (`STAFF_APP_MIN_VERSION_CODE`, `GET /app-config/staff-app`) y la aplica solo
+  la UI con la pantalla "Actualiza la app" (`features/app-update`): sin puente
+  `SazonoNative` o ante cualquier error del endpoint nunca bloquea; la app
+  informa `appVersion` (`<versionName>+<versionCode>`) al emparejar y en cada
+  heartbeat de impresión. El teclado del PIN y la pantalla de configuración
+  caben sin scroll en horizontal desde 320 px de alto (`PinScreenShell`, dos
+  columnas con `orientation:landscape` y alto <= 820 px). Mesas y Mostrador
+  tienen el interruptor opcional "Pantalla encendida" (preferencia local
+  `sazono.keepAwake.floor`, apagado por defecto). El formulario de impresoras
+  explica que la búsqueda Bluetooth solo existe en la app de la tablet. Los
+  enlaces profundos (App Links) quedan como decisión documentada en
+  `sazono-staff-app`, no se construyen. Detalle nativo y receta de firma en
+  `sazono-staff-app/README.md`.
+
 ## Riesgos / consecuencias
 
 - Depende de conectividad real para cargar contenido (mismo supuesto que ya

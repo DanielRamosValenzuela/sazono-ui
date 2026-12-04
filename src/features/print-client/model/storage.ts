@@ -1,4 +1,9 @@
 import { Capacitor } from "@capacitor/core";
+import {
+  secureKvGet,
+  secureKvRemove,
+  secureKvSet,
+} from "@/shared/lib/native-secure-kv";
 
 export type DeviceCredentials = {
   deviceId: string;
@@ -21,10 +26,7 @@ export const PREVIEW_TTL_MS = 4 * 60 * 60 * 1000;
 async function readRaw(key: string): Promise<string | null> {
   try {
     if (Capacitor.isNativePlatform()) {
-      const { Preferences } = await import("@capacitor/preferences");
-      const { value } = await Preferences.get({ key });
-
-      return value;
+      return await secureKvGet(key);
     }
 
     return window.localStorage.getItem(key);
@@ -36,11 +38,10 @@ async function readRaw(key: string): Promise<string | null> {
 async function writeRaw(key: string, value: string | null): Promise<void> {
   try {
     if (Capacitor.isNativePlatform()) {
-      const { Preferences } = await import("@capacitor/preferences");
       if (value === null) {
-        await Preferences.remove({ key });
+        await secureKvRemove(key);
       } else {
-        await Preferences.set({ key, value });
+        await secureKvSet(key, value);
       }
 
       return;

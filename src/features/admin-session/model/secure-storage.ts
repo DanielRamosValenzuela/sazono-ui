@@ -1,20 +1,15 @@
 import { Capacitor } from "@capacitor/core";
 import type { StateStorage } from "zustand/middleware";
+import {
+  secureKvGet,
+  secureKvRemove,
+  secureKvSet,
+} from "@/shared/lib/native-secure-kv";
 
 const nativeSecureStorage: StateStorage = {
-  getItem: async (name) => {
-    const { Preferences } = await import("@capacitor/preferences");
-    const { value } = await Preferences.get({ key: name });
-    return value;
-  },
-  setItem: async (name, value) => {
-    const { Preferences } = await import("@capacitor/preferences");
-    await Preferences.set({ key: name, value });
-  },
-  removeItem: async (name) => {
-    const { Preferences } = await import("@capacitor/preferences");
-    await Preferences.remove({ key: name });
-  },
+  getItem: (name) => secureKvGet(name),
+  setItem: (name, value) => secureKvSet(name, value),
+  removeItem: (name) => secureKvRemove(name),
 };
 
 const webLocalStorage: StateStorage = {

@@ -1,3 +1,9 @@
+import {
+  secureKvGet,
+  secureKvRemove,
+  secureKvSet,
+} from "@/shared/lib/native-secure-kv";
+
 const PIN_CANDIDATE_KEY = "sazono-pin-login-candidate";
 
 export type PinLoginCandidate = {
@@ -8,8 +14,7 @@ export type PinLoginCandidate = {
 };
 
 export async function getPinLoginCandidate(): Promise<PinLoginCandidate | null> {
-  const { Preferences } = await import("@capacitor/preferences");
-  const { value } = await Preferences.get({ key: PIN_CANDIDATE_KEY });
+  const value = await secureKvGet(PIN_CANDIDATE_KEY);
 
   if (!value) {
     return null;
@@ -25,14 +30,9 @@ export async function getPinLoginCandidate(): Promise<PinLoginCandidate | null> 
 export async function savePinLoginCandidate(
   candidate: PinLoginCandidate
 ): Promise<void> {
-  const { Preferences } = await import("@capacitor/preferences");
-  await Preferences.set({
-    key: PIN_CANDIDATE_KEY,
-    value: JSON.stringify(candidate),
-  });
+  await secureKvSet(PIN_CANDIDATE_KEY, JSON.stringify(candidate));
 }
 
 export async function clearPinLoginCandidate(): Promise<void> {
-  const { Preferences } = await import("@capacitor/preferences");
-  await Preferences.remove({ key: PIN_CANDIDATE_KEY });
+  await secureKvRemove(PIN_CANDIDATE_KEY);
 }
