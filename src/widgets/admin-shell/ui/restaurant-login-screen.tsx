@@ -179,7 +179,7 @@ export function RestaurantLoginScreen({
           <p className="mt-6 text-center text-sm">
             <Link
               href="/ingresar"
-              className="font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              className="inline-flex items-center font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:min-h-11"
             >
               {t("changeRestaurant")}
             </Link>

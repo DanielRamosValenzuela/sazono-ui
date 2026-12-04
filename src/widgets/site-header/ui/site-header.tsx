@@ -23,7 +23,7 @@ export function SiteHeader() {
   return (
     <header className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-6 sm:px-10 lg:px-12">
       <nav aria-label={tShared("navMain")} className="flex items-center justify-between gap-2 rounded-full border border-border/70 bg-card/78 px-3 py-3 shadow-lg shadow-primary/8 backdrop-blur sm:px-4">
-        <Link href="/" className="flex min-w-0 items-center gap-3">
+        <Link href="/" className="flex min-w-0 items-center gap-3 pointer-coarse:min-h-11">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary/15 bg-primary text-primary-foreground shadow-md shadow-primary/15">
             <ChefHat className="size-4" />
           </div>
