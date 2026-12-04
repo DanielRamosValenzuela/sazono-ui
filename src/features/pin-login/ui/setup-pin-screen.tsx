@@ -102,6 +102,7 @@ export function SetupPinScreen({
         <Button
           type="button"
           variant="ghost"
+          className="h-11"
           onClick={onSkip}
           disabled={isPending}
         >

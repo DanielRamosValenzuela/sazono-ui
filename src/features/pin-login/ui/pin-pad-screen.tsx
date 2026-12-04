@@ -113,6 +113,7 @@ export function PinPadScreen({
         <Button
           type="button"
           variant={isLocked ? "default" : "ghost"}
+          className="h-11"
           onClick={onUsePassword}
         >
           {t("usePassword")}
