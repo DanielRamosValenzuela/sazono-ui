@@ -8,7 +8,9 @@ import {
   restaurantLoginHref,
 } from "@/features/admin-session/model/last-restaurant";
 
-export function ClientLoginLink(props: Omit<ComponentProps<typeof Link>, "href">) {
+export function ClientLoginLink(
+  props: Omit<ComponentProps<typeof Link>, "href">,
+) {
   const isClientReady = useClientReady();
 
   return (
