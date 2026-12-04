@@ -72,6 +72,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
     useState<UpdateRestaurantRequest | null>(null);
   const [riskLines, setRiskLines] = useState<string[]>([]);
   const [statusConfirmOpen, setStatusConfirmOpen] = useState(false);
+  const [quotaError, setQuotaError] = useState<string | null>(null);
   const tStaffStatus = useTranslations("Shared.staffStatus");
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -110,7 +111,8 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
   const actecoInvalid =
     actecoValue.trim() !== "" && !/^[1-9][0-9]{0,5}$/.test(actecoValue.trim());
   const quotaValue = useWatch({ control: form.control, name: "branchQuota" });
-  const branchesUsed = restaurant?.branches.length ?? 0;
+  const branchesUsed =
+    restaurant?.branchCount ?? restaurant?.branches.length ?? 0;
   const quotaBelowBranches =
     Number.isFinite(Number(quotaValue)) && Number(quotaValue) < branchesUsed;
   const rutInvalid =
@@ -162,11 +164,25 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
   const updateMutation = useMutation({
     mutationFn: (payload: UpdateRestaurantRequest) =>
       adminApi.updateRestaurant(session.accessToken!, restaurantId, payload),
+    onMutate: () => setQuotaError(null),
     onSuccess: async () => {
       await invalidate();
       toast.success(t("updateSuccess"));
     },
-    onError: (error) => {
+    onError: (error, payload) => {
+      if (
+        error instanceof ApiError &&
+        error.status === 400 &&
+        payload.branchQuota !== undefined &&
+        payload.branchQuota !== restaurant?.branchQuota
+      ) {
+        setQuotaError(
+          apiErrorMessage(
+            error,
+            t("branchQuotaBelowBranches", { used: branchesUsed })
+          )
+        );
+      }
       toast.error(apiErrorMessage(error, t("updateError")));
     },
   });
@@ -459,12 +475,17 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 type="number"
                 min={1}
                 required
-                aria-invalid={quotaBelowBranches}
-                {...form.register("branchQuota", { valueAsNumber: true })}
+                aria-invalid={quotaBelowBranches || quotaError !== null}
+                {...form.register("branchQuota", {
+                  valueAsNumber: true,
+                  onChange: () => setQuotaError(null),
+                })}
               />
-              {quotaBelowBranches ? (
+              {quotaBelowBranches || quotaError ? (
                 <p role="alert" className="text-xs text-destructive">
-                  {t("branchQuotaBelowBranches", { used: branchesUsed })}
+                  {quotaBelowBranches
+                    ? t("branchQuotaBelowBranches", { used: branchesUsed })
+                    : quotaError}
                 </p>
               ) : (
                 <FieldHint

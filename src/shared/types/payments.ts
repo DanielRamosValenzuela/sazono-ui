@@ -101,3 +101,22 @@ export interface CardCheckoutFields {
   installments?: number;
   payerEmail?: string;
 }
+
+export type PaymentIntegrityCode =
+  | "BILL_REMAINING_MISMATCH"
+  | "PAYMENT_REFUND_EXCEEDS_AMOUNT"
+  | "APPROVED_TERMINAL_CHARGE_WITHOUT_PAYMENT"
+  | "STALE_PENDING_MANUAL_ATTEMPT";
+
+export interface PaymentIntegrityFinding {
+  code: PaymentIntegrityCode | (string & {});
+  count: number;
+  sampleIds: string[];
+}
+
+export interface PaymentIntegrityReport {
+  checkedAt: string;
+  windowDays: number;
+  ok: boolean;
+  findings: PaymentIntegrityFinding[];
+}

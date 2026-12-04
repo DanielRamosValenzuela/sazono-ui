@@ -2,6 +2,22 @@ export type TaxProviderEnvironment = "SANDBOX" | "PRODUCTION";
 
 export type TaxDocumentStatus = "PENDING" | "ISSUED" | "REJECTED";
 
+export type TaxDocumentType =
+  | "BOLETA_AFECTA"
+  | "BOLETA_EXENTA"
+  | "NOTA_CREDITO";
+
+export type TaxDocumentListParams = {
+  status?: TaxDocumentStatus;
+  type?: TaxDocumentType;
+  folio?: number;
+  from?: string;
+  to?: string;
+  before?: string;
+  beforeId?: string;
+  limit?: number;
+};
+
 export type TaxProviderState = {
   configured: boolean;
   provider: "OPENFACTURA";

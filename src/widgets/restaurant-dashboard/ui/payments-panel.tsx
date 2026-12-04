@@ -47,6 +47,7 @@ import {
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { PaymentIntegrityCard } from "./payment-integrity-card";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatAppDateTime } from "@/shared/lib/format";
 
@@ -434,6 +435,13 @@ export function PaymentsPanel() {
           />
         )}
       </div>
+
+      {session.isRestaurantAdmin ? (
+        <PaymentIntegrityCard
+          token={session.accessToken}
+          enabled={session.isClientReady}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={pauseTarget !== null}

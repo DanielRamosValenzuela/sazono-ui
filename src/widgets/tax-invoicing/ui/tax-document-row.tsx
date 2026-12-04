@@ -21,6 +21,7 @@ type TaxDocumentRowProps = {
   doc: TaxDocument;
   token: string | null;
   canRetry: boolean;
+  onOpenBill?: (doc: TaxDocument) => void;
 };
 
 const KNOWN_ERRORS = [
@@ -35,7 +36,12 @@ const KNOWN_ERRORS = [
 ] as const;
 
 const MANUAL_REVIEW_MARKER = "REQUIRES_MANUAL_REVIEW_DEDUPE_WINDOW";
-export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
+export function TaxDocumentRow({
+  doc,
+  token,
+  canRetry,
+  onOpenBill,
+}: TaxDocumentRowProps) {
   const t = useTranslations("TaxInvoicing");
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -134,10 +140,25 @@ export function TaxDocumentRow({ doc, token, canRetry }: TaxDocumentRowProps) {
             {[
               doc.folio ? t("folio", { folio: doc.folio }) : null,
               formatReportDateTime(doc.issuedAt ?? doc.createdAt, locale),
-              doc.billLabel,
+              onOpenBill ? null : doc.billLabel,
             ]
               .filter(Boolean)
               .join(" · ")}
+            {onOpenBill ? (
+              <>
+                {" · "}
+                <button
+                  type="button"
+                  className="relative font-medium text-primary underline underline-offset-2 after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] hover:text-primary/80 focus-visible:rounded focus-visible:outline-2 focus-visible:outline-ring"
+                  aria-label={t("openBillAria", {
+                    label: doc.billLabel ?? t("openBill"),
+                  })}
+                  onClick={() => onOpenBill(doc)}
+                >
+                  {doc.billLabel ?? t("openBill")}
+                </button>
+              </>
+            ) : null}
           </p>
         </div>
         <p className="shrink-0 font-semibold tabular-nums">

@@ -423,6 +423,14 @@ export function SalesTab({
               {t("discountsTotalsHint")}
             </p>
           ) : null}
+          {totals?.partialCollections && totals.partialCollections.bills > 0 ? (
+            <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground tabular-nums">
+              {t("partialCollectionsLine", {
+                amount: formatMoney(totals.partialCollections.amount),
+                count: totals.partialCollections.bills,
+              })}
+            </p>
+          ) : null}
 
           <LoadMore
             hasNextPage={Boolean(query.hasNextPage)}

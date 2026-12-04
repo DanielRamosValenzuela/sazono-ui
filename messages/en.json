@@ -1610,7 +1610,50 @@
     "statusRetry": "Retry",
     "notConnectedHintTransbank": "You have not connected your Transbank commerce code yet. Without it, your customers cannot pay with Webpay through the QR code.",
     "childCommerceCodeHint": "12 digits, no spaces or dashes.",
-    "ownerOnlyNotice": "Only the restaurant owner (administrator of every branch) can connect, pause or disconnect payment accounts. You can see the status but not change it."
+    "ownerOnlyNotice": "Only the restaurant owner (administrator of every branch) can connect, pause or disconnect payment accounts. You can see the status but not change it.",
+    "integrity": {
+      "title": "Payments health",
+      "description": "Checks that bill balances, refunds, terminal charges and payment attempts add up.",
+      "windowLabel": "Period to check",
+      "windowOption": "Last {days} days",
+      "refresh": "Check again",
+      "okTitle": "Everything adds up",
+      "okDescription": "We found no discrepancies in the last {days} days.",
+      "findingsSummary": "{count, plural, one {# check found discrepancies} other {# checks found discrepancies}} in the last {days} days.",
+      "count": "{count, plural, one {# case} other {# cases}}",
+      "whatToDo": "What to do:",
+      "samples": "Sample ids",
+      "samplesPartial": "Sample ids ({shown} of {count})",
+      "copyIds": "Copy ids",
+      "copied": "Ids copied.",
+      "copyFailed": "Could not copy. Select the ids by hand.",
+      "checkedAt": "Checked on {date}",
+      "error": "We could not check payments health. Try again.",
+      "rateLimited": "Too many checks in a row. Wait a minute and try again.",
+      "empty": "No results yet.",
+      "codes": {
+        "BILL_REMAINING_MISMATCH": {
+          "title": "Bill balance does not match its payments",
+          "meaning": "A bill's remaining balance differs from its total minus what was actually paid.",
+          "action": "Open the bill in Reports, review its payments and discounts, and send the ids to support if the difference has no explanation."
+        },
+        "PAYMENT_REFUND_EXCEEDS_AMOUNT": {
+          "title": "Refund larger than the payment",
+          "meaning": "A payment has more money (or tip) refunded than was charged.",
+          "action": "Do not refund that payment again. Review its refunds in Reports and tell support the ids."
+        },
+        "APPROVED_TERMINAL_CHARGE_WITHOUT_PAYMENT": {
+          "title": "Approved terminal charge without a recorded payment",
+          "meaning": "The terminal approved a charge, but no payment was linked to the bill. The customer may have paid while the bill is still open.",
+          "action": "Check the charge in Card terminals and confirm or fix it before charging the bill again."
+        },
+        "STALE_PENDING_MANUAL_ATTEMPT": {
+          "title": "Payment attempt pending for too long",
+          "meaning": "A manual payment attempt has been neither resolved nor cancelled for over 15 minutes.",
+          "action": "Check the bill: if the customer already paid, record the payment; if not, retry the charge. Send the ids to support if it keeps happening."
+        }
+      }
+    }
   },
   "AdminConsole": {
     "preparing": "Preparing the admin panel...",
@@ -1681,15 +1724,22 @@
     "activeRestaurants": "{count, plural, one {# active} other {# active}}",
     "branches": "Branches",
     "staff": "Registered people",
-    "processedTotal": "Payments processed",
+    "processedTotal": "Net sales processed",
     "paymentsCount": "{count, plural, one {# payment} other {# payments}}",
-    "monthlyTitle": "Payments by month",
-    "monthlyDescription": "Total processed by restaurants over the last 12 months.",
+    "monthlyTitle": "Net sales by month",
+    "monthlyDescription": "Net sales processed by restaurants over the last 12 months.",
     "topTitle": "Top-selling restaurants",
     "topDescription": "The five restaurants that processed the most payments.",
     "paymentsShort": "{count, plural, one {# payment} other {# payments}}",
     "noData": "No data to show yet.",
-    "loadError": "We couldn't load the metrics. Refresh the page to try again."
+    "loadError": "We couldn't load the metrics. Refresh the page to try again.",
+    "businessAria": "Billing and leads indicators",
+    "lastMonthFee": "Last closed month fee",
+    "lastMonthFeeHint": "Sazono fee for {month}",
+    "pendingStatements": "Pending statements",
+    "pendingStatementsLink": "Go to billing",
+    "newLeads": "New leads",
+    "newLeadsLink": "View leads"
   },
   "RestaurantsDirectory": {
     "title": "Restaurants",
@@ -2537,7 +2587,10 @@
     "kpiShowAll": "Show all metrics",
     "kpiShowLess": "Show less",
     "businessDayCaption": "Business day from {from} to {to}: late-night sales count toward the previous day.",
-    "zStraddleNote": "A bill paid in parts across midnight is assigned in full to the day of its last payment; expected cash is calculated by the time of each payment."
+    "zStraddleNote": "A bill paid in parts across midnight is assigned in full to the day of its last payment; expected cash is calculated by the time of each payment.",
+    "zPartialCollections": "Collections on unclosed bills",
+    "zPartialCollectionsHint": "{count, plural, one {# bill} other {# bills}}",
+    "partialCollectionsLine": "Collections on unclosed bills: {amount} across {count, plural, one {# bill} other {# bills}}. They are included in the totals but not in the bill count."
   },
   "CashRegister": {
     "title": "Cash register",
@@ -3092,7 +3145,8 @@
     },
     "types": {
       "BOLETA_AFECTA": "Electronic receipt",
-      "NOTA_CREDITO": "Credit note"
+      "NOTA_CREDITO": "Credit note",
+      "BOLETA_EXENTA": "Exempt receipt"
     },
     "folio": "Folio {folio}",
     "viewReceipt": "View receipt",
@@ -3116,7 +3170,21 @@
     "manualReviewNotice": "This document is too old to retry automatically. Check your OpenFactura panel to see if it already exists; if not, use Re-issue.",
     "retryAll": "Retry all",
     "retryAllSuccess": "Retry scheduled: {requeued} queued, {needsReissue} need to be reissued.",
-    "billAwaiting": "If electronic invoicing is on, the receipt will appear here in a few seconds and you can open it to print it."
+    "billAwaiting": "If electronic invoicing is on, the receipt will appear here in a few seconds and you can open it to print it.",
+    "filterType": "Type",
+    "allTypes": "All types",
+    "filterFolio": "Folio",
+    "folioPlaceholder": "E.g. 1234",
+    "filterFrom": "From",
+    "filterTo": "To",
+    "clearFilters": "Clear filters",
+    "rangeInvalid": "The start date cannot be after the end date.",
+    "listEmptyFiltered": "No documents match these filters.",
+    "loadMore": "Load more",
+    "loadMoreError": "We could not load more documents. Try again.",
+    "endOfList": "{count, plural, one {Showing # document} other {Showing # documents}}",
+    "openBill": "View bill",
+    "openBillAria": "View bill details: {label}"
   },
   "ConfirmActions": {
     "money": {

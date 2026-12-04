@@ -3,9 +3,19 @@ import { apiRequest, fetchOk } from "@/shared/api/http-client";
 import type {
   ConnectTaxProviderRequest,
   TaxDocument,
-  TaxDocumentStatus,
+  TaxDocumentListParams,
   TaxProviderState,
 } from "@/shared/types/tax-documents";
+
+const LIST_FILTER_KEYS = [
+  "status",
+  "type",
+  "folio",
+  "from",
+  "to",
+  "before",
+  "beforeId",
+] as const;
 
 export const taxDocumentsApi = {
   getProvider(token: string, branchId: string) {
@@ -33,12 +43,16 @@ export const taxDocumentsApi = {
   list(
     token: string,
     branchId: string,
-    params: { status?: TaxDocumentStatus; limit?: number } = {}
+    params: TaxDocumentListParams = {}
   ) {
     const query = new URLSearchParams();
 
-    if (params.status) {
-      query.set("status", params.status);
+    for (const key of LIST_FILTER_KEYS) {
+      const value = params[key];
+
+      if (value !== undefined && value !== "") {
+        query.set(key, String(value));
+      }
     }
 
     query.set("limit", String(params.limit ?? 50));
