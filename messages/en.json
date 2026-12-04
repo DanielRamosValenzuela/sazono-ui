@@ -852,7 +852,7 @@
     "capacityHint": "Indicate how many people fit at the table, as a reference.",
     "createSubmit": "Create table",
     "createSubmitting": "Creating table...",
-    "createSuccess": "Table {name} created.",
+    "createSuccess": "{name} created.",
     "createError": "We couldn't create the table. Please try again.",
     "sessionEyebrow": "Table in progress",
     "sessionSource": "Opened by",
@@ -1146,7 +1146,8 @@
     "assistType_BILL": "Asks for the bill",
     "assistElapsed": "{minutes, plural, =0 {just now} other {# min ago}}",
     "assistAck": "Done",
-    "assistAckError": "We could not mark the request as done. Please try again."
+    "assistAckError": "We could not mark the request as done. Please try again.",
+    "splitCreatedHint": "Split created. Share each person's link so they can pay their share."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",

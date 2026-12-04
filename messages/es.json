@@ -852,7 +852,7 @@
     "capacityHint": "Indica cuántas personas caben en la mesa, como referencia.",
     "createSubmit": "Crear mesa",
     "createSubmitting": "Creando mesa...",
-    "createSuccess": "Mesa {name} creada.",
+    "createSuccess": "{name} creada.",
     "createError": "No pudimos crear la mesa. Inténtalo de nuevo.",
     "sessionEyebrow": "Mesa en curso",
     "sessionSource": "Abierta por",
@@ -1146,7 +1146,8 @@
     "assistType_BILL": "Pide la cuenta",
     "assistElapsed": "{minutes, plural, =0 {hace un momento} other {hace # min}}",
     "assistAck": "Atendido",
-    "assistAckError": "No pudimos marcar el aviso como atendido. Intenta de nuevo."
+    "assistAckError": "No pudimos marcar el aviso como atendido. Intenta de nuevo.",
+    "splitCreatedHint": "División creada. Comparte el enlace de cada persona para que pague su parte."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",

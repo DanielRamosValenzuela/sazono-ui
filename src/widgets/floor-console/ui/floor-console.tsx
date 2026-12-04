@@ -396,9 +396,9 @@ export function FloorConsole() {
   const isPartialDeliveryEnabled =
     branchesData?.find((branch) => branch.branchId === selectedBranchId)?.settings
       ?.partialDeliveryEnabled ?? false;
-  const tipPresets = resolveTipConfig(
+  const tipConfig = resolveTipConfig(
     branchesData?.find((branch) => branch.branchId === selectedBranchId)?.settings
-  ).presets;
+  );
   const isTableAssignmentEnabled =
     branchesData?.find((branch) => branch.branchId === selectedBranchId)?.settings
       ?.tableAssignmentEnabled ?? false;
@@ -883,10 +883,10 @@ export function FloorConsole() {
       await queryClient.invalidateQueries({
         queryKey: ["floor", "tables"],
       });
+      queryClient.removeQueries({
+        queryKey: ["floor", "current-session", closedSession.tableId],
+      });
       await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["floor", "current-session"],
-        }),
         queryClient.invalidateQueries({
           queryKey: ["billing", "current-bill"],
         }),
@@ -1088,7 +1088,8 @@ export function FloorConsole() {
               branchId={selectedBranchId}
               branchAccess={selectedBranch}
               partialDeliveryEnabled={isPartialDeliveryEnabled}
-              tipPresets={tipPresets}
+              tipPresets={tipConfig.presets}
+              tipDefaultPercent={tipConfig.defaultPercent}
             />
           ) : (
           <>
@@ -1678,7 +1679,8 @@ export function FloorConsole() {
           billId={currentBill.billId}
           title={t("payTableTitle", { table: focusedTable?.name ?? "" })}
           remainingAmount={currentBill.remainingAmount}
-          tipPresets={tipPresets}
+          tipPresets={tipConfig.presets}
+          tipDefaultPercent={tipConfig.defaultPercent}
           onClose={() => setPayOpen(false)}
         />
       ) : null}
