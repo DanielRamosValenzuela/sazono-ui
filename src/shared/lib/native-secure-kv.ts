@@ -14,18 +14,28 @@ export function hasSecureStorage() {
   );
 }
 
-async function loadPreferences() {
+async function preferencesGet(key: string) {
   const { Preferences } = await import("@capacitor/preferences");
 
-  return Preferences;
+  return (await Preferences.get({ key })).value;
+}
+
+async function preferencesSet(key: string, value: string) {
+  const { Preferences } = await import("@capacitor/preferences");
+
+  await Preferences.set({ key, value });
+}
+
+async function preferencesRemove(key: string) {
+  const { Preferences } = await import("@capacitor/preferences");
+
+  await Preferences.remove({ key });
 }
 
 export async function secureKvGet(key: string): Promise<string | null> {
   try {
-    const preferences = await loadPreferences();
-
     if (!hasSecureStorage()) {
-      return (await preferences.get({ key })).value;
+      return await preferencesGet(key);
     }
 
     try {
@@ -35,10 +45,10 @@ export async function secureKvGet(key: string): Promise<string | null> {
         return value;
       }
     } catch {
-      return (await preferences.get({ key })).value;
+      return await preferencesGet(key);
     }
 
-    const legacy = (await preferences.get({ key })).value;
+    const legacy = await preferencesGet(key);
 
     if (legacy === null) {
       return null;
@@ -46,7 +56,7 @@ export async function secureKvGet(key: string): Promise<string | null> {
 
     try {
       await SecureStorage.set({ key, value: legacy });
-      await preferences.remove({ key });
+      await preferencesRemove(key);
     } catch {}
 
     return legacy;
@@ -56,10 +66,8 @@ export async function secureKvGet(key: string): Promise<string | null> {
 }
 
 export async function secureKvSet(key: string, value: string): Promise<void> {
-  const preferences = await loadPreferences();
-
   if (!hasSecureStorage()) {
-    await preferences.set({ key, value });
+    await preferencesSet(key, value);
 
     return;
   }
@@ -69,20 +77,18 @@ export async function secureKvSet(key: string, value: string): Promise<void> {
   } catch {
     console.warn("[secure-kv] fallback");
     await SecureStorage.remove({ key }).catch(() => undefined);
-    await preferences.set({ key, value });
+    await preferencesSet(key, value);
 
     return;
   }
 
-  await preferences.remove({ key }).catch(() => undefined);
+  await preferencesRemove(key).catch(() => undefined);
 }
 
 export async function secureKvRemove(key: string): Promise<void> {
-  const preferences = await loadPreferences();
-
   if (hasSecureStorage()) {
     await SecureStorage.remove({ key }).catch(() => undefined);
   }
 
-  await preferences.remove({ key });
+  await preferencesRemove(key);
 }

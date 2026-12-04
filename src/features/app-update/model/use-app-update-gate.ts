@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { appConfigApi } from "@/shared/api/app-config-api";
 import { isAppUpdateRequired } from "./is-app-update-required";
@@ -14,6 +14,7 @@ export function useAppUpdateGate() {
     [ready],
   );
 
+  const [rechecked, setRechecked] = useState(false);
   const query = useQuery({
     queryKey: ["app-config", "staff-app"],
     queryFn: appConfigApi.getStaffApp,
@@ -26,8 +27,11 @@ export function useAppUpdateGate() {
     required: isAppUpdateRequired(version, query.data),
     version,
     config: query.data ?? null,
-    recheck: () => query.refetch(),
+    recheck: async () => {
+      await query.refetch();
+      setRechecked(true);
+    },
     isRechecking: query.isFetching,
-    rechecked: query.isFetched,
+    rechecked,
   };
 }
