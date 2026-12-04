@@ -7,7 +7,7 @@ import {
   useMutation,
 } from "@tanstack/react-query";
 import { Download, Receipt, Users, Wallet, HandCoins } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { reportsApi, retryReportRequest } from "@/shared/api/reports-api";
+import { downloadLocalizedCsv } from "../lib/download-localized-csv";
 import {
   DEFAULT_REPORT_SORT,
   REPORT_FILTER_SUPPORT,
@@ -130,6 +131,7 @@ export function ReportsPanel() {
 
 function ReportsContent() {
   const t = useTranslations("Reports");
+  const locale = useLocale();
   const session = useAdminSession();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -343,12 +345,21 @@ function ReportsContent() {
         target.kind === "sales-by-order" ||
         target.kind === "payments" ||
         target.kind === "refunds";
-      const blob = await reportsApi.downloadCsv(
-        session.accessToken!,
-        branchId!,
-        target.kind,
-        { ...range, filters: tabFilters, sort: sorted ? tabSort : undefined },
-        undefined,
+      const blob = await downloadLocalizedCsv(
+        (extra) =>
+          reportsApi.downloadCsv(
+            session.accessToken!,
+            branchId!,
+            target.kind,
+            {
+              ...range,
+              filters: tabFilters,
+              sort: sorted ? tabSort : undefined,
+            },
+            undefined,
+            extra,
+          ),
+        locale,
         target.extra,
       );
       downloadBlob(
