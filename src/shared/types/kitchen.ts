@@ -16,6 +16,7 @@ export interface StationTicketItem {
   status: OrderItemStatus;
   notes: string | null;
   modifiers: string[];
+  allergens?: string[];
 }
 
 export type TicketPrintStatus = "NONE" | "PENDING" | "PRINTED" | "FAILED";
@@ -44,6 +45,7 @@ export interface StationTicket {
   print?: TicketPrint;
   customerLabel: string | null;
   orderNotes: string | null;
+  allergyAlert?: boolean;
   sentAt: string | null;
   startedAt: string | null;
   completedAt: string | null;

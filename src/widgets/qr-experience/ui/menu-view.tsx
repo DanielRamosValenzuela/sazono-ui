@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { DietaryFilterBar, DietaryFilterEmpty } from "./dietary-filter-bar";
 import {
   MAX_LINE_QUANTITY,
   getCartQuantity,
@@ -15,7 +16,17 @@ import {
 } from "@/shared/lib/cart";
 import { formatMoney } from "@/shared/lib/format";
 import { DietaryTagBadges } from "@/shared/ui/dietary-tag-badges";
-import { buildVisibleCategoryTree, type CategoryNode } from "@/shared/lib/menu-tree";
+import {
+  DIETARY_FILTERS,
+  availableDietaryFilters,
+  filterCategoriesByDietary,
+  type DietaryFilterId,
+} from "@/shared/lib/dietary-tags";
+import {
+  buildVisibleCategoryTree,
+  flattenCategoryTree,
+  type CategoryNode,
+} from "@/shared/lib/menu-tree";
 import type { MenuCategoryDetail, MenuDetail, MenuItemDetail } from "@/shared/types/menu";
 
 type MenuViewProps = {
@@ -228,14 +239,39 @@ export function MenuView({
 }: MenuViewProps) {
   const t = useTranslations("QrPage");
 
-  const categories = useMemo(
+  const baseCategories = useMemo(
     () => buildVisibleCategoryTree(menu.categories),
     [menu.categories]
   );
+  const visibleItems = useMemo(
+    () => flattenCategoryTree(baseCategories).flatMap((node) => node.items),
+    [baseCategories]
+  );
+  const available = useMemo(
+    () => availableDietaryFilters(visibleItems),
+    [visibleItems]
+  );
+  const [selectedFilters, setSelectedFilters] = useState<DietaryFilterId[]>([]);
+  const effective = useMemo(
+    () => selectedFilters.filter((id) => available.includes(id)),
+    [selectedFilters, available]
+  );
+  const categories = useMemo(
+    () =>
+      buildVisibleCategoryTree(
+        filterCategoriesByDietary(menu.categories, effective)
+      ),
+    [menu.categories, effective]
+  );
 
   const [activeCategoryId, setActiveCategoryId] = useState<string | null>(
-    categories[0]?.menuCategoryId ?? null
+    baseCategories[0]?.menuCategoryId ?? null
   );
+  const currentCategoryId = categories.some(
+    (category) => category.menuCategoryId === activeCategoryId
+  )
+    ? activeCategoryId
+    : (categories[0]?.menuCategoryId ?? null);
 
   useEffect(() => {
     if (categories.length === 0) {
@@ -266,7 +302,7 @@ export function MenuView({
     return () => observer.disconnect();
   }, [categories]);
 
-  if (categories.length === 0) {
+  if (baseCategories.length === 0) {
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
         <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -292,8 +328,52 @@ export function MenuView({
       });
   };
 
+  const onToggle = (id: DietaryFilterId) => {
+    setSelectedFilters((prev) => {
+      const base = prev.filter((candidate) => available.includes(candidate));
+      return base.includes(id)
+        ? base.filter((candidate) => candidate !== id)
+        : [...base, id];
+    });
+    setActiveCategoryId(null);
+  };
+
+  const onClear = () => {
+    setSelectedFilters([]);
+    setActiveCategoryId(null);
+  };
+
+  const resultCount = flattenCategoryTree(categories).reduce(
+    (sum, node) => sum + node.items.length,
+    0
+  );
+
+  const filterBar =
+    available.length > 0 ? (
+      <DietaryFilterBar
+        filters={available}
+        selected={effective}
+        onToggle={onToggle}
+        onClear={onClear}
+        resultCount={resultCount}
+        showDisclaimer={available.some(
+          (id) => DIETARY_FILTERS.find((filter) => filter.id === id)?.mode === "exclude"
+        )}
+      />
+    ) : null;
+
+  if (categories.length === 0) {
+    return (
+      <div>
+        {filterBar}
+        <DietaryFilterEmpty onClear={onClear} />
+      </div>
+    );
+  }
+
   return (
     <div>
+      {filterBar}
       <nav
         aria-label={t("tab_menu")}
         className="sticky top-0 z-30 border-b border-border/60 bg-background/90 backdrop-blur"
@@ -304,10 +384,10 @@ export function MenuView({
               key={category.menuCategoryId}
               type="button"
               onClick={() => scrollToCategory(category.menuCategoryId)}
-              aria-current={activeCategoryId === category.menuCategoryId ? "true" : undefined}
+              aria-current={currentCategoryId === category.menuCategoryId ? "true" : undefined}
               className={cn(
                 "min-h-11 max-w-[70vw] shrink-0 cursor-pointer truncate rounded-full border px-4 py-1.5 text-sm font-semibold tracking-wide whitespace-nowrap transition-colors",
-                activeCategoryId === category.menuCategoryId
+                currentCategoryId === category.menuCategoryId
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border/80 bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
               )}

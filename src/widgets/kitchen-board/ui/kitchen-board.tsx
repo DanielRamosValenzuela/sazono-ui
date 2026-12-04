@@ -35,6 +35,7 @@ import {
   Maximize2,
   Minimize2,
   Soup,
+  TriangleAlert,
   Undo2,
   VolumeX,
   WifiOff,
@@ -67,6 +68,7 @@ import {
   hasBranchPermission,
   type BranchAccess,
 } from "@/shared/lib/branch-access";
+import { ALLERGEN_TAGS } from "@/shared/lib/dietary-tags";
 import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import type { BranchRole } from "@/shared/types/auth";
 import type { PreparationStationType } from "@/shared/types/menu";
@@ -718,6 +720,12 @@ export function KitchenBoard() {
                           <Badge variant="secondary" className="h-6 max-w-full shrink-0 px-2.5 text-sm">
                             {t(`source_${ticket.orderSource}`)}
                           </Badge>
+                          {ticket.allergyAlert ? (
+                            <Badge className="h-6 shrink-0 bg-destructive px-2.5 text-sm text-destructive-foreground">
+                              <TriangleAlert aria-hidden="true" />
+                              {t("allergyBadge")}
+                            </Badge>
+                          ) : null}
                           {showStation ? (
                             <Badge variant="outline" className="h-6 min-w-0 max-w-full px-2.5 text-sm">
                               <StationIcon aria-hidden="true" />
@@ -764,24 +772,36 @@ export function KitchenBoard() {
                         ) : null}
 
                         <ul className="mt-2.5 min-w-0 space-y-1.5 text-base break-words">
-                          {ticket.items.map((item) => (
-                            <li key={item.stationTicketItemId} className="min-w-0 text-foreground">
-                              <span className="font-bold tabular-nums">
-                                {item.quantity}×
-                              </span>{" "}
-                              {item.name}
-                              {item.modifiers.length > 0 ? (
-                                <span className="block pl-4 text-sm font-medium text-primary">
-                                  {item.modifiers.join(", ")}
-                                </span>
-                              ) : null}
-                              {item.notes ? (
-                                <span className="block pl-4 text-sm text-foreground/80">
-                                  {item.notes}
-                                </span>
-                              ) : null}
-                            </li>
-                          ))}
+                          {ticket.items.map((item) => {
+                            const allergens = ALLERGEN_TAGS.filter((tag) =>
+                              item.allergens?.includes(tag)
+                            );
+                            return (
+                              <li key={item.stationTicketItemId} className="min-w-0 text-foreground">
+                                <span className="font-bold tabular-nums">
+                                  {item.quantity}×
+                                </span>{" "}
+                                {item.name}
+                                {item.modifiers.length > 0 ? (
+                                  <span className="block pl-4 text-sm font-medium text-primary">
+                                    {item.modifiers.join(", ")}
+                                  </span>
+                                ) : null}
+                                {allergens.length > 0 ? (
+                                  <span className="block pl-4 text-sm font-bold text-destructive">
+                                    {t("allergenLine", {
+                                      list: allergens.map((tag) => t(`allergen_${tag}`)).join(", "),
+                                    })}
+                                  </span>
+                                ) : null}
+                                {item.notes ? (
+                                  <span className="block pl-4 text-sm text-foreground/80">
+                                    {item.notes}
+                                  </span>
+                                ) : null}
+                              </li>
+                            );
+                          })}
                         </ul>
 
                         {ticket.orderNotes ? (
