@@ -68,6 +68,7 @@ import {
 } from "@/shared/lib/resize-image";
 import {
   buildCategoryTree,
+  flattenCategoryTree,
   hasPublishableContent as menuHasPublishableContent,
   listParentOptions,
   reorderSiblings,
@@ -319,6 +320,13 @@ export function MenuEditorPanel({
     menu && menuHasPublishableContent(menu.categories),
   );
   const categoryTree = menu ? buildCategoryTree(menu.categories) : [];
+  const moveTargets: ParentOption[] = flattenCategoryTree(categoryTree)
+    .filter((node) => node.status !== "ARCHIVED")
+    .map((node) => ({
+      id: node.menuCategoryId,
+      name: node.name,
+      depth: node.depth + 1,
+    }));
   const createParentOptions = menu
     ? listParentOptions(menu.categories, null)
     : [];
@@ -379,6 +387,7 @@ export function MenuEditorPanel({
               parentOptions={
                 menu ? listParentOptions(menu.categories, category.menuCategoryId) : []
               }
+              moveTargets={moveTargets}
               canEdit={isDraft}
               availability={menu?.status === "PUBLISHED" ? availability : null}
               stations={activeStations}
@@ -716,6 +725,7 @@ type CategorySectionProps = {
   defaultCollapsed: boolean;
   forceCollapsed: boolean;
   parentOptions: ParentOption[];
+  moveTargets: ParentOption[];
   children?: ReactNode;
   canEdit: boolean;
   availability: ReturnType<typeof useMenuAvailability> | null;
@@ -777,6 +787,7 @@ function CategorySection({
   defaultCollapsed,
   forceCollapsed,
   parentOptions,
+  moveTargets,
   children,
   canEdit,
   availability,
@@ -1428,6 +1439,8 @@ function CategorySection({
             ) ?? editingItem
           }
           categoryName={category.name}
+          categoryId={category.menuCategoryId}
+          moveTargets={moveTargets}
           stations={allStations}
           isUpdating={isUpdatingItem}
           isUploadingImage={isUploadingItemImage}
@@ -1609,6 +1622,7 @@ type EditItemFormValues = {
   sku: string;
   itemType: MenuItemType;
   preparationStationId: string;
+  menuCategoryId: string;
   isAvailable: boolean;
   translatedName: string;
   translatedDescription: string;
@@ -1620,6 +1634,8 @@ type EditItemDialogProps = {
   accessToken: string;
   item: MenuItemDetail;
   categoryName: string;
+  categoryId: string;
+  moveTargets: ParentOption[];
   stations: PreparationStation[];
   isUpdating: boolean;
   isUploadingImage: boolean;
@@ -1642,6 +1658,8 @@ function EditItemDialog({
   accessToken,
   item,
   categoryName,
+  categoryId,
+  moveTargets,
   stations,
   isUpdating,
   isUploadingImage,
@@ -1676,6 +1694,7 @@ function EditItemDialog({
       translatedName: existingTranslation?.name ?? "",
       translatedDescription: existingTranslation?.description ?? "",
       preparationStationId: item.preparationStation.preparationStationId,
+      menuCategoryId: categoryId,
       isAvailable: item.isAvailable,
       dietaryTags: item.dietaryTags ?? [],
     },
@@ -1827,6 +1846,9 @@ function EditItemDialog({
                   ...(dirtyFields.itemType ? { itemType: values.itemType } : {}),
                   ...(dirtyFields.preparationStationId
                     ? { preparationStationId: values.preparationStationId }
+                    : {}),
+                  ...(values.menuCategoryId !== categoryId
+                    ? { menuCategoryId: values.menuCategoryId }
                     : {}),
                   ...(dirtyFields.isAvailable
                     ? { isAvailable: values.isAvailable }
@@ -1982,6 +2004,23 @@ function EditItemDialog({
                     <FieldHint>{t("itemStationInactiveHint")}</FieldHint>
                   ) : null}
                 </FieldGroup>
+
+                {moveTargets.length > 1 ? (
+                  <FieldGroup>
+                    <FieldLabel htmlFor="edit-item-category">
+                      {t("itemMoveToLabel")}
+                    </FieldLabel>
+                    <SelectInput
+                      id="edit-item-category"
+                      disabled={isUpdating}
+                      {...form.register("menuCategoryId")}
+                    >
+                      {moveTargets.map((option) => (
+                        <ParentOptionItem key={option.id} option={option} />
+                      ))}
+                    </SelectInput>
+                  </FieldGroup>
+                ) : null}
               </div>
 
               <CheckboxRow>

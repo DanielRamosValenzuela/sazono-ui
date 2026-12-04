@@ -221,6 +221,7 @@ export interface UpdateMenuItemRequest {
   sku?: string | null;
   itemType?: MenuItemType;
   preparationStationId?: string;
+  menuCategoryId?: string;
   isAvailable?: boolean;
   sortOrder?: number;
   dietaryTags?: DietaryTag[];

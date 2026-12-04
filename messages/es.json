@@ -817,7 +817,10 @@
     "modifierOptionDeleteImpactChildren": "También se eliminarán sus sub-elecciones.",
     "modifierOptionDeleteConfirm": "Eliminar opción",
     "modifierOptionDeleteSuccess": "Opción {name} eliminada.",
-    "modifierOptionDeleteError": "No pudimos eliminar la opción. Inténtalo de nuevo."
+    "modifierOptionDeleteError": "No pudimos eliminar la opción. Inténtalo de nuevo.",
+    "itemMoveToLabel": "Mover a",
+    "itemMoveError": "No pudimos mover el producto a esa categoría. Debe ser de la misma carta.",
+    "modifierOneHint": "El cliente elige una sola opción. Usa «Obligatorio» para exigir que elija una."
   },
   "FloorConsole": {
     "preparing": "Preparando el espacio del salón...",

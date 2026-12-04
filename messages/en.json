@@ -817,7 +817,10 @@
     "modifierOptionDeleteImpactChildren": "Its sub-choices will be deleted too.",
     "modifierOptionDeleteConfirm": "Delete option",
     "modifierOptionDeleteSuccess": "Option {name} deleted.",
-    "modifierOptionDeleteError": "We could not delete the option. Please try again."
+    "modifierOptionDeleteError": "We could not delete the option. Please try again.",
+    "itemMoveToLabel": "Move to",
+    "itemMoveError": "We could not move the item to that category. It must belong to the same menu.",
+    "modifierOneHint": "The diner picks a single option. Use \"Required\" to force a choice."
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",
