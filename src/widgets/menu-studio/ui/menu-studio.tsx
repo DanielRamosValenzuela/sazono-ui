@@ -373,6 +373,12 @@ export function MenuStudio() {
   });
 
   const detailQueryKey = ["menus", "detail", selectedMenuId];
+  const reorderMutationKey = ["menus", "reorder"];
+
+  const settleReorder = () =>
+    queryClient.isMutating({ mutationKey: reorderMutationKey }) <= 1
+      ? queryClient.invalidateQueries({ queryKey: detailQueryKey })
+      : undefined;
 
   const applyOptimisticReorder = async (
     reorder: (detail: MenuDetail) => MenuDetail
@@ -392,6 +398,7 @@ export function MenuStudio() {
   };
 
   const reorderCategoriesMutation = useMutation({
+    mutationKey: reorderMutationKey,
     mutationFn: ({
       menuId,
       payload,
@@ -416,11 +423,11 @@ export function MenuStudio() {
       rollbackReorder(context);
       toast.error(apiErrorMessage(error, t("categoryReorderError")));
     },
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: detailQueryKey }),
+    onSettled: settleReorder,
   });
 
   const reorderItemsMutation = useMutation({
+    mutationKey: reorderMutationKey,
     mutationFn: ({
       menuCategoryId,
       payload,
@@ -447,8 +454,7 @@ export function MenuStudio() {
       rollbackReorder(context);
       toast.error(apiErrorMessage(error, t("itemReorderError")));
     },
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: detailQueryKey }),
+    onSettled: settleReorder,
   });
 
   const uploadItemImageMutation = useMutation({
@@ -816,8 +822,6 @@ export function MenuStudio() {
             isAddingItem={createItemMutation.isPending}
             isUpdatingCategory={updateCategoryMutation.isPending}
             isUpdatingItem={updateItemMutation.isPending}
-            isReorderingCategories={reorderCategoriesMutation.isPending}
-            isReorderingItems={reorderItemsMutation.isPending}
             isUploadingItemImage={uploadItemImageMutation.isPending}
             isRemovingItemImage={removeItemImageMutation.isPending}
             isUpsertingCategoryTranslation={upsertCategoryTranslationMutation.isPending}
