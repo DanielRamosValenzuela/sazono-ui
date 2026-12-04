@@ -25,6 +25,7 @@ import { formatMoney } from "@/shared/lib/format";
 import { getPaymentProviderLabelKey } from "@/shared/lib/payment-provider-label";
 import { PaymentProviderLogo } from "@/shared/ui/payment-provider-logo";
 import { isTransientApiError } from "@/shared/lib/transient-api-error";
+import { resolveTipConfig } from "@/shared/lib/tip-config";
 import type { BillSplitParticipantDetail } from "@/shared/types/billing";
 import { setPaymentRedirectReturnPath } from "@/shared/lib/payment-redirect-return-path";
 import { submitRedirectPaymentForm } from "@/shared/lib/redirect-payment-form";
@@ -42,7 +43,6 @@ import { InlineAlert } from "@/shared/ui/inline-alert";
 import { ApiError } from "@/shared/api/http-client";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
-const TIP_PERCENTAGES = [0, 5, 10] as const;
 const OPEN_BILL_STATUSES = ["OPEN", "PARTIALLY_PAID"];
 const POLL_INTERVAL = 15_000;
 
@@ -162,7 +162,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
   const t = useTranslations("SplitPayment");
   const tq = useTranslations("QrPage");
   const isClientReady = useClientReady();
-  const [tipPercentage, setTipPercentage] = useState<number>(0);
+  const [tipChoice, setTipChoice] = useState<number | null>(null);
   const [customTip, setCustomTip] = useState("");
   const [useCustomTip, setUseCustomTip] = useState(false);
   const [brickInstanceKey, setBrickInstanceKey] = useState(0);
@@ -188,6 +188,8 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       ? Number(participant.payableAmount)
       : Number(participant.allocatedAmount) - Number(participant.paidAmount)
     : 0;
+  const tipConfig = resolveTipConfig(participant);
+  const tipPercentage = tipChoice ?? tipConfig.defaultPercent;
   const tipAmount = useCustomTip
     ? Math.max(0, Math.floor(Number(customTip) || 0))
     : Math.round((remaining * tipPercentage) / 100);
@@ -440,8 +442,8 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
 
         <FieldGroup className="mt-8">
           <FieldLabel id="split-tip-label">{t("tipLabel")}</FieldLabel>
-          <div role="group" aria-labelledby="split-tip-label" className="grid grid-cols-3 gap-2">
-            {TIP_PERCENTAGES.map((percentage) => {
+          <div role="group" aria-labelledby="split-tip-label" className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-2">
+            {tipConfig.presets.map((percentage) => {
               const selected = !useCustomTip && tipPercentage === percentage;
 
               return (
@@ -451,7 +453,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                   aria-pressed={selected}
                   onClick={() => {
                     setUseCustomTip(false);
-                    setTipPercentage(percentage);
+                    setTipChoice(percentage);
                   }}
                   className={
                     selected

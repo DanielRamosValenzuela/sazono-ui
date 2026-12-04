@@ -74,6 +74,8 @@ export interface BillSplitParticipantDetail {
   groupPaidAmount?: string | null;
   payableAmount?: string;
   outOfSync?: boolean;
+  tipDefaultPercent?: number;
+  tipPresets?: number[];
   options: QrPaymentConfigOption[];
 }
 

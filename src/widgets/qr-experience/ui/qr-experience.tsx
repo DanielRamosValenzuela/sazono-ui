@@ -132,6 +132,17 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
   });
 
   const menuData = menuQuery.data;
+  const documentTitle = menuData?.restaurantName
+    ? menuData.table
+      ? `${menuData.restaurantName} - ${t("header_table", { code: menuData.table.code })}`
+      : menuData.restaurantName
+    : null;
+
+  useEffect(() => {
+    if (documentTitle) {
+      document.title = documentTitle;
+    }
+  }, [documentTitle]);
 
   useEffect(() => {
     if (qrToken) {
@@ -335,11 +346,18 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
           </div>
 
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.24em] text-primary">
-            {t("header_eyebrow")}
+            {menu.table
+              ? t("header_table", { code: menu.table.code })
+              : t("header_eyebrow")}
           </p>
           <h1 className="mt-2 break-words font-heading text-3xl font-bold leading-tight">
-            {menu.name}
+            {menu.restaurantName ?? menu.name}
           </h1>
+          {menu.branchName ? (
+            <p className="mt-1 text-sm font-medium text-muted-foreground">
+              {menu.branchName}
+            </p>
+          ) : null}
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             {t("header_welcome")}
           </p>
@@ -350,7 +368,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
             onPayOrder={(order) => setPayingOrder(order)}
             onOpenBill={() => setBillSheetOpen(true)}
           />
-          <OrdersList orders={ordersQuery.data} />
+          <OrdersList qrToken={qrToken} orders={ordersQuery.data} />
           <AssistanceActions qrToken={qrToken} />
 
           {receiptQuery.isSuccess && receiptBillId ? (

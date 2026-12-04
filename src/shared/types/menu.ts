@@ -147,6 +147,9 @@ export interface MenuDetail {
   publishedAt: string | null;
   isDefaultMenu: boolean;
   qrOrderingEnabled?: boolean;
+  restaurantName?: string;
+  branchName?: string;
+  table?: { code: string; name: string };
   categories: MenuCategoryDetail[];
 }
 

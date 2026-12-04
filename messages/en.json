@@ -415,7 +415,17 @@
     "assist_already": "We already notified the staff a moment ago. Wait a few seconds before asking again.",
     "assist_error": "We could not notify the staff. Please try again.",
     "pay_noGatewayBill": "This venue does not accept QR payments yet. Ask staff for the bill to pay.",
-    "pay_noGatewayOrder": "This venue does not accept QR payments yet. Staff will confirm your order and let you know; you do not need to pay from here."
+    "pay_noGatewayOrder": "This venue does not accept QR payments yet. Staff will confirm your order and let you know; you do not need to pay from here.",
+    "header_table": "Table {code}",
+    "cancelOrder_action": "Cancel order",
+    "cancelOrder_confirmTitle": "Cancel this order?",
+    "cancelOrder_confirmDescription": "The order is not paid yet, so you will not be charged and it will not reach the kitchen.",
+    "cancelOrder_confirmAction": "Yes, cancel order",
+    "cancelOrder_keep": "Keep order",
+    "cancelOrder_successToast": "Order cancelled.",
+    "cancelOrder_inProgressToast": "A payment is in progress for this order. Wait a few seconds and try again.",
+    "cancelOrder_notCancellableToast": "This order can no longer be cancelled.",
+    "cancelOrder_errorToast": "We could not cancel the order. Please try again."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",

@@ -415,7 +415,17 @@
     "assist_already": "Ya avisamos al personal hace un momento. Espera unos segundos antes de volver a avisar.",
     "assist_error": "No pudimos avisar al personal. Intenta de nuevo.",
     "pay_noGatewayBill": "Este local aún no recibe pagos por QR. Pide la cuenta al personal para pagar.",
-    "pay_noGatewayOrder": "Este local aún no recibe pagos por QR. El personal confirmará tu pedido y te avisará; no necesitas pagar desde aquí."
+    "pay_noGatewayOrder": "Este local aún no recibe pagos por QR. El personal confirmará tu pedido y te avisará; no necesitas pagar desde aquí.",
+    "header_table": "Mesa {code}",
+    "cancelOrder_action": "Cancelar pedido",
+    "cancelOrder_confirmTitle": "¿Cancelar este pedido?",
+    "cancelOrder_confirmDescription": "El pedido aún no está pagado, así que no se cobrará nada ni llegará a la cocina.",
+    "cancelOrder_confirmAction": "Sí, cancelar pedido",
+    "cancelOrder_keep": "Conservar pedido",
+    "cancelOrder_successToast": "Pedido cancelado.",
+    "cancelOrder_inProgressToast": "Hay un pago en curso para este pedido. Espera unos segundos e inténtalo de nuevo.",
+    "cancelOrder_notCancellableToast": "Este pedido ya no se puede cancelar.",
+    "cancelOrder_errorToast": "No pudimos cancelar el pedido. Inténtalo de nuevo."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",

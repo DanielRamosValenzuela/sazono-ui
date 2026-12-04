@@ -76,6 +76,12 @@ export const qrApi = {
       }
     );
   },
+  cancelOrder(qrToken: string, orderId: string) {
+    return apiRequest<QrOrderResponse>(
+      `/qr/tables/${encodeURIComponent(qrToken)}/orders/${encodeURIComponent(orderId)}/cancel`,
+      { method: "POST" }
+    );
+  },
   payOrder(
     qrToken: string,
     orderId: string,
