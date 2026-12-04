@@ -111,11 +111,11 @@ export function usePushRegistration() {
   const hasStaffProfile = Boolean(staffProfileId);
 
   useEffect(() => {
-    const installed =
-      Capacitor.isNativePlatform() ||
+    const installedPwa =
+      !Capacitor.isNativePlatform() &&
       window.matchMedia("(display-mode: standalone)").matches;
 
-    if (!installed) {
+    if (!installedPwa) {
       return;
     }
 
