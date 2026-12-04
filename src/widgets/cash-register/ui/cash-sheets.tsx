@@ -1,17 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { cashApi } from "@/shared/api/cash-api";
+import { getCashClosePreview } from "@/shared/api/cash-close-preview-api";
 import { ApiError } from "@/shared/api/http-client";
 import { formatMoney, formatAppDateTime } from "@/shared/lib/format";
 import type { CashCloseResult, CashSession } from "@/shared/types/cash";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 import {
   FieldGroup,
   FieldHint,
@@ -165,6 +168,13 @@ export function CloseSheet({
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [result, setResult] = useState<CashCloseResult | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const previewQuery = useQuery({
+    queryKey: ["cash", "close-preview", branchId, session.id],
+    queryFn: () => getCashClosePreview(token, branchId, session.id),
+    staleTime: 0,
+    enabled: !result,
+    retry: false,
+  });
 
   const denominationsTotal = showDenominations ? sumDenominations(counts) : 0;
   const expected = Number(session.expectedCash);
@@ -276,6 +286,27 @@ export function CloseSheet({
             }),
           })}
         </p>
+        {previewQuery.isPending ? (
+          <div aria-busy="true">
+            <Skeleton className="h-10 w-full rounded-2xl" />
+            <span className="sr-only">{t("closePreviewLoading")}</span>
+          </div>
+        ) : previewQuery.data && previewQuery.data.openBills > 0 ? (
+          <InlineAlert tone="warning" className="space-y-1">
+            <p>
+              {t("closePreviewOpenBills", {
+                count: previewQuery.data.openBills,
+              })}
+            </p>
+            {previewQuery.data.partialBillsCollectedInSession > 0 ? (
+              <p>
+                {t("closePreviewPartial", {
+                  partial: previewQuery.data.partialBillsCollectedInSession,
+                })}
+              </p>
+            ) : null}
+          </InlineAlert>
+        ) : null}
         <FieldGroup>
           <FieldLabel htmlFor="cash-counted">{t("countedLabel")}</FieldLabel>
           <TextInput
