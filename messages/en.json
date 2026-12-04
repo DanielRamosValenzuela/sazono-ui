@@ -208,7 +208,8 @@
     "emptyContactCta": "Contact Sazono",
     "goToLogin": "Go to sign in",
     "minCharsHint": "Type at least 2 letters",
-    "searchError": "We couldn't search for your restaurant. Please try again."
+    "searchError": "We couldn't search for your restaurant. Please try again.",
+    "continueIn": "Continue to {restaurant}"
   },
   "AdminBilling": {
     "pageTitle": "Billing",

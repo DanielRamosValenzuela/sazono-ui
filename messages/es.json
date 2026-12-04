@@ -208,7 +208,8 @@
     "emptyContactCta": "Contactar a Sazono",
     "goToLogin": "Ir a iniciar sesión",
     "minCharsHint": "Escribe al menos 2 letras",
-    "searchError": "No pudimos buscar tu restaurante. Intenta de nuevo."
+    "searchError": "No pudimos buscar tu restaurante. Intenta de nuevo.",
+    "continueIn": "Continuar en {restaurant}"
   },
   "AdminBilling": {
     "pageTitle": "Facturación",

@@ -8,6 +8,7 @@ export type CreateLeadRequest = {
   businessName?: string;
   intent: LeadIntent;
   message?: string;
+  website?: string;
 };
 
 export type Lead = {
