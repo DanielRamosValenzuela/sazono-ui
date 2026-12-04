@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Receipt } from "lucide-react";
+import { Receipt, SplitSquareHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,10 @@ type BillPaySheetProps = {
   orders: QrOrderResponse[];
   onClose: () => void;
   onPaid: () => void;
+  onOpenSplit?: (mode: "equal" | "items" | "active") => void;
 };
+
+const SPLIT_MIN_BALANCE = 1000;
 
 export function BillPaySheet({
   qrToken,
@@ -46,6 +49,7 @@ export function BillPaySheet({
   orders,
   onClose,
   onPaid,
+  onOpenSplit,
 }: BillPaySheetProps) {
   const t = useTranslations("QrPage");
   const describePayError = useQrPayErrorText();
@@ -338,6 +342,55 @@ export function BillPaySheet({
         <InlineAlert tone="warning" className="mt-6 rounded-xl px-3.5 py-3 text-sm">
           {t("pay_noGatewayBill")}
         </InlineAlert>
+      ) : null}
+
+      {onOpenSplit &&
+      bill.splitBillEnabled === true &&
+      options.length > 0 &&
+      remainingAmount >= SPLIT_MIN_BALANCE ? (
+        <div className="mt-6 space-y-3 rounded-2xl border border-border/70 bg-background/60 p-4">
+          <p className="text-sm font-medium text-foreground">
+            {t("split_entry_title")}
+          </p>
+          {bill.activeSplit ? (
+            <>
+              <InlineAlert tone="warning" className="rounded-xl px-3.5 py-3">
+                {t("split_payAllWarning")}
+              </InlineAlert>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 w-full"
+                disabled={isBusy}
+                onClick={() => onOpenSplit("active")}
+              >
+                <SplitSquareHorizontal className="size-4" />
+                {t("split_banner_cta")}
+              </Button>
+            </>
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 w-full"
+                disabled={isBusy}
+                onClick={() => onOpenSplit("equal")}
+              >
+                {t("split_entry_equal")}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11 w-full"
+                disabled={isBusy}
+                onClick={() => onOpenSplit("items")}
+              >
+                {t("split_entry_items")}
+              </Button>
+            </div>
+          )}
+        </div>
       ) : null}
 
       {options.length > 0 ? (

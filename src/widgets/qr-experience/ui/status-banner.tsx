@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, ChefHat, HandCoins, X } from "lucide-react";
+import {
+  AlertTriangle,
+  ChefHat,
+  HandCoins,
+  SplitSquareHorizontal,
+  X,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { formatMoney } from "@/shared/lib/format";
 import { cn } from "@/lib/utils";
@@ -22,6 +28,7 @@ type StatusBannerProps = {
   bill: PaymentBillSummary | null | undefined;
   onPayOrder: (order: QrOrderResponse) => void;
   onOpenBill: () => void;
+  onOpenSplit?: (mode: "active") => void;
 };
 
 export function StatusBanner(props: StatusBannerProps) {
@@ -77,6 +84,7 @@ function MainBanner({
   bill,
   onPayOrder,
   onOpenBill,
+  onOpenSplit,
 }: StatusBannerProps) {
   const t = useTranslations("QrPage");
 
@@ -129,6 +137,48 @@ function MainBanner({
             </button>
           );
         })}
+      </div>
+    );
+  }
+
+  if (remainingAmount > 0 && bill?.activeSplit && onOpenSplit) {
+    return (
+      <div className="mt-5 flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => onOpenSplit("active")}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-left transition-colors hover:bg-primary/15"
+        >
+          <span className="flex items-center gap-2.5">
+            <SplitSquareHorizontal className="size-5 shrink-0 text-primary" />
+            <span className="text-sm font-medium text-foreground">
+              {t("split_banner_title", {
+                paid: bill.activeSplit.paidCount,
+                total: bill.activeSplit.participantCount,
+              })}
+            </span>
+          </span>
+          <span className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+            {t("split_banner_cta")}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenBill}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card px-4 py-3 text-left transition-colors hover:bg-muted"
+        >
+          <span className="flex items-center gap-2.5">
+            <HandCoins className="size-5 shrink-0 text-primary" />
+            <span className="text-sm font-medium text-foreground">
+              {t("banner_pendingBill_title", {
+                amount: formatMoney(remainingAmount, "CLP"),
+              })}
+            </span>
+          </span>
+          <span className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+            {t("banner_pendingBill_cta")}
+          </span>
+        </button>
       </div>
     );
   }

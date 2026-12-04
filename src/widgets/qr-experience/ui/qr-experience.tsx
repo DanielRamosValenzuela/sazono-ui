@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, QrCode, SearchX, WifiOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -43,6 +44,12 @@ import { ModifierSheet } from "./modifier-sheet";
 import { MenuView } from "./menu-view";
 import { PaymentSheet } from "./payment-sheet";
 import { StatusBanner } from "./status-banner";
+import type { BillSplitSheetView } from "./bill-split-sheet";
+
+const BillSplitSheet = dynamic(
+  () => import("./bill-split-sheet").then((module) => module.BillSplitSheet),
+  { ssr: false }
+);
 
 const ORDERS_REFETCH_INTERVAL = 10_000;
 const BILL_REFETCH_INTERVAL = 10_000;
@@ -122,6 +129,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
   const [modifierItem, setModifierItem] = useState<MenuItemDetail | null>(null);
   const [payingOrder, setPayingOrder] = useState<QrOrderResponse | null>(null);
   const [billSheetOpen, setBillSheetOpen] = useState(false);
+  const [splitSheet, setSplitSheet] = useState<BillSplitSheetView | null>(null);
 
   const menuQuery = useQuery({
     queryKey: ["qr-menu", qrToken, locale],
@@ -278,7 +286,19 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
   const orderingDisabled = menu.qrOrderingEnabled === false;
   const cartCount = getCartCount(cart);
   const cartTotal = getCartTotal(cart);
-  const showCartBar = cartCount > 0 && !cartOpen && !payingOrder && !billSheetOpen;
+  const showCartBar =
+    cartCount > 0 && !cartOpen && !payingOrder && !billSheetOpen && !splitSheet;
+  const splitRemaining = billQuery.data ? Number(billQuery.data.remainingAmount) : 0;
+  const splitSheetVisible = splitSheet !== null && splitRemaining > 0;
+
+  if (splitSheet !== null && billQuery.isSuccess && splitRemaining <= 0) {
+    setSplitSheet(null);
+  }
+
+  const handleOpenSplit = (mode: "equal" | "items" | "active") => {
+    setBillSheetOpen(false);
+    setSplitSheet(mode === "active" ? "active" : mode === "items" ? "create-items" : "create-equal");
+  };
   const livePayingOrder = payingOrder
     ? (ordersQuery.data?.find(
         (candidate) => candidate.orderId === payingOrder.orderId
@@ -346,6 +366,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
 
   const handleBillPaid = () => {
     setBillSheetOpen(false);
+    queryClient.invalidateQueries({ queryKey: ["qr-split", qrToken] });
     queryClient.invalidateQueries({ queryKey: ["qr-receipt", qrToken] });
     queryClient.invalidateQueries({ queryKey: ["qr-orders", qrToken] });
     queryClient.invalidateQueries({ queryKey: ["qr-bill", qrToken] });
@@ -388,6 +409,7 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
             bill={billQuery.data}
             onPayOrder={(order) => setPayingOrder(order)}
             onOpenBill={() => setBillSheetOpen(true)}
+            onOpenSplit={handleOpenSplit}
           />
           <OrdersList qrToken={qrToken} orders={ordersQuery.data} />
           <AssistanceActions qrToken={qrToken} />
@@ -487,6 +509,16 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
           orders={ordersQuery.data ?? []}
           onClose={() => setBillSheetOpen(false)}
           onPaid={handleBillPaid}
+          onOpenSplit={handleOpenSplit}
+        />
+      ) : null}
+
+      {splitSheetVisible && splitSheet ? (
+        <BillSplitSheet
+          qrToken={qrToken}
+          initialView={splitSheet}
+          remainingAmount={splitRemaining}
+          onClose={() => setSplitSheet(null)}
         />
       ) : null}
     </div>
