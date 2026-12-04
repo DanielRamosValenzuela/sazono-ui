@@ -22,6 +22,11 @@
 18. [18 Integración de Mercado Pago (Checkout con Tarjeta y Conexión de Cuenta)](18-mercado-pago-checkout.md)
 19. [19 Transbank y Checkout Multi-Proveedor](19-transbank-y-checkout-multi-proveedor.md)
 20. [20 Fix: Race Condition en Refresh de Sesión](20-fix-race-condition-refresh-sesion.md)
+21. [21 Auditoría de la UI: Arquitectura y Convenciones](21-auditoria-arquitectura-y-convenciones-ui.md)
+
+Fuera de la numeración: [Glosario de textos de la interfaz](glosario.md), con las reglas para escribir `messages/es.json` y `messages/en.json`.
+
+Nota: el doc 21 describe el estado de la UI después de la auditoría integral (sistema de diseño y accesibilidad, paquetes de mensajes por área, cliente HTTP y sesión, rendimiento, pantallas, errores y variables de entorno). Si difiere de un doc anterior, manda el 21; su tabla "Documentos previos superados" lista qué afirmaciones cambiaron.
 
 Nota: los docs 18 y 19 cubren solo el lado frontend de pagos (checkout,
 selector de pasarela, panel de conexion). Para el mapa completo del sistema

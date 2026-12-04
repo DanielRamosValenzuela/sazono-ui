@@ -25,6 +25,14 @@ tienen la misma cobertura hoy:
 | Cuenta abierta (postpago) | `widgets/qr-experience/ui/bill-pay-sheet.tsx` | Vista de cuenta -> pagar | Si | Si |
 | Participante de split | `widgets/split-payment/ui/split-payment.tsx` | `/[locale]/split?token=` | **No** | **No** |
 
+**Superado:** la tercera fila y los pasajes que remiten a un "Gap conocido"
+(este apartado, la sección del contrato, el bloque de código de la mutación
+de redirect y la nota sobre `setPaymentRedirectReturnPath`) describen el estado
+anterior al 2026-10-06. Hoy `split-payment.tsx` usa `options[]`,
+`PaymentMethodOptions`, `setPaymentRedirectReturnPath` y el redirect de
+Transbank: ver la sección "Split bill con Transbank (resuelto 2026-10-06)" más
+abajo. En la tabla, esa fila vale Sí y Sí.
+
 Piezas compartidas por los dos flujos que si soportan el picker y el
 redirect (descritas en detalle mas abajo en esta doc):
 `features/payment-method-picker/ui/payment-method-options.tsx` (el

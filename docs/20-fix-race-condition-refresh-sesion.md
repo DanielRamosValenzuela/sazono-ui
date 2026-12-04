@@ -35,6 +35,13 @@ hook). Si ya hay un refresh en camino, cualquier otra instancia que lo dispare
 espera esa misma promesa en vez de lanzar una llamada nueva con un refresh
 token que va a llegar tarde.
 
+**Actualizado:** el mecanismo ya no vive en `use-admin-session.ts`.
+`inFlightRefresh` está en `src/features/admin-session/model/session-manager.ts`
+(`refreshStoredSession`); `refreshSession()` de `use-admin-session.ts` lo
+invoca y `apiRequest` lo reutiliza (`renewSessionToken`) cuando una llamada con
+token recibe un 401, de modo que N peticiones simultáneas siguen produciendo un
+único `POST /auth/refresh`. Ver doc 21, secciones C.4 y C.5.
+
 ## Cambios relacionados
 
 - `sazono-backend-monolith/.env`: `JWT_ACCESS_TOKEN_EXPIRES_IN` bajó de `15m`
