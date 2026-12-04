@@ -179,7 +179,7 @@ export function HeroCarousel({ className }: { className?: string }) {
                 <span className="rounded-full bg-card/90 px-3 py-1 text-[0.7rem] font-medium uppercase tracking-[0.2em] text-primary backdrop-blur">
                   {t(`carousel_theme_${slide.theme}`)}
                 </span>
-                <p className="max-w-full truncate text-sm font-medium text-primary-foreground sm:text-base">
+                <p className="max-w-full line-clamp-2 text-sm font-medium text-primary-foreground sm:text-base">
                   {t(`carousel_${slideIndex + 1}_caption`)}
                 </p>
               </div>
