@@ -18,7 +18,7 @@ export function describePublishIssue(t: Translate, issue: PublishIssue) {
     });
   }
 
-  return issue.message ?? issue.code;
+  return t("publishIssue_UNKNOWN");
 }
 
 export function extractPublishIssues(error: unknown): PublishIssue[] {

@@ -1,4 +1,5 @@
 import { Capacitor } from "@capacitor/core";
+import { toPrintErrorCode } from "@/shared/lib/print-error";
 import type { PrintJob, PrintResult, PrintTransportClient } from "./types";
 
 const PRINT_TIMEOUT_MS = 300_000;
@@ -65,7 +66,7 @@ export const browserTransport: PrintTransportClient = {
           finish({
             ok: false,
             retryable: true,
-            error: error instanceof Error ? error.message : "PRINT_ERROR",
+            error: toPrintErrorCode(error),
           });
         }
       });

@@ -11,6 +11,19 @@ type ResolveOptions = {
 
 const DEFAULT_RETRY_SECONDS = 30;
 
+const FRAMEWORK_MESSAGE =
+  /^(cannot (get|post|put|patch|delete)|not found|forbidden|bad request|conflict|unauthorized|unprocessable|internal server|too many|request timeout|payload too large|service unavailable|bad gateway|gateway timeout|request failed|http \d{3})/i;
+
+function isPassThroughMessage(message: string) {
+  const text = message.trim();
+
+  return (
+    text.length > 0 &&
+    text.length <= 280 &&
+    !FRAMEWORK_MESSAGE.test(text)
+  );
+}
+
 function readParams(details: unknown) {
   const params: Record<string, string | number> = {};
 
@@ -84,13 +97,29 @@ export function resolveApiErrorMessage(
   if (
     locale === "es" &&
     typeof body?.message === "string" &&
-    body.message.trim()
+    isPassThroughMessage(body.message)
   ) {
     return body.message;
   }
 
   if (error.status === 403) {
     return t("forbidden");
+  }
+
+  if (error.status === 404) {
+    return fallback ?? t("notFound");
+  }
+
+  if (error.status === 409) {
+    return fallback ?? t("conflict");
+  }
+
+  if (error.status === 413) {
+    return t("tooLarge");
+  }
+
+  if (error.status === 422) {
+    return t("validation");
   }
 
   return fallback ?? t("generic");
@@ -111,7 +140,7 @@ export function apiErrorMessage(
   options?: ResolveOptions,
 ) {
   if (!registered) {
-    return fallback ?? (error instanceof Error ? error.message : "");
+    return fallback ?? "";
   }
 
   return resolveApiErrorMessage(

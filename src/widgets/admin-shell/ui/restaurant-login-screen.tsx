@@ -15,6 +15,11 @@ import {
   PasswordInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { FieldError } from "@/shared/ui/field-error";
+import {
+  MIN_LOGIN_PASSWORD_LENGTH,
+  useFieldRules,
+} from "@/shared/lib/use-field-rules";
 import type { LoginRequest } from "@/shared/types/auth";
 
 type RestaurantLoginScreenProps = {
@@ -38,9 +43,14 @@ export function RestaurantLoginScreen({
   onSubmit,
 }: RestaurantLoginScreenProps) {
   const t = useTranslations("RestaurantLoginScreen");
+  const rules = useFieldRules();
   const form = useForm<RestaurantLoginFormValues>({
     defaultValues: { email: "", password: "" },
   });
+
+  const emailError = form.formState.errors.email?.message;
+  const passwordError = form.formState.errors.password?.message;
+  const serverError = emailError || passwordError ? null : errorMessage;
 
   useEffect(() => {
     if (errorMessage && !isPending) {
@@ -49,7 +59,11 @@ export function RestaurantLoginScreen({
   }, [errorMessage, isPending, form]);
 
   return (
-    <main id="main-content" tabIndex={-1} className="flex min-h-screen flex-col pt-[var(--safe-top)] pb-[var(--safe-bottom)]">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="flex min-h-screen flex-col pt-[var(--safe-top)] pb-[var(--safe-bottom)]"
+    >
       <div className="flex items-center justify-end gap-2 px-6 pt-6">
         <LocaleSwitcher />
         <ThemeToggle />
@@ -76,8 +90,9 @@ export function RestaurantLoginScreen({
                 password: values.password,
                 profileType: "staff",
                 restaurantSlug,
-              })
+              }),
             )}
+            noValidate
             className="mt-8 space-y-4 rounded-3xl border border-border/70 bg-card p-6 shadow-lg shadow-primary/8 sm:p-8"
           >
             <FieldGroup>
@@ -90,8 +105,19 @@ export function RestaurantLoginScreen({
                 autoComplete="email"
                 placeholder={t("emailPlaceholder")}
                 required
-                aria-invalid={errorMessage ? true : undefined}
-                {...form.register("email")}
+                aria-invalid={emailError || serverError ? true : undefined}
+                aria-describedby={
+                  emailError
+                    ? "restaurant-login-email-error"
+                    : serverError
+                      ? "restaurant-login-error"
+                      : undefined
+                }
+                {...form.register("email", rules.email())}
+              />
+              <FieldError
+                id="restaurant-login-email-error"
+                message={emailError}
               />
             </FieldGroup>
 
@@ -104,14 +130,32 @@ export function RestaurantLoginScreen({
                 autoComplete="current-password"
                 placeholder="••••••••"
                 required
-                aria-invalid={errorMessage ? true : undefined}
-                {...form.register("password")}
+                aria-invalid={passwordError || serverError ? true : undefined}
+                aria-describedby={
+                  passwordError
+                    ? "restaurant-login-password-error"
+                    : serverError
+                      ? "restaurant-login-error"
+                      : undefined
+                }
+                {...form.register(
+                  "password",
+                  rules.password(MIN_LOGIN_PASSWORD_LENGTH),
+                )}
+              />
+              <FieldError
+                id="restaurant-login-password-error"
+                message={passwordError}
               />
             </FieldGroup>
 
-            {errorMessage ? (
-              <p role="alert" className="text-sm text-destructive">
-                {errorMessage}
+            {serverError ? (
+              <p
+                id="restaurant-login-error"
+                role="alert"
+                className="text-sm text-destructive"
+              >
+                {serverError}
               </p>
             ) : null}
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { CircleAlert, Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useServerDetailText } from "@/shared/lib/server-detail-text";
 import { Badge } from "@/components/ui/badge";
 import { statusTone } from "@/shared/lib/status-tone";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ export function RefundStatusPanel({
 }: RefundStatusPanelProps) {
   const t = useTranslations("Refunds");
   const tc = useTranslations("ConfirmActions.money");
+  const detail = useServerDetailText();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [mountedAt] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
@@ -96,9 +98,9 @@ export function RefundStatusPanel({
           )}
           {t(`status.${refund.status}`)}
         </Badge>
-        {refund.failureReason ? (
+        {detail(refund.failureReason) ? (
           <span className="text-sm text-muted-foreground">
-            {refund.failureReason}
+            {detail(refund.failureReason)}
           </span>
         ) : null}
       </div>

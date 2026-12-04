@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/shared/api/http-client";
+import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import type { CardCheckoutFields } from "@/shared/types/payments";
 
 export type CardCheckoutPhase = "idle" | "submitting" | "verifying";
@@ -41,7 +42,7 @@ function isAmbiguousNetworkError(error: unknown): boolean {
 }
 
 function extractDeclineMessage(error: unknown): string {
-  return error instanceof ApiError ? error.message : "";
+  return error instanceof ApiError ? apiErrorMessage(error, "") : "";
 }
 
 function wait(ms: number): Promise<void> {

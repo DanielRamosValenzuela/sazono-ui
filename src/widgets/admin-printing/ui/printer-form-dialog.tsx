@@ -20,7 +20,7 @@ import {
   EscposPrinter,
   type BluetoothPrinterInfo,
 } from "@/features/print-client/native/escpos-printer";
-import { usePrintErrorText } from "@/shared/lib/print-error";
+import { toPrintErrorCode, usePrintErrorText } from "@/shared/lib/print-error";
 import type {
   PrintStation,
   Printer,
@@ -177,9 +177,7 @@ function PrinterForm({
 
       setBluetoothDevices(result.devices);
     } catch (error) {
-      const code = (error as { code?: string; message?: string }).code;
-
-      toast.error(describePrintError(code ?? (error as Error).message));
+      toast.error(describePrintError(toPrintErrorCode(error)));
     } finally {
       setBluetoothSearching(false);
     }

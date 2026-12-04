@@ -12,6 +12,8 @@ import { leadsApi } from "@/shared/api/leads-api";
 import { buildWhatsappHref, publicEnv } from "@/shared/config/public-env";
 import type { CreateLeadRequest, LeadIntent } from "@/shared/types/leads";
 import { cn } from "@/lib/utils";
+import { FieldError } from "@/shared/ui/field-error";
+import { useFieldRules } from "@/shared/lib/use-field-rules";
 import {
   FieldGroup,
   FieldLabel,
@@ -33,6 +35,7 @@ export function ContactSection() {
   const [intent, setIntent] = useState<LeadIntent>("DEMO_REQUEST");
   const [submitted, setSubmitted] = useState(false);
 
+  const rules = useFieldRules();
   const form = useForm<ContactFormValues>({
     defaultValues: {
       name: "",
@@ -137,6 +140,7 @@ export function ContactSection() {
               onSubmit={(event) => {
                 void form.handleSubmit(submitLead)(event);
               }}
+              noValidate
               className="space-y-5"
             >
               <FieldGroup>
@@ -170,19 +174,12 @@ export function ContactSection() {
                     aria-describedby={
                       form.formState.errors.name ? "contact-name-error" : undefined
                     }
-                    {...form.register("name", {
-                      validate: (value) => value.trim().length > 0,
-                    })}
+                    {...form.register("name", rules.text())}
                   />
-                  {form.formState.errors.name ? (
-                    <p
-                      id="contact-name-error"
-                      role="alert"
-                      className="text-xs leading-6 text-destructive"
-                    >
-                      {t("formNameRequired")}
-                    </p>
-                  ) : null}
+                  <FieldError
+                    id="contact-name-error"
+                    message={form.formState.errors.name ? t("formNameRequired") : null}
+                  />
                 </FieldGroup>
 
                 <FieldGroup>
@@ -194,7 +191,17 @@ export function ContactSection() {
                     type="email"
                     required
                     maxLength={254}
-                    {...form.register("email")}
+                    aria-invalid={form.formState.errors.email ? true : undefined}
+                    aria-describedby={
+                      form.formState.errors.email
+                        ? "contact-email-error"
+                        : undefined
+                    }
+                    {...form.register("email", rules.email())}
+                  />
+                  <FieldError
+                    id="contact-email-error"
+                    message={form.formState.errors.email?.message}
                   />
                 </FieldGroup>
 

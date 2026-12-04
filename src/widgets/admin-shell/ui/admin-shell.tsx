@@ -50,6 +50,7 @@ import { ChangePinDialog } from "@/features/admin-session/ui/change-pin-dialog";
 import { useSessionExpiryWatcher } from "@/features/admin-session/model/use-session-expiry-watcher";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { useRoleLabel } from "@/shared/lib/role-label";
 import { AdminShellLoading } from "./admin-shell-loading";
 import { PlatformLoginScreen } from "./platform-login-screen";
 import { InlineAlert } from "@/shared/ui/inline-alert";
@@ -68,7 +69,7 @@ type AdminShellProps = PropsWithChildren<{
 
 export function AdminShell({ children, area }: AdminShellProps) {
   const t = useTranslations("AdminShell");
-  const tRoles = useTranslations("Shared.roles");
+  const roleLabels = useRoleLabel();
   const tShared = useTranslations("Shared");
   const tStaffLoginRequired = useTranslations("StaffLoginRequired");
   const session = useAdminSession();
@@ -309,9 +310,9 @@ export function AdminShell({ children, area }: AdminShellProps) {
   };
 
   const primaryRole = session.isPlatformAdmin
-    ? t("platformAdminRole")
+    ? roleLabels.label("PLATFORM_ADMIN")
     : user.branchRoles.length > 0
-      ? tRoles(user.branchRoles[0].role)
+      ? roleLabels.labels(user.branchRoles.map((branchRole) => branchRole.role))
       : t("noRoleYet");
 
   return (

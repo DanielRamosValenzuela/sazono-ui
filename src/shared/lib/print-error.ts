@@ -44,6 +44,19 @@ export const PRINT_ERROR_CODES = [
 
 const GENERIC = ["MANUAL_RETRY", "PRINT_ERROR"];
 
+export function toPrintErrorCode(error: unknown): string {
+  const code = (error as { code?: unknown } | null)?.code;
+  const source = [
+    typeof code === "string" ? code : "",
+    error instanceof Error ? error.message : "",
+  ].join(" ");
+  const known = (source.match(/[A-Z][A-Z0-9_]{2,}/g) ?? []).find((token) =>
+    (PRINT_ERROR_CODES as readonly string[]).includes(token)
+  );
+
+  return known ?? "PRINT_ERROR";
+}
+
 export function usePrintErrorText() {
   const t = useTranslations("PrintErrors");
 
@@ -63,12 +76,10 @@ export function usePrintErrorText() {
 
     if (!main) {
       if (!manual) {
-        return raw;
+        return t("PRINT_ERROR");
       }
 
-      const rest = raw.replace("MANUAL_RETRY", "").trim();
-
-      return rest ? `${t("MANUAL_RETRY")} - ${rest}` : t("MANUAL_RETRY");
+      return t("MANUAL_RETRY");
     }
 
     const text = t(main as (typeof PRINT_ERROR_CODES)[number]);
