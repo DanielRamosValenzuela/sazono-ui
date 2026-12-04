@@ -96,12 +96,31 @@ export interface MenuItemDetail {
   modifierGroups: ModifierGroup[];
 }
 
+export interface CategoryAvailability {
+  days: number[] | null;
+  from: string | null;
+  until: string | null;
+}
+
+export interface ScheduleHiddenCategory {
+  menuCategoryId: string;
+  name: string;
+  nextAvailableAt: string | null;
+}
+
+export type OrderingClosedReason = "MANUAL" | "OUTSIDE_HOURS";
+
+export interface SetCategoryAvailabilityRequest {
+  availability: CategoryAvailability | null;
+}
+
 export interface MenuCategoryDetail {
   menuCategoryId: string;
   name: string;
   sortOrder: number;
   status: MenuCategoryStatus;
   parentId: string | null;
+  availability?: CategoryAvailability | null;
   translations: MenuTranslation[];
   items: MenuItemDetail[];
 }
@@ -147,6 +166,12 @@ export interface MenuDetail {
   publishedAt: string | null;
   isDefaultMenu: boolean;
   qrOrderingEnabled?: boolean;
+  orderingClosedReason?: OrderingClosedReason | null;
+  nextOpenAt?: string | null;
+  timeZone?: string;
+  hasSchedule?: boolean;
+  hiddenCategories?: ScheduleHiddenCategory[];
+  scheduleHidden?: ScheduleHiddenCategory[];
   restaurantName?: string;
   branchName?: string;
   table?: { code: string; name: string };

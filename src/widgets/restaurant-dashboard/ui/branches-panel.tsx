@@ -20,6 +20,7 @@ import {
 import type {
   BranchSummary,
   CreateBranchRequest,
+  OpeningWindow,
   StaffUser,
   UpdateBranchRequest,
 } from "@/shared/types/admin";
@@ -36,6 +37,11 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import {
+  OpeningHoursEditor,
+  openingHoursIssue,
+  openingHoursKey,
+} from "./opening-hours-editor";
 
 const QR_PAYMENT_MODES = ["prepaid_order"] as const;
 const DEFAULT_BUSINESS_DAY_START = 4;
@@ -453,6 +459,9 @@ function BranchCard({
           {branch.settings.splitBillEnabled ? (
             <Badge variant="outline">{t("splitBill")}</Badge>
           ) : null}
+          {branch.settings.openingHours ? (
+            <Badge variant="outline">{t("openingHoursBadge")}</Badge>
+          ) : null}
         </div>
       ) : null}
 
@@ -589,6 +598,19 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
   const [requireOpenCashSession, setRequireOpenCashSession] = useState(
     branch.settings?.requireOpenCashSession ?? false
   );
+  const supportsOpeningHours =
+    branch.settings !== null &&
+    branch.settings !== undefined &&
+    "openingHours" in branch.settings;
+  const initialOpeningHours = branch.settings?.openingHours ?? null;
+  const [openingHours, setOpeningHours] = useState<OpeningWindow[] | null>(
+    initialOpeningHours
+  );
+  const openingHoursChanged =
+    supportsOpeningHours &&
+    openingHoursKey(openingHours) !== openingHoursKey(initialOpeningHours);
+  const openingHoursValid =
+    !supportsOpeningHours || openingHoursIssue(openingHours) === null;
   const supportsTipConfig = branch.settings?.tipPresets !== undefined;
   const [tipDefaultPercent, setTipDefaultPercent] = useState(
     String(branch.settings?.tipDefaultPercent ?? 0)
@@ -641,6 +663,7 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
       cashierRefundLimit: refundLimitEnabled ? Number(refundLimit) : null,
       refundTipDefault,
       requireOpenCashSession,
+      ...(openingHoursChanged ? { openingHours } : {}),
       ...(supportsTipConfig && tipPresets
         ? { tipDefaultPercent: tipDefaultNumber, tipPresets }
         : {}),
@@ -685,6 +708,9 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
           to: onOff(Boolean(after.qrOrderingEnabled)),
         })
       );
+    }
+    if (after.openingHours) {
+      lines.push(t("openingHoursRiskyConfirm"));
     }
     const cashBefore = before?.requireOpenCashSession ?? false;
     if (!cashBefore && after.requireOpenCashSession) {
@@ -856,6 +882,14 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
           <span>{t("splitBill")}</span>
         </CheckboxRow>
       </div>
+      {supportsOpeningHours ? (
+        <OpeningHoursEditor
+          value={openingHours}
+          onChange={setOpeningHours}
+          businessDayStartHour={businessDayStartHour}
+          idPrefix={`branch-edit-hours-${branch.branchId}`}
+        />
+      ) : null}
       </EditorSection>
 
       <EditorSection title={t("sectionService")}>
@@ -1072,6 +1106,7 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
           !refundLimitValid ||
           !autoDeliverMinutesValid ||
           !tipConfigValid ||
+          !openingHoursValid ||
           !discountPercentValid ||
           !discountAmountValid
         }

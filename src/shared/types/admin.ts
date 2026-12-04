@@ -31,6 +31,12 @@ export type RestaurantBootstrapResponse = {
   };
 };
 
+export type OpeningWindow = {
+  day: number;
+  open: string;
+  close: string;
+};
+
 export type BranchSettings = {
   qrOrderingEnabled: boolean;
   qrPaymentMode: string;
@@ -46,6 +52,7 @@ export type BranchSettings = {
   businessDayStartHour?: number;
   tipDefaultPercent?: number;
   tipPresets?: number[];
+  openingHours?: OpeningWindow[] | null;
 };
 
 export type BranchSettingsInput = Omit<
