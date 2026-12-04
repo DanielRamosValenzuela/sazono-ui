@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   keepPreviousData,
   useMutation,
@@ -34,9 +34,12 @@ import {
   type BranchAccess,
 } from "@/shared/lib/branch-access";
 import type {
-  CounterReadiness,
+  CounterBoardSection,
   CounterSessionListItem,
 } from "@/shared/types/floor";
+import { getCounterBoard } from "@/shared/api/counter-board-api";
+import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 import { TextInput } from "@/shared/ui/form-controls";
 import { TabBar } from "@/shared/ui/tab-bar";
 import {
@@ -66,15 +69,15 @@ import {
 
 const COUNTER_REFETCH_INTERVAL = 8_000;
 const COUNTER_IDLE_REFETCH_INTERVAL = 20_000;
+const LIMIT_PAGE_SIZE = 50;
 const DONE_PAGE_SIZE = 10;
+const LIMIT_MAX = 200;
+const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_MIN_TICKETS = 6;
-const FOOD_PENDING_READINESS: CounterReadiness[] = [
-  "WAITING",
-  "PREPARING",
-  "PARTIALLY_READY",
-  "READY",
-];
 const CUSTOMER_LABEL_MAX = 40;
+
+type CounterFilter = "all" | CounterBoardSection;
+const COUNTER_FILTERS: CounterFilter[] = ["all", "ready", "active", "done"];
 
 export type ServiceView = "floor" | "counter";
 
@@ -105,36 +108,33 @@ export function FloorCounterToggle({
   );
 }
 
-function sortSessions(items: CounterSessionListItem[]) {
-  return [...items].sort((left, right) => {
-    const leftReady = left.readiness === "READY" ? 0 : 1;
-    const rightReady = right.readiness === "READY" ? 0 : 1;
-
-    if (leftReady !== rightReady) {
-      return leftReady - rightReady;
-    }
-
-    return (
-      new Date(left.openedAt).getTime() - new Date(right.openedAt).getTime()
-    );
-  });
-}
-
 function CounterSection({
+  id,
   title,
+  showTitle = true,
+  footer,
   children,
 }: {
-  title: string | null;
+  id: CounterBoardSection;
+  title: string;
+  showTitle?: boolean;
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div className="space-y-3">
-      {title ? (
-        <h4 className="text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-          {title}
-        </h4>
-      ) : null}
+      <h4
+        id={`counter-section-${id}`}
+        tabIndex={-1}
+        className={cn(
+          "text-xs font-semibold tracking-[0.18em] text-muted-foreground uppercase outline-none",
+          !showTitle && "sr-only",
+        )}
+      >
+        {title}
+      </h4>
       <div className="grid gap-3 sm:grid-cols-2">{children}</div>
+      {footer}
     </div>
   );
 }
@@ -165,8 +165,14 @@ export function CounterBoard({
   );
   const [mineOnly, setMineOnly] = useState(false);
   const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<CounterFilter>("all");
+  const [limit, setLimit] = useState(LIMIT_PAGE_SIZE);
   const [doneOpen, setDoneOpen] = useState(false);
   const [doneLimit, setDoneLimit] = useState(DONE_PAGE_SIZE);
+  const debouncedSearch = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
+  const scopeKey = [branchId, mineOnly, debouncedSearch, filter].join("|");
+  const [shownScope, setShownScope] = useState(scopeKey);
+  const showMoreFocusRef = useRef<CounterBoardSection | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [addOrderSessionId, setAddOrderSessionId] = useState<{
     id: string;
@@ -177,7 +183,8 @@ export function CounterBoard({
   );
   const [discountTarget, setDiscountTarget] =
     useState<CounterSessionListItem | null>(null);
-  const [abandonSessionId, setAbandonSessionId] = useState<string | null>(null);
+  const [abandonTarget, setAbandonTarget] =
+    useState<CounterSessionListItem | null>(null);
   const [splitTarget, setSplitTarget] = useState<CounterSessionListItem | null>(
     null,
   );
@@ -206,62 +213,107 @@ export function CounterBoard({
       false);
 
   const sessionsQuery = useQuery({
-    queryKey: ["floor", "counter-sessions", branchId, mineOnly],
+    queryKey: [
+      "floor",
+      "counter-sessions",
+      "board",
+      branchId,
+      mineOnly,
+      debouncedSearch,
+      filter,
+      limit,
+      doneLimit,
+    ],
     enabled: canUse && Boolean(branchId),
     placeholderData: keepPreviousData,
+    gcTime: 30_000,
     refetchInterval: (query) =>
       pollInterval(
-        query.state.data?.some((item) =>
-          FOOD_PENDING_READINESS.includes(item.readiness),
-        )
+        query.state.data && query.state.data.foodPending > 0
           ? COUNTER_REFETCH_INTERVAL
           : COUNTER_IDLE_REFETCH_INTERVAL,
       )(query),
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      const items = await floorApi.listCounterSessions(
-        accessToken,
+      const result = await getCounterBoard(accessToken, {
         branchId,
-        mineOnly,
-      );
+        mine: mineOnly,
+        q: debouncedSearch,
+        section: filter === "all" ? undefined : filter,
+        limit,
+        doneLimit,
+      });
+      const eligible =
+        (filter === "all" || filter === "ready") &&
+        debouncedSearch === "" &&
+        result.counts.ready === result.sections.ready.length;
+
+      if (!eligible) {
+        previousReadyRef.current = null;
+        return result;
+      }
+
       const readyNow = new Set(
-        items
-          .filter((item) => item.readiness === "READY")
-          .map((item) => item.tableSessionId),
+        result.sections.ready.map((item) => item.tableSessionId),
       );
-      const baselineKey = `${branchId}:${mineOnly}`;
+      const baselineKey = `${branchId}:${mineOnly}:${limit}`;
       const previous =
         previousReadyRef.current?.key === baselineKey
           ? previousReadyRef.current.ids
           : null;
 
       if (previous) {
-        const fresh = items
-          .filter(
-            (item) =>
-              readyNow.has(item.tableSessionId) &&
-              !previous.has(item.tableSessionId),
-          )
+        const fresh = result.sections.ready
+          .filter((item) => !previous.has(item.tableSessionId))
           .map((item) => item.ticketNumber);
 
         if (fresh.length > 0) {
           announceToggleRef.current = !announceToggleRef.current;
           setAnnouncement(
             t("announceReady", { tickets: fresh.join(", ") }) +
-              (announceToggleRef.current ? " " : ""),
+              (announceToggleRef.current ? " " : ""),
           );
         }
       }
 
       previousReadyRef.current = { key: baselineKey, ids: readyNow };
-      return items;
+      return result;
     },
   });
 
-  const abandonItem = sessionsQuery.data?.find(
-    (item) => item.tableSessionId === abandonSessionId,
-  );
+  const board = sessionsQuery.data;
+  const counts = board?.counts;
+  const readySessions = board?.sections.ready ?? [];
+  const activeSessions = board?.sections.active ?? [];
+  const doneSessions = board?.sections.done ?? [];
+  const flatSessions = [...readySessions, ...activeSessions, ...doneSessions];
+
+  if (!sessionsQuery.isPlaceholderData && shownScope !== scopeKey) {
+    setShownScope(scopeKey);
+  }
+
+  const staleScope = sessionsQuery.isPlaceholderData && shownScope !== scopeKey;
+
+  useEffect(() => {
+    const section = showMoreFocusRef.current;
+
+    if (!section || sessionsQuery.isPlaceholderData) {
+      return;
+    }
+
+    showMoreFocusRef.current = null;
+
+    if (!document.getElementById(`counter-more-${section}`)) {
+      document.getElementById(`counter-section-${section}`)?.focus();
+    }
+  }, [board, sessionsQuery.isPlaceholderData]);
+
+  const abandonItem = abandonTarget
+    ? (flatSessions.find(
+        (item) => item.tableSessionId === abandonTarget.tableSessionId,
+      ) ?? abandonTarget)
+    : undefined;
   const abandonSummary = abandonItem
     ? {
         remaining: Number(abandonItem.bill.remaining),
@@ -360,31 +412,66 @@ export function CounterBoard({
     },
   });
 
-  const allSessions = sessionsQuery.data ?? [];
-  const searchTerm = search.trim().toLowerCase().replace(/^#/, "");
-  const sessions = searchTerm
-    ? allSessions.filter(
-        (item) =>
-          String(item.ticketNumber).includes(searchTerm) ||
-          (item.customerLabel ?? "").toLowerCase().includes(searchTerm),
-      )
-    : allSessions;
-  const isDone = (item: CounterSessionListItem) =>
-    Number(item.bill.remaining) <= 0 && item.readiness === "DELIVERED";
-  const readySessions = sortSessions(
-    sessions.filter((item) => item.readiness === "READY"),
-  );
-  const activeSessions = sortSessions(
-    sessions.filter((item) => item.readiness !== "READY" && !isDone(item)),
-  );
-  const doneSessions = sessions
-    .filter((item) => item.readiness !== "READY" && isDone(item))
-    .sort(
-      (left, right) =>
-        new Date(right.openedAt).getTime() - new Date(left.openedAt).getTime(),
+  const doneExpanded =
+    doneOpen || debouncedSearch !== "" || filter === "done";
+  const totalOpen = board?.totalOpen ?? 0;
+  const searchActive = debouncedSearch !== "";
+  const visibleCount = !counts
+    ? 0
+    : filter === "all"
+      ? counts.total
+      : counts[filter];
+  const showControls = totalOpen >= SEARCH_MIN_TICKETS || search !== "";
+  const showFilters = showControls || filter !== "all";
+  const filterLabels: Record<CounterFilter, string> = {
+    all: t("filterAll", { count: counts?.total ?? 0 }),
+    ready: t("filterReady", { count: counts?.ready ?? 0 }),
+    active: t("filterActive", { count: counts?.active ?? 0 }),
+    done: t("filterDone", { count: counts?.done ?? 0 }),
+  };
+
+  const growLimit = (section: CounterBoardSection) => {
+    showMoreFocusRef.current = section;
+
+    if (section === "done") {
+      setDoneLimit((current) => Math.min(LIMIT_MAX, current + DONE_PAGE_SIZE));
+      return;
+    }
+
+    setLimit((current) => Math.min(LIMIT_MAX, current + LIMIT_PAGE_SIZE));
+  };
+
+  const renderMore = (
+    section: CounterBoardSection,
+    total: number,
+    shown: number,
+  ) => {
+    const sectionLimit = section === "done" ? doneLimit : limit;
+
+    if (total <= shown) {
+      return null;
+    }
+
+    if (sectionLimit >= LIMIT_MAX) {
+      return (
+        <p className="text-center text-xs text-muted-foreground">
+          {t("limitHint")}
+        </p>
+      );
+    }
+
+    return (
+      <Button
+        id={`counter-more-${section}`}
+        type="button"
+        variant="outline"
+        className="min-h-11 w-full"
+        onClick={() => growLimit(section)}
+      >
+        {t("showMoreCount", { count: total - shown })}
+      </Button>
     );
-  const doneExpanded = doneOpen || Boolean(searchTerm);
-  const shownDone = doneSessions.slice(0, doneLimit);
+  };
 
   const renderCard = (item: CounterSessionListItem) => (
     <CounterCard
@@ -440,7 +527,7 @@ export function CounterBoard({
         })
       }
       onClose={() => closeMutation.mutate(item.tableSessionId)}
-      onAbandon={() => setAbandonSessionId(item.tableSessionId)}
+      onAbandon={() => setAbandonTarget(item)}
     />
   );
 
@@ -481,12 +568,23 @@ export function CounterBoard({
       ) : null}
 
       {sessionsQuery.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {apiErrorMessage(sessionsQuery.error, t("loadError"))}
-        </p>
+        <InlineAlert
+          tone="danger"
+          className="flex flex-wrap items-center justify-between gap-2"
+        >
+          <span>{apiErrorMessage(sessionsQuery.error, t("loadError"))}</span>
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() => sessionsQuery.refetch()}
+          >
+            {t("retry")}
+          </Button>
+        </InlineAlert>
       ) : null}
 
-      {allSessions.length >= SEARCH_MIN_TICKETS || search ? (
+      {showControls ? (
         <TextInput
           value={search}
           onChange={(event) => setSearch(event.target.value)}
@@ -496,52 +594,90 @@ export function CounterBoard({
         />
       ) : null}
 
-      {!sessionsQuery.isPending &&
-      !sessionsQuery.isError &&
-      allSessions.length === 0 ? (
+      {showFilters ? (
+        <TabBar
+          variant="pills"
+          idPrefix="counter-filter"
+          label={t("filtersLabel")}
+          tabs={COUNTER_FILTERS.map((id) => ({
+            id,
+            label: filterLabels[id],
+          }))}
+          value={filter}
+          onChange={setFilter}
+        />
+      ) : null}
+
+      {searchActive && counts ? (
+        <p role="status" className="sr-only">
+          {t("searchResults", { count: counts.total })}
+        </p>
+      ) : null}
+
+      {board && totalOpen === 0 ? (
         <EmptyState description={t("empty")} />
       ) : null}
 
-      {allSessions.length > 0 && sessions.length === 0 ? (
+      {board && totalOpen > 0 && searchActive && counts?.total === 0 ? (
         <EmptyState description={t("noResults")} />
       ) : null}
 
+      {board &&
+      totalOpen > 0 &&
+      !searchActive &&
+      filter !== "all" &&
+      visibleCount === 0 ? (
+        <EmptyState description={t("noResultsFilter")} />
+      ) : null}
+
       <div
-        aria-busy={sessionsQuery.isPlaceholderData}
-        inert={sessionsQuery.isPlaceholderData}
+        aria-busy={staleScope}
+        inert={staleScope}
         className={cn(
           "space-y-4 transition-opacity",
-          sessionsQuery.isPlaceholderData && "pointer-events-none opacity-60",
+          staleScope && "pointer-events-none opacity-60",
         )}
       >
         {readySessions.length > 0 ? (
-          <CounterSection title={t("sectionReady")}>
+          <CounterSection
+            id="ready"
+            title={t("sectionReady")}
+            footer={renderMore(
+              "ready",
+              counts?.ready ?? 0,
+              readySessions.length,
+            )}
+          >
             {readySessions.map(renderCard)}
           </CounterSection>
         ) : null}
 
         {activeSessions.length > 0 ? (
           <CounterSection
-            title={
-              readySessions.length > 0 || doneSessions.length > 0
-                ? t("sectionActive")
-                : null
-            }
+            id="active"
+            title={t("sectionActive")}
+            showTitle={(counts?.ready ?? 0) > 0 || (counts?.done ?? 0) > 0}
+            footer={renderMore(
+              "active",
+              counts?.active ?? 0,
+              activeSessions.length,
+            )}
           >
             {activeSessions.map(renderCard)}
           </CounterSection>
         ) : null}
 
-        {doneSessions.length > 0 ? (
+        {(filter === "all" || filter === "done") && (counts?.done ?? 0) > 0 ? (
           <div className="space-y-3">
             <button
+              id="counter-section-done"
               type="button"
               aria-expanded={doneExpanded}
               className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-border/70 bg-card/80 px-4 text-left text-sm font-semibold"
               onClick={() => setDoneOpen((open) => !open)}
             >
               <span>
-                {t("sectionDone", { count: doneSessions.length })}
+                {t("sectionDone", { count: counts?.done ?? 0 })}
                 <span className="ml-2 font-normal text-muted-foreground">
                   {t("sectionDoneHint")}
                 </span>
@@ -557,20 +693,9 @@ export function CounterBoard({
             {doneExpanded ? (
               <>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {shownDone.map(renderCard)}
+                  {doneSessions.map(renderCard)}
                 </div>
-                {doneSessions.length > shownDone.length ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="min-h-11 w-full"
-                    onClick={() =>
-                      setDoneLimit((limit) => limit + DONE_PAGE_SIZE)
-                    }
-                  >
-                    {t("showMore")}
-                  </Button>
-                ) : null}
+                {renderMore("done", counts?.done ?? 0, doneSessions.length)}
               </>
             ) : null}
           </div>
@@ -617,7 +742,7 @@ export function CounterBoard({
           billId={payTarget.billId}
           title={t("payTitle", { ticket: payTarget.ticketNumber })}
           remainingAmount={
-            sessionsQuery.data?.find((item) => item.billId === payTarget.billId)
+            flatSessions.find((item) => item.billId === payTarget.billId)
               ?.bill.remaining ?? payTarget.bill.remaining
           }
           tipPresets={tipPresets}
@@ -636,12 +761,12 @@ export function CounterBoard({
         />
       ) : null}
 
-      {abandonSessionId ? (
+      {abandonTarget ? (
         <AbandonSessionDialog
           accessToken={accessToken}
-          tableSessionId={abandonSessionId}
+          tableSessionId={abandonTarget.tableSessionId}
           summary={abandonSummary}
-          onClose={() => setAbandonSessionId(null)}
+          onClose={() => setAbandonTarget(null)}
         />
       ) : null}
     </section>

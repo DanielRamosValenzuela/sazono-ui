@@ -59,3 +59,9 @@ export interface CreateCashMovementRequest {
   amount: string;
   reason: string;
 }
+
+export interface CashClosePreview {
+  sessionId: string;
+  openBills: number;
+  partialBillsCollectedInSession: number;
+}
