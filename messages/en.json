@@ -3130,7 +3130,8 @@
     },
     "types": {
       "BOLETA_AFECTA": "Electronic receipt",
-      "NOTA_CREDITO": "Credit note"
+      "NOTA_CREDITO": "Credit note",
+      "BOLETA_EXENTA": "Exempt receipt"
     },
     "folio": "Folio {folio}",
     "viewReceipt": "View receipt",
@@ -3154,7 +3155,21 @@
     "manualReviewNotice": "This document is too old to retry automatically. Check your OpenFactura panel to see if it already exists; if not, use Re-issue.",
     "retryAll": "Retry all",
     "retryAllSuccess": "Retry scheduled: {requeued} queued, {needsReissue} need to be reissued.",
-    "billAwaiting": "If electronic invoicing is on, the receipt will appear here in a few seconds and you can open it to print it."
+    "billAwaiting": "If electronic invoicing is on, the receipt will appear here in a few seconds and you can open it to print it.",
+    "filterType": "Type",
+    "allTypes": "All types",
+    "filterFolio": "Folio",
+    "folioPlaceholder": "E.g. 1234",
+    "filterFrom": "From",
+    "filterTo": "To",
+    "clearFilters": "Clear filters",
+    "rangeInvalid": "The start date cannot be after the end date.",
+    "listEmptyFiltered": "No documents match these filters.",
+    "loadMore": "Load more",
+    "loadMoreError": "We could not load more documents. Try again.",
+    "endOfList": "{count, plural, one {Showing # document} other {Showing # documents}}",
+    "openBill": "View bill",
+    "openBillAria": "View bill details: {label}"
   },
   "ConfirmActions": {
     "money": {

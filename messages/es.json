@@ -3130,7 +3130,8 @@
     },
     "types": {
       "BOLETA_AFECTA": "Boleta electrónica",
-      "NOTA_CREDITO": "Nota de crédito"
+      "NOTA_CREDITO": "Nota de crédito",
+      "BOLETA_EXENTA": "Boleta exenta"
     },
     "folio": "Folio {folio}",
     "viewReceipt": "Ver boleta",
@@ -3154,7 +3155,21 @@
     "manualReviewNotice": "Este documento es muy antiguo para reintentarse solo. Revisa en tu panel de OpenFactura si ya existe; si no existe, usa Volver a emitir.",
     "retryAll": "Reintentar todos",
     "retryAllSuccess": "Reintento programado: {requeued} en cola, {needsReissue} requieren volver a emitir.",
-    "billAwaiting": "Si la facturación electrónica está activa, la boleta aparecerá aquí en unos segundos y podrás abrirla para imprimirla."
+    "billAwaiting": "Si la facturación electrónica está activa, la boleta aparecerá aquí en unos segundos y podrás abrirla para imprimirla.",
+    "filterType": "Tipo",
+    "allTypes": "Todos los tipos",
+    "filterFolio": "Folio",
+    "folioPlaceholder": "Ej: 1234",
+    "filterFrom": "Desde",
+    "filterTo": "Hasta",
+    "clearFilters": "Limpiar filtros",
+    "rangeInvalid": "La fecha inicial no puede ser posterior a la final.",
+    "listEmptyFiltered": "Ningún documento coincide con estos filtros.",
+    "loadMore": "Cargar más",
+    "loadMoreError": "No pudimos cargar más documentos. Intenta de nuevo.",
+    "endOfList": "{count, plural, one {Mostrando # documento} other {Mostrando # documentos}}",
+    "openBill": "Ver cuenta",
+    "openBillAria": "Ver el detalle de la cuenta: {label}"
   },
   "ConfirmActions": {
     "money": {
