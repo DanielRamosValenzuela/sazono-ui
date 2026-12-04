@@ -57,7 +57,7 @@ export function QrReceiptView({ qrToken, billId }: QrReceiptViewProps) {
   const backHref = qrToken ? `/qr?table=${encodeURIComponent(qrToken)}` : "/qr";
 
   return (
-    <main className="min-h-dvh text-foreground">
+    <main id="main-content" tabIndex={-1} className="min-h-dvh text-foreground">
       <div className="mx-auto w-full max-w-md px-5 pb-12 pt-5">
         <div className="flex items-center justify-between gap-3 print:hidden">
           <LocaleSwitcher />

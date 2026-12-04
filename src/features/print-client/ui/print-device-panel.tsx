@@ -205,15 +205,16 @@ function StatusPanel() {
 function PrintersPanel() {
   const t = useTranslations("PrintClient");
   const queryClient = useQueryClient();
-  const token = usePrintClientStore(
-    (state) => state.credentials?.token ?? null,
+  const deviceId = usePrintClientStore(
+    (state) => state.credentials?.deviceId ?? null,
   );
   const printers = usePrintClientStore((state) => state.printers);
   const [override, setOverride] = useState<string[] | null>(null);
   const meQuery = useQuery({
-    queryKey: ["print-device", "me", token],
-    queryFn: () => printDeviceApi.me(token!),
-    enabled: Boolean(token),
+    queryKey: ["print-device", "me", deviceId],
+    queryFn: () =>
+      printDeviceApi.me(usePrintClientStore.getState().credentials?.token ?? ""),
+    enabled: Boolean(deviceId),
   });
   const available = meQuery.data?.availablePrinters ?? [];
   const selected = override ?? printers.map((printer) => printer.id);

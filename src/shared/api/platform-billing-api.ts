@@ -1,5 +1,4 @@
-import { publicEnv } from "@/shared/config/public-env";
-import { apiRequest, fetchOk } from "@/shared/api/http-client";
+import { apiDownload, apiRequest } from "@/shared/api/http-client";
 import type {
   FinalizeResult,
   StatementDetail,
@@ -45,11 +44,9 @@ export const platformBillingApi = {
     );
   },
   async downloadCsv(token: string, period: string) {
-    const response = await fetchOk(
-      `${publicEnv.apiBaseUrl}/platform/statements/export?period=${encodeURIComponent(period)}&format=csv`,
-      { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }
+    return apiDownload(
+      `/platform/statements/export?period=${encodeURIComponent(period)}&format=csv`,
+      token
     );
-
-    return response.blob();
   },
 };

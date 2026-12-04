@@ -3562,7 +3562,7 @@
       "NETWORK_ERROR": "We couldn't reach the server. Check your connection and try again.",
       "INVALID_CREDENTIALS": "Incorrect email or password.",
       "PIN_INVALID": "Incorrect PIN.",
-      "PIN_LOCKED": "PIN temporarily locked after too many attempts. Try again later or sign in with your password.",
+      "PIN_LOCKED": "PIN temporarily locked after too many attempts. {minutes, plural, =0 {Try again in {seconds, plural, one {# second} other {# seconds}}.} one {Try again in # minute.} other {Try again in # minutes.}} Or sign in with your password.",
       "DISCOUNT_PIN_INVALID": "Incorrect PIN.",
       "REFUND_PIN_INVALID": "Incorrect PIN.",
       "DISCOUNT_PIN_LOCKED": "PIN temporarily locked after too many attempts.",
@@ -3640,7 +3640,12 @@
       "WEAK_PIN": "That PIN is too easy to guess. Avoid repeats and sequences like 1111 or 1234.",
       "CURRENT_PASSWORD_INVALID": "The current password is incorrect.",
       "CURRENT_PASSWORD_REQUIRED": "Enter your current password to continue.",
-      "PASSWORD_REJECTED": "The new password is not valid or is the same as the current one."
+      "PASSWORD_REJECTED": "The new password is not valid or is the same as the current one.",
+      "LOGIN_LOCKED": "Too many failed attempts. {minutes, plural, =0 {Try again in {seconds, plural, one {# second} other {# seconds}}.} one {Try again in # minute.} other {Try again in # minutes.}}",
+      "INVALID_JSON": "The request body is not valid.",
+      "PAYLOAD_TOO_LARGE": "The file or content is too large.",
+      "BRANCH_QUOTA_BELOW_COUNT": "You can't lower the quota below the branches that already exist.",
+      "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota."
     }
   },
   "ChangePassword": {

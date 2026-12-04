@@ -30,18 +30,27 @@ export function resolveApiErrorMessage(
   t: ApiErrorTranslator,
   locale: string,
   fallback?: string,
-  { credentials = false }: ResolveOptions = {}
+  { credentials = false }: ResolveOptions = {},
 ): string {
   if (!(error instanceof ApiError)) {
     return fallback ?? t("generic");
   }
 
-  const seconds = error.retryAfter ?? DEFAULT_RETRY_SECONDS;
+  const bodySeconds = readParams(error.details).retryAfterSeconds;
+  const seconds =
+    typeof bodySeconds === "number" && bodySeconds > 0
+      ? Math.ceil(bodySeconds)
+      : (error.retryAfter ?? DEFAULT_RETRY_SECONDS);
+  const minutes = seconds >= 60 ? Math.ceil(seconds / 60) : 0;
   const code = error.code;
 
   if (code && t.has(`codes.${code}`)) {
     try {
-      return t(`codes.${code}`, { ...readParams(error.details), seconds });
+      return t(`codes.${code}`, {
+        ...readParams(error.details),
+        seconds,
+        minutes,
+      });
     } catch {
       return fallback ?? t("generic");
     }
@@ -91,7 +100,7 @@ let registered: { t: ApiErrorTranslator; locale: string } | null = null;
 
 export function registerApiErrorTranslator(
   t: ApiErrorTranslator,
-  locale: string
+  locale: string,
 ) {
   registered = { t, locale };
 }
@@ -99,7 +108,7 @@ export function registerApiErrorTranslator(
 export function apiErrorMessage(
   error: unknown,
   fallback?: string,
-  options?: ResolveOptions
+  options?: ResolveOptions,
 ) {
   if (!registered) {
     return fallback ?? (error instanceof Error ? error.message : "");
@@ -110,6 +119,6 @@ export function apiErrorMessage(
     registered.t,
     registered.locale,
     fallback,
-    options
+    options,
   );
 }

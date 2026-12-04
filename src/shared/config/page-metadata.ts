@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { publicEnv } from "@/shared/config/public-env";
 
 export const siteUrl = (
-  process.env.NEXT_PUBLIC_APP_URL ?? "https://sazono-ui.vercel.app"
+  publicEnv.appUrl || "https://sazono-ui.vercel.app"
 ).replace(/\/+$/, "");
 
 type PageMetadataParams = { params: Promise<{ locale: string }> };

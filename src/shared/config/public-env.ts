@@ -1,18 +1,20 @@
+import { envValue } from "@/shared/config/env-value";
+
 const WHATSAPP_PLACEHOLDER = "56900000000";
 
 const configuredWhatsapp = (
-  process.env.NEXT_PUBLIC_CONTACT_WHATSAPP ?? ""
+  envValue(process.env.NEXT_PUBLIC_CONTACT_WHATSAPP) ?? ""
 ).replace(/\D/g, "");
 
 export const publicEnv = {
   apiBaseUrl: "/api/backend",
-  appUrl: (process.env.NEXT_PUBLIC_APP_URL ?? "").trim().replace(/\/+$/, ""),
+  appUrl: (envValue(process.env.NEXT_PUBLIC_APP_URL) ?? "").replace(/\/+$/, ""),
   contactWhatsapp:
     configuredWhatsapp && configuredWhatsapp !== WHATSAPP_PLACEHOLDER
       ? configuredWhatsapp
       : "",
   contactEmail:
-    process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hola@sazono.cl",
+    envValue(process.env.NEXT_PUBLIC_CONTACT_EMAIL) ?? "hola@sazono.cl",
 };
 
 export function buildWhatsappHref(text: string): string | null {

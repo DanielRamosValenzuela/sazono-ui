@@ -1,5 +1,4 @@
-import { apiRequest, ApiError, fetchOk } from "@/shared/api/http-client";
-import { publicEnv } from "@/shared/config/public-env";
+import { apiDownload, apiRequest, ApiError } from "@/shared/api/http-client";
 import type { RefundsReportResponse } from "@/shared/types/refunds";
 import {
   DEFAULT_REPORT_SORT,
@@ -226,11 +225,9 @@ export const reportsApi = {
       ...extra,
     });
 
-    const response = await fetchOk(
-      `${publicEnv.apiBaseUrl}/reports/branches/${branchId}/${kind}?${query}`,
-      { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }
+    return apiDownload(
+      `/reports/branches/${branchId}/${kind}?${query}`,
+      token
     );
-
-    return response.blob();
   },
 };

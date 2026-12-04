@@ -1,10 +1,12 @@
+import { envValue } from "@/shared/config/env-value";
+
 function normalizeBaseUrl(value: string) {
   return value.endsWith("/") ? value.slice(0, -1) : value;
 }
 
 export const serverEnv = {
   get apiBaseUrl() {
-    const configured = process.env.API_BASE_URL?.trim();
+    const configured = envValue(process.env.API_BASE_URL);
 
     if (configured) {
       return normalizeBaseUrl(configured);
@@ -17,6 +19,6 @@ export const serverEnv = {
     return "http://localhost:8080/api/v1";
   },
   get proxySecret() {
-    return process.env.BACKEND_PROXY_SECRET?.trim() || undefined;
+    return envValue(process.env.BACKEND_PROXY_SECRET);
   },
 };

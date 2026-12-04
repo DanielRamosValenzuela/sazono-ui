@@ -320,8 +320,6 @@ export function RestaurantOverview() {
         enabled={session.isClientReady}
       />
 
-      {branchId ? <SetupChecklist branchId={branchId} /> : null}
-
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">
           <h2 className="text-lg font-semibold">{t("seriesTitle")}</h2>
@@ -425,6 +423,8 @@ export function RestaurantOverview() {
           </Link>
         ))}
       </section>
+
+      {branchId ? <SetupChecklist branchId={branchId} /> : null}
     </div>
   );
 }

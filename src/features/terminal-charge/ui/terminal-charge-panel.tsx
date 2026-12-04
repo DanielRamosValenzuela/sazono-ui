@@ -23,6 +23,8 @@ import {
 } from "@/shared/ui/form-controls";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { getApiErrorCode } from "@/shared/lib/api-error-code";
+import { newIdempotencyKey } from "@/shared/lib/idempotency";
 
 type TerminalChargePanelProps = {
   accessToken: string;
@@ -45,37 +47,24 @@ const APPROVAL_ERROR_CODES = [
   "TERMINAL_RESOLVE_APPROVAL_BLOCKED",
 ];
 
-function newKey() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
+const LOCAL_ERROR_CODES = [
+  "TERMINAL_BUSY",
+  "BILL_HAS_ACTIVE_CHARGE",
+  "TERMINAL_CANCEL_REFUSED",
+  "TERMINAL_UNREACHABLE",
+  "IDEMPOTENCY_KEY_REUSED",
+  "TERMINAL_CHARGE_NOT_UNKNOWN",
+  ...APPROVAL_ERROR_CODES,
+];
 
 function useErrorText() {
   const t = useTranslations("CardTerminals.errors");
 
   return (error: unknown, fallback: string) => {
-    const details =
-      error instanceof ApiError &&
-      error.details &&
-      typeof error.details === "object" &&
-      "code" in error.details
-        ? String((error.details as { code: unknown }).code)
-        : null;
+    const code = getApiErrorCode(error);
 
-    if (
-      details &&
-      [
-        "TERMINAL_BUSY",
-        "BILL_HAS_ACTIVE_CHARGE",
-        "TERMINAL_CANCEL_REFUSED",
-        "TERMINAL_UNREACHABLE",
-        "IDEMPOTENCY_KEY_REUSED",
-        "TERMINAL_CHARGE_NOT_UNKNOWN",
-        ...APPROVAL_ERROR_CODES,
-      ].includes(details)
-    ) {
-      return t(details);
+    if (code && LOCAL_ERROR_CODES.includes(code)) {
+      return t(code);
     }
 
     return apiErrorMessage(error, fallback);
@@ -100,7 +89,7 @@ export function TerminalChargePanel({
   const [chosenId, setChargeId] = useState<string | null | undefined>(
     undefined,
   );
-  const key = useRef(newKey());
+  const key = useRef(newIdempotencyKey());
   const notified = useRef(false);
 
   const resumeQuery = useQuery({
@@ -186,7 +175,7 @@ export function TerminalChargePanel({
   }, [charge?.status, queryClient]);
 
   const retry = () => {
-    key.current = newKey();
+    key.current = newIdempotencyKey();
     notified.current = false;
     setChargeId(null);
   };
