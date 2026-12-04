@@ -1,6 +1,9 @@
 "use client";
 
 import {
+  Children,
+  cloneElement,
+  isValidElement,
   useCallback,
   useEffect,
   useRef,
@@ -72,19 +75,30 @@ export function SelectableRow({
   onSelect: () => void;
   children: ReactNode;
 }) {
+  const [first, ...rest] = Children.toArray(children);
+
   return (
     <tr
-      tabIndex={0}
-      className="cursor-pointer outline-none hover:bg-muted/50 focus-visible:bg-muted/50"
+      className="cursor-pointer hover:bg-muted/50 has-[button:focus-visible]:bg-muted/50"
       onClick={onSelect}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onSelect();
-        }
-      }}
     >
-      {children}
+      {isValidElement<{ children?: ReactNode }>(first)
+        ? cloneElement(
+            first,
+            undefined,
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                onSelect();
+              }}
+              className="cursor-pointer rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            >
+              {first.props.children}
+            </button>,
+          )
+        : first}
+      {rest}
     </tr>
   );
 }

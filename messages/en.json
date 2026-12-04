@@ -1152,7 +1152,10 @@
     "assistElapsed": "{minutes, plural, =0 {just now} other {# min ago}}",
     "assistAck": "Done",
     "assistAckError": "We could not mark the request as done. Please try again.",
-    "splitCreatedHint": "Split created. Share each person's link so they can pay their share."
+    "splitCreatedHint": "Split created. Share each person's link so they can pay their share.",
+    "zoneDuplicate": "A zone with that name already exists.",
+    "zoneTableAssigned": "{table} was assigned to {to}.",
+    "zoneTableUnassigned": "{table} now has no zone."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",

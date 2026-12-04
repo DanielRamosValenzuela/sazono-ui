@@ -1152,7 +1152,10 @@
     "assistElapsed": "{minutes, plural, =0 {hace un momento} other {hace # min}}",
     "assistAck": "Atendido",
     "assistAckError": "No pudimos marcar el aviso como atendido. Intenta de nuevo.",
-    "splitCreatedHint": "División creada. Comparte el enlace de cada persona para que pague su parte."
+    "splitCreatedHint": "División creada. Comparte el enlace de cada persona para que pague su parte.",
+    "zoneDuplicate": "Ya existe una zona con ese nombre.",
+    "zoneTableAssigned": "{table} se asignó a {to}.",
+    "zoneTableUnassigned": "{table} quedó sin zona."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",

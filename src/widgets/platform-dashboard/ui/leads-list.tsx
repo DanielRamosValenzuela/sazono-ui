@@ -303,14 +303,14 @@ function LeadContact({ lead }: { lead: Lead }) {
     <>
       <a
         href={`mailto:${lead.email}`}
-        className="block break-all underline-offset-4 hover:underline"
+        className="flex items-center break-all underline-offset-4 hover:underline pointer-coarse:min-h-11"
       >
         {lead.email}
       </a>
       {lead.phone ? (
         <a
           href={`tel:${lead.phone}`}
-          className="block text-xs underline-offset-4 hover:underline"
+          className="flex items-center text-xs underline-offset-4 hover:underline pointer-coarse:min-h-11"
         >
           {lead.phone}
         </a>

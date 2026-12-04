@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { EmptyState } from "@/shared/ui/empty-state";
 import { Spinner } from "@/components/ui/spinner";
 import { floorApi } from "@/shared/api/floor-api";
 import type { FloorTable, TableZone } from "@/shared/types/floor";
@@ -71,6 +72,22 @@ export function ManageTableZonesDialog({
   const zones = zonesQuery.data ?? [];
   const branchStaff = staffQuery.data ?? [];
 
+  const isDuplicateName = (name: string, exceptZoneId?: string) => {
+    const normalized = name.trim().toLowerCase();
+    return (
+      normalized !== "" &&
+      zones.some(
+        (zone) =>
+          zone.zoneId !== exceptZoneId &&
+          zone.name.trim().toLowerCase() === normalized
+      )
+    );
+  };
+  const createDuplicate = isDuplicateName(newZoneName);
+  const renameDuplicate = renamingZoneId
+    ? isDuplicateName(renameValue, renamingZoneId)
+    : false;
+
   const createZoneMutation = useMutation({
     mutationFn: (name: string) => floorApi.createZone(accessToken, { branchId, name }),
     onSuccess: async () => {
@@ -111,10 +128,17 @@ export function ManageTableZonesDialog({
   });
 
   const setTableZoneMutation = useMutation({
-    mutationFn: ({ tableId, zoneId }: { tableId: string; zoneId: string | null }) =>
-      floorApi.setTableZone(accessToken, tableId, { zoneId }),
-    onSuccess: async () => {
+    mutationFn: ({
+      tableId,
+      zoneId,
+    }: {
+      tableId: string;
+      zoneId: string | null;
+      message: string;
+    }) => floorApi.setTableZone(accessToken, tableId, { zoneId }),
+    onSuccess: async (_result, { message }) => {
       await invalidateZonesAndTables();
+      toast.success(message);
     },
     onError: (error) => {
       toast.error(apiErrorMessage(error, t("zoneTableUpdateError")));
@@ -139,18 +163,19 @@ export function ManageTableZonesDialog({
   });
 
   const toggleTableInZone = (zone: TableZone, table: FloorTable, checked: boolean) => {
-    if (checked && table.zoneId && table.zoneId !== zone.zoneId) {
-      toast.info(
-        t("zoneTableMoved", {
-          table: table.name,
-          from: zones.find((item) => item.zoneId === table.zoneId)?.name ?? "",
-          to: zone.name,
-        })
-      );
-    }
+    const fromName =
+      table.zoneId && table.zoneId !== zone.zoneId
+        ? zones.find((item) => item.zoneId === table.zoneId)?.name
+        : undefined;
+    const message = !checked
+      ? t("zoneTableUnassigned", { table: table.name })
+      : fromName
+        ? t("zoneTableMoved", { table: table.name, from: fromName, to: zone.name })
+        : t("zoneTableAssigned", { table: table.name, to: zone.name });
     setTableZoneMutation.mutate({
       tableId: table.tableId,
       zoneId: checked ? zone.zoneId : null,
+      message,
     });
   };
 
@@ -181,7 +206,7 @@ export function ManageTableZonesDialog({
             className="flex gap-2"
             onSubmit={(event) => {
               event.preventDefault();
-              if (newZoneName.trim() && !createZoneMutation.isPending) {
+              if (newZoneName.trim() && !createDuplicate && !createZoneMutation.isPending) {
                 createZoneMutation.mutate(newZoneName.trim());
               }
             }}
@@ -190,17 +215,26 @@ export function ManageTableZonesDialog({
               id="zone-create-name"
               value={newZoneName}
               onChange={(event) => setNewZoneName(event.target.value)}
+              aria-invalid={createDuplicate || undefined}
+              aria-describedby={createDuplicate ? "zone-create-error" : undefined}
               className="flex-1"
             />
             <Button
               type="submit"
               className="min-h-11"
-              disabled={!newZoneName.trim() || createZoneMutation.isPending}
+              disabled={
+                !newZoneName.trim() || createDuplicate || createZoneMutation.isPending
+              }
             >
               {createZoneMutation.isPending ? <Spinner /> : <Plus className="size-4" />}
               {t("zoneCreateAction")}
             </Button>
           </form>
+          {createDuplicate ? (
+            <p id="zone-create-error" role="alert" className="text-sm text-destructive">
+              {t("zoneDuplicate")}
+            </p>
+          ) : null}
         </FieldGroup>
 
         {isLoading ? (
@@ -209,9 +243,7 @@ export function ManageTableZonesDialog({
             <Skeleton className="h-14 w-full rounded-2xl" />
           </div>
         ) : zones.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border/70 p-6 text-center text-sm text-muted-foreground">
-            {t("zoneEmpty")}
-          </p>
+          <EmptyState description={t("zoneEmpty")} className="p-6" />
         ) : (
           <ul className="space-y-3">
             {zones.map((zone) => {
@@ -234,8 +266,10 @@ export function ManageTableZonesDialog({
                           aria-label={t("zoneRenameLabel")}
                           value={renameValue}
                           onChange={(event) => setRenameValue(event.target.value)}
+                          aria-invalid={renameDuplicate || undefined}
+                          aria-describedby={renameDuplicate ? "zone-rename-error" : undefined}
                           onKeyDown={(event) => {
-                            if (event.key === "Enter" && renameValue.trim() && !renameZoneMutation.isPending) {
+                            if (event.key === "Enter" && renameValue.trim() && !renameDuplicate && !renameZoneMutation.isPending) {
                               renameZoneMutation.mutate({ zoneId: zone.zoneId, name: renameValue.trim() });
                             }
                           }}
@@ -248,7 +282,7 @@ export function ManageTableZonesDialog({
                           variant="ghost"
                           className="size-11 pointer-fine:sm:size-9"
                           aria-label={t("zoneRenameConfirm")}
-                          disabled={!renameValue.trim() || renameZoneMutation.isPending}
+                          disabled={!renameValue.trim() || renameDuplicate || renameZoneMutation.isPending}
                           onClick={() =>
                             renameZoneMutation.mutate({
                               zoneId: zone.zoneId,
@@ -319,6 +353,12 @@ export function ManageTableZonesDialog({
                       </>
                     )}
                   </div>
+
+                  {isRenaming && renameDuplicate ? (
+                    <p id="zone-rename-error" role="alert" className="mt-2 text-sm text-destructive">
+                      {t("zoneDuplicate")}
+                    </p>
+                  ) : null}
 
                   {isExpanded ? (
                     <div className="mt-3.5 space-y-4 border-t border-border/60 pt-3.5">
