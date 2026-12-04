@@ -3713,7 +3713,10 @@
       "INVALID_JSON": "El cuerpo de la solicitud no es válido.",
       "PAYLOAD_TOO_LARGE": "El archivo o el contenido es demasiado grande.",
       "BRANCH_QUOTA_BELOW_COUNT": "No puedes bajar el cupo por debajo de las sucursales que ya existen ({branchCount}).",
-      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan."
+      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan.",
+      "AUDIT_CURSOR_INVALID": "La página que pides ya no es válida. Recarga el registro e inténtalo de nuevo.",
+      "AUDIT_DATE_INVALID": "La fecha indicada no es válida.",
+      "AUDIT_RANGE_INVALID": "La fecha inicial no puede ser posterior a la final."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
@@ -3915,7 +3918,25 @@
       "TAX_PROVIDER_DISCONNECTED": "Proveedor de boletas desconectado",
       "TERMINAL_CHARGE_CANCELLED": "Cobro en terminal cancelado",
       "TERMINAL_CHARGE_RESOLVED_MANUALLY": "Cobro en terminal resuelto manualmente",
-      "TERMINAL_RESOLVE_DENIED": "Resolución de cobro en terminal rechazada"
+      "TERMINAL_RESOLVE_DENIED": "Resolución de cobro en terminal rechazada",
+      "BRANCH_CREATED": "Sucursal creada",
+      "BRANCH_UPDATED": "Sucursal actualizada",
+      "BRANCH_STATUS_CHANGED": "Estado de sucursal modificado",
+      "CASH_ADJUSTMENT_CREATED": "Ajuste de caja registrado",
+      "CASH_SESSION_CLOSED": "Caja cerrada",
+      "CASH_SESSION_FORCE_CLOSED": "Caja cerrada por un administrador",
+      "DISCOUNT_APPROVAL_FAILED": "Aprobación de descuento fallida",
+      "MENU_DUPLICATED": "Carta duplicada",
+      "MODIFIER_OPTION_UPDATED": "Opción de modificador actualizada",
+      "PAYMENT_ACCOUNT_CONNECTED": "Cuenta de pago conectada",
+      "PRINTER_ONLINE": "Impresora en línea",
+      "PRINT_JOB_FAILED": "Trabajo de impresión fallido",
+      "REFUND_FAILED": "Reembolso fallido",
+      "REFUND_REGISTERED_MANUAL": "Reembolso registrado manualmente",
+      "REFUND_REQUESTED": "Reembolso solicitado",
+      "REFUND_RETRIED": "Reembolso reintentado",
+      "RESTAURANT_UPDATED": "Datos del restaurante actualizados por Sazono",
+      "TERMINAL_RESOLVE_APPROVAL_FAILED": "Aprobación de resolución de cobro fallida"
     },
     "pageTitle": "Registro de actividad",
     "pageDescription": "Quién hizo qué en la sucursal: cambios de ajustes, reembolsos, descuentos, cancelaciones y más. Solo lo ve el administrador.",
@@ -3949,7 +3970,19 @@
       "KITCHEN": "Cocina",
       "BAR": "Barra"
     },
-    "filtersTitle": "Filtros"
+    "filtersTitle": "Filtros",
+    "filterSource": "Origen",
+    "allSources": "Todos los orígenes",
+    "sources": {
+      "STAFF": "Personas",
+      "PLATFORM": "Equipo Sazono",
+      "SYSTEM": "Sistema y comensales"
+    },
+    "actorPlatform": "Equipo Sazono",
+    "actorUnknown": "Usuario desconocido",
+    "billInfo": "Cuenta #{number}",
+    "counterTicket": "Mostrador #{number}",
+    "scopeNote": "Ves la actividad de esta sucursal y las acciones que hiciste tú. El resto del restaurante lo ve el dueño."
   },
   "ChangePin": {
     "title": "Cambiar PIN",

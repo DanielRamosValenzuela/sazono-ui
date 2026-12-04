@@ -3713,7 +3713,10 @@
       "INVALID_JSON": "The request body is not valid.",
       "PAYLOAD_TOO_LARGE": "The file or content is too large.",
       "BRANCH_QUOTA_BELOW_COUNT": "You can't lower the quota below the branches that already exist ({branchCount}).",
-      "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota."
+      "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota.",
+      "AUDIT_CURSOR_INVALID": "The page you requested is no longer valid. Reload the log and try again.",
+      "AUDIT_DATE_INVALID": "The date you entered is not valid.",
+      "AUDIT_RANGE_INVALID": "The start date cannot be after the end date."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
@@ -3915,7 +3918,25 @@
       "TAX_PROVIDER_DISCONNECTED": "Tax provider disconnected",
       "TERMINAL_CHARGE_CANCELLED": "Terminal charge cancelled",
       "TERMINAL_CHARGE_RESOLVED_MANUALLY": "Terminal charge resolved manually",
-      "TERMINAL_RESOLVE_DENIED": "Terminal charge resolution denied"
+      "TERMINAL_RESOLVE_DENIED": "Terminal charge resolution denied",
+      "BRANCH_CREATED": "Branch created",
+      "BRANCH_UPDATED": "Branch updated",
+      "BRANCH_STATUS_CHANGED": "Branch status changed",
+      "CASH_ADJUSTMENT_CREATED": "Cash adjustment recorded",
+      "CASH_SESSION_CLOSED": "Cash register closed",
+      "CASH_SESSION_FORCE_CLOSED": "Cash register force-closed by an admin",
+      "DISCOUNT_APPROVAL_FAILED": "Discount approval failed",
+      "MENU_DUPLICATED": "Menu duplicated",
+      "MODIFIER_OPTION_UPDATED": "Modifier option updated",
+      "PAYMENT_ACCOUNT_CONNECTED": "Payment account connected",
+      "PRINTER_ONLINE": "Printer online",
+      "PRINT_JOB_FAILED": "Print job failed",
+      "REFUND_FAILED": "Refund failed",
+      "REFUND_REGISTERED_MANUAL": "Refund recorded manually",
+      "REFUND_REQUESTED": "Refund requested",
+      "REFUND_RETRIED": "Refund retried",
+      "RESTAURANT_UPDATED": "Restaurant details updated by Sazono",
+      "TERMINAL_RESOLVE_APPROVAL_FAILED": "Charge resolution approval failed"
     },
     "pageTitle": "Activity log",
     "pageDescription": "Who did what in the branch: settings changes, refunds, discounts, cancellations and more. Only administrators can see it.",
@@ -3949,7 +3970,19 @@
       "KITCHEN": "Kitchen",
       "BAR": "Bar"
     },
-    "filtersTitle": "Filters"
+    "filtersTitle": "Filters",
+    "filterSource": "Source",
+    "allSources": "All sources",
+    "sources": {
+      "STAFF": "People",
+      "PLATFORM": "Sazono team",
+      "SYSTEM": "System and guests"
+    },
+    "actorPlatform": "Sazono team",
+    "actorUnknown": "Unknown user",
+    "billInfo": "Bill #{number}",
+    "counterTicket": "Counter #{number}",
+    "scopeNote": "You see this branch's activity and the actions you took. The rest of the restaurant is visible to the owner."
   },
   "ChangePin": {
     "title": "Change PIN",
