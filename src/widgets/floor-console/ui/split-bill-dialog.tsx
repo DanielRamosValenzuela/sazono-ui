@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -12,7 +11,6 @@ import {
   SplitSquareHorizontal,
   X,
 } from "lucide-react";
-import QRCode from "qrcode";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +25,10 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  buildParticipantUrl,
+  ParticipantQr,
+} from "@/features/split-share/ui/participant-qr";
 import { paymentsApi } from "@/shared/api/payments-api";
 import { formatMoney } from "@/shared/lib/format";
 import type { BillSplitParticipantStatus } from "@/shared/types/billing";
@@ -36,36 +38,6 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const SPLIT_MAX_PARTICIPANTS = 20;
 const SPLIT_REFETCH_MS = 8000;
-
-function buildParticipantUrl(locale: string, participantToken: string) {
-  return `${window.location.origin}/${locale}/split?token=${encodeURIComponent(participantToken)}`;
-}
-
-function ParticipantQr({ url, alt }: { url: string; alt: string }) {
-  const { data } = useQuery({
-    queryKey: ["floor", "split-qr", url],
-    queryFn: () =>
-      QRCode.toDataURL(url, {
-        margin: 1,
-        width: 220,
-        color: { dark: "#2b1f18", light: "#f7f1e8" },
-      }),
-  });
-
-  if (!data) {
-    return <Skeleton className="size-44 rounded-xl" />;
-  }
-
-  return (
-    <Image
-      src={data}
-      alt={alt}
-      width={176}
-      height={176}
-      className="size-44 rounded-xl bg-white object-contain p-2"
-    />
-  );
-}
 
 type SplitBillDialogProps = {
   accessToken: string;
@@ -306,6 +278,9 @@ export function SplitBillDialog({
                 </p>
               </div>
             </div>
+            {activeSplit.createdBySource === "DINER" ? (
+              <Badge variant="outline">{t("splitCreatedByDiner")}</Badge>
+            ) : null}
             <p className="text-sm text-muted-foreground">
               {t(createdHere ? "splitCreatedHint" : "splitActiveHint")}
             </p>
@@ -321,8 +296,17 @@ export function SplitBillDialog({
             ) : null}
             <ul className="space-y-2">
               {activeSplit.participants.map((participant, index) => {
+                const itemLabel =
+                  activeSplit.splitMode === "BY_ITEM" && index < 2
+                    ? t(
+                        index === 0
+                          ? "splitParticipantItemsLabel"
+                          : "splitParticipantRestLabel"
+                      )
+                    : null;
                 const name =
                   participant.displayName ||
+                  itemLabel ||
                   t("splitParticipantFallback", { index: index + 1 });
                 const isQrOpen = qrParticipantId === participant.participantId;
 
