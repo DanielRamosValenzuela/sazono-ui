@@ -3713,7 +3713,7 @@
       "PAYLOAD_TOO_LARGE": "El archivo o el contenido es demasiado grande.",
       "BRANCH_QUOTA_BELOW_COUNT": "No puedes bajar el cupo por debajo de las sucursales que ya existen ({branchCount}).",
       "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan.",
-      "BILL_NOT_PAYABLE": "La cuenta ya no admite pagos: fue abandonada o anulada.",
+      "BILL_NOT_PAYABLE": "La cuenta ya no admite pagos: puede que ya esté pagada, abandonada o anulada.",
       "PAYMENT_IN_PROGRESS": "Hay un pago en curso sobre esta cuenta. Espera unos segundos e inténtalo de nuevo."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",

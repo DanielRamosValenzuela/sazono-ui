@@ -3713,7 +3713,7 @@
       "PAYLOAD_TOO_LARGE": "The file or content is too large.",
       "BRANCH_QUOTA_BELOW_COUNT": "You can't lower the quota below the branches that already exist ({branchCount}).",
       "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota.",
-      "BILL_NOT_PAYABLE": "This bill no longer accepts payments: it was abandoned or voided.",
+      "BILL_NOT_PAYABLE": "This bill no longer accepts payments: it may already be paid, abandoned or voided.",
       "PAYMENT_IN_PROGRESS": "A payment is in progress on this bill. Wait a few seconds and try again."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
