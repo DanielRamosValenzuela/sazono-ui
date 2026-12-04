@@ -625,7 +625,7 @@ function RefundForm({
             key={option}
             type="button"
             variant={mode === option ? "default" : "ghost"}
-            className="h-11 sm:h-10"
+            className="h-11 pointer-fine:sm:h-10"
             aria-pressed={mode === option}
             disabled={mutation.isPending}
             onClick={() => {
@@ -708,7 +708,7 @@ function RefundForm({
             <Button
               type="button"
               variant="outline"
-              className="h-11 shrink-0 rounded-xl sm:h-9"
+              className="h-11 shrink-0 rounded-xl pointer-fine:sm:h-9"
               disabled={fieldsDisabled || maxAmount <= 0}
               onClick={() => {
                 setAmount(String(maxAmount));

@@ -807,7 +807,8 @@
     "modifierOptionDeleteImpactChildren": "Its sub-choices will be deleted too.",
     "modifierOptionDeleteConfirm": "Delete option",
     "modifierOptionDeleteSuccess": "Option {name} deleted.",
-    "modifierOptionDeleteError": "We could not delete the option. Please try again."
+    "modifierOptionDeleteError": "We could not delete the option. Please try again.",
+    "itemEditActionNamed": "Edit item {name}"
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",
@@ -3442,7 +3443,8 @@
       "liveWarning": "This terminal will charge your customers' cards with real money. Check that the ID is your terminal's.",
       "liveConfirmTitle": "This terminal will charge real money",
       "liveConfirmDescription": "With test mode off, every charge goes through the restaurant's connected Mercado Pago account. A wrong ID leaves an active terminal that does not work.",
-      "liveConfirmAction": "Yes, charge for real"
+      "liveConfirmAction": "Yes, charge for real",
+      "editNamed": "Edit terminal {name}"
     }
   },
   "NotFound": {

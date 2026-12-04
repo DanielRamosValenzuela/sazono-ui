@@ -807,7 +807,8 @@
     "modifierOptionDeleteImpactChildren": "También se eliminarán sus sub-elecciones.",
     "modifierOptionDeleteConfirm": "Eliminar opción",
     "modifierOptionDeleteSuccess": "Opción {name} eliminada.",
-    "modifierOptionDeleteError": "No pudimos eliminar la opción. Inténtalo de nuevo."
+    "modifierOptionDeleteError": "No pudimos eliminar la opción. Inténtalo de nuevo.",
+    "itemEditActionNamed": "Editar producto {name}"
   },
   "FloorConsole": {
     "preparing": "Preparando el espacio del salón...",
@@ -3442,7 +3443,8 @@
       "liveWarning": "Este terminal cobrará dinero real a las tarjetas de tus clientes. Revisa que el ID sea el de tu terminal.",
       "liveConfirmTitle": "Este terminal cobrará dinero real",
       "liveConfirmDescription": "Con el modo de prueba apagado, cada cobro se hace en la cuenta de Mercado Pago conectada del restaurante. Un ID equivocado deja un terminal activo que no funciona.",
-      "liveConfirmAction": "Sí, cobrar de verdad"
+      "liveConfirmAction": "Sí, cobrar de verdad",
+      "editNamed": "Editar terminal {name}"
     }
   },
   "NotFound": {

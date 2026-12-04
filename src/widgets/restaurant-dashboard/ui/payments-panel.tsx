@@ -751,7 +751,7 @@ function PaymentProviderCard({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-h-11 sm:min-h-0"
+                className="min-h-11 pointer-fine:min-h-0"
                 disabled={isPausing}
                 onClick={onPause}
               >
@@ -763,7 +763,7 @@ function PaymentProviderCard({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="min-h-11 sm:min-h-0"
+                className="min-h-11 pointer-fine:min-h-0"
                 disabled={isResuming}
                 onClick={onResume}
               >
@@ -777,7 +777,7 @@ function PaymentProviderCard({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="min-h-11 sm:min-h-0"
+                className="min-h-11 pointer-fine:min-h-0"
                 disabled={isSettingPreferred}
                 onClick={onSetPreferred}
               >
@@ -792,7 +792,7 @@ function PaymentProviderCard({
               type="button"
               variant="destructive"
               size="sm"
-              className="min-h-11 sm:min-h-0"
+              className="min-h-11 pointer-fine:min-h-0"
               onClick={onRequestDisconnect}
             >
               <Unlink className="size-4" />

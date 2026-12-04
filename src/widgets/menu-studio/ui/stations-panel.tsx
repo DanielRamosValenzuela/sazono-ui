@@ -168,7 +168,7 @@ function StationEditForm({
         <Button
           type="submit"
           size="sm"
-          className="min-h-11 sm:min-h-0"
+          className="min-h-11 pointer-fine:min-h-0"
           disabled={isUpdating}
         >
           {isUpdating ? <Spinner /> : null}
@@ -178,7 +178,7 @@ function StationEditForm({
           type="button"
           size="sm"
           variant="ghost"
-          className="min-h-11 sm:min-h-0"
+          className="min-h-11 pointer-fine:min-h-0"
           disabled={isUpdating}
           onClick={onCancel}
         >
@@ -300,7 +300,7 @@ export function StationsPanel({
                           type="button"
                           size="icon-sm"
                           variant="ghost"
-                          className="size-11 sm:size-8"
+                          className="size-11"
                           aria-label={t("stationEditAction", { name: station.name })}
                           onClick={() => setEditingId(station.preparationStationId)}
                         >

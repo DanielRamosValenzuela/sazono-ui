@@ -198,7 +198,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 sm:h-10"
+                  className="h-11 pointer-fine:sm:h-10"
                   disabled={testMutation.isPending || !printer.active}
                   aria-label={t("named.printTest", { name: printer.name })}
                   onClick={() => testMutation.mutate(printer.id)}
@@ -214,7 +214,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 sm:h-10"
+                  className="h-11 pointer-fine:sm:h-10"
                   aria-label={t("named.viewTicket", { name: printer.name })}
                   onClick={() =>
                     setPreview({ type: "sample", printerId: printer.id })
@@ -226,7 +226,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 sm:h-10"
+                  className="h-11 pointer-fine:sm:h-10"
                   aria-label={t("named.edit", { name: printer.name })}
                   onClick={() => openForm(printer)}
                 >
@@ -236,7 +236,7 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 text-destructive sm:h-10"
+                  className="h-11 text-destructive pointer-fine:sm:h-10"
                   aria-label={t("named.delete", { name: printer.name })}
                   onClick={() => setDeleting(printer)}
                 >

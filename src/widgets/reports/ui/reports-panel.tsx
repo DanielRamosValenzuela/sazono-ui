@@ -419,7 +419,7 @@ function ReportsContent() {
                     key={entry}
                     size="sm"
                     variant={preset === entry ? "default" : "outline"}
-                    className="h-11 shrink-0 rounded-full sm:h-8"
+                    className="h-11 shrink-0 rounded-full pointer-fine:sm:h-8"
                     aria-pressed={preset === entry}
                     onClick={() => selectPreset(entry)}
                   >
@@ -489,7 +489,7 @@ function ReportsContent() {
             {tab === "hierarchy" || tab === "dailyZ" ? null : (
               <Button
                 variant="outline"
-                className="ml-auto h-11 max-sm:w-11 max-sm:px-0 sm:h-9"
+                className="ml-auto h-11 max-sm:w-11 max-sm:px-0 pointer-fine:sm:h-9"
                 disabled={!enabled || !csvRangeOk || exportMutation.isPending}
                 title={csvRangeOk ? undefined : t("exportRangeTooLong")}
                 aria-describedby={

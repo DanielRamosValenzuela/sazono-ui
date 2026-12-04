@@ -716,7 +716,7 @@ export function KitchenBoard() {
                               type="button"
                               size="icon-sm"
                               variant="ghost"
-                              className="size-11 rounded-full text-muted-foreground sm:size-8"
+                              className="size-11 rounded-full text-muted-foreground pointer-fine:sm:size-8"
                               aria-label={t("reportTicket")}
                               title={t("reportTicket")}
                               disabled={isUpdating}

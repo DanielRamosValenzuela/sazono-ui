@@ -79,7 +79,7 @@ export function RefundCancelOrders({ token, branchId, orders }: RefundCancelOrde
       <Button
         type="button"
         variant="outline"
-        className="h-11 w-full rounded-full sm:h-9 sm:w-auto"
+        className="h-11 w-full rounded-full pointer-fine:sm:h-9 sm:w-auto"
         disabled={mutation.isPending}
         onClick={handleClick}
       >

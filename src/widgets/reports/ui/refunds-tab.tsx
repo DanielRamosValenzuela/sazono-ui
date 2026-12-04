@@ -368,7 +368,7 @@ function ChipGroup({
             key={value}
             size="sm"
             variant={active.includes(value) ? "default" : "outline"}
-            className="min-h-10 sm:min-h-0"
+            className="min-h-11 pointer-fine:min-h-0"
             aria-pressed={active.includes(value)}
             onClick={() => onToggle(value)}
           >

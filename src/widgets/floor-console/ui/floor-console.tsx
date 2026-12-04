@@ -1305,7 +1305,6 @@ export function FloorConsole() {
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="min-h-10 sm:min-h-0"
                       onClick={() => setQrPrintTableId(null)}
                     >
                       <QrCode className="size-3.5" />
@@ -1317,7 +1316,6 @@ export function FloorConsole() {
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="min-h-10 sm:min-h-0"
                       onClick={() => setManageZonesOpen(true)}
                     >
                       {t("zoneManageAction")}
@@ -1328,7 +1326,6 @@ export function FloorConsole() {
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="min-h-10 sm:min-h-0"
                       onClick={() => setManageTablesOpen(true)}
                     >
                       {t("manageTablesAction")}
@@ -1349,7 +1346,7 @@ export function FloorConsole() {
                       type="button"
                       onClick={() => setZoneFilter(option.id)}
                       className={cn(
-                        "min-h-10 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition sm:min-h-0",
+                        "cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition pointer-coarse:min-h-11",
                         activeZoneFilter === option.id
                           ? "border-primary/40 bg-primary text-primary-foreground"
                           : "border-border/80 bg-card text-muted-foreground hover:text-foreground"

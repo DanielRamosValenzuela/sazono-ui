@@ -172,7 +172,7 @@ function CreatedRestaurantNotice({
           type="button"
           variant="ghost"
           size="icon-sm"
-          className="size-11 shrink-0 sm:size-8"
+          className="size-11 shrink-0 pointer-fine:sm:size-8"
           aria-label={t("createdDismiss")}
           onClick={onDismiss}
         >
@@ -189,7 +189,7 @@ function CreatedRestaurantNotice({
               type="button"
               variant="outline"
               size="icon-sm"
-              className="size-11 sm:size-8"
+              className="size-11 pointer-fine:sm:size-8"
               aria-label={t("createdCopy")}
               onClick={copyLoginUrl}
             >

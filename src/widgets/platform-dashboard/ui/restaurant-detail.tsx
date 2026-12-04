@@ -573,7 +573,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 type="button"
                 variant="outline"
                 size="icon-sm"
-                className="size-11 sm:size-8"
+                className="size-11 pointer-fine:sm:size-8"
                 aria-label={t("copyLoginUrl")}
                 onClick={copyLoginUrl}
               >
