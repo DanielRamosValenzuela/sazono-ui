@@ -3644,7 +3644,7 @@
       "LOGIN_LOCKED": "Too many failed attempts. {minutes, plural, =0 {Try again in {seconds, plural, one {# second} other {# seconds}}.} one {Try again in # minute.} other {Try again in # minutes.}}",
       "INVALID_JSON": "The request body is not valid.",
       "PAYLOAD_TOO_LARGE": "The file or content is too large.",
-      "BRANCH_QUOTA_BELOW_COUNT": "You can't lower the quota below the branches that already exist.",
+      "BRANCH_QUOTA_BELOW_COUNT": "You can't lower the quota below the branches that already exist ({branchCount}).",
       "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota."
     }
   },

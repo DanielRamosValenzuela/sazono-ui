@@ -18,9 +18,11 @@ export function sessionExpiredMessage(
   );
 }
 
-let inFlightRefresh: Promise<boolean> | null = null;
+type RefreshOutcome = { renewed: boolean; transientError: ApiError | null };
 
-function isTransientRefreshError(error: unknown) {
+let inFlightRefresh: Promise<RefreshOutcome> | null = null;
+
+function isTransientRefreshError(error: unknown): error is ApiError {
   return (
     error instanceof ApiError &&
     (error.status === 0 || error.status === 429 || error.status >= 500)
@@ -43,9 +45,9 @@ export function expireStoredSession(
   toast.error(message, { id: "session-expired" });
 }
 
-export function refreshStoredSession(
+function startRefresh(
   onExpired: (error?: unknown) => void
-): Promise<boolean> {
+): Promise<RefreshOutcome> {
   if (inFlightRefresh) {
     return inFlightRefresh;
   }
@@ -54,25 +56,32 @@ export function refreshStoredSession(
 
   if (!refreshToken) {
     onExpired();
-    return Promise.resolve(false);
+    return Promise.resolve({ renewed: false, transientError: null });
   }
 
-  inFlightRefresh = (async () => {
+  inFlightRefresh = (async (): Promise<RefreshOutcome> => {
     try {
       const response = await authApi.refresh(refreshToken);
       setSession(response);
-      return true;
+      return { renewed: true, transientError: null };
     } catch (error) {
-      if (!isTransientRefreshError(error)) {
-        onExpired(error);
+      if (isTransientRefreshError(error)) {
+        return { renewed: false, transientError: error };
       }
-      return false;
+      onExpired(error);
+      return { renewed: false, transientError: null };
     } finally {
       inFlightRefresh = null;
     }
   })();
 
   return inFlightRefresh;
+}
+
+export async function refreshStoredSession(
+  onExpired: (error?: unknown) => void
+): Promise<boolean> {
+  return (await startRefresh(onExpired)).renewed;
 }
 
 export async function renewSessionToken(
@@ -91,7 +100,11 @@ export async function renewSessionToken(
     return current;
   }
 
-  const renewed = await refreshStoredSession(onExpired);
+  const outcome = await startRefresh(onExpired);
 
-  return renewed ? useAdminSessionStore.getState().accessToken : null;
+  if (outcome.transientError) {
+    throw outcome.transientError;
+  }
+
+  return outcome.renewed ? useAdminSessionStore.getState().accessToken : null;
 }

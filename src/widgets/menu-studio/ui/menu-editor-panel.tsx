@@ -1084,7 +1084,7 @@ function CategorySection({
             {canEdit ? (
               <button
                 type="button"
-                className="flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted active:cursor-grabbing"
+                className="flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted active:cursor-grabbing pointer-fine:size-auto pointer-fine:p-1"
                 aria-label={t("categoryDragHandle")}
                 {...attributes}
                 {...listeners}
@@ -1096,7 +1096,7 @@ function CategorySection({
               type="button"
               size="icon-xs"
               variant="ghost"
-              className="size-11 rounded-full"
+              className="size-11 rounded-full pointer-fine:size-7"
               aria-expanded={!isCollapsed}
               aria-label={
                 isCollapsed
@@ -1151,7 +1151,7 @@ function CategorySection({
                 type="button"
                 size="icon-xs"
                 variant="ghost"
-                className="size-11 text-destructive hover:text-destructive"
+                className="size-11 text-destructive hover:text-destructive pointer-fine:size-7"
                 disabled={deletes.busyId === category.menuCategoryId}
                 aria-label={t("categoryDeleteAction", { name: category.name })}
                 onClick={() =>
@@ -1197,7 +1197,7 @@ function CategorySection({
             items={category.items.map((item) => item.menuItemId)}
             strategy={rectSortingStrategy}
           >
-            <ul className="mt-4 grid gap-3 lg:grid-cols-2">
+            <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-3">
               {category.items.map((item) => (
                 <SortableItemCard
                   key={item.menuItemId}
@@ -1531,7 +1531,7 @@ function SortableItemCard({
               {canEdit ? (
                 <button
                   type="button"
-                  className="flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted active:cursor-grabbing"
+                  className="flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-full text-muted-foreground hover:bg-muted active:cursor-grabbing pointer-fine:size-auto pointer-fine:p-1"
                   aria-label={t("itemDragHandle")}
                   {...attributes}
                   {...listeners}
@@ -1545,7 +1545,7 @@ function SortableItemCard({
                   type="button"
                   size="icon-xs"
                   variant="ghost"
-                  className="size-11"
+                  className="size-11 pointer-fine:size-7"
                   aria-label={t("itemEditActionNamed", { name: item.name })}
                   onClick={onEdit}
                 >

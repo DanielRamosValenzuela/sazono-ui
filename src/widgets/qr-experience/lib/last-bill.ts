@@ -8,6 +8,14 @@ export function rememberLastBillId(qrToken: string, billId: string) {
   }
 }
 
+export function forgetLastBillId(qrToken: string) {
+  try {
+    window.localStorage.removeItem(keyFor(qrToken));
+  } catch {
+    return;
+  }
+}
+
 export function readLastBillId(qrToken: string): string | null {
   try {
     return window.localStorage.getItem(keyFor(qrToken));

@@ -3644,7 +3644,7 @@
       "LOGIN_LOCKED": "Demasiados intentos fallidos. {minutes, plural, =0 {Vuelve a intentarlo en {seconds, plural, one {# segundo} other {# segundos}}.} one {Vuelve a intentarlo en # minuto.} other {Vuelve a intentarlo en # minutos.}}",
       "INVALID_JSON": "El cuerpo de la solicitud no es válido.",
       "PAYLOAD_TOO_LARGE": "El archivo o el contenido es demasiado grande.",
-      "BRANCH_QUOTA_BELOW_COUNT": "No puedes bajar el cupo por debajo de las sucursales que ya existen.",
+      "BRANCH_QUOTA_BELOW_COUNT": "No puedes bajar el cupo por debajo de las sucursales que ya existen ({branchCount}).",
       "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan."
     }
   },

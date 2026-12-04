@@ -26,11 +26,13 @@ export function useCancelQrOrder(qrToken: string, onCancelled?: () => void) {
         return;
       }
 
-      toast.error(
-        code === "ORDER_NOT_CANCELLABLE"
-          ? t("cancelOrder_notCancellableToast")
-          : t("cancelOrder_errorToast")
-      );
+      if (code === "ORDER_NOT_CANCELLABLE") {
+        toast.error(t("cancelOrder_notCancellableToast"));
+        onCancelled?.();
+        return;
+      }
+
+      toast.error(t("cancelOrder_errorToast"));
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ["qr-orders", qrToken] });

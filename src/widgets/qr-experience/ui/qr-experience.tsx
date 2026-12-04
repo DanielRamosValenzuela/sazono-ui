@@ -29,7 +29,11 @@ import {
   type CartLine,
   type CartReconciliation,
 } from "@/shared/lib/cart";
-import { readLastBillId, rememberLastBillId } from "../lib/last-bill";
+import {
+  forgetLastBillId,
+  readLastBillId,
+  rememberLastBillId,
+} from "../lib/last-bill";
 import { AssistanceActions } from "./assistance-actions";
 import { BillPaySheet } from "./bill-pay-sheet";
 import { OnlineStatusBanner } from "@/shared/ui/online-status-banner";
@@ -204,7 +208,19 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
     liveBillId ?? (qrToken ? readLastBillId(qrToken) : null);
   const receiptQuery = useQuery({
     queryKey: ["qr-receipt", qrToken, receiptBillId],
-    queryFn: () => qrApi.getReceipt(qrToken as string, receiptBillId as string),
+    queryFn: async () => {
+      try {
+        return await qrApi.getReceipt(
+          qrToken as string,
+          receiptBillId as string
+        );
+      } catch (error) {
+        if (!liveBillId && error instanceof ApiError && error.status === 404) {
+          forgetLastBillId(qrToken as string);
+        }
+        throw error;
+      }
+    },
     enabled:
       Boolean(qrToken) &&
       Boolean(receiptBillId) &&

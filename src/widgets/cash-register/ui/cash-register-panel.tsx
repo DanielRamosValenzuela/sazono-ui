@@ -111,6 +111,9 @@ export function CashRegisterPanel() {
     (item) => item.id !== current?.id,
   );
 
+  const historyBlocked =
+    currentQuery.isLoading || (Boolean(current) && movementsQuery.isPending);
+
   const visibleHistory = showAllHistory
     ? history
     : history.filter(
@@ -305,7 +308,7 @@ export function CashRegisterPanel() {
         </p>
       )}
 
-      <section className="space-y-3">
+      <section className="space-y-3" hidden={historyBlocked}>
         <h2 className="text-lg font-semibold">
           {isManager ? t("historyAll") : t("historyMine")}
         </h2>

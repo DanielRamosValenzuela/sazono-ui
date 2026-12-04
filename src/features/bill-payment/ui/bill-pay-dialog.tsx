@@ -49,6 +49,7 @@ type BillPayDialogProps = {
   remainingAmount: string;
   tipPresets?: number[];
   tipDefaultPercent?: number;
+  resumeCharge?: boolean;
   onClose: () => void;
 };
 
@@ -103,6 +104,7 @@ export function BillPayDialog({
   remainingAmount,
   tipPresets = DEFAULT_TIP_PRESETS,
   tipDefaultPercent = 0,
+  resumeCharge = false,
   onClose,
 }: BillPayDialogProps) {
   const t = useTranslations("CounterBoard");
@@ -119,12 +121,12 @@ export function BillPayDialog({
   );
   const [received, setReceived] = useState("");
   const [method, setMethod] = useState<ManualPaymentMethod | "TERMINAL">(
-    "CASH",
+    resumeCharge ? "TERMINAL" : "CASH",
   );
-  const [terminalStage, setTerminalStage] = useState(false);
+  const [terminalStage, setTerminalStage] = useState(resumeCharge);
   const [chargeInFlight, setChargeInFlight] = useState(false);
   const [paid, setPaid] = useState<{ remaining: number | null } | null>(null);
-  const resumed = useRef(false);
+  const resumed = useRef(resumeCharge);
   const submittingRef = useRef(false);
   const keyRef = useRef<{ key: string; fingerprint: string } | null>(null);
   const activeChargeQuery = useQuery({

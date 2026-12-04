@@ -622,6 +622,7 @@ export function CounterBoard({
           }
           tipPresets={tipPresets}
           tipDefaultPercent={tipDefaultPercent}
+          resumeCharge={Boolean(payTarget.activeTerminalChargeId)}
           onClose={() => setPayTarget(null)}
         />
       ) : null}
