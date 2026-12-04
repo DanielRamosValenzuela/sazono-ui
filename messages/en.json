@@ -1608,7 +1608,50 @@
     "statusRetry": "Retry",
     "notConnectedHintTransbank": "You have not connected your Transbank commerce code yet. Without it, your customers cannot pay with Webpay through the QR code.",
     "childCommerceCodeHint": "12 digits, no spaces or dashes.",
-    "ownerOnlyNotice": "Only the restaurant owner (administrator of every branch) can connect, pause or disconnect payment accounts. You can see the status but not change it."
+    "ownerOnlyNotice": "Only the restaurant owner (administrator of every branch) can connect, pause or disconnect payment accounts. You can see the status but not change it.",
+    "integrity": {
+      "title": "Payments health",
+      "description": "Checks that bill balances, refunds, terminal charges and payment attempts add up.",
+      "windowLabel": "Period to check",
+      "windowOption": "Last {days} days",
+      "refresh": "Check again",
+      "okTitle": "Everything adds up",
+      "okDescription": "We found no discrepancies in the last {days} days.",
+      "findingsSummary": "{count, plural, one {# check found discrepancies} other {# checks found discrepancies}} in the last {days} days.",
+      "count": "{count, plural, one {# case} other {# cases}}",
+      "whatToDo": "What to do:",
+      "samples": "Sample ids",
+      "samplesPartial": "Sample ids ({shown} of {count})",
+      "copyIds": "Copy ids",
+      "copied": "Ids copied.",
+      "copyFailed": "Could not copy. Select the ids by hand.",
+      "checkedAt": "Checked on {date}",
+      "error": "We could not check payments health. Try again.",
+      "rateLimited": "Too many checks in a row. Wait a minute and try again.",
+      "empty": "No results yet.",
+      "codes": {
+        "BILL_REMAINING_MISMATCH": {
+          "title": "Bill balance does not match its payments",
+          "meaning": "A bill's remaining balance differs from its total minus what was actually paid.",
+          "action": "Open the bill in Reports, review its payments and discounts, and send the ids to support if the difference has no explanation."
+        },
+        "PAYMENT_REFUND_EXCEEDS_AMOUNT": {
+          "title": "Refund larger than the payment",
+          "meaning": "A payment has more money (or tip) refunded than was charged.",
+          "action": "Do not refund that payment again. Review its refunds in Reports and tell support the ids."
+        },
+        "APPROVED_TERMINAL_CHARGE_WITHOUT_PAYMENT": {
+          "title": "Approved terminal charge without a recorded payment",
+          "meaning": "The terminal approved a charge, but no payment was linked to the bill. The customer may have paid while the bill is still open.",
+          "action": "Check the charge in Card terminals and confirm or fix it before charging the bill again."
+        },
+        "STALE_PENDING_MANUAL_ATTEMPT": {
+          "title": "Payment attempt pending for too long",
+          "meaning": "A manual payment attempt has been neither resolved nor cancelled for over 15 minutes.",
+          "action": "Check the bill: if the customer already paid, record the payment; if not, retry the charge. Send the ids to support if it keeps happening."
+        }
+      }
+    }
   },
   "AdminConsole": {
     "preparing": "Preparing the admin panel...",

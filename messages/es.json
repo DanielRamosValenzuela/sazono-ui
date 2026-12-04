@@ -1608,7 +1608,50 @@
     "statusRetry": "Reintentar",
     "notConnectedHintTransbank": "Todavía no has conectado tu código de comercio de Transbank. Sin conectarlo, tus clientes no podrán pagar con Webpay por código QR.",
     "childCommerceCodeHint": "Son 12 dígitos, sin espacios ni guiones.",
-    "ownerOnlyNotice": "Solo el dueño del restaurante (administrador de todas las sucursales) puede conectar, pausar o desconectar cuentas de pago. Puedes ver el estado, pero no modificarlo."
+    "ownerOnlyNotice": "Solo el dueño del restaurante (administrador de todas las sucursales) puede conectar, pausar o desconectar cuentas de pago. Puedes ver el estado, pero no modificarlo.",
+    "integrity": {
+      "title": "Salud de cobros",
+      "description": "Revisa que los saldos de las cuentas, los reembolsos, los cobros de terminal y los intentos de pago cuadren entre sí.",
+      "windowLabel": "Período a revisar",
+      "windowOption": "Últimos {days} días",
+      "refresh": "Revisar de nuevo",
+      "okTitle": "Todo cuadra",
+      "okDescription": "No encontramos diferencias en los últimos {days} días.",
+      "findingsSummary": "{count, plural, one {Hay # verificación con diferencias} other {Hay # verificaciones con diferencias}} en los últimos {days} días.",
+      "count": "{count, plural, one {# caso} other {# casos}}",
+      "whatToDo": "Qué hacer:",
+      "samples": "Ids de ejemplo",
+      "samplesPartial": "Ids de ejemplo ({shown} de {count})",
+      "copyIds": "Copiar ids",
+      "copied": "Ids copiados.",
+      "copyFailed": "No pudimos copiar. Selecciona los ids a mano.",
+      "checkedAt": "Revisado el {date}",
+      "error": "No pudimos revisar la salud de los cobros. Intenta de nuevo.",
+      "rateLimited": "Revisaste demasiadas veces seguidas. Espera un minuto y vuelve a intentar.",
+      "empty": "Aún no hay resultados.",
+      "codes": {
+        "BILL_REMAINING_MISMATCH": {
+          "title": "Saldo de cuenta no cuadra con los pagos",
+          "meaning": "El saldo pendiente de una cuenta es distinto al total menos lo efectivamente pagado.",
+          "action": "Abre la cuenta en Reportes, revisa sus pagos y descuentos, y pasa los ids a soporte si la diferencia no tiene explicación."
+        },
+        "PAYMENT_REFUND_EXCEEDS_AMOUNT": {
+          "title": "Reembolso mayor que el pago",
+          "meaning": "Un pago tiene reembolsado más dinero (o más propina) que lo que se cobró.",
+          "action": "No hagas más reembolsos sobre ese pago. Revisa los reembolsos en Reportes y avisa a soporte con los ids."
+        },
+        "APPROVED_TERMINAL_CHARGE_WITHOUT_PAYMENT": {
+          "title": "Cobro de terminal aprobado sin pago registrado",
+          "meaning": "La terminal aprobó un cobro, pero no quedó un pago asociado en la cuenta. Puede que el cliente haya pagado y la cuenta siga abierta.",
+          "action": "Revisa el cobro en Terminales de tarjeta y confírmalo o corrígelo antes de volver a cobrar la cuenta."
+        },
+        "STALE_PENDING_MANUAL_ATTEMPT": {
+          "title": "Intento de pago pendiente hace demasiado",
+          "meaning": "Un intento de pago manual lleva más de 15 minutos sin resolverse ni cancelarse.",
+          "action": "Revisa la cuenta: si el cliente ya pagó, registra el pago; si no, vuelve a intentar el cobro. Pasa los ids a soporte si se repite."
+        }
+      }
+    }
   },
   "AdminConsole": {
     "preparing": "Preparando el panel de administración...",
