@@ -293,6 +293,17 @@ export function BillPayDialog({
         return;
       }
 
+      if (code === "BILL_NOT_PAYABLE") {
+        void queryClient.invalidateQueries({
+          queryKey: ["floor", "counter-sessions"],
+        });
+        void queryClient.invalidateQueries({ queryKey: ["billing"] });
+        toast.error(apiErrorMessage(error, t("payError")));
+        onClose();
+
+        return;
+      }
+
       if (code === "BILL_HAS_ACTIVE_CHARGE") {
         toast.error(t("payActiveCharge"));
         resumed.current = true;

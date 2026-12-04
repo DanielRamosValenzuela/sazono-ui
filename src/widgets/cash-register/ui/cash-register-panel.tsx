@@ -28,6 +28,7 @@ import {
 import { digitsOnly, errorMessage, formatDateTime } from "./cash-helpers";
 import { CloseSheet, MovementSheet, Row } from "./cash-sheets";
 import { pollInterval } from "@/shared/lib/poll-interval";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const CASH_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const OPEN_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
@@ -35,6 +36,33 @@ const MANAGER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const REFETCH_MS = 15_000;
 const MOVEMENTS_PREVIEW = 10;
 const HISTORY_PREVIEW = 5;
+
+function LoadError({
+  message,
+  retryLabel,
+  onRetry,
+}: {
+  message: string;
+  retryLabel: string;
+  onRetry: () => void;
+}) {
+  return (
+    <InlineAlert
+      tone="danger"
+      className="flex flex-wrap items-center justify-between gap-2"
+    >
+      <span>{message}</span>
+      <Button
+        type="button"
+        variant="outline"
+        className="min-h-11"
+        onClick={onRetry}
+      >
+        {retryLabel}
+      </Button>
+    </InlineAlert>
+  );
+}
 
 export function CashRegisterPanel() {
   const t = useTranslations("CashRegister");
@@ -226,6 +254,13 @@ export function CashRegisterPanel() {
               {t("closeRegister")}
             </Button>
           </div>
+          {movementsQuery.isError ? (
+            <LoadError
+              message={t("movementsLoadError")}
+              retryLabel={t("retry")}
+              onRetry={() => movementsQuery.refetch()}
+            />
+          ) : null}
           {movementsQuery.data && movementsQuery.data.movements.length > 0 ? (
             <ul className="divide-y divide-border/60 text-sm">
               {(showAllMovements
@@ -314,6 +349,12 @@ export function CashRegisterPanel() {
         </h2>
         {historyQuery.isLoading ? (
           <Skeleton className="h-24 w-full rounded-2xl" />
+        ) : historyQuery.isError ? (
+          <LoadError
+            message={t("historyLoadError")}
+            retryLabel={t("retry")}
+            onRetry={() => historyQuery.refetch()}
+          />
         ) : history.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("historyEmpty")}</p>
         ) : (

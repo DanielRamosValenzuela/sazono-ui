@@ -2045,7 +2045,17 @@
     "payResultComplete": "La mesa virtual quedó pagada por completo.",
     "payResultPartial": "Pago registrado. Aún queda pendiente {amount}.",
     "payDone": "Listo",
-    "payResultTitleGeneric": "Pago registrado"
+    "payResultTitleGeneric": "Pago registrado",
+    "filtersLabel": "Filtrar mesas virtuales por estado",
+    "filterAll": "Todas ({count})",
+    "filterReady": "Listas ({count})",
+    "filterActive": "En curso ({count})",
+    "filterDone": "Por cerrar ({count})",
+    "showMoreCount": "Mostrar más ({count})",
+    "limitHint": "Hay más mesas virtuales de las que se pueden mostrar. Usa el buscador para encontrarlas.",
+    "noResultsFilter": "No hay mesas virtuales en este estado.",
+    "retry": "Reintentar",
+    "searchResults": "{count, plural, one {# mesa virtual coincide} other {# mesas virtuales coinciden}}"
   },
   "Refunds": {
     "title": "Reembolsar pago",
@@ -2745,7 +2755,12 @@
     "exceedsAvailable": "El egreso supera el efectivo disponible en caja.",
     "showAll": "Ver todos ({count})",
     "showLess": "Ver menos",
-    "cardClosedRequired": "Sin caja abierta · Obligatoria para cobrar en efectivo"
+    "cardClosedRequired": "Sin caja abierta · Obligatoria para cobrar en efectivo",
+    "historyLoadError": "No pudimos cargar el historial de cajas. Revisa tu conexión e inténtalo de nuevo.",
+    "movementsLoadError": "No pudimos cargar los movimientos de la caja. Inténtalo de nuevo.",
+    "closePreviewOpenBills": "{count, plural, one {Hay # cuenta abierta} other {Hay # cuentas abiertas}} en la sucursal. Seguirán abiertas después de cerrar la caja.",
+    "closePreviewPartial": "{partial, plural, one {# tiene pagos} other {# tienen pagos}} de esta caja y saldo pendiente.",
+    "closePreviewLoading": "Revisando cuentas abiertas"
   },
   "Discounts": {
     "title": "Descuentos",
@@ -3716,7 +3731,9 @@
       "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan.",
       "AUDIT_CURSOR_INVALID": "La página que pides ya no es válida. Recarga el registro e inténtalo de nuevo.",
       "AUDIT_DATE_INVALID": "La fecha indicada no es válida.",
-      "AUDIT_RANGE_INVALID": "La fecha inicial no puede ser posterior a la final."
+      "AUDIT_RANGE_INVALID": "La fecha inicial no puede ser posterior a la final.",
+      "BILL_NOT_PAYABLE": "La cuenta ya no admite pagos: puede que ya esté pagada, abandonada o anulada.",
+      "PAYMENT_IN_PROGRESS": "Hay un pago en curso sobre esta cuenta. Espera unos segundos e inténtalo de nuevo."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",

@@ -2045,7 +2045,17 @@
     "payResultComplete": "The virtual table is fully paid.",
     "payResultPartial": "Payment recorded. {amount} is still pending.",
     "payDone": "Done",
-    "payResultTitleGeneric": "Payment recorded"
+    "payResultTitleGeneric": "Payment recorded",
+    "filtersLabel": "Filter virtual tables by status",
+    "filterAll": "All ({count})",
+    "filterReady": "Ready ({count})",
+    "filterActive": "In progress ({count})",
+    "filterDone": "To close ({count})",
+    "showMoreCount": "Show more ({count})",
+    "limitHint": "There are more virtual tables than can be shown. Use the search box to find them.",
+    "noResultsFilter": "No virtual tables in this status.",
+    "retry": "Retry",
+    "searchResults": "{count, plural, one {# virtual table matches} other {# virtual tables match}}"
   },
   "Refunds": {
     "title": "Refund payment",
@@ -2745,7 +2755,12 @@
     "exceedsAvailable": "The cash-out exceeds the cash available in the drawer.",
     "showAll": "Show all ({count})",
     "showLess": "Show less",
-    "cardClosedRequired": "No open register · Required to take cash payments"
+    "cardClosedRequired": "No open register · Required to take cash payments",
+    "historyLoadError": "We could not load the register history. Check your connection and try again.",
+    "movementsLoadError": "We could not load the register movements. Please try again.",
+    "closePreviewOpenBills": "{count, plural, one {There is # open bill} other {There are # open bills}} in the branch. They will stay open after the register is closed.",
+    "closePreviewPartial": "{partial, plural, one {# has payments} other {# have payments}} from this register and a balance due.",
+    "closePreviewLoading": "Checking open bills"
   },
   "Discounts": {
     "title": "Discounts",
@@ -3716,7 +3731,9 @@
       "BRANCH_QUOTA_REACHED": "You reached your plan's branch quota.",
       "AUDIT_CURSOR_INVALID": "The page you requested is no longer valid. Reload the log and try again.",
       "AUDIT_DATE_INVALID": "The date you entered is not valid.",
-      "AUDIT_RANGE_INVALID": "The start date cannot be after the end date."
+      "AUDIT_RANGE_INVALID": "The start date cannot be after the end date.",
+      "BILL_NOT_PAYABLE": "This bill no longer accepts payments: it may already be paid, abandoned or voided.",
+      "PAYMENT_IN_PROGRESS": "A payment is in progress on this bill. Wait a few seconds and try again."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",

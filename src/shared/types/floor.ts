@@ -168,3 +168,28 @@ export interface CounterSessionListItem {
   readyAt?: string;
   activeTerminalChargeId?: string | null;
 }
+
+export type CounterBoardSection = "ready" | "active" | "done";
+
+export interface CounterBoardCounts {
+  total: number;
+  ready: number;
+  active: number;
+  done: number;
+}
+
+export interface CounterBoardResponse {
+  totalOpen: number;
+  foodPending: number;
+  counts: CounterBoardCounts;
+  sections: Record<CounterBoardSection, CounterSessionListItem[]>;
+}
+
+export interface CounterBoardParams {
+  branchId: string;
+  mine: boolean;
+  q: string;
+  section?: CounterBoardSection;
+  limit: number;
+  doneLimit: number;
+}
