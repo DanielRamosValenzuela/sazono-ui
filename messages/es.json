@@ -3562,7 +3562,7 @@
       "NETWORK_ERROR": "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
       "INVALID_CREDENTIALS": "Correo o contraseña incorrectos.",
       "PIN_INVALID": "PIN incorrecto.",
-      "PIN_LOCKED": "PIN bloqueado temporalmente por demasiados intentos. Inténtalo más tarde o entra con tu contraseña.",
+      "PIN_LOCKED": "PIN bloqueado temporalmente por demasiados intentos. {minutes, plural, =0 {Vuelve a intentarlo en {seconds, plural, one {# segundo} other {# segundos}}.} one {Vuelve a intentarlo en # minuto.} other {Vuelve a intentarlo en # minutos.}} O entra con tu contraseña.",
       "DISCOUNT_PIN_INVALID": "PIN incorrecto.",
       "REFUND_PIN_INVALID": "PIN incorrecto.",
       "DISCOUNT_PIN_LOCKED": "PIN bloqueado temporalmente por demasiados intentos.",
@@ -3640,7 +3640,12 @@
       "WEAK_PIN": "Ese PIN es muy fácil de adivinar. Evita repeticiones y secuencias como 1111 o 1234.",
       "CURRENT_PASSWORD_INVALID": "La contraseña actual no es correcta.",
       "CURRENT_PASSWORD_REQUIRED": "Escribe tu contraseña actual para continuar.",
-      "PASSWORD_REJECTED": "La contraseña nueva no es válida o es igual a la actual."
+      "PASSWORD_REJECTED": "La contraseña nueva no es válida o es igual a la actual.",
+      "LOGIN_LOCKED": "Demasiados intentos fallidos. {minutes, plural, =0 {Vuelve a intentarlo en {seconds, plural, one {# segundo} other {# segundos}}.} one {Vuelve a intentarlo en # minuto.} other {Vuelve a intentarlo en # minutos.}}",
+      "INVALID_JSON": "El cuerpo de la solicitud no es válido.",
+      "PAYLOAD_TOO_LARGE": "El archivo o el contenido es demasiado grande.",
+      "BRANCH_QUOTA_BELOW_COUNT": "No puedes bajar el cupo por debajo de las sucursales que ya existen.",
+      "BRANCH_QUOTA_REACHED": "Llegaste al cupo de sucursales de tu plan."
     }
   },
   "ChangePassword": {
