@@ -869,7 +869,10 @@
     "itemMoveToLabel": "Move to",
     "itemMoveError": "We could not move the item to that category. It must belong to the same menu.",
     "modifierOneHint": "The guest picks a single option. Use \"Required\" to force a choice.",
-    "publishIssue_UNKNOWN": "There is a problem in the menu that prevents publishing. Check items, groups and stations."
+    "publishIssue_UNKNOWN": "There is a problem in the menu that prevents publishing. Check items, groups and stations.",
+    "modifierTranslationHint": "Optional. Shown to people using the menu in this language. Leave it empty to use the original name.",
+    "modifierTranslationError": "We saved your changes, but we couldn't save the translation. Please try again.",
+    "modifierTranslatedAs": "{locale}: {name}"
   },
   "FloorConsole": {
     "preparing": "Preparing the floor workspace...",
@@ -3767,7 +3770,9 @@
       "MENU_REORDER_STALE": "The menu changed while you were reordering it. Refresh it and try again.",
       "CONSOLIDATED_ADMIN_REQUIRED": "You need to be an administrator of at least one active branch to see the consolidated view.",
       "CONSOLIDATED_BRANCH_FORBIDDEN": "You do not have administrator permissions on one of the selected branches.",
-      "CONSOLIDATED_TOO_MANY_BRANCHES": "You selected too many branches. The maximum is {max}."
+      "CONSOLIDATED_TOO_MANY_BRANCHES": "You selected too many branches. The maximum is {max}.",
+      "MODIFIER_GROUP_NOT_FOUND": "The group no longer exists. Refresh the menu and try again.",
+      "MODIFIER_OPTION_NOT_FOUND": "The option no longer exists. Refresh the menu and try again."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
