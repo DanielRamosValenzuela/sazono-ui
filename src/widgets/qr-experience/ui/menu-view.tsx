@@ -268,7 +268,7 @@ export function MenuView({
   }, [categories]);
 
   if (categories.length === 0) {
-    if (menu.categories.length === 0 && (menu.hiddenCategories?.length ?? 0) > 0) {
+    if ((menu.hiddenCategories?.length ?? 0) > 0) {
       return (
         <div className="px-5 py-10">
           <EmptyState

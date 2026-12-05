@@ -199,7 +199,9 @@ export function AddOrderSheet({
 
   useEffect(() => {
     if (pruneCount > 0) {
-      toast.info(t("addOrderItemOutOfScheduleRemoved"));
+      toast.info(t("addOrderItemOutOfScheduleRemoved"), {
+        id: "add-order-out-of-schedule-removed",
+      });
     }
   }, [pruneCount, t]);
 
