@@ -584,7 +584,7 @@ export function MenuTransferDialog({
     >
       <DialogContent className="grid-cols-[minmax(0,1fr)] sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{t("transferTitle")}</DialogTitle>
+          <DialogTitle className="pr-8">{t("transferTitle")}</DialogTitle>
           <DialogDescription>{t("transferDescription")}</DialogDescription>
         </DialogHeader>
 
