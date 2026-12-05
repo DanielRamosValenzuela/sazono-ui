@@ -4,10 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { reportsApi, retryReportRequest } from "@/shared/api/reports-api";
-import {
-  formatAppDateTime,
-  formatMoney,
-} from "@/shared/lib/format";
+import { formatAppDateTime, formatMoney } from "@/shared/lib/format";
 import type {
   DiscountGroupTotal,
   DiscountReportRow,
@@ -109,14 +106,16 @@ export function DiscountsTab({
       id: "line",
       label: t("colLine"),
       cell: (row) => (
-        <span className="break-words">{row.line ?? t("discWholeBill")}</span>
+        <span className="block max-w-56 break-words whitespace-normal">
+          {row.line ?? t("discWholeBill")}
+        </span>
       ),
     },
     {
       id: "reason",
       label: tr("colReason"),
       cell: (row) => (
-        <div className="min-w-0">
+        <div className="min-w-0 max-w-64 whitespace-normal">
           <span className="break-words">{reasonLabel(row.reasonCode)}</span>
           {row.reasonText ? (
             <span className="block text-xs font-normal break-words text-muted-foreground">
@@ -215,47 +214,53 @@ export function DiscountsTab({
             </p>
           ) : null}
 
-          <section className="space-y-2">
-            <h3 className="text-sm font-semibold">{t("discByReason")}</h3>
-            <DataList
-              label={t("discByReason")}
-              columns={groupColumns(
-                tr("colReason"),
-                (row) => reasonLabel(row.key),
-                false,
-              )}
-              rows={data.byReason}
-              rowKey={(row) => row.key}
-            />
-          </section>
+          {data.byReason.length > 0 ? (
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold">{t("discByReason")}</h3>
+              <DataList
+                label={t("discByReason")}
+                columns={groupColumns(
+                  tr("colReason"),
+                  (row) => reasonLabel(row.key),
+                  false,
+                )}
+                rows={data.byReason}
+                rowKey={(row) => row.key}
+              />
+            </section>
+          ) : null}
 
-          <section className="space-y-2">
-            <h3 className="text-sm font-semibold">{t("discByCashier")}</h3>
-            <DataList
-              label={t("discByCashier")}
-              columns={groupColumns(
-                tr("colCashier"),
-                (row) => row.label,
-                true,
-              )}
-              rows={data.byCashier}
-              rowKey={(row) => row.key}
-            />
-          </section>
+          {data.byCashier.length > 0 ? (
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold">{t("discByCashier")}</h3>
+              <DataList
+                label={t("discByCashier")}
+                columns={groupColumns(
+                  tr("colCashier"),
+                  (row) => row.label,
+                  true,
+                )}
+                rows={data.byCashier}
+                rowKey={(row) => row.key}
+              />
+            </section>
+          ) : null}
 
-          <section className="space-y-2">
-            <h3 className="text-sm font-semibold">{t("discByApprover")}</h3>
-            <DataList
-              label={t("discByApprover")}
-              columns={groupColumns(
-                t("colApprovedBy"),
-                (row) => row.label,
-                false,
-              )}
-              rows={data.byApprover}
-              rowKey={(row) => row.key}
-            />
-          </section>
+          {data.byApprover.length > 0 ? (
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold">{t("discByApprover")}</h3>
+              <DataList
+                label={t("discByApprover")}
+                columns={groupColumns(
+                  t("colApprovedBy"),
+                  (row) => row.label,
+                  false,
+                )}
+                rows={data.byApprover}
+                rowKey={(row) => row.key}
+              />
+            </section>
+          ) : null}
 
           <section className="space-y-2">
             <h3 className="text-sm font-semibold">{t("discDetail")}</h3>

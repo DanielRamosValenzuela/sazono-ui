@@ -183,10 +183,15 @@ export function useSavedViews({
 
   const serverViews = query.data?.views ?? [];
   const views = mode === "device" ? deviceViews : serverViews;
-  const limit = mode === "device" ? MAX_SAVED_VIEWS : (query.data?.limit ?? MAX_SAVED_VIEWS);
+  const limit =
+    mode === "device"
+      ? MAX_SAVED_VIEWS
+      : (query.data?.limit ?? MAX_SAVED_VIEWS);
 
   const saveDevice = (input: SaveInput) => {
-    const existing = deviceViews.find((view) => sameName(view.name, input.name));
+    const existing = deviceViews.find((view) =>
+      sameName(view.name, input.name),
+    );
     const entry: SavedView = {
       id: existing?.id ?? createId(),
       name: input.name,
@@ -233,7 +238,8 @@ export function useSavedViews({
     }
 
     const previous = queryClient.getQueryData<ViewsData>(queryKey);
-    const index = previous?.views.findIndex((entry) => entry.id === view.id) ?? -1;
+    const index =
+      previous?.views.findIndex((entry) => entry.id === view.id) ?? -1;
 
     queryClient.setQueryData<ViewsData>(queryKey, (current) =>
       current

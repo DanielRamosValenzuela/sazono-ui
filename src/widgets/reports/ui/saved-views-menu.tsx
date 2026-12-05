@@ -30,7 +30,6 @@ type SavedViewsMenuProps = {
   onApply: (view: SavedView) => void;
 };
 
-
 export function SavedViewsMenu({
   branchId,
   tab,
