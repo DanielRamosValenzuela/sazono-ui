@@ -29,7 +29,12 @@ export function invalidateTransferQueries(
 }
 
 export function isRouteMissing(error: unknown) {
-  return error instanceof ApiError && error.status === 404 && !error.code;
+  return (
+    error instanceof ApiError &&
+    error.status === 404 &&
+    (!error.code ||
+      (error.code === "NOT_FOUND" && error.message.startsWith("Cannot POST")))
+  );
 }
 
 export function errorCode(error: unknown) {
