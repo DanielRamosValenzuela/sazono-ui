@@ -14,6 +14,8 @@ import { registerDeviceToken } from "../lib/register-device-token";
 import { useAdminSessionStore } from "@/features/admin-session/model/admin-session.store";
 import { ApiError } from "@/shared/api/http-client";
 import { useRouter } from "@/i18n/navigation";
+import { requestOpenAlerts } from "@/features/staff-alerts/model/alerts-open-request";
+import { getPulseApplier } from "@/features/staff-alerts/model/pulse-topics";
 import {
   isPushSoundEnabled,
   setCurrentFcmToken,
@@ -31,14 +33,14 @@ function resolveNotificationText(notification: PushNotificationSchema) {
 }
 
 function invalidateForPush(queryClient: QueryClient, type: unknown) {
+  const applier = getPulseApplier(queryClient);
+
   if (type === "order.created") {
-    void queryClient.invalidateQueries({ queryKey: ["kitchen", "tickets"] });
-  } else if (type === "station-ticket.ready") {
-    void queryClient.invalidateQueries({ queryKey: ["floor"] });
-    void queryClient.invalidateQueries({
-      queryKey: ["orders", "branch-ready-summary"],
-    });
-    void queryClient.invalidateQueries({ queryKey: ["orders", "session"] });
+    applier.push(["kitchen", "floor"]);
+  } else if (type === "station-ticket.ready" || type === "table-assistance.requested") {
+    applier.push(["floor"]);
+  } else if (type === "staff-alert.created") {
+    applier.push(["alerts"]);
   }
 }
 
@@ -46,7 +48,7 @@ function resolveNotificationRoute(type: unknown) {
   if (type === "order.created") {
     return "/staff/kitchen";
   }
-  if (type === "station-ticket.ready") {
+  if (type === "station-ticket.ready" || type === "table-assistance.requested") {
     return "/staff";
   }
   return null;
@@ -166,6 +168,10 @@ export function usePushRegistration() {
 
       const openFromNotification = (type: unknown) => {
         invalidateForPush(queryClientRef.current, type);
+        if (type === "staff-alert.created") {
+          requestOpenAlerts();
+          return;
+        }
         const route = resolveNotificationRoute(type);
         if (route) {
           routerRef.current.push(route);

@@ -3865,7 +3865,8 @@
       "PRINTER_NOT_FOUND": "That printer no longer exists. Choose another.",
       "STATION_NOT_IN_BRANCH": "A station does not belong to this branch.",
       "INVALID_DATE": "The date is not valid: it cannot be in the future.",
-      "PRINTING_TCP_DISABLED": "Direct network printing from the server is not enabled in this environment."
+      "PRINTING_TCP_DISABLED": "Direct network printing from the server is not enabled in this environment.",
+      "STAFF_ALERTS_UNAVAILABLE": "Team alerts are not available yet. Try again later."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
@@ -4285,5 +4286,37 @@
     "errors": {
       "generic": "Could not send to the printer. Try again."
     }
+  },
+  "StaffAlerts": {
+    "bellLabel": "Team alerts",
+    "bellLabelUnread": "Team alerts, {count} unread",
+    "title": "Team alerts",
+    "description": "Send a short alert to other roles at your branch. They get it on screen and, in the Android app, as a notification.",
+    "composeTitle": "Send an alert",
+    "quickLabel": "Quick phrases",
+    "quickOutOfStock": "Out of stock:",
+    "quickUrgentTable": "Urgent table",
+    "quickNeedHelp": "I need help at",
+    "quickDelayed": "Delayed order:",
+    "messageLabel": "Message",
+    "messagePlaceholder": "E.g.: Out of stock: salmon",
+    "messageCounter": "{count} of {max}",
+    "targetsLabel": "Who should be alerted?",
+    "noRolesSelected": "Choose at least one role.",
+    "send": "Send alert",
+    "sending": "Sending…",
+    "sentToast": "Alert sent",
+    "sendError": "The alert could not be sent. Try again.",
+    "listTitle": "Last 24 hours",
+    "emptyTitle": "No alerts",
+    "emptyDescription": "When someone sends you an alert it will show up here.",
+    "loadError": "We could not load the alerts.",
+    "retry": "Retry",
+    "fromLine": "{name} · {role}",
+    "toLine": "To: {roles}",
+    "mine": "Sent by you",
+    "newBadge": "New",
+    "newAlertToast": "{name} ({role}): {message}",
+    "toastOpen": "View"
   }
 }
