@@ -8,12 +8,14 @@ import { authApi } from "@/shared/api/auth-api";
 import { ApiError } from "@/shared/api/http-client";
 import { getBranchAccessList, hasBranchPermission } from "@/shared/lib/branch-access";
 import { deviceTokensApi } from "@/shared/api/device-tokens-api";
+import { sessionApi } from "@/shared/api/session-api";
 import type { AuthResponse } from "@/shared/types/auth";
 import { useClientReady } from "@/shared/lib/use-client-ready";
 import { getCurrentFcmToken } from "@/features/push-notifications/model/device-token-registry";
 import { useAdminSessionStore } from "./admin-session.store";
 import {
   expireStoredSession,
+  isAccountDisabledError,
   refreshStoredSession,
   sessionExpiredMessage,
 } from "./session-manager";
@@ -117,7 +119,10 @@ export function useAdminSession() {
         syncUser(nextUser);
         return nextUser;
       } catch (error) {
-        if (error instanceof ApiError && error.status === 403) {
+        if (
+          (error instanceof ApiError && error.status === 403) ||
+          isAccountDisabledError(error)
+        ) {
           expireStoredSession(queryClient, t("accountDisabled"));
         }
         throw error;
@@ -178,7 +183,7 @@ export function useAdminSession() {
     return nextUser;
   };
 
-  const logout = () => {
+  const closeLocalSession = () => {
     const fcmToken = getCurrentFcmToken();
 
     if (Capacitor.isNativePlatform() && accessToken && fcmToken) {
@@ -188,6 +193,32 @@ export function useAdminSession() {
     }
 
     clearActiveSession();
+  };
+
+  const logout = () => {
+    const storedRefreshToken = useAdminSessionStore.getState().refreshToken;
+
+    if (storedRefreshToken) {
+      void sessionApi.logout(storedRefreshToken).catch(() => undefined);
+    }
+
+    closeLocalSession();
+  };
+
+  const logoutEverywhere = async () => {
+    const send = () => sessionApi.logoutAll(readStoredAccessToken());
+
+    try {
+      await send();
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401 && (await refreshSession())) {
+        await send();
+      } else {
+        throw error;
+      }
+    }
+
+    closeLocalSession();
   };
 
   return {
@@ -216,5 +247,6 @@ export function useAdminSession() {
     setSession,
     refreshUser,
     logout,
+    logoutEverywhere,
   };
 }

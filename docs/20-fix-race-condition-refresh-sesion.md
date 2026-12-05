@@ -50,3 +50,7 @@ token recibe un 401, de modo que N peticiones simultáneas siguen produciendo un
   quedó en `30d` (default), y como el backend rota ambos tokens en cada
   llamada, esto da una sesión deslizante: se mantiene mientras haya al menos
   una apertura de la app por mes.
+
+## Nota de la ronda 5 (sesiones en el servidor)
+
+El backend ahora sí invalida el refresh token anterior tras 120 s de gracia. Por eso el store se relee desde el almacenamiento antes de refrescar y se sincroniza entre pestañas con el evento `storage` (ver doc 21, C.4 y C.5).

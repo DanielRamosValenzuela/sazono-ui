@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { CheckboxRow } from "@/shared/ui/form-controls";
 import { authApi } from "@/shared/api/auth-api";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { OnlineStatusBanner } from "@/shared/ui/online-status-banner";
@@ -88,6 +89,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
   const session = useAdminSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [logoutEverywhere, setLogoutEverywhere] = useState(false);
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [changePinOpen, setChangePinOpen] = useState(false);
   const tLogout = useTranslations("ConfirmActions.staff.staff-logout");
@@ -366,10 +368,20 @@ export function AdminShell({ children, area }: AdminShellProps) {
     router.push(`/admin#${ATTENTION_PANEL_ID}`);
   };
 
-  const handleLogout = () => {
-    setLogoutOpen(false);
+  const handleLogout = async () => {
     const wasStaff = user.profileType === "staff";
-    session.logout();
+    if (logoutEverywhere) {
+      try {
+        await session.logoutEverywhere();
+      } catch (error) {
+        toast.error(apiErrorMessage(error, t("logoutEverywhereError")));
+        return;
+      }
+    } else {
+      session.logout();
+    }
+    setLogoutOpen(false);
+    setLogoutEverywhere(false);
     toast.success(t("logoutSuccess"));
     if (wasStaff) {
       router.replace(restaurantLoginHref(getLastRestaurantSlug()));
@@ -664,14 +676,41 @@ export function AdminShell({ children, area }: AdminShellProps) {
       />
       <ConfirmDialog
         open={logoutOpen}
-        onOpenChange={setLogoutOpen}
+        onOpenChange={(open) => {
+          setLogoutOpen(open);
+          if (!open) {
+            setLogoutEverywhere(false);
+          }
+        }}
         title={tLogout("title")}
         description={tLogout("description")}
         confirmLabel={tLogout("confirm")}
         tone="warning"
-        impact={tLogout("impact", {
-          name: `${user.firstName} ${user.lastName}`,
-        })}
+        impact={
+          <div className="space-y-3">
+            <p>
+              {tLogout("impact", {
+                name: `${user.firstName} ${user.lastName}`,
+              })}
+            </p>
+            <CheckboxRow className="min-h-12 min-w-0 items-start">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-5 shrink-0"
+                checked={logoutEverywhere}
+                onChange={(event) => setLogoutEverywhere(event.target.checked)}
+                aria-describedby="logout-everywhere-hint"
+              />
+              <span className="min-w-0 break-words">{t("logoutEverywhereLabel")}</span>
+            </CheckboxRow>
+            <p
+              id="logout-everywhere-hint"
+              className="text-xs text-muted-foreground"
+            >
+              {t("logoutEverywhereHint")}
+            </p>
+          </div>
+        }
         onConfirm={handleLogout}
       />
     </div>

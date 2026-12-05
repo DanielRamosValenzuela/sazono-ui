@@ -2088,7 +2088,12 @@
       "rechecking": "Checking…",
       "stillOutdated": "You still need to update the app."
     },
-    "navConsolidated": "All branches"
+    "navConsolidated": "All branches",
+    "logoutEverywhereLabel": "Also sign out of my other devices",
+    "logoutEverywhereHint": "Useful if you lost a phone or left your account open on another device.",
+    "logoutEverywhereError": "We could not sign out your other sessions. Check your connection and try again.",
+    "sessionClosedElsewhere": "Your session was closed from another device. Please sign in again.",
+    "sessionReused": "We closed your session for security because it was used from somewhere else. Please sign in again."
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -4125,7 +4130,11 @@
       "CATEGORY_AVAILABILITY_NO_RESTRICTION": "Pick at least one day or a time range; otherwise remove the schedule.",
       "MENU_CATEGORY_MENU_ARCHIVED": "You cannot change the schedule of a category in an archived menu.",
       "MODIFIER_GROUP_NOT_FOUND": "The group no longer exists. Refresh the menu and try again.",
-      "MODIFIER_OPTION_NOT_FOUND": "The option no longer exists. Refresh the menu and try again."
+      "MODIFIER_OPTION_NOT_FOUND": "The option no longer exists. Refresh the menu and try again.",
+      "ACCOUNT_DISABLED": "Your account was deactivated. Talk to your restaurant administrator.",
+      "SESSION_REVOKED": "Your session was closed. Please sign in again.",
+      "REFRESH_TOKEN_REUSED": "We closed your session for security because it was used from somewhere else. Please sign in again.",
+      "REFRESH_TOKEN_INVALID": "Your session is not valid or expired. Please sign in again."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
@@ -4359,7 +4368,9 @@
       "MENU_IMPORTED": "Menu imported",
       "MENU_COPIED_TO_BRANCH": "Menu copied from another branch",
       "BRANCH_OPENING_HOURS_CHANGED": "Opening hours changed",
-      "MENU_CATEGORY_AVAILABILITY_CHANGED": "Category schedule changed"
+      "MENU_CATEGORY_AVAILABILITY_CHANGED": "Category schedule changed",
+      "AUTH_LOGOUT_ALL": "Signed out of all devices",
+      "AUTH_SESSION_REUSE_DETECTED": "Session closed after repeated token use"
     },
     "pageTitle": "Activity log",
     "pageDescription": "Who did what in the branch: settings changes, refunds, discounts, cancellations and more. Only administrators can see it.",

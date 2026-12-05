@@ -2088,7 +2088,12 @@
       "rechecking": "Comprobando…",
       "stillOutdated": "Todavía necesitas actualizar la app."
     },
-    "navConsolidated": "Todas las sucursales"
+    "navConsolidated": "Todas las sucursales",
+    "logoutEverywhereLabel": "Cerrar sesión también en mis otros dispositivos",
+    "logoutEverywhereHint": "Útil si perdiste un teléfono o dejaste tu cuenta abierta en otro equipo.",
+    "logoutEverywhereError": "No pudimos cerrar tus otras sesiones. Revisa tu conexión e inténtalo de nuevo.",
+    "sessionClosedElsewhere": "Tu sesión fue cerrada desde otro dispositivo. Inicia sesión de nuevo.",
+    "sessionReused": "Cerramos tu sesión por seguridad porque se usó desde otro lugar. Inicia sesión de nuevo."
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -4125,7 +4130,11 @@
       "CATEGORY_AVAILABILITY_NO_RESTRICTION": "Elige al menos un día o un rango de horas; si no, quita el horario.",
       "MENU_CATEGORY_MENU_ARCHIVED": "No se puede cambiar el horario de una categoría de una carta archivada.",
       "MODIFIER_GROUP_NOT_FOUND": "El grupo ya no existe. Actualiza la carta e inténtalo de nuevo.",
-      "MODIFIER_OPTION_NOT_FOUND": "La opción ya no existe. Actualiza la carta e inténtalo de nuevo."
+      "MODIFIER_OPTION_NOT_FOUND": "La opción ya no existe. Actualiza la carta e inténtalo de nuevo.",
+      "ACCOUNT_DISABLED": "Tu cuenta fue desactivada. Habla con el administrador de tu restaurante.",
+      "SESSION_REVOKED": "Tu sesión fue cerrada. Inicia sesión de nuevo.",
+      "REFRESH_TOKEN_REUSED": "Cerramos tu sesión por seguridad porque se usó desde otro lugar. Inicia sesión de nuevo.",
+      "REFRESH_TOKEN_INVALID": "Tu sesión no es válida o expiró. Inicia sesión de nuevo."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
@@ -4359,7 +4368,9 @@
       "MENU_IMPORTED": "Carta importada",
       "MENU_COPIED_TO_BRANCH": "Carta copiada desde otra sucursal",
       "BRANCH_OPENING_HOURS_CHANGED": "Horario de atención modificado",
-      "MENU_CATEGORY_AVAILABILITY_CHANGED": "Horario de categoría modificado"
+      "MENU_CATEGORY_AVAILABILITY_CHANGED": "Horario de categoría modificado",
+      "AUTH_LOGOUT_ALL": "Sesión cerrada en todos los dispositivos",
+      "AUTH_SESSION_REUSE_DETECTED": "Sesión cerrada por uso repetido del token"
     },
     "pageTitle": "Registro de actividad",
     "pageDescription": "Quién hizo qué en la sucursal: cambios de ajustes, reembolsos, descuentos, cancelaciones y más. Solo lo ve el administrador.",
