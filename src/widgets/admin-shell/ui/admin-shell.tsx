@@ -673,7 +673,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                 name: `${user.firstName} ${user.lastName}`,
               })}
             </p>
-            <CheckboxRow className="min-w-0 items-start">
+            <CheckboxRow className="min-h-12 min-w-0 items-start">
               <input
                 type="checkbox"
                 className="mt-0.5 size-5 shrink-0"
