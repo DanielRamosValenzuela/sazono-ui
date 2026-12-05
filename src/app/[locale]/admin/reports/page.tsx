@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { RouteMessages } from "@/i18n/route-messages";
 import { RoleGate } from "@/widgets/admin-shell/ui/role-gate";
 import { ReportsPanel } from "@/widgets/reports";
 import { pageMetadata } from "@/shared/config/page-metadata";
@@ -16,8 +17,10 @@ export default async function AdminReportsPage({ params }: LocalePageProps) {
   setRequestLocale(locale);
 
   return (
-    <RoleGate allow="reports">
-      <ReportsPanel />
-    </RoleGate>
+    <RouteMessages entry="page/admin/reports">
+      <RoleGate allow="reports">
+        <ReportsPanel />
+      </RoleGate>
+    </RouteMessages>
   );
 }

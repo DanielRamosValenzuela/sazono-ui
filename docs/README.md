@@ -42,3 +42,4 @@ Estos documentos existen para que una IA que trabaje en el frontend tenga sufici
 - [r5-d06-vistas-guardadas.md](r5-d06-vistas-guardadas.md): vistas guardadas de reportes en el servidor y pestañas Descuentos y Merma.
 - [R5 D01 Horarios y ventanas por categoría (admin)](r5-d01-horarios-admin.md)
 - [r5-d01-horarios-qr-personal.md](r5-d01-horarios-qr-personal.md): horarios de atención y ventanas por categoría en el QR del comensal y en la hoja de nuevo pedido del personal.
+- [r5-d18-rendimiento-ui.md](r5-d18-rendimiento-ui.md): mensajes por ruta (RouteMessages) y el verificador check-route-messages.

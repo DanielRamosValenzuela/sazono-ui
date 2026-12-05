@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { RouteMessages } from "@/i18n/route-messages";
 import { RoleGate } from "@/widgets/admin-shell/ui/role-gate";
 import { LeadsList } from "@/widgets/platform-dashboard/ui/leads-list";
 import { pageMetadata } from "@/shared/config/page-metadata";
@@ -16,8 +17,10 @@ export default async function AdminLeadsPage({ params }: LocalePageProps) {
   setRequestLocale(locale);
 
   return (
-    <RoleGate allow="platform">
-      <LeadsList />
-    </RoleGate>
+    <RouteMessages entry="page/admin/leads">
+      <RoleGate allow="platform">
+        <LeadsList />
+      </RoleGate>
+    </RouteMessages>
   );
 }

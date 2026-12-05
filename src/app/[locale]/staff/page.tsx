@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { RouteMessages } from "@/i18n/route-messages";
 import StaffDashboardPage from "@/views/staff-dashboard";
 import { pageMetadata } from "@/shared/config/page-metadata";
 
@@ -14,5 +15,9 @@ export default async function LocaleStaffPage({ params }: LocalePageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <StaffDashboardPage />;
+  return (
+    <RouteMessages entry="page/staff">
+      <StaffDashboardPage />
+    </RouteMessages>
+  );
 }

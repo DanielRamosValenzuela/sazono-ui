@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { RouteMessages } from "@/i18n/route-messages";
 import { RoleGate } from "@/widgets/admin-shell/ui/role-gate";
 import { CardTerminalsPanel } from "@/widgets/admin-card-terminals/ui/card-terminals-panel";
 import { pageMetadata } from "@/shared/config/page-metadata";
@@ -18,8 +19,10 @@ export default async function AdminCardTerminalsPage({
   setRequestLocale(locale);
 
   return (
-    <RoleGate allow="restaurantAdmin">
-      <CardTerminalsPanel />
-    </RoleGate>
+    <RouteMessages entry="page/admin/terminales">
+      <RoleGate allow="restaurantAdmin">
+        <CardTerminalsPanel />
+      </RoleGate>
+    </RouteMessages>
   );
 }

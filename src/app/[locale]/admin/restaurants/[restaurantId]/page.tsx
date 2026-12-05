@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { RouteMessages } from "@/i18n/route-messages";
 import { RoleGate } from "@/widgets/admin-shell/ui/role-gate";
 import { RestaurantDetail } from "@/widgets/platform-dashboard/ui/restaurant-detail";
 import { pageMetadata } from "@/shared/config/page-metadata";
@@ -19,8 +20,10 @@ export default async function AdminRestaurantDetailPage({
   setRequestLocale(locale);
 
   return (
-    <RoleGate allow="platform">
-      <RestaurantDetail restaurantId={restaurantId} />
-    </RoleGate>
+    <RouteMessages entry="page/admin/restaurants/[restaurantId]">
+      <RoleGate allow="platform">
+        <RestaurantDetail restaurantId={restaurantId} />
+      </RoleGate>
+    </RouteMessages>
   );
 }

@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { RouteMessages } from "@/i18n/route-messages";
 import { RoleGate } from "@/widgets/admin-shell/ui/role-gate";
 import { ConsolidatedPanel } from "@/widgets/consolidated";
 import { pageMetadata } from "@/shared/config/page-metadata";
@@ -16,8 +17,10 @@ export default async function AdminConsolidatedPage({ params }: LocalePageProps)
   setRequestLocale(locale);
 
   return (
-    <RoleGate allow="restaurantAdmin">
-      <ConsolidatedPanel />
-    </RoleGate>
+    <RouteMessages entry="page/admin/consolidated">
+      <RoleGate allow="restaurantAdmin">
+        <ConsolidatedPanel />
+      </RoleGate>
+    </RouteMessages>
   );
 }

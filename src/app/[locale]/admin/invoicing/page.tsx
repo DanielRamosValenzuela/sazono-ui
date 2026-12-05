@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { RouteMessages } from "@/i18n/route-messages";
 import { RoleGate } from "@/widgets/admin-shell/ui/role-gate";
 import { TaxInvoicingPanel } from "@/widgets/tax-invoicing/ui/tax-invoicing-panel";
 import { pageMetadata } from "@/shared/config/page-metadata";
@@ -16,8 +17,10 @@ export default async function AdminInvoicingPage({ params }: LocalePageProps) {
   setRequestLocale(locale);
 
   return (
-    <RoleGate allow="restaurantAdmin">
-      <TaxInvoicingPanel />
-    </RoleGate>
+    <RouteMessages entry="page/admin/invoicing">
+      <RoleGate allow="restaurantAdmin">
+        <TaxInvoicingPanel />
+      </RoleGate>
+    </RouteMessages>
   );
 }
