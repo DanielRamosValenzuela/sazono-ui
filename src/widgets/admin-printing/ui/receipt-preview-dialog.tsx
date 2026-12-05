@@ -14,10 +14,11 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { printingApi } from "@/shared/api/printing-api";
+import type { PrintJobKind } from "@/shared/types/printing";
 import { JobStatusBadge } from "./printing-shared";
 
 export type PreviewSource =
-  | { type: "job"; jobId: string }
+  | { type: "job"; jobId: string; kind?: PrintJobKind }
   | { type: "sample"; printerId?: string; stationId?: string };
 
 type ReceiptPreviewDialogProps = {
@@ -39,6 +40,9 @@ export function ReceiptPreviewDialog({
   onClose,
 }: ReceiptPreviewDialogProps) {
   const t = useTranslations("AdminPrinting");
+  const tKind = useTranslations("PrintJobKinds");
+  const kind: PrintJobKind =
+    source?.type === "job" ? (source.kind ?? "COMANDA") : "COMANDA";
   const [widthMm, setWidthMm] = useState<58 | 80>(58);
   const paper = WIDTHS.find((entry) => entry.mm === widthMm) ?? WIDTHS[0];
 
@@ -82,10 +86,14 @@ export function ReceiptPreviewDialog({
     <Dialog open={source !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{t("preview.title")}</DialogTitle>
+          <DialogTitle>
+            {source?.type === "job"
+              ? tKind(`previewTitle.${kind}`)
+              : t("preview.title")}
+          </DialogTitle>
           <DialogDescription>
             {source?.type === "job"
-              ? t("preview.jobDescription")
+              ? tKind(`previewDescription.${kind}`)
               : t("preview.sampleDescription")}
           </DialogDescription>
         </DialogHeader>
@@ -130,7 +138,9 @@ export function ReceiptPreviewDialog({
           <Skeleton className="h-80 w-full rounded-2xl" />
         ) : query.isError || !preview ? (
           <p role="alert" className="text-sm text-destructive">
-            {t("preview.error")}
+            {source?.type === "job"
+              ? tKind(`previewError.${kind}`)
+              : t("preview.error")}
           </p>
         ) : (
           <div
@@ -144,7 +154,11 @@ export function ReceiptPreviewDialog({
               }}
             >
               <iframe
-                title={t("preview.frameTitle")}
+                title={
+                  source?.type === "job"
+                    ? tKind(`frameTitle.${kind}`)
+                    : t("preview.frameTitle")
+                }
                 sandbox=""
                 srcDoc={preview.htmlDocument}
                 style={{

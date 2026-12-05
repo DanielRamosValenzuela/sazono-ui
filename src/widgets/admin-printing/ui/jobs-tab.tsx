@@ -63,6 +63,7 @@ type JobsTabProps = {
 
 export function JobsTab({ token, branchId }: JobsTabProps) {
   const t = useTranslations("AdminPrinting");
+  const tKind = useTranslations("PrintJobKinds");
   const locale = useLocale();
   const format = useFormatter();
   const queryClient = useQueryClient();
@@ -315,10 +316,12 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
                   type="button"
                   variant="outline"
                   className="h-11 pointer-fine:sm:h-10"
-                  onClick={() => setPreview({ type: "job", jobId: job.id })}
+                  onClick={() =>
+                    setPreview({ type: "job", jobId: job.id, kind: job.kind })
+                  }
                 >
                   <Eye />
-                  {t("viewTicket")}
+                  {tKind(`viewJob.${job.kind}`)}
                 </Button>
                 {job.kind === "COMANDA" ? (
                   <Button

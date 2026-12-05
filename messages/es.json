@@ -3233,9 +3233,9 @@
       "COMANDA": "Comanda",
       "VOID": "Anulación",
       "TEST": "Prueba",
-      "PRECUENTA": "Cuenta",
-      "RECEIPT": "Comprobante",
-      "CREDIT_NOTE": "Reembolso",
+      "PRECUENTA": "Precuenta",
+      "RECEIPT": "Comprobante de pago",
+      "CREDIT_NOTE": "Nota de crédito",
       "Z_REPORT": "Z diario"
     },
     "transport": {
@@ -4643,5 +4643,52 @@
     "blocked": "Hubo demasiados intentos de aprobación fallidos. Espera a que termine la cuenta regresiva o pide a un administrador que lo haga directamente.",
     "countdown": "Podrás reintentar en {time}",
     "unlocked": "Ya puedes intentarlo de nuevo."
+  },
+  "PrintJobKinds": {
+    "viewJob": {
+      "COMANDA": "Ver comanda",
+      "VOID": "Ver anulación",
+      "TEST": "Ver prueba",
+      "PRECUENTA": "Ver precuenta",
+      "RECEIPT": "Ver comprobante de pago",
+      "CREDIT_NOTE": "Ver nota de crédito",
+      "Z_REPORT": "Ver Z diario"
+    },
+    "previewTitle": {
+      "COMANDA": "Vista de comanda",
+      "VOID": "Vista de anulación",
+      "TEST": "Vista de prueba",
+      "PRECUENTA": "Vista de precuenta",
+      "RECEIPT": "Vista de comprobante de pago",
+      "CREDIT_NOTE": "Vista de nota de crédito",
+      "Z_REPORT": "Vista de Z diario"
+    },
+    "previewDescription": {
+      "COMANDA": "Así se ve esta comanda en papel con la configuración actual de la impresora.",
+      "VOID": "Así se ve esta anulación en papel con la configuración actual de la impresora.",
+      "TEST": "Así se ve esta prueba de impresión en papel con la configuración actual de la impresora.",
+      "PRECUENTA": "Así se ve esta precuenta en papel con la configuración actual de la impresora.",
+      "RECEIPT": "Así se ve este comprobante de pago en papel con la configuración actual de la impresora.",
+      "CREDIT_NOTE": "Así se ve esta nota de crédito en papel con la configuración actual de la impresora.",
+      "Z_REPORT": "Así se ve este Z diario en papel con la configuración actual de la impresora."
+    },
+    "previewError": {
+      "COMANDA": "No se pudo cargar la vista de comanda.",
+      "VOID": "No se pudo cargar la vista de anulación.",
+      "TEST": "No se pudo cargar la vista de prueba.",
+      "PRECUENTA": "No se pudo cargar la vista de precuenta.",
+      "RECEIPT": "No se pudo cargar la vista de comprobante de pago.",
+      "CREDIT_NOTE": "No se pudo cargar la vista de nota de crédito.",
+      "Z_REPORT": "No se pudo cargar la vista de Z diario."
+    },
+    "frameTitle": {
+      "COMANDA": "Comanda en papel",
+      "VOID": "Anulación en papel",
+      "TEST": "Prueba en papel",
+      "PRECUENTA": "Precuenta en papel",
+      "RECEIPT": "Comprobante de pago en papel",
+      "CREDIT_NOTE": "Nota de crédito en papel",
+      "Z_REPORT": "Z diario en papel"
+    }
   }
 }

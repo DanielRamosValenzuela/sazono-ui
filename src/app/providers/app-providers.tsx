@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { useSessionUserCacheGuard } from "@/features/admin-session/model/use-session-user-cache-guard";
 import { ApiError } from "@/shared/api/http-client";
 import { ThemeProvider } from "@/shared/lib/theme";
 
@@ -87,6 +88,8 @@ export function AppProviders({ children }: AppProvidersProps) {
 
     return client;
   });
+
+  useSessionUserCacheGuard(queryClient);
 
   return (
     <ThemeProvider>

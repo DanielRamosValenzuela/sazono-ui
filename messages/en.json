@@ -3233,10 +3233,10 @@
       "COMANDA": "Ticket",
       "VOID": "Void slip",
       "TEST": "Test",
-      "PRECUENTA": "Bill",
-      "RECEIPT": "Receipt",
-      "CREDIT_NOTE": "Refund",
-      "Z_REPORT": "Daily Z"
+      "PRECUENTA": "Pre-bill",
+      "RECEIPT": "Payment receipt",
+      "CREDIT_NOTE": "Credit note",
+      "Z_REPORT": "Daily Z report"
     },
     "transport": {
       "SIMULATED": "Simulated (no paper)",
@@ -4643,5 +4643,52 @@
     "blocked": "There were too many failed approval attempts. Wait for the countdown to finish or ask an administrator to do it directly.",
     "countdown": "You can try again in {time}",
     "unlocked": "You can try again now."
+  },
+  "PrintJobKinds": {
+    "viewJob": {
+      "COMANDA": "View ticket",
+      "VOID": "View void slip",
+      "TEST": "View test print",
+      "PRECUENTA": "View pre-bill",
+      "RECEIPT": "View payment receipt",
+      "CREDIT_NOTE": "View credit note",
+      "Z_REPORT": "View daily Z report"
+    },
+    "previewTitle": {
+      "COMANDA": "Ticket preview",
+      "VOID": "Void slip preview",
+      "TEST": "Test print preview",
+      "PRECUENTA": "Pre-bill preview",
+      "RECEIPT": "Payment receipt preview",
+      "CREDIT_NOTE": "Credit note preview",
+      "Z_REPORT": "Daily Z report preview"
+    },
+    "previewDescription": {
+      "COMANDA": "This is how this ticket looks on paper with the current printer settings.",
+      "VOID": "This is how this void slip looks on paper with the current printer settings.",
+      "TEST": "This is how this test print looks on paper with the current printer settings.",
+      "PRECUENTA": "This is how this pre-bill looks on paper with the current printer settings.",
+      "RECEIPT": "This is how this payment receipt looks on paper with the current printer settings.",
+      "CREDIT_NOTE": "This is how this credit note looks on paper with the current printer settings.",
+      "Z_REPORT": "This is how this daily Z report looks on paper with the current printer settings."
+    },
+    "previewError": {
+      "COMANDA": "The ticket preview could not be loaded.",
+      "VOID": "The void slip preview could not be loaded.",
+      "TEST": "The test print preview could not be loaded.",
+      "PRECUENTA": "The pre-bill preview could not be loaded.",
+      "RECEIPT": "The payment receipt preview could not be loaded.",
+      "CREDIT_NOTE": "The credit note preview could not be loaded.",
+      "Z_REPORT": "The daily Z report preview could not be loaded."
+    },
+    "frameTitle": {
+      "COMANDA": "Ticket on paper",
+      "VOID": "Void slip on paper",
+      "TEST": "Test print on paper",
+      "PRECUENTA": "Pre-bill on paper",
+      "RECEIPT": "Payment receipt on paper",
+      "CREDIT_NOTE": "Credit note on paper",
+      "Z_REPORT": "Daily Z report on paper"
+    }
   }
 }
