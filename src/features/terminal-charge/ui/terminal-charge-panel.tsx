@@ -26,6 +26,7 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { useServerDetailText } from "@/shared/lib/server-detail-text";
 import { getApiErrorCode } from "@/shared/lib/api-error-code";
 import { newIdempotencyKey } from "@/shared/lib/idempotency";
+import { invalidateBillSettled } from "@/shared/lib/query-invalidation";
 
 type TerminalChargePanelProps = {
   accessToken: string;
@@ -164,14 +165,7 @@ export function TerminalChargePanel({
   useEffect(() => {
     if (charge?.status === "APPROVED" && !notified.current) {
       notified.current = true;
-      void queryClient.invalidateQueries({ queryKey: ["floor", "tables"] });
-      void queryClient.invalidateQueries({
-        queryKey: ["floor", "counter-sessions"],
-      });
-      void queryClient.invalidateQueries({
-        queryKey: ["floor", "current-session"],
-      });
-      void queryClient.invalidateQueries({ queryKey: ["billing"] });
+      void invalidateBillSettled(queryClient);
     }
   }, [charge?.status, queryClient]);
 
@@ -431,14 +425,7 @@ function UnknownResolver({
         ["terminal-charges", "charge", branchId, next.id],
         next,
       );
-      void queryClient.invalidateQueries({ queryKey: ["floor", "tables"] });
-      void queryClient.invalidateQueries({
-        queryKey: ["floor", "counter-sessions"],
-      });
-      void queryClient.invalidateQueries({
-        queryKey: ["floor", "current-session"],
-      });
-      void queryClient.invalidateQueries({ queryKey: ["billing"] });
+      void invalidateBillSettled(queryClient);
     },
     onError: (error) => {
       const details =

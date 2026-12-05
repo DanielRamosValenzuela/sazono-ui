@@ -362,9 +362,6 @@ export function AddOrderSheet({
           queryKey: ["floor", "counter-sessions"],
         }),
         queryClient.invalidateQueries({ queryKey: ["billing", "open-bills"] }),
-        queryClient.invalidateQueries({
-          queryKey: ["orders", "branch-ready-summary"],
-        }),
       ]);
       onClose();
     },
