@@ -3002,7 +3002,11 @@
     "jobKind": {
       "COMANDA": "Comanda",
       "VOID": "Anulación",
-      "TEST": "Prueba"
+      "TEST": "Prueba",
+      "PRECUENTA": "Cuenta",
+      "RECEIPT": "Comprobante",
+      "CREDIT_NOTE": "Reembolso",
+      "Z_REPORT": "Z diario"
     },
     "transport": {
       "SIMULATED": "Simulada (sin papel)",
@@ -3099,7 +3103,9 @@
       "bluetoothSearching": "Buscando…",
       "bluetoothPick": "Elige una impresora emparejada",
       "bluetoothNone": "No encontramos impresoras Bluetooth emparejadas. Empareja la impresora en los ajustes Bluetooth de la tablet y busca de nuevo.",
-      "bluetoothAppOnly": "La búsqueda de impresoras solo está disponible en la app Sazono de la tablet. Desde un computador escribe la dirección Bluetooth que muestran los ajustes de la impresora."
+      "bluetoothAppOnly": "La búsqueda de impresoras solo está disponible en la app Sazono de la tablet. Desde un computador escribe la dirección Bluetooth que muestran los ajustes de la impresora.",
+      "printReceipts": "Imprime cuentas y comprobantes",
+      "printReceiptsHint": "Se usa para la cuenta del cliente, el comprobante de pago, el reembolso y el Z diario. Puede ser la misma impresora de una estación."
     },
     "stationsTitle": "Estaciones y número de comanda",
     "stationsDescription": "Define el código de cada estación y en qué impresoras sale su comanda.",
@@ -3244,7 +3250,8 @@
     "filterTo": "Hasta (fecha)",
     "jobsEmptyFiltered": "No hay impresiones con estos filtros.",
     "stalePending": "Esta impresión sigue en cola porque ningún dispositivo la ha tomado. Revisa que la tablet de impresión esté abierta con el cliente de impresión activo, o que la impresora esté en línea.",
-    "tcpDisabledWarning": "El servidor no tiene habilitada la impresión por red directa: esta impresora no imprimirá. Usa Tablet Android o Computador."
+    "tcpDisabledWarning": "El servidor no tiene habilitada la impresión por red directa: esta impresora no imprimirá. Usa Tablet Android o Computador.",
+    "receiptsBadge": "Cuentas"
   },
   "TaxInvoicing": {
     "pageTitle": "Facturación electrónica",
@@ -4081,7 +4088,11 @@
       "TERMINAL_RESOLVE_APPROVAL_FAILED": "Aprobación de resolución de cobro fallida",
       "TABLE_SESSION_MOVED": "Mesa cambiada",
       "TABLE_SESSIONS_MERGED": "Cuentas unidas",
-      "TABLE_SESSION_MERGE_RECEIVED": "Cuenta recibió una unión"
+      "TABLE_SESSION_MERGE_RECEIVED": "Cuenta recibió una unión",
+      "BILL_PRECUENTA_PRINTED": "Cuenta impresa",
+      "BILL_RECEIPT_PRINTED": "Comprobante impreso",
+      "REFUND_SLIP_PRINTED": "Comprobante de reembolso impreso",
+      "Z_REPORT_PRINTED": "Z diario impreso"
     },
     "pageTitle": "Registro de actividad",
     "pageDescription": "Quién hizo qué en la sucursal: cambios de ajustes, reembolsos, descuentos, cancelaciones y más. Solo lo ve el administrador.",

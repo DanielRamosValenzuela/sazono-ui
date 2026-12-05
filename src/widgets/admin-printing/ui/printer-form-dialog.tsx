@@ -67,6 +67,7 @@ type PrinterFormDialogProps = {
   printer: Printer | null;
   stations: PrintStation[];
   tcpEnabled: boolean;
+  billPrinting?: boolean;
 };
 
 export function PrinterFormDialog({
@@ -77,6 +78,7 @@ export function PrinterFormDialog({
   printer,
   stations,
   tcpEnabled,
+  billPrinting = false,
 }: PrinterFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -90,6 +92,7 @@ export function PrinterFormDialog({
             printer={printer}
             stations={stations}
             tcpEnabled={tcpEnabled}
+            billPrinting={billPrinting}
           />
         ) : null}
       </DialogContent>
@@ -104,6 +107,7 @@ function PrinterForm({
   printer,
   stations,
   tcpEnabled,
+  billPrinting = false,
 }: Omit<PrinterFormDialogProps, "open">) {
   const t = useTranslations("AdminPrinting");
   const queryClient = useQueryClient();
@@ -127,6 +131,9 @@ function PrinterForm({
   const [autoCut, setAutoCut] = useState(printer?.autoCut ?? true);
   const [printVoidSlips, setPrintVoidSlips] = useState(
     printer?.printVoidSlips ?? true
+  );
+  const [printReceipts, setPrintReceipts] = useState(
+    printer?.printReceipts ?? false
   );
   const [active, setActive] = useState(printer?.active ?? true);
   const [stationIds, setStationIds] = useState<string[]>(
@@ -195,6 +202,14 @@ function PrinterForm({
         nextStationIds !== undefined &&
         (nextStationIds.length !== current.length ||
           nextStationIds.some((id) => !current.includes(id)));
+
+      if (billPrinting) {
+        return printingApi.updatePrinter(token!, branchId, printer.id, {
+          ...fields,
+          ...(stationsChanged ? { stationIds: nextStationIds } : {}),
+        });
+      }
+
       const updated = await printingApi.updatePrinter(
         token!,
         branchId,
@@ -317,6 +332,7 @@ function PrinterForm({
       copies,
       autoCut,
       printVoidSlips,
+      ...(billPrinting ? { printReceipts } : {}),
       active,
       stationIds,
     });
@@ -615,6 +631,23 @@ function PrinterForm({
           />
           {t("form.printVoidSlips")}
         </CheckboxRow>
+        {billPrinting ? (
+          <>
+            <CheckboxRow className="min-h-11">
+              <input
+                type="checkbox"
+                className="size-5"
+                aria-describedby="printer-receipts-hint"
+                checked={printReceipts}
+                onChange={(event) => setPrintReceipts(event.target.checked)}
+              />
+              {t("form.printReceipts")}
+            </CheckboxRow>
+            <FieldHint id="printer-receipts-hint" className="-mt-1">
+              {t("form.printReceiptsHint")}
+            </FieldHint>
+          </>
+        ) : null}
         <CheckboxRow className="min-h-11">
           <input
             type="checkbox"

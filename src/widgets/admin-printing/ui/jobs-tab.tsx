@@ -39,7 +39,15 @@ import { InlineAlert } from "@/shared/ui/inline-alert";
 const PAGE_SIZE = 30;
 const JOBS_POLL_INTERVAL = 30_000;
 const STALE_PENDING_MS = 2 * 60_000;
-const KINDS: PrintJobKind[] = ["COMANDA", "VOID", "TEST"];
+const KINDS: PrintJobKind[] = [
+  "COMANDA",
+  "VOID",
+  "TEST",
+  "PRECUENTA",
+  "RECEIPT",
+  "CREDIT_NOTE",
+  "Z_REPORT",
+];
 const STATUSES: PrintJobStatus[] = [
   "PENDING",
   "CLAIMED",

@@ -15,7 +15,14 @@ export type PrintJobStatus =
   | "FAILED"
   | "CANCELLED";
 
-export type PrintJobKind = "COMANDA" | "VOID" | "TEST";
+export type PrintJobKind =
+  | "COMANDA"
+  | "VOID"
+  | "TEST"
+  | "PRECUENTA"
+  | "RECEIPT"
+  | "CREDIT_NOTE"
+  | "Z_REPORT";
 
 export type PrintDeviceKind = "ANDROID_APP" | "BROWSER" | "AGENT";
 
@@ -42,6 +49,7 @@ export type Printer = {
   autoCut: boolean;
   cashDrawer: boolean;
   printVoidSlips: boolean;
+  printReceipts?: boolean;
   active: boolean;
   status: PrinterStatus;
   lastSeenAt: string | null;
@@ -62,6 +70,7 @@ export type PrinterInput = {
   autoCut?: boolean;
   cashDrawer?: boolean;
   printVoidSlips?: boolean;
+  printReceipts?: boolean;
   active?: boolean;
   stationIds?: string[];
 };
@@ -147,4 +156,9 @@ export type CreateDeviceRequest = {
   name?: string;
   kind?: PrintDeviceKind;
   printerIds?: string[];
+};
+
+export type PrintCapabilities = {
+  tcpEnabled: boolean;
+  billPrinting?: boolean;
 };
