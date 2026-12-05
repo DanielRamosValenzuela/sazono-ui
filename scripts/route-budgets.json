@@ -6,140 +6,140 @@
       "maxKB": 155
     },
     "/[locale]": {
-      "baselineKB": 257,
-      "maxKB": 260
+      "baselineKB": 262,
+      "maxKB": 265
     },
     "/[locale]/[...rest]": {
-      "baselineKB": 204,
-      "maxKB": 207
+      "baselineKB": 209,
+      "maxKB": 212
     },
     "/[locale]/admin": {
-      "baselineKB": 294,
-      "maxKB": 297
+      "baselineKB": 295,
+      "maxKB": 298
     },
     "/[locale]/admin/actividad": {
+      "baselineKB": 284,
+      "maxKB": 287
+    },
+    "/[locale]/admin/billing": {
       "baselineKB": 283,
       "maxKB": 286
     },
-    "/[locale]/admin/billing": {
-      "baselineKB": 282,
-      "maxKB": 285
-    },
     "/[locale]/admin/branches": {
-      "baselineKB": 286,
-      "maxKB": 289
-    },
-    "/[locale]/admin/consolidated": {
       "baselineKB": 287,
       "maxKB": 290
     },
+    "/[locale]/admin/consolidated": {
+      "baselineKB": 288,
+      "maxKB": 291
+    },
     "/[locale]/admin/impresion": {
-      "baselineKB": 293,
-      "maxKB": 296
+      "baselineKB": 294,
+      "maxKB": 297
     },
     "/[locale]/admin/invoicing": {
-      "baselineKB": 299,
-      "maxKB": 302
+      "baselineKB": 302,
+      "maxKB": 305
     },
     "/[locale]/admin/leads": {
-      "baselineKB": 281,
-      "maxKB": 284
+      "baselineKB": 282,
+      "maxKB": 285
     },
     "/[locale]/admin/payments": {
-      "baselineKB": 285,
-      "maxKB": 288
+      "baselineKB": 286,
+      "maxKB": 289
     },
     "/[locale]/admin/reports": {
-      "baselineKB": 317,
-      "maxKB": 320
+      "baselineKB": 318,
+      "maxKB": 321
     },
     "/[locale]/admin/restaurants": {
-      "baselineKB": 281,
-      "maxKB": 284
+      "baselineKB": 282,
+      "maxKB": 285
     },
     "/[locale]/admin/restaurants/[restaurantId]": {
-      "baselineKB": 283,
-      "maxKB": 286
+      "baselineKB": 284,
+      "maxKB": 287
     },
     "/[locale]/admin/team": {
-      "baselineKB": 283,
-      "maxKB": 286
+      "baselineKB": 284,
+      "maxKB": 287
     },
     "/[locale]/admin/terminales": {
-      "baselineKB": 283,
-      "maxKB": 286
+      "baselineKB": 284,
+      "maxKB": 287
     },
     "/[locale]/ingresar": {
-      "baselineKB": 232,
-      "maxKB": 235
+      "baselineKB": 237,
+      "maxKB": 240
     },
     "/[locale]/pago/retorno": {
-      "baselineKB": 220,
-      "maxKB": 223
+      "baselineKB": 225,
+      "maxKB": 228
     },
     "/[locale]/privacidad": {
-      "baselineKB": 234,
-      "maxKB": 237
+      "baselineKB": 238,
+      "maxKB": 241
     },
     "/[locale]/qr": {
-      "baselineKB": 271,
-      "maxKB": 274
+      "baselineKB": 275,
+      "maxKB": 278
     },
     "/[locale]/qr/receipt": {
-      "baselineKB": 212,
-      "maxKB": 215
+      "baselineKB": 216,
+      "maxKB": 219
     },
     "/[locale]/r/[slug]/login": {
       "baselineKB": 242,
       "maxKB": 245
     },
     "/[locale]/recuperar": {
-      "baselineKB": 230,
-      "maxKB": 233
+      "baselineKB": 235,
+      "maxKB": 238
     },
     "/[locale]/restablecer": {
-      "baselineKB": 230,
-      "maxKB": 233
+      "baselineKB": 235,
+      "maxKB": 238
     },
     "/[locale]/split": {
-      "baselineKB": 233,
-      "maxKB": 236
+      "baselineKB": 238,
+      "maxKB": 241
     },
     "/[locale]/staff": {
-      "baselineKB": 330,
-      "maxKB": 324
+      "baselineKB": 323,
+      "maxKB": 326
     },
     "/[locale]/staff/caja": {
-      "baselineKB": 290,
-      "maxKB": 293
+      "baselineKB": 291,
+      "maxKB": 294
     },
     "/[locale]/staff/kitchen": {
       "baselineKB": 312,
       "maxKB": 315
     },
     "/[locale]/staff/menu": {
-      "baselineKB": 344,
-      "maxKB": 337
+      "baselineKB": 336,
+      "maxKB": 339
     },
     "/[locale]/staff/printing": {
-      "baselineKB": 285,
-      "maxKB": 288
+      "baselineKB": 287,
+      "maxKB": 290
     },
     "/[locale]/terminos": {
-      "baselineKB": 235,
-      "maxKB": 238
+      "baselineKB": 240,
+      "maxKB": 243
     }
   },
-  "sharedByAllBaselineKB": 204,
-  "sharedByAllMaxKB": 207,
+  "sharedByAllBaselineKB": 209,
+  "sharedByAllMaxKB": 212,
   "htmlGzMaxKB": {
-    "/es/staff": 57,
-    "/es/staff/caja": 57,
-    "/es/staff/kitchen": 57,
-    "/es/staff/menu": 57,
-    "/es/staff/printing": 57,
-    "/es/admin": 52,
-    "/es/admin/team": 52,
-    "/es/admin/reports": 52
+    "/es/staff": 36,
+    "/es/staff/caja": 23,
+    "/es/staff/kitchen": 22,
+    "/es/staff/menu": 34,
+    "/es/staff/printing": 22,
+    "/es/admin": 24,
+    "/es/admin/team": 21,
+    "/es/admin/reports": 31
   }
 }

@@ -143,12 +143,17 @@ function readStats() {
   return { routes, sharedKB: kb(shared) };
 }
 
-function readHtml() {
+async function readHtml() {
   const sizes = {};
+  const baseUrl = process.env.ROUTE_HTML_BASE_URL;
   for (const route of HTML_ROUTES) {
     const file = path.join(root, ".next", "server", "app", "es", `${route}.html`);
     if (fs.existsSync(file)) {
       sizes[`/es/${route}`] = kb(gzipSize(file));
+    } else if (baseUrl) {
+      const response = await fetch(`${baseUrl}/es/${route}`);
+      const body = Buffer.from(await response.arrayBuffer());
+      sizes[`/es/${route}`] = kb(zlib.gzipSync(body).length);
     }
   }
   return sizes;
@@ -165,7 +170,7 @@ function readBudgets() {
   return JSON.parse(fs.readFileSync(budgetsFile, "utf8"));
 }
 
-function main() {
+async function main() {
   const violations = checkSourceBoundaries();
   if (violations.length > 0) {
     console.error(violations.join("\n"));
@@ -188,7 +193,7 @@ function main() {
       sharedByAllMaxKB: Math.ceil(measured.sharedKB) + BUDGET_MARGIN_KB,
       htmlGzMaxKB: {},
     };
-    for (const [route, size] of Object.entries(readHtml())) {
+    for (const [route, size] of Object.entries(await readHtml())) {
       budgets.htmlGzMaxKB[route] = Math.ceil(size) + HTML_MARGIN_KB;
     }
     for (const row of [...measured.routes].sort((a, b) => a.route.localeCompare(b.route))) {
@@ -229,7 +234,7 @@ function main() {
     `${pad("compartido por todas", 44)}${pad(measured.sharedKB.toFixed(1), 8)}${pad(budgets.sharedByAllBaselineKB ?? "-", 8)}${pad(budgets.sharedByAllMaxKB, 8)}${sharedOver ? "  EXCEDIDO" : ""}`,
   );
 
-  const html = readHtml();
+  const html = await readHtml();
   for (const [route, max] of Object.entries(budgets.htmlGzMaxKB ?? {})) {
     if (html[route] === undefined) {
       out(`${pad(route, 44)}html no encontrado`);
@@ -249,4 +254,4 @@ function main() {
   out("Presupuestos: OK");
 }
 
-main();
+await main();
