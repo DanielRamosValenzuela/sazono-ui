@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { SafeImage } from "@/shared/ui/safe-image";
-import { CookingPot, Minus, Plus, SearchX } from "lucide-react";
+import { CalendarClock, CookingPot, Minus, Plus, SearchX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import {
   flattenCategoryTree,
   type CategoryNode,
 } from "@/shared/lib/menu-tree";
+import { EmptyState } from "@/shared/ui/empty-state";
 import type { MenuCategoryDetail, MenuDetail, MenuItemDetail } from "@/shared/types/menu";
 import { DIETARY_TAGS, type DietaryTag } from "@/shared/lib/dietary-tags";
 import {
@@ -342,6 +343,18 @@ export function MenuView({
   }, [categories]);
 
   if (baseCategories.length === 0) {
+    if ((menu.hiddenCategories?.length ?? 0) > 0) {
+      return (
+        <div className="px-5 py-10">
+          <EmptyState
+            icon={<CalendarClock aria-hidden="true" />}
+            title={t("menu_emptyBySchedule_title")}
+            description={t("menu_emptyBySchedule_description")}
+          />
+        </div>
+      );
+    }
+
     return (
       <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
         <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">

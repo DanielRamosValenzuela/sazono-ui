@@ -540,7 +540,17 @@
     "split_payAllWarning": "Hay una división en curso. Si pagas toda la cuenta, las partes sin pagar se cancelan.",
     "split_minShareHint": "Cada parte debe ser de al menos {amount}.",
     "split_items_overBalance": "Lo elegido supera el saldo de la cuenta.",
-    "split_items_restTooSmall": "Lo que quedaría para el resto es menos de {amount}. Incluye esos productos o paga toda la cuenta."
+    "split_items_restTooSmall": "Lo que quedaría para el resto es menos de {amount}. Incluye esos productos o paga toda la cuenta.",
+    "when_today": "hoy a las {time}",
+    "when_tomorrow": "mañana a las {time}",
+    "when_weekday": "el {weekday} a las {time}",
+    "order_closedHoursNotice": "Ahora estamos fuera de horario. Volvemos a recibir pedidos {when}.",
+    "order_closedHoursNoticeNoDate": "Ahora estamos fuera de horario y no recibimos pedidos por QR.",
+    "menu_hiddenByScheduleTitle": "Disponible más tarde",
+    "menu_hiddenByScheduleItem": "{name}: desde {when}",
+    "menu_hiddenByScheduleItemNoDate": "{name}",
+    "menu_emptyBySchedule_title": "Ahora no hay platos disponibles",
+    "menu_emptyBySchedule_description": "Las categorías de arriba se habilitan más tarde. Vuelve a mirar en un rato."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -1444,7 +1454,10 @@
     "splitViewAction": "Ver división",
     "splitParticipantItemsLabel": "Productos elegidos",
     "splitParticipantRestLabel": "Resto de la cuenta",
-    "splitCreatedByDiner": "Creada por el comensal"
+    "splitCreatedByDiner": "Creada por el comensal",
+    "addOrderHiddenBySchedule": "Fuera de horario: {items}",
+    "addOrderHiddenByScheduleItem": "{name} ({when})",
+    "addOrderItemOutOfScheduleRemoved": "Quitamos del pedido los productos que ya salieron de horario."
   },
   "PrintClient": {
     "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",

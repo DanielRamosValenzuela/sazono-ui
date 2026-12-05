@@ -8,7 +8,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { Plus, Search, UtensilsCrossed, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,6 +55,7 @@ import {
 import type { MenuItemDetail, ModifierGroup } from "@/shared/types/menu";
 import {
   FieldGroup,
+  FieldHint,
   FieldLabel,
   NumberStepper,
   TextArea,
@@ -70,6 +71,7 @@ import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { DietaryTagBadges } from "@/shared/ui/dietary-tag-badges";
 import { ModifierGroupsPicker } from "@/shared/ui/modifier-groups-picker";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { getApiErrorCode } from "@/shared/lib/api-error-code";
 
 const scrollIntoViewNearest = (element: HTMLElement | null) =>
   element?.scrollIntoView({ block: "nearest" });
@@ -111,6 +113,7 @@ export function AddOrderSheet({
   onClose,
 }: AddOrderSheetProps) {
   const t = useTranslations("FloorConsole");
+  const format = useFormatter();
   const queryClient = useQueryClient();
   const tc = useTranslations("ConfirmActions.floor.floor-add-order-dismiss");
   const { confirm, dialog } = useConfirm();
@@ -141,6 +144,67 @@ export function AddOrderSheet({
   const menuQuery = useQuery(publishedMenuOptions(accessToken, branchId));
 
   const publishedMenuId = menuQuery.data?.menuId;
+
+  const scheduleHiddenLabel = useMemo(() => {
+    const data = menuQuery.data;
+    const hidden = data?.scheduleHidden ?? [];
+
+    if (!data || hidden.length === 0) {
+      return null;
+    }
+
+    const items = hidden
+      .map((category) => {
+        const date = category.nextAvailableAt
+          ? new Date(category.nextAvailableAt)
+          : null;
+
+        if (!date || Number.isNaN(date.getTime())) {
+          return category.name;
+        }
+
+        return t("addOrderHiddenByScheduleItem", {
+          name: category.name,
+          when: format.dateTime(date, {
+            timeZone: data.timeZone,
+            weekday: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        });
+      })
+      .join(", ");
+
+    return t("addOrderHiddenBySchedule", { items });
+  }, [menuQuery.data, format, t]);
+
+  const [prunedMenu, setPrunedMenu] = useState<typeof menuQuery.data>();
+  const [pruneCount, setPruneCount] = useState(0);
+
+  if (menuQuery.data && menuQuery.data !== prunedMenu) {
+    setPrunedMenu(menuQuery.data);
+
+    if (menuQuery.data.hasSchedule === true) {
+      const knownItemIds = new Set(
+        menuQuery.data.categories.flatMap((category) =>
+          category.items.map((item) => item.menuItemId),
+        ),
+      );
+
+      if (cart.some((line) => !knownItemIds.has(line.item.menuItemId))) {
+        setCart(cart.filter((line) => knownItemIds.has(line.item.menuItemId)));
+        setPruneCount((count) => count + 1);
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (pruneCount > 0) {
+      toast.info(t("addOrderItemOutOfScheduleRemoved"), {
+        id: "add-order-out-of-schedule-removed",
+      });
+    }
+  }, [pruneCount, t]);
 
   const normalizedSearch = searchTerm.trim().toLowerCase();
 
@@ -316,6 +380,13 @@ export function AddOrderSheet({
       }
 
       getIdempotencyKey.reset();
+
+      if (getApiErrorCode(error) === "ITEM_OUT_OF_SCHEDULE") {
+        void queryClient.invalidateQueries({
+          queryKey: ["orders", "published-menu"],
+        });
+      }
+
       toast.error(apiErrorMessage(error, t("addOrderError")));
     },
   });
@@ -378,6 +449,10 @@ export function AddOrderSheet({
                   className="pl-10"
                 />
               </div>
+            ) : null}
+
+            {scheduleHiddenLabel ? (
+              <FieldHint>{scheduleHiddenLabel}</FieldHint>
             ) : null}
 
             {linesFull ? (

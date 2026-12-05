@@ -540,7 +540,17 @@
     "split_payAllWarning": "A split is in progress. If you pay the whole bill, the unpaid shares are cancelled.",
     "split_minShareHint": "Each share must be at least {amount}.",
     "split_items_overBalance": "What you picked is more than the bill balance.",
-    "split_items_restTooSmall": "What would be left for the rest is less than {amount}. Include those items or pay the whole bill."
+    "split_items_restTooSmall": "What would be left for the rest is less than {amount}. Include those items or pay the whole bill.",
+    "when_today": "today at {time}",
+    "when_tomorrow": "tomorrow at {time}",
+    "when_weekday": "on {weekday} at {time}",
+    "order_closedHoursNotice": "We are outside opening hours right now. We take orders again {when}.",
+    "order_closedHoursNoticeNoDate": "We are outside opening hours right now and are not taking QR orders.",
+    "menu_hiddenByScheduleTitle": "Available later",
+    "menu_hiddenByScheduleItem": "{name}: from {when}",
+    "menu_hiddenByScheduleItemNoDate": "{name}",
+    "menu_emptyBySchedule_title": "No dishes available right now",
+    "menu_emptyBySchedule_description": "The categories above open up later. Check back in a while."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -1444,7 +1454,10 @@
     "splitViewAction": "View split",
     "splitParticipantItemsLabel": "Chosen items",
     "splitParticipantRestLabel": "Rest of the bill",
-    "splitCreatedByDiner": "Created by the guest"
+    "splitCreatedByDiner": "Created by the guest",
+    "addOrderHiddenBySchedule": "Out of schedule: {items}",
+    "addOrderHiddenByScheduleItem": "{name} ({when})",
+    "addOrderItemOutOfScheduleRemoved": "We removed the products that just went out of schedule from the order."
   },
   "PrintClient": {
     "backgroundWarning": "Keep the app open and the screen on to print",

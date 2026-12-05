@@ -41,3 +41,4 @@ capacidad flujo x proveedor, gaps conocidos consolidados) ver
 Estos documentos existen para que una IA que trabaje en el frontend tenga suficiente contexto de producto y arquitectura sin cargar detalles internos del backend que no necesita para avanzar.
 - [r5-d06-vistas-guardadas.md](r5-d06-vistas-guardadas.md): vistas guardadas de reportes en el servidor y pestañas Descuentos y Merma.
 - [R5 D01 Horarios y ventanas por categoría (admin)](r5-d01-horarios-admin.md)
+- [r5-d01-horarios-qr-personal.md](r5-d01-horarios-qr-personal.md): horarios de atención y ventanas por categoría en el QR del comensal y en la hoja de nuevo pedido del personal.

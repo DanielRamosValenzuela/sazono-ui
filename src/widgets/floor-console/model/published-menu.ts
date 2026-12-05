@@ -6,6 +6,7 @@ import type { BranchRole } from "@/shared/types/auth";
 
 const PUBLISHED_MENU_STALE_TIME = 15_000;
 const PREFETCH_DELAY = 2_000;
+const SCHEDULE_REFETCH_INTERVAL = 60_000;
 
 export const PUBLISHED_MENU_ROLES: BranchRole[] = ["ADMIN", "WAITER"];
 
@@ -14,6 +15,8 @@ export function publishedMenuOptions(accessToken: string, branchId: string) {
     queryKey: ["orders", "published-menu", branchId],
     queryFn: () => menusApi.getPublishedMenu(accessToken, branchId),
     staleTime: PUBLISHED_MENU_STALE_TIME,
+    refetchInterval: (query) =>
+      query.state.data?.hasSchedule ? SCHEDULE_REFETCH_INTERVAL : false,
     retry: (failureCount, error) =>
       failureCount < 2 &&
       (!(error instanceof ApiError) ||
