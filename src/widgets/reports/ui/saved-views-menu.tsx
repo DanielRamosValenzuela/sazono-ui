@@ -6,60 +6,48 @@ import { Bookmark, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import type { ReportFilters, ReportSort } from "@/shared/types/reports";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import type {
+  ReportFilters,
+  ReportSort,
+  ReportTab,
+} from "@/shared/types/reports";
 import { TextInput } from "@/shared/ui/form-controls";
 import {
   BUILT_IN_VIEWS,
-  loadSavedViews,
-  persistSavedViews,
+  MAX_SAVED_VIEW_NAME,
   type SavedView,
 } from "./report-filters";
+import { useSavedViews } from "./use-saved-views";
 
 type SavedViewsMenuProps = {
   branchId: string;
+  tab: ReportTab;
   filters: ReportFilters;
   sort: ReportSort;
   canSave: boolean;
   onApply: (view: SavedView) => void;
 };
 
-const MAX_VIEWS = 20;
-const MAX_NAME_LENGTH = 40;
-
-function createId() {
-  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-}
-
 export function SavedViewsMenu({
   branchId,
+  tab,
   filters,
   sort,
   canSave,
   onApply,
 }: SavedViewsMenuProps) {
   const t = useTranslations("Reports");
+  const tv = useTranslations("ReportsSavedViews");
   const tc = useTranslations("ConfirmActions.money");
   const [open, setOpen] = useState(false);
-  const [views, setViews] = useState<SavedView[]>([]);
   const [name, setName] = useState("");
-
-  const update = (next: SavedView[]) => {
-    setViews(next);
-    persistSavedViews(branchId, next);
-  };
-
-  const handleOpenChange = (next: boolean) => {
-    setOpen(next);
-
-    if (next) {
-      setViews(loadSavedViews(branchId));
-    }
-  };
+  const saved = useSavedViews({ branchId, enabled: open });
+  const { views, limit } = saved;
 
   const remove = (view: SavedView) => {
-    const index = views.findIndex((entry) => entry.id === view.id);
-
-    update(views.filter((entry) => entry.id !== view.id));
+    void saved.remove(view);
     toast(tc("reports-saved-view-delete.title"), {
       description: tc("reports-saved-view-delete.description", {
         name: view.name,
@@ -67,19 +55,7 @@ export function SavedViewsMenu({
       duration: 6000,
       action: {
         label: tc("reports-saved-view-delete.confirm"),
-        onClick: () => {
-          const current = loadSavedViews(branchId);
-
-          if (current.some((entry) => entry.id === view.id)) {
-            return;
-          }
-
-          const next = [...current];
-
-          next.splice(Math.min(index, next.length), 0, view);
-          setViews(next);
-          persistSavedViews(branchId, next);
-        },
+        onClick: () => void saved.restore(view),
       },
     });
   };
@@ -89,36 +65,38 @@ export function SavedViewsMenu({
     setOpen(false);
   };
 
-  const save = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = name.trim();
+  const trimmed = name.trim();
+  const isReplacement = views.some(
+    (view) => view.name.trim().toLowerCase() === trimmed.toLowerCase(),
+  );
+  const limitReached = views.length >= limit && !isReplacement;
 
-    if (!trimmed || !canSave) {
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+
+    if (!trimmed || !canSave || saved.isSaving || limitReached) {
       return;
     }
 
-    const existing = views.find(
-      (view) => view.name.toLowerCase() === trimmed.toLowerCase(),
-    );
-    const entry: SavedView = {
-      id: existing?.id ?? createId(),
+    const result = await saved.save({
       name: trimmed,
+      tab: tab === "dailyZ" ? null : tab,
       filters,
       sort,
-    };
+    });
 
-    update(
-      existing
-        ? views.map((view) => (view.id === existing.id ? entry : view))
-        : [entry, ...views],
-    );
-    setName("");
+    if (result) {
+      toast.success(
+        tv(result.replaced ? "views.replaced" : "views.saved", {
+          name: result.name,
+        }),
+      );
+      setName("");
+    }
   };
 
-  const limitReached = views.length >= MAX_VIEWS;
-
   return (
-    <Popover.Root open={open} onOpenChange={handleOpenChange}>
+    <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
         render={
           <Button
@@ -156,7 +134,32 @@ export function SavedViewsMenu({
               <p className="px-1 pb-1 text-xs font-semibold text-muted-foreground">
                 {t("views.mine")}
               </p>
-              {views.length === 0 ? (
+              {saved.isPending ? (
+                <div
+                  className="space-y-1"
+                  aria-busy="true"
+                  aria-label={tv("views.loading")}
+                >
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              ) : saved.isError ? (
+                <div
+                  role="alert"
+                  className="space-y-2 px-1 text-sm text-destructive"
+                >
+                  <p>{tv("views.loadError")}</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-11"
+                    onClick={saved.refetch}
+                  >
+                    {t("retry")}
+                  </Button>
+                </div>
+              ) : views.length === 0 ? (
                 <p className="px-2 py-1 text-sm text-muted-foreground">
                   {t("views.empty")}
                 </p>
@@ -201,7 +204,7 @@ export function SavedViewsMenu({
                 <TextInput
                   id="reports-view-name"
                   value={name}
-                  maxLength={MAX_NAME_LENGTH}
+                  maxLength={MAX_SAVED_VIEW_NAME}
                   placeholder={t("views.namePlaceholder")}
                   onChange={(event) => setName(event.target.value)}
                 />
@@ -209,15 +212,15 @@ export function SavedViewsMenu({
                   type="submit"
                   className="h-11 shrink-0 rounded-xl"
                   disabled={
-                    !name.trim() ||
+                    !trimmed ||
                     !canSave ||
-                    (limitReached &&
-                      !views.some(
-                        (view) =>
-                          view.name.toLowerCase() === name.trim().toLowerCase(),
-                      ))
+                    saved.isSaving ||
+                    saved.isPending ||
+                    saved.isError ||
+                    limitReached
                   }
                 >
+                  {saved.isSaving ? <Spinner /> : null}
                   {t("views.saveButton")}
                 </Button>
               </div>
@@ -228,6 +231,11 @@ export function SavedViewsMenu({
               ) : limitReached ? (
                 <p className="px-1 text-xs text-muted-foreground">
                   {t("views.limit")}
+                </p>
+              ) : null}
+              {saved.mode === "device" ? (
+                <p className="px-1 text-xs text-muted-foreground">
+                  {tv("views.deviceOnly")}
                 </p>
               ) : null}
             </form>

@@ -39,3 +39,4 @@ capacidad flujo x proveedor, gaps conocidos consolidados) ver
 ## Objetivo
 
 Estos documentos existen para que una IA que trabaje en el frontend tenga suficiente contexto de producto y arquitectura sin cargar detalles internos del backend que no necesita para avanzar.
+- [r5-d06-vistas-guardadas.md](r5-d06-vistas-guardadas.md): vistas guardadas de reportes en el servidor y pestañas Descuentos y Merma.

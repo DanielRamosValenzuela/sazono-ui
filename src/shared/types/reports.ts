@@ -227,7 +227,9 @@ export type ReportKindKey =
   | "tips"
   | "open-tabs"
   | "summary-kpis"
-  | "refunds";
+  | "refunds"
+  | "discounts"
+  | "waste";
 
 export const REPORT_FILTER_KEYS = [
   "cashierId",
@@ -292,6 +294,8 @@ export const REPORT_FILTER_SUPPORT: Record<ReportKindKey, ReportFilterKey[]> = {
   "summary-kpis": INSIGHT_FILTER_KEYS,
   "open-tabs": ["waiterId", "tableId", "zoneId"],
   refunds: LIST_FILTER_KEYS,
+  discounts: ["cashierId"],
+  waste: [],
 };
 
 export const REPORT_SORT_FIELDS = ["date", "total", "tip", "order"] as const;
@@ -517,6 +521,8 @@ export type ReportTab =
   | "tips"
   | "openTabs"
   | "refunds"
+  | "discounts"
+  | "waste"
   | "dailyZ";
 
 export interface SalesByMethodRow {
@@ -813,4 +819,101 @@ export interface DailyZResponse {
   byMethod: DailyZMethodRow[];
   byCategory: DailyZCategoryRow[];
   cashClosing: { rows: DailyZCashRow[]; expectedCash: string };
+}
+
+export type ReportViewTab = Exclude<ReportTab, "dailyZ">;
+
+export interface SavedViewRecord {
+  id: string;
+  name: string;
+  tab: ReportViewTab | null;
+  filters: ReportFilters;
+  sort: ReportSort;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SavedViewsResponse {
+  views: SavedViewRecord[];
+  limit: number;
+}
+
+export interface SaveViewResponse {
+  view: SavedViewRecord;
+  replaced: boolean;
+}
+
+export interface ImportViewsResponse {
+  imported: number;
+  skipped: number;
+  views: SavedViewRecord[];
+  limit: number;
+}
+
+export interface SavedViewBody {
+  name: string;
+  tab: ReportViewTab | null;
+  filters: ReportFilters;
+  sort: ReportSort;
+}
+
+export interface DiscountGroupTotal {
+  key: string;
+  label: string;
+  count: number;
+  amount: string;
+  alert: boolean;
+}
+
+export interface DiscountReportRow {
+  id: string;
+  billId: string;
+  createdAt: string;
+  orderNumber: string;
+  table: string;
+  line: string | null;
+  type: "PERCENT" | "AMOUNT";
+  value: string;
+  amount: string;
+  reasonCode: string;
+  reasonText: string;
+  appliedById: string;
+  appliedBy: string | null;
+  approvedBy: string | null;
+  voided: boolean;
+  voidReason: string | null;
+  highPercent: boolean;
+}
+
+export interface DiscountsReportResponse {
+  branchId: string;
+  from: string;
+  to: string;
+  timeZone: string;
+  cashierScoped: boolean;
+  truncated: boolean;
+  totals: { count: number; amount: string; voidedCount: number };
+  totalRows?: number;
+  byReason: DiscountGroupTotal[];
+  byCashier: DiscountGroupTotal[];
+  byApprover: DiscountGroupTotal[];
+  rows: DiscountReportRow[];
+}
+
+export interface WasteReportRow {
+  itemName: string;
+  station: string;
+  quantity: number;
+  amount: string;
+  refunds: number;
+}
+
+export interface WasteReportResponse {
+  branchId: string;
+  from: string;
+  to: string;
+  timeZone: string;
+  totals: { quantity: number; amount: string };
+  byStation: { station: string; quantity: number; amount: string }[];
+  rows: WasteReportRow[];
 }
