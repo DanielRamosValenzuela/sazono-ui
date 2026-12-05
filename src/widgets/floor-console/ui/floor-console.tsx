@@ -29,7 +29,6 @@ import {
   Tag,
   Wallet,
   Sparkles,
-  UserCheck,
   UtensilsCrossed,
   Users,
 } from "lucide-react";
@@ -116,6 +115,7 @@ import { resolveTipConfig } from "@/shared/lib/tip-config";
 import { pollInterval } from "@/shared/lib/poll-interval";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { TableAssignmentRow } from "./table-assignment-row";
 import { TableQrPrintSheet } from "./table-qr-print-sheet";
 import { FloorKeepAwakeToggle } from "./floor-keep-awake-toggle";
 
@@ -955,6 +955,16 @@ export function FloorConsole() {
       ]);
     },
     onError: (error) => {
+      if (
+        error instanceof ApiError &&
+        (error.code === "TABLE_ASSIGNED_TO_OTHER_STAFF" ||
+          error.code === "TABLE_ASSIGNMENT_CHANGED")
+      ) {
+        void queryClient.invalidateQueries({ queryKey: ["floor", "tables"] });
+        void queryClient.invalidateQueries({
+          queryKey: ["floor", "current-session"],
+        });
+      }
       toast.error(apiErrorMessage(error, t("assignError")));
     },
   });
@@ -1547,6 +1557,11 @@ export function FloorConsole() {
           canReassignAnyone={canReassignAnyone}
           currentUserId={currentUser.profileId}
           assignedStaffUserId={focusedAssignedStaffUserId}
+          assignedStaffName={
+            currentSessionData?.assignedStaffName ??
+            focusedTable?.currentSession?.assignedStaffName ??
+            null
+          }
           assignableStaffOptions={assignableStaffOptions}
           isStaffListLoading={isStaffListLoading}
           isAssigning={assignTableMutation.isPending}
@@ -2315,6 +2330,7 @@ interface TableDetailSheetProps {
   canReassignAnyone: boolean;
   currentUserId: string;
   assignedStaffUserId: string | null;
+  assignedStaffName?: string | null;
   assignableStaffOptions: { staffUserId: string; name: string }[];
   isStaffListLoading: boolean;
   isAssigning: boolean;
@@ -2370,6 +2386,7 @@ function TableDetailSheet({
   canReassignAnyone,
   currentUserId,
   assignedStaffUserId,
+  assignedStaffName,
   assignableStaffOptions,
   isStaffListLoading,
   isAssigning,
@@ -2472,66 +2489,16 @@ function TableDetailSheet({
           </div>
 
           {isTableAssignmentEnabled ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-background/55 p-3">
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                {t("assignedLabel")}
-              </span>
-              {canReassignAnyone ? (
-                <SelectInput
-                  value={assignedStaffUserId ?? ""}
-                  disabled={isAssigning}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    if (value) {
-                      onAssign(value);
-                    }
-                  }}
-                  className="h-9 flex-1 basis-40"
-                >
-                  <option value="" disabled>
-                    {t("assignedSelectPlaceholder")}
-                  </option>
-                  {assignedStaffUserId &&
-                  !assignableStaffOptions.some(
-                    (option) => option.staffUserId === assignedStaffUserId
-                  ) ? (
-                    <option value={assignedStaffUserId}>
-                      {isStaffListLoading
-                        ? t("assignedLoadingOption")
-                        : t("assignedStaleOption")}
-                    </option>
-                  ) : null}
-                  {assignableStaffOptions.map((option) => (
-                    <option key={option.staffUserId} value={option.staffUserId}>
-                      {option.name}
-                    </option>
-                  ))}
-                </SelectInput>
-              ) : (
-                <>
-                  <span className="text-sm font-medium">
-                    {assignedStaffUserId === null
-                      ? t("assignedUnassigned")
-                      : assignedStaffUserId === currentUserId
-                        ? t("assignedToMe")
-                        : t("assignedToOther")}
-                  </span>
-                  {assignedStaffUserId !== currentUserId ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="ml-auto"
-                      disabled={isAssigning}
-                      onClick={() => onAssign(undefined)}
-                    >
-                      {isAssigning ? <Spinner /> : <UserCheck className="size-3.5" />}
-                      {t("takeTableAction")}
-                    </Button>
-                  ) : null}
-                </>
-              )}
-            </div>
+            <TableAssignmentRow
+              canReassignAnyone={canReassignAnyone}
+              currentUserId={currentUserId}
+              assignedStaffUserId={assignedStaffUserId}
+              assignedStaffName={assignedStaffName}
+              assignableStaffOptions={assignableStaffOptions}
+              isStaffListLoading={isStaffListLoading}
+              isAssigning={isAssigning}
+              onAssign={onAssign}
+            />
           ) : null}
 
           <div className="flex flex-wrap gap-2">

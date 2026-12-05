@@ -2199,7 +2199,7 @@
     "cancelOrdersConfirmTitle": "Cancel the active orders?",
     "cancelOrdersConfirmDescription": "{count, plural, one {# active order of this bill will be cancelled, even if it is not the one you refunded, and the kitchen will stop preparing it.} other {# active orders of this bill will be cancelled, even if they are not the ones you refunded, and the kitchen will stop preparing them.}}",
     "cancelOrdersConfirm": "Cancel and notify kitchen",
-    "dailyLimitRemaining": "You have {remaining} left of your daily refund limit ({limit}).",
+    "dailyLimitRemaining": "You have {remaining} left of your daily refund limit. Used today: {used} of {limit}.",
     "dailyLimitExceeded": "This refund exceeds what is left of your daily limit ({remaining}): it will need an administrator PIN."
   },
   "Reports": {
@@ -3754,7 +3754,15 @@
       "AUDIT_DATE_INVALID": "The date you entered is not valid.",
       "AUDIT_RANGE_INVALID": "The start date cannot be after the end date.",
       "BILL_NOT_PAYABLE": "This bill no longer accepts payments: it may already be paid, abandoned or voided.",
-      "PAYMENT_IN_PROGRESS": "A payment is in progress on this bill. Wait a few seconds and try again."
+      "PAYMENT_IN_PROGRESS": "A payment is in progress on this bill. Wait a few seconds and try again.",
+      "TABLE_ASSIGNED_TO_OTHER_STAFF": "This table is already assigned to another waiter. Ask an admin or supervisor to reassign it to you.",
+      "TABLE_ASSIGN_SELF_ONLY": "You can only assign the table to yourself. Ask an admin or supervisor to reassign it to someone else.",
+      "TABLE_ASSIGNMENT_CHANGED": "Someone else changed this table's assignment. We refreshed the floor: check who is attending it and try again.",
+      "TERMINAL_EXTERNAL_ID_UNKNOWN": "Mercado Pago does not recognize that terminal ID on your account. Check that it is typed correctly and that the terminal is linked to your Mercado Pago account.",
+      "TERMINAL_PROVIDER_UNAVAILABLE": "We could not verify the terminal with Mercado Pago right now, so it was not registered. Try again in a few minutes.",
+      "MENU_NOT_DRAFT": "Only a draft menu can be reordered. Refresh the menu and try again.",
+      "MENU_REORDER_MISMATCH": "The order sent does not match what is on the menu. Refresh the menu and try again.",
+      "MENU_REORDER_STALE": "The menu changed while you were reordering it. Refresh it and try again."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
@@ -4034,5 +4042,19 @@
     "cancel": "Cancel",
     "success": "Your PIN was updated.",
     "error": "We could not change the PIN. Please try again."
+  },
+  "PinLockout": {
+    "lockedMessage": "PIN locked after too many attempts. Sign in with your password or wait to try again.",
+    "lockedCountdown": "You can try again in {time}",
+    "lastAttempt": "Incorrect PIN. This is your last attempt before the lockout."
+  },
+  "BranchGeneral": {
+    "timeZoneLabel": "Time zone",
+    "timeZoneHint": "Read-only. It is set at the restaurant level and drives reports, the daily Z report and the business day. Ask Sazono to change it if it is wrong."
+  },
+  "FloorAssignment": {
+    "attendedBy": "Attended by {name}",
+    "attendedByOther": "Attended by another waiter",
+    "readOnlyHint": "Only an admin or supervisor can reassign it."
   }
 }

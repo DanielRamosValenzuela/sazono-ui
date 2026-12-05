@@ -44,6 +44,7 @@ export type BranchSettings = {
   discountApprovalAmount?: string | null;
   requireOpenCashSession?: boolean;
   businessDayStartHour?: number;
+  timeZone?: string;
   tipDefaultPercent?: number;
   tipPresets?: number[];
 };

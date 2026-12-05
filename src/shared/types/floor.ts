@@ -14,6 +14,7 @@ export interface CurrentTableSessionSummary {
   openedBySource: TableSessionSource;
   openedAt: string;
   assignedStaffUserId: string | null;
+  assignedStaffName?: string | null;
   guestCount: number | null;
 }
 
@@ -84,6 +85,7 @@ export interface TableSessionDetail {
   closeReason: string | null;
   closedAt: string | null;
   assignedStaffUserId: string | null;
+  assignedStaffName?: string | null;
   guestCount: number | null;
 }
 
@@ -145,6 +147,7 @@ export interface CounterSession {
   status: TableSessionStatus;
   openedByStaffUserId: string | null;
   assignedStaffUserId: string | null;
+  assignedStaffName?: string | null;
   openedAt: string;
 }
 

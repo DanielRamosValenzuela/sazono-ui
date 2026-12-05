@@ -548,6 +548,7 @@ type BranchEditorProps = {
 function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
   const t = useTranslations("AdminBranch");
   const tConfirm = useTranslations("ConfirmActions.admin");
+  const tGeneral = useTranslations("BranchGeneral");
   const [confirmPayload, setConfirmPayload] =
     useState<UpdateBranchRequest | null>(null);
   const [name, setName] = useState(branch.name);
@@ -832,6 +833,24 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
           </SelectInput>
         </FieldGroup>
         <FieldHint className="sm:col-span-2">{t("businessDayHint")}</FieldHint>
+        {branch.settings?.timeZone ? (
+          <FieldGroup className="sm:col-span-2">
+            <FieldLabel htmlFor={`branch-edit-time-zone-${branch.branchId}`}>
+              {tGeneral("timeZoneLabel")}
+            </FieldLabel>
+            <TextInput
+              id={`branch-edit-time-zone-${branch.branchId}`}
+              value={branch.settings.timeZone}
+              readOnly
+              aria-readonly="true"
+              aria-describedby={`branch-edit-time-zone-hint-${branch.branchId}`}
+              className="sm:max-w-sm"
+            />
+            <FieldHint id={`branch-edit-time-zone-hint-${branch.branchId}`}>
+              {tGeneral("timeZoneHint")}
+            </FieldHint>
+          </FieldGroup>
+        ) : null}
       </div>
       </EditorSection>
 

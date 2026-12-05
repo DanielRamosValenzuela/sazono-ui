@@ -2199,7 +2199,7 @@
     "cancelOrdersConfirmTitle": "¿Anular los pedidos activos?",
     "cancelOrdersConfirmDescription": "{count, plural, one {Se anulará # pedido activo de esta cuenta, aunque no sea el que reembolsaste, y cocina dejará de prepararlo.} other {Se anularán # pedidos activos de esta cuenta, aunque no sean los que reembolsaste, y cocina dejará de prepararlos.}}",
     "cancelOrdersConfirm": "Anular y avisar a cocina",
-    "dailyLimitRemaining": "Te quedan {remaining} de tu tope diario de reembolsos ({limit}).",
+    "dailyLimitRemaining": "Te quedan {remaining} de tu tope diario de reembolsos. Usado hoy: {used} de {limit}.",
     "dailyLimitExceeded": "Este reembolso supera lo que te queda del tope diario ({remaining}): necesitará el PIN de un administrador."
   },
   "Reports": {
@@ -3754,7 +3754,15 @@
       "AUDIT_DATE_INVALID": "La fecha indicada no es válida.",
       "AUDIT_RANGE_INVALID": "La fecha inicial no puede ser posterior a la final.",
       "BILL_NOT_PAYABLE": "La cuenta ya no admite pagos: puede que ya esté pagada, abandonada o anulada.",
-      "PAYMENT_IN_PROGRESS": "Hay un pago en curso sobre esta cuenta. Espera unos segundos e inténtalo de nuevo."
+      "PAYMENT_IN_PROGRESS": "Hay un pago en curso sobre esta cuenta. Espera unos segundos e inténtalo de nuevo.",
+      "TABLE_ASSIGNED_TO_OTHER_STAFF": "Esta mesa ya está asignada a otro mesero. Pide a un administrador o supervisor que te la reasigne.",
+      "TABLE_ASSIGN_SELF_ONLY": "Solo puedes asignarte la mesa a ti. Pide a un administrador o supervisor que la reasigne a otra persona.",
+      "TABLE_ASSIGNMENT_CHANGED": "Otra persona cambió la asignación de esta mesa. Actualizamos el salón: revisa quién la atiende e inténtalo de nuevo.",
+      "TERMINAL_EXTERNAL_ID_UNKNOWN": "Mercado Pago no reconoce ese ID de terminal en tu cuenta. Revisa que esté bien escrito y que el terminal esté vinculado a tu cuenta de Mercado Pago.",
+      "TERMINAL_PROVIDER_UNAVAILABLE": "No pudimos verificar el terminal con Mercado Pago en este momento, así que no se registró. Inténtalo de nuevo en unos minutos.",
+      "MENU_NOT_DRAFT": "Solo se puede reordenar una carta en borrador. Actualiza la carta e inténtalo de nuevo.",
+      "MENU_REORDER_MISMATCH": "El orden enviado no coincide con lo que hay en la carta. Actualiza la carta e inténtalo de nuevo.",
+      "MENU_REORDER_STALE": "La carta cambió mientras la ordenabas. Actualízala e inténtalo de nuevo."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
@@ -4034,5 +4042,19 @@
     "cancel": "Cancelar",
     "success": "Tu PIN quedó actualizado.",
     "error": "No pudimos cambiar el PIN. Inténtalo de nuevo."
+  },
+  "PinLockout": {
+    "lockedMessage": "PIN bloqueado por demasiados intentos. Entra con tu contraseña o espera para reintentar.",
+    "lockedCountdown": "Podrás reintentar en {time}",
+    "lastAttempt": "PIN incorrecto. Es tu último intento antes del bloqueo."
+  },
+  "BranchGeneral": {
+    "timeZoneLabel": "Zona horaria",
+    "timeZoneHint": "Solo lectura. La define el restaurante y rige los reportes, el Z diario y el día de negocio. Pide a Sazono que la cambie si no es correcta."
+  },
+  "FloorAssignment": {
+    "attendedBy": "Atendida por {name}",
+    "attendedByOther": "Atendida por otro mesero",
+    "readOnlyHint": "Solo un administrador o supervisor puede reasignarla."
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FileText, RotateCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -47,6 +48,7 @@ export function TaxDocumentRow({
   const locale = useLocale();
   const detail = useServerDetailText();
   const queryClient = useQueryClient();
+  const [flaggedForReview, setFlaggedForReview] = useState(false);
 
   const describeError = (error: unknown, fallback: string) => {
     if (!(error instanceof ApiError)) {
@@ -70,6 +72,13 @@ export function TaxDocumentRow({
       void queryClient.invalidateQueries({ queryKey: ["tax-documents"] });
     },
     onError: (error) => {
+      if (
+        error instanceof ApiError &&
+        error.code === "TAX_DOCUMENT_REQUIRES_MANUAL_REVIEW"
+      ) {
+        setFlaggedForReview(true);
+        void queryClient.invalidateQueries({ queryKey: ["tax-documents"] });
+      }
       toast.error(describeError(error, t("retryError")));
     },
   });
@@ -117,7 +126,9 @@ export function TaxDocumentRow({
     canRetry &&
     doc.type === "BOLETA_AFECTA" &&
     (doc.status === "REJECTED" || inManualReview);
-  const showRetry = canRetry && doc.canRetry && !inManualReview;
+  const showReviewNotice = inManualReview || (flaggedForReview && canReissue);
+  const showRetry =
+    canRetry && doc.canRetry && !inManualReview && !showReviewNotice;
   const typeLabel = t.has(`types.${doc.type}`) ? t(`types.${doc.type}`) : doc.type;
   const statusLabel =
     doc.status === "PENDING" && doc.needsManualRetry
@@ -168,9 +179,9 @@ export function TaxDocumentRow({
         </p>
       </div>
 
-      {doc.lastError && doc.status !== "ISSUED" ? (
+      {(doc.lastError || showReviewNotice) && doc.status !== "ISSUED" ? (
         <InlineAlert role="alert" className="rounded-xl px-3 py-2 text-xs break-words">
-          {inManualReview
+          {showReviewNotice
             ? t("manualReviewNotice")
             : (detail(doc.lastError) ?? t("lastErrorGeneric"))}
         </InlineAlert>

@@ -172,8 +172,6 @@ type MenuEditorPanelProps = {
   isAddingItem: boolean;
   isUpdatingCategory: boolean;
   isUpdatingItem: boolean;
-  isReorderingCategories: boolean;
-  isReorderingItems: boolean;
   isUploadingItemImage: boolean;
   isRemovingItemImage: boolean;
   isUpsertingCategoryTranslation: boolean;
@@ -253,8 +251,6 @@ export function MenuEditorPanel({
   isAddingItem,
   isUpdatingCategory,
   isUpdatingItem,
-  isReorderingCategories,
-  isReorderingItems,
   isUploadingItemImage,
   isRemovingItemImage,
   isUpsertingCategoryTranslation,
@@ -396,8 +392,6 @@ export function MenuEditorPanel({
               isAddingItem={isAddingItem}
               isUpdatingCategory={isUpdatingCategory}
               isUpdatingItem={isUpdatingItem}
-              isReorderingItems={isReorderingItems}
-              isDraggingDisabled={isReorderingCategories}
               isUploadingItemImage={isUploadingItemImage}
               isRemovingItemImage={isRemovingItemImage}
               isUpsertingCategoryTranslation={isUpsertingCategoryTranslation}
@@ -735,8 +729,6 @@ type CategorySectionProps = {
   isAddingItem: boolean;
   isUpdatingCategory: boolean;
   isUpdatingItem: boolean;
-  isReorderingItems: boolean;
-  isDraggingDisabled: boolean;
   isUploadingItemImage: boolean;
   isRemovingItemImage: boolean;
   isUpsertingCategoryTranslation: boolean;
@@ -797,8 +789,6 @@ function CategorySection({
   isAddingItem,
   isUpdatingCategory,
   isUpdatingItem,
-  isReorderingItems,
-  isDraggingDisabled,
   isUploadingItemImage,
   isRemovingItemImage,
   isUpsertingCategoryTranslation,
@@ -832,7 +822,7 @@ function CategorySection({
     isDragging,
   } = useSortable({
     id: category.menuCategoryId,
-    disabled: !canEdit || isDraggingDisabled,
+    disabled: !canEdit,
   });
 
   const dndAccessibility = useDndAccessibility();
@@ -1204,7 +1194,6 @@ function CategorySection({
                   item={item}
                   canEdit={canEdit}
                   availability={availability}
-                  isDraggingDisabled={isReorderingItems}
                   onEdit={() => setEditingItem(item)}
                 />
               ))}
@@ -1477,7 +1466,6 @@ type SortableItemCardProps = {
   item: MenuItemDetail;
   canEdit: boolean;
   availability: ReturnType<typeof useMenuAvailability> | null;
-  isDraggingDisabled: boolean;
   onEdit: () => void;
 };
 
@@ -1485,7 +1473,6 @@ function SortableItemCard({
   item,
   canEdit,
   availability,
-  isDraggingDisabled,
   onEdit,
 }: SortableItemCardProps) {
   const t = useTranslations("MenuStudio");
@@ -1499,7 +1486,7 @@ function SortableItemCard({
     isDragging,
   } = useSortable({
     id: item.menuItemId,
-    disabled: !canEdit || isDraggingDisabled,
+    disabled: !canEdit,
   });
 
   return (
