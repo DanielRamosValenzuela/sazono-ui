@@ -4254,6 +4254,7 @@
       "PAYMENT_CHARGE_AUTO_REFUNDED": "Cobro reembolsado automáticamente",
       "PAYMENT_CHARGE_ORPHANED": "Cobro sin pedido asociado",
       "PAYMENT_DISPUTED": "Pago en disputa",
+      "PAYMENT_ON_RESOLVED_BILL": "Pago recibido en una cuenta abandonada o anulada",
       "PIN_CHANGED": "PIN cambiado",
       "PIN_SET": "PIN definido",
       "PLATFORM_STATEMENTS_FINALIZED": "Estados de cuenta finalizados",
