@@ -1816,7 +1816,8 @@
       "recheck": "Comprobar de nuevo",
       "rechecking": "Comprobando…",
       "stillOutdated": "Todavía necesitas actualizar la app."
-    }
+    },
+    "navConsolidated": "Todas las sucursales"
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -1922,7 +1923,8 @@
     },
     "rangeTooLong": "El rango máximo es de {days} días. Acorta el período para ver los datos.",
     "rangeIncomplete": "Elige las fechas Desde y Hasta para ver el período personalizado.",
-    "rangeInvalid": "La fecha Desde no puede ser posterior a Hasta."
+    "rangeInvalid": "La fecha Desde no puede ser posterior a Hasta.",
+    "consolidatedLink": "Ver todas las sucursales"
   },
   "RestaurantDetail": {
     "backToList": "Volver a restaurantes",
@@ -3762,7 +3764,10 @@
       "TERMINAL_PROVIDER_UNAVAILABLE": "No pudimos verificar el terminal con Mercado Pago en este momento, así que no se registró. Inténtalo de nuevo en unos minutos.",
       "MENU_NOT_DRAFT": "Solo se puede reordenar una carta en borrador. Actualiza la carta e inténtalo de nuevo.",
       "MENU_REORDER_MISMATCH": "El orden enviado no coincide con lo que hay en la carta. Actualiza la carta e inténtalo de nuevo.",
-      "MENU_REORDER_STALE": "La carta cambió mientras la ordenabas. Actualízala e inténtalo de nuevo."
+      "MENU_REORDER_STALE": "La carta cambió mientras la ordenabas. Actualízala e inténtalo de nuevo.",
+      "CONSOLIDATED_ADMIN_REQUIRED": "Necesitas ser administrador de al menos una sucursal activa para ver la vista consolidada.",
+      "CONSOLIDATED_BRANCH_FORBIDDEN": "No tienes permisos de administrador en una de las sucursales elegidas.",
+      "CONSOLIDATED_TOO_MANY_BRANCHES": "Elegiste demasiadas sucursales. El máximo es {max}."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
@@ -4056,5 +4061,67 @@
     "attendedBy": "Atendida por {name}",
     "attendedByOther": "Atendida por otro mesero",
     "readOnlyHint": "Solo un administrador o supervisor puede reasignarla."
+  },
+  "Consolidated": {
+    "title": "Todas las sucursales",
+    "description": "Vista de solo lectura que suma las ventas de las sucursales que administras. Cada sucursal usa su propio día de negocio.",
+    "periodLabel": "Período",
+    "period": {
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "last7": "Últimos 7 días",
+      "last30": "Últimos 30 días",
+      "thisMonth": "Este mes",
+      "lastMonth": "Mes pasado",
+      "custom": "Personalizado"
+    },
+    "fromLabel": "Desde",
+    "toLabel": "Hasta",
+    "rangeIncomplete": "Elige las dos fechas del rango.",
+    "rangeInvalid": "La fecha inicial debe ser anterior o igual a la final.",
+    "rangeTooLong": "El rango no puede superar {days} días.",
+    "branchesLegend": "Sucursales incluidas",
+    "branchesAll": "Todas",
+    "branchesMinOne": "Debe quedar al menos una sucursal seleccionada.",
+    "compareLabel": "Comparar con el período anterior",
+    "downloadCsv": "Descargar CSV",
+    "partialNotice": "Estás viendo solo {count, plural, one {# sucursal: la que administras} other {# sucursales: las que administras}}. Los totales no incluyen las demás.",
+    "subsetNotice": "Los totales incluyen solo las sucursales marcadas.",
+    "windowsDifferNotice": "Algunas sucursales empiezan su día a otra hora, por eso cada fila puede mostrar fechas distintas. Revisa el período de cada fila.",
+    "tableTitle": "Comparación por sucursal",
+    "tableCaption": "Ventas del período por sucursal",
+    "col": {
+      "branch": "Sucursal",
+      "net": "Venta neta",
+      "share": "% del total",
+      "bills": "Cuentas",
+      "averageTicket": "Ticket promedio",
+      "tips": "Propinas",
+      "refunded": "Reembolsado",
+      "actions": "Acciones"
+    },
+    "totalRow": "Total",
+    "badgeBest": "Mayor venta",
+    "badgeLowest": "Menor venta",
+    "viewReports": "Ver reportes",
+    "viewReportsFor": "Ver reportes de {branch}",
+    "methodsTitle": "Medios de pago",
+    "methodsDescription": "Venta neta por medio de pago en todas las sucursales incluidas.",
+    "dailyTitle": "Venta neta por día",
+    "dailyDescription": "Suma de las sucursales incluidas.",
+    "noData": "Sin datos",
+    "emptyPeriodTitle": "Sin ventas en este período",
+    "emptyPeriodDescription": "Prueba con otro rango de fechas o con otras sucursales.",
+    "statusTitle": "Estado ahora",
+    "statusOpenSessions": "{count, plural, one {# cuenta abierta} other {# cuentas abiertas}}",
+    "statusTables": "{occupied} de {total} mesas ocupadas",
+    "statusAllClear": "Sin alertas",
+    "statusUnavailable": "No pudimos cargar el estado actual.",
+    "loadError": "No pudimos cargar la vista consolidada. Inténtalo de nuevo.",
+    "unavailableServer": "Esta vista todavía no está disponible en el servidor. Inténtalo más tarde.",
+    "singleTitle": "La vista consolidada necesita dos o más sucursales",
+    "singleDescription": "Aparece cuando administras al menos dos sucursales activas. Mientras tanto, usa el resumen y los reportes de tu sucursal.",
+    "singleCtaOverview": "Ir al resumen",
+    "singleCtaBranches": "Administrar sucursales"
   }
 }

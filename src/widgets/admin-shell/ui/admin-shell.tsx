@@ -9,6 +9,7 @@ import {
   CreditCard,
   Flame,
   Inbox,
+  Layers,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -235,6 +236,15 @@ export function AdminShell({ children, area }: AdminShellProps) {
             exact: true,
             attentionCount: attentionTotal,
           },
+          ...(session.selectableAdminBranches.length >= 2
+            ? [
+                {
+                  href: "/admin/consolidated",
+                  labelKey: "navConsolidated",
+                  icon: <Layers className="size-4" />,
+                },
+              ]
+            : []),
           {
             href: "/admin/team",
             labelKey: "navTeam",

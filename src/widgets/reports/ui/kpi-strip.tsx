@@ -15,6 +15,7 @@ import type {
   KpiDelta,
   KpiKey,
   ReportFilters,
+  SummaryKpisResponse,
 } from "@/shared/types/reports";
 import { formatDateKey, formatDecimal, formatPercent } from "./report-format";
 import type { DateRange } from "./report-range";
@@ -57,7 +58,7 @@ const KPI_DEFINITIONS: KpiDefinition[] = [
 
 const MONEY_KPI_KEYS: KpiKey[] = ["netSales", "tips", "averageTicket"];
 
-function Delta({
+export function Delta({
   delta,
   locale,
   money,
@@ -104,8 +105,6 @@ export function KpiStrip({
   enabled,
 }: KpiStripProps) {
   const t = useTranslations("Reports");
-  const locale = useLocale();
-  const [showAll, setShowAll] = useState(false);
   const query = useQuery({
     queryKey: ["reports", "kpis", branchId, range.from, range.to, filters],
     enabled: enabled && Boolean(token),
@@ -140,38 +139,62 @@ export function KpiStrip({
       return null;
     }
 
-    return (
-      <div className="space-y-2" aria-busy="true">
-        <section
-          aria-label={t("statsAria")}
-          className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3"
-        >
-          {KPI_DEFINITIONS.map((definition, index) => (
-            <Skeleton
-              key={definition.key}
-              className={cn(
-                "h-36 w-full rounded-3xl sm:h-28",
-                index >= 2 && "hidden sm:block",
-              )}
-            />
-          ))}
-        </section>
-        <Skeleton className="h-10 w-full rounded-full sm:hidden" />
-        <Skeleton className="h-4 w-48" />
-      </div>
-    );
+    return <KpiCardsSkeleton />;
   }
 
+  return <KpiCards data={data} isPlaceholderData={query.isPlaceholderData} />;
+}
+
+type KpiCardsData = Pick<
+  SummaryKpisResponse,
+  "current" | "previous" | "delta" | "previousRange"
+>;
+
+export function KpiCardsSkeleton() {
+  const t = useTranslations("Reports");
+
+  return (
+    <div className="space-y-2" aria-busy="true">
+      <section
+        aria-label={t("statsAria")}
+        className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3"
+      >
+        {KPI_DEFINITIONS.map((definition, index) => (
+          <Skeleton
+            key={definition.key}
+            className={cn(
+              "h-36 w-full rounded-3xl sm:h-28",
+              index >= 2 && "hidden sm:block",
+            )}
+          />
+        ))}
+      </section>
+      <Skeleton className="h-10 w-full rounded-full sm:hidden" />
+      <Skeleton className="h-4 w-48" />
+    </div>
+  );
+}
+
+export function KpiCards({
+  data,
+  isPlaceholderData,
+}: {
+  data: KpiCardsData;
+  isPlaceholderData: boolean;
+}) {
+  const t = useTranslations("Reports");
+  const locale = useLocale();
+  const [showAll, setShowAll] = useState(false);
   const { current, previous, delta, previousRange } = data;
 
   return (
     <div className="space-y-2">
       <section
         aria-label={t("statsAria")}
-        aria-busy={query.isPlaceholderData}
+        aria-busy={isPlaceholderData}
         className={cn(
           "grid grid-cols-2 gap-3 transition-opacity sm:gap-4 xl:grid-cols-3",
-          query.isPlaceholderData && "opacity-60",
+          isPlaceholderData && "opacity-60",
         )}
       >
         {KPI_DEFINITIONS.map((definition, index) => {

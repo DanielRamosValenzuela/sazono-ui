@@ -1816,7 +1816,8 @@
       "recheck": "Check again",
       "rechecking": "Checking…",
       "stillOutdated": "You still need to update the app."
-    }
+    },
+    "navConsolidated": "All branches"
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -1922,7 +1923,8 @@
     },
     "rangeTooLong": "The maximum range is {days} days. Shorten the period to see the data.",
     "rangeIncomplete": "Pick both From and To dates to see the custom period.",
-    "rangeInvalid": "The From date cannot be later than To."
+    "rangeInvalid": "The From date cannot be later than To.",
+    "consolidatedLink": "View all branches"
   },
   "RestaurantDetail": {
     "backToList": "Back to restaurants",
@@ -3762,7 +3764,10 @@
       "TERMINAL_PROVIDER_UNAVAILABLE": "We could not verify the terminal with Mercado Pago right now, so it was not registered. Try again in a few minutes.",
       "MENU_NOT_DRAFT": "Only a draft menu can be reordered. Refresh the menu and try again.",
       "MENU_REORDER_MISMATCH": "The order sent does not match what is on the menu. Refresh the menu and try again.",
-      "MENU_REORDER_STALE": "The menu changed while you were reordering it. Refresh it and try again."
+      "MENU_REORDER_STALE": "The menu changed while you were reordering it. Refresh it and try again.",
+      "CONSOLIDATED_ADMIN_REQUIRED": "You need to be an administrator of at least one active branch to see the consolidated view.",
+      "CONSOLIDATED_BRANCH_FORBIDDEN": "You do not have administrator permissions on one of the selected branches.",
+      "CONSOLIDATED_TOO_MANY_BRANCHES": "You selected too many branches. The maximum is {max}."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
@@ -4056,5 +4061,67 @@
     "attendedBy": "Attended by {name}",
     "attendedByOther": "Attended by another waiter",
     "readOnlyHint": "Only an admin or supervisor can reassign it."
+  },
+  "Consolidated": {
+    "title": "All branches",
+    "description": "Read-only view that adds up sales across the branches you manage. Each branch uses its own business day.",
+    "periodLabel": "Period",
+    "period": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "last7": "Last 7 days",
+      "last30": "Last 30 days",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "custom": "Custom"
+    },
+    "fromLabel": "From",
+    "toLabel": "Until",
+    "rangeIncomplete": "Pick both dates of the range.",
+    "rangeInvalid": "The start date must be on or before the end date.",
+    "rangeTooLong": "The range cannot exceed {days} days.",
+    "branchesLegend": "Included branches",
+    "branchesAll": "All",
+    "branchesMinOne": "At least one branch must stay selected.",
+    "compareLabel": "Compare with the previous period",
+    "downloadCsv": "Download CSV",
+    "partialNotice": "You are only seeing {count, plural, one {# branch: the one you manage} other {# branches: the ones you manage}}. Totals do not include the others.",
+    "subsetNotice": "Totals include only the checked branches.",
+    "windowsDifferNotice": "Some branches start their business day at a different hour, so rows may cover different dates. Check each row's period.",
+    "tableTitle": "Branch comparison",
+    "tableCaption": "Period sales by branch",
+    "col": {
+      "branch": "Branch",
+      "net": "Net sales",
+      "share": "% of total",
+      "bills": "Bills",
+      "averageTicket": "Average ticket",
+      "tips": "Tips",
+      "refunded": "Refunded",
+      "actions": "Actions"
+    },
+    "totalRow": "Total",
+    "badgeBest": "Top sales",
+    "badgeLowest": "Lowest sales",
+    "viewReports": "View reports",
+    "viewReportsFor": "View reports for {branch}",
+    "methodsTitle": "Payment methods",
+    "methodsDescription": "Net sales by payment method across the included branches.",
+    "dailyTitle": "Net sales per day",
+    "dailyDescription": "Sum of the included branches.",
+    "noData": "No data",
+    "emptyPeriodTitle": "No sales in this period",
+    "emptyPeriodDescription": "Try another date range or other branches.",
+    "statusTitle": "Right now",
+    "statusOpenSessions": "{count, plural, one {# open bill} other {# open bills}}",
+    "statusTables": "{occupied} of {total} tables occupied",
+    "statusAllClear": "No alerts",
+    "statusUnavailable": "We could not load the current status.",
+    "loadError": "We could not load the consolidated view. Try again.",
+    "unavailableServer": "This view is not available on the server yet. Try again later.",
+    "singleTitle": "The consolidated view needs two or more branches",
+    "singleDescription": "It shows up when you manage at least two active branches. Meanwhile, use the overview and reports of your branch.",
+    "singleCtaOverview": "Go to overview",
+    "singleCtaBranches": "Manage branches"
   }
 }
