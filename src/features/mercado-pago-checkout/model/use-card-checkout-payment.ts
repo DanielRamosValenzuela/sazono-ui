@@ -30,6 +30,11 @@ const DEFAULT_POLL_INTERVAL_MS = 2_000;
 const DEFAULT_POLL_TIMEOUT_MS = 30_000;
 
 const PAYMENT_IN_REVIEW_CODE = "PAYMENT_IN_REVIEW";
+const PAYMENT_IN_PROGRESS_CODE = "PAYMENT_IN_PROGRESS";
+const SILENT_DECLINE_CODES = [
+  "PAYMENT_IDEMPOTENCY_KEY_REUSED",
+  "PAYMENT_IDEMPOTENCY_KEY_INVALID",
+];
 
 function isAmbiguousNetworkError(error: unknown): boolean {
   if (!(error instanceof ApiError)) {
@@ -42,11 +47,25 @@ function isAmbiguousNetworkError(error: unknown): boolean {
 
   const details = error.details as { code?: unknown } | null | undefined;
 
-  return error.status === 409 && details?.code === PAYMENT_IN_REVIEW_CODE;
+  return (
+    error.status === 409 &&
+    (details?.code === PAYMENT_IN_REVIEW_CODE ||
+      details?.code === PAYMENT_IN_PROGRESS_CODE)
+  );
 }
 
 function extractDeclineMessage(error: unknown): string {
-  return error instanceof ApiError ? apiErrorMessage(error, "") : "";
+  if (!(error instanceof ApiError)) {
+    return "";
+  }
+
+  const details = error.details as { code?: unknown } | null | undefined;
+
+  if (SILENT_DECLINE_CODES.includes(String(details?.code))) {
+    return "";
+  }
+
+  return apiErrorMessage(error, "");
 }
 
 function wait(ms: number): Promise<void> {
