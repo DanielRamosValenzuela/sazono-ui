@@ -210,6 +210,7 @@ function CreateView({
 }: CreateViewProps) {
   const t = useTranslations("QrPage");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateQrBill(qrToken);
   const getKey = useIdempotencyAttempt();
   const { confirm, dialog: confirmDialog } = useConfirm();
@@ -232,6 +233,7 @@ function CreateView({
     }) => qrSplitApi.createBillSplit(qrToken, payload, getKey(payload)),
     onSuccess: (split, { payload }) => {
       getKey.reset();
+      queryClient.setQueryData(["qr-split", qrToken], split);
       invalidate();
 
       if (payload.mode === "ITEMS") {
