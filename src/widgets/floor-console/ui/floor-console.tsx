@@ -78,6 +78,7 @@ import type { BranchOpenBill, CurrentBill } from "@/shared/types/billing";
 import type {
   FloorTable,
   TableSessionDetail,
+  TableSessionOpenedBy,
   TableSessionSource,
   TableSessionStatus,
 } from "@/shared/types/floor";
@@ -2405,7 +2406,7 @@ interface TableDetailSheetProps {
   branchId: string;
   table: FloorTable;
   session: { tableSessionId: string; openedAt: string; guestCount: number | null } | undefined;
-  sessionSource: TableSessionSource | undefined;
+  sessionSource: TableSessionOpenedBy | undefined;
   activeSessionId: string;
   isSessionFetching: boolean;
   isSessionError: boolean;
@@ -2588,7 +2589,13 @@ function TableDetailSheet({
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span>
               {t("sessionSource")}:{" "}
-              {t(sessionSource === "CASHIER" ? "sourceCashier" : "sourceWaiter")}
+              {t(
+                sessionSource === "CASHIER"
+                  ? "sourceCashier"
+                  : sessionSource === "QR"
+                    ? "sourceQr"
+                    : "sourceWaiter",
+              )}
             </span>
             <span>
               {t("sessionOpenedAt")}: {formatDateTime(locale, session?.openedAt ?? table.currentSession!.openedAt)}

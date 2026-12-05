@@ -8,10 +8,12 @@ export type TableSessionStatus =
 
 export type TableSessionSource = "WAITER" | "CASHIER";
 
+export type TableSessionOpenedBy = TableSessionSource | "QR";
+
 export interface CurrentTableSessionSummary {
   tableSessionId: string;
   status: TableSessionStatus;
-  openedBySource: TableSessionSource;
+  openedBySource: TableSessionOpenedBy;
   openedAt: string;
   assignedStaffUserId: string | null;
   assignedStaffName?: string | null;
@@ -80,7 +82,7 @@ export interface TableSessionDetail {
   tableId: string;
   branchId: string;
   status: TableSessionStatus;
-  openedBySource: TableSessionSource;
+  openedBySource: TableSessionOpenedBy;
   openedAt: string;
   closeReason: string | null;
   closedAt: string | null;
