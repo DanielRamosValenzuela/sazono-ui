@@ -1,27 +1,8 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { envValue } from "./src/shared/config/env-value";
+import { getImageHosts } from "./src/shared/config/content-security-policy";
 
-const DEFAULT_IMAGE_HOSTS = "cuiwvxblhkqxenaspnmi.supabase.co";
-const isDev = process.env.NODE_ENV !== "production";
-
-const imageHosts = (envValue(process.env.IMAGE_HOSTS) ?? DEFAULT_IMAGE_HOSTS)
-  .split(",")
-  .map((host) => host.trim())
-  .filter(Boolean);
-
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://sdk.mercadopago.com https://*.mercadopago.com`,
-  "style-src 'self' 'unsafe-inline'",
-  "font-src 'self' data:",
-  `img-src 'self' data: blob: ${imageHosts.map((host) => `https://${host}`).join(" ")} https://*.mercadopago.com https://*.mlstatic.com`,
-  `connect-src 'self' https://*.mercadopago.com https://*.mercadolibre.com${isDev ? " ws: wss:" : ""}`,
-  "frame-src https://*.mercadopago.com",
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "object-src 'none'",
-].join("; ");
+const imageHosts = getImageHosts();
 
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
@@ -31,7 +12,6 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=()",
   },
-  { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
 ];
 
 const nextConfig: NextConfig = {
