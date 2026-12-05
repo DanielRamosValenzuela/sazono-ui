@@ -458,7 +458,21 @@
     "cancelOrder_successToast": "Order cancelled.",
     "cancelOrder_inProgressToast": "A payment is in progress for this order. Wait a few seconds and try again.",
     "cancelOrder_notCancellableToast": "This order can no longer be cancelled.",
-    "cancelOrder_errorToast": "We could not cancel the order. Please try again."
+    "cancelOrder_errorToast": "We could not cancel the order. Please try again.",
+    "menu_filter_label": "Filter by diet or allergens",
+    "menu_filter_VEGETARIAN": "Vegetarian",
+    "menu_filter_VEGAN": "Vegan",
+    "menu_filter_SPICY": "Spicy",
+    "menu_filter_GLUTEN_FREE": "Gluten-free",
+    "menu_filter_LACTOSE_FREE": "Lactose-free",
+    "menu_filter_NUTS_FREE": "Nut-free",
+    "menu_filter_EGG_FREE": "Egg-free",
+    "menu_filter_SEAFOOD_FREE": "Seafood-free",
+    "menu_filter_clear": "Clear filters",
+    "menu_filter_results": "{count, plural, one {# dish matches} other {# dishes match}}",
+    "menu_filter_empty_title": "No dishes match",
+    "menu_filter_empty_description": "Try removing a filter.",
+    "menu_filter_disclaimer": "The -free filters only hide dishes the restaurant declares with that allergen; an unlabeled dish may still appear. If you have an allergy, tell your waiter before ordering."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -1365,7 +1379,14 @@
     "soldOutSwitchLabel": "Availability of {name}",
     "kioskEnter": "Full screen",
     "kioskExit": "Exit full screen",
-    "statusTabsLabel": "Ticket status"
+    "statusTabsLabel": "Ticket status",
+    "allergyBadge": "ALLERGY",
+    "allergenLine": "Contains: {list}",
+    "allergen_GLUTEN": "gluten",
+    "allergen_LACTOSE": "lactose",
+    "allergen_NUTS": "nuts",
+    "allergen_EGG": "egg",
+    "allergen_SEAFOOD": "seafood"
   },
   "AdminPage": {
     "eyebrow": "Admin",

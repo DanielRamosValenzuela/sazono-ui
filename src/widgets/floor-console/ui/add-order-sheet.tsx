@@ -67,6 +67,7 @@ import {
 } from "@/shared/lib/order-draft";
 import { useHistoryOverlay } from "@/shared/lib/use-history-overlay";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
+import { DietaryTagBadges } from "@/shared/ui/dietary-tag-badges";
 import { ModifierGroupsPicker } from "@/shared/ui/modifier-groups-picker";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
@@ -465,6 +466,7 @@ export function AddOrderSheet({
                                       ? ` · ${t("addOrderItemInCart", { count: quantity })}`
                                       : ""}
                                   </p>
+                                  <DietaryTagBadges tags={item.dietaryTags} className="mt-1" />
                                 </div>
 
                                 {item.isAvailable && canManageAvailability ? (

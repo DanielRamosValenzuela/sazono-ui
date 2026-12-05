@@ -458,7 +458,21 @@
     "cancelOrder_successToast": "Pedido cancelado.",
     "cancelOrder_inProgressToast": "Hay un pago en curso para este pedido. Espera unos segundos e inténtalo de nuevo.",
     "cancelOrder_notCancellableToast": "Este pedido ya no se puede cancelar.",
-    "cancelOrder_errorToast": "No pudimos cancelar el pedido. Inténtalo de nuevo."
+    "cancelOrder_errorToast": "No pudimos cancelar el pedido. Inténtalo de nuevo.",
+    "menu_filter_label": "Filtrar por dieta o alérgenos",
+    "menu_filter_VEGETARIAN": "Vegetariano",
+    "menu_filter_VEGAN": "Vegano",
+    "menu_filter_SPICY": "Picante",
+    "menu_filter_GLUTEN_FREE": "Sin gluten",
+    "menu_filter_LACTOSE_FREE": "Sin lactosa",
+    "menu_filter_NUTS_FREE": "Sin frutos secos",
+    "menu_filter_EGG_FREE": "Sin huevo",
+    "menu_filter_SEAFOOD_FREE": "Sin mariscos",
+    "menu_filter_clear": "Limpiar filtros",
+    "menu_filter_results": "{count, plural, one {# plato coincide} other {# platos coinciden}}",
+    "menu_filter_empty_title": "Ningún plato coincide",
+    "menu_filter_empty_description": "Prueba quitando algún filtro.",
+    "menu_filter_disclaimer": "Los filtros Sin… solo ocultan los platos que el local declara con ese alérgeno; un plato sin etiqueta puede aparecer igual. Si tienes alergia, avísale a tu mesero antes de pedir."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -1365,7 +1379,14 @@
     "soldOutSwitchLabel": "Disponibilidad de {name}",
     "kioskEnter": "Pantalla completa",
     "kioskExit": "Salir de pantalla completa",
-    "statusTabsLabel": "Estado de los tickets"
+    "statusTabsLabel": "Estado de los tickets",
+    "allergyBadge": "ALERGIA",
+    "allergenLine": "Contiene: {list}",
+    "allergen_GLUTEN": "gluten",
+    "allergen_LACTOSE": "lactosa",
+    "allergen_NUTS": "frutos secos",
+    "allergen_EGG": "huevo",
+    "allergen_SEAFOOD": "mariscos"
   },
   "AdminPage": {
     "eyebrow": "Administración",
