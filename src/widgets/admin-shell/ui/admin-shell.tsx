@@ -481,7 +481,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
 
       <div className="flex min-h-screen min-w-0 flex-col">
         <header className="sticky top-0 z-20 border-b border-border/70 bg-background/85 pt-[var(--safe-top)] backdrop-blur">
-          <div className="flex items-center justify-between gap-3 pr-[max(1rem,var(--safe-right))] pl-[max(1rem,var(--safe-left))] py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pr-[max(1rem,var(--safe-right))] pl-[max(1rem,var(--safe-left))] py-3 sm:px-6">
             <div
               className={
                 collapseToHeader ? "flex items-center gap-3" : "flex items-center gap-3 lg:hidden"
@@ -510,7 +510,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
               </div>
             </div>
             {!collapseToHeader ? <div className="hidden lg:block" /> : null}
-            <div className="ml-auto flex items-center gap-2">
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
             {attentionTotal > 0 ? (
               <Button
                 variant="outline"
@@ -527,7 +527,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
             <AlertsBell />
             <div
               className={
-                "hidden items-center gap-2 lg:flex"
+                "hidden flex-wrap items-center justify-end gap-2 lg:flex"
               }
             >
               <LocaleSwitcher />

@@ -111,9 +111,10 @@ export function RestaurantLogin({
         restaurantSlug: slug,
         firstName: response.user.firstName,
         hasPin:
-          stored?.staffUserId === response.user.profileId
+          response.user.hasPin ??
+          (stored?.staffUserId === response.user.profileId
             ? stored.hasPin
-            : false,
+            : false),
       };
 
       await savePinLoginCandidate(nextCandidate);

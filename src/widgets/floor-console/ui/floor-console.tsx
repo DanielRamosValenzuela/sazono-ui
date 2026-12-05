@@ -2584,16 +2584,14 @@ function TableDetailSheet({
         </div>
       ) : (
         <div className="mt-4 space-y-5">
-          <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span>
               {t("sessionSource")}:{" "}
               {t(sessionSource === "CASHIER" ? "sourceCashier" : "sourceWaiter")}
             </span>
-            <span aria-hidden>·</span>
             <span>
               {t("sessionOpenedAt")}: {formatDateTime(locale, session?.openedAt ?? table.currentSession!.openedAt)}
             </span>
-            <span aria-hidden>·</span>
             <span className="inline-flex items-center gap-1">
               <Users className="size-3.5" />
               {guestCount === null

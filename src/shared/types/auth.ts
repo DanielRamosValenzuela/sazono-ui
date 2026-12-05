@@ -24,6 +24,7 @@ export type AuthenticatedProfile = {
   lastName: string;
   restaurantId: string | null;
   restaurantSlug?: string | null;
+  hasPin?: boolean;
   isRestaurantOwner?: boolean;
   branchRoles: StaffBranchRole[];
 };
