@@ -26,7 +26,7 @@
 22. [22 Landing: carrusel de fotos y créditos](22-landing-carrusel-y-creditos.md)
 23. [23 Glosario de textos (es / en)](23-glosario-de-textos.md)
 
-Fuera de la numeración: [Glosario de textos de la interfaz](glosario.md), con las reglas para escribir `messages/es.json` y `messages/en.json`.
+Fuera de la numeración: [Glosario de textos de la interfaz](glosario.md), con las reglas para escribir `messages/es.json` y `messages/en.json`. [Pruebas automáticas de la interfaz](pruebas-automaticas.md): `npm test` y `npm run test:e2e`.
 
 Nota: el doc 21 describe el estado de la UI después de la auditoría integral (sistema de diseño y accesibilidad, paquetes de mensajes por área, cliente HTTP y sesión, rendimiento, pantallas, errores y variables de entorno). Si difiere de un doc anterior, manda el 21; su tabla "Documentos previos superados" lista qué afirmaciones cambiaron.
 

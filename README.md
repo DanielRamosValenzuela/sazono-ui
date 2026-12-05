@@ -30,6 +30,8 @@ src/
 ```bash
 npm run dev
 npm run lint
+npm test
+npm run test:e2e
 ```
 
 ## Variables de entorno
