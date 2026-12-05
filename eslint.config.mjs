@@ -34,7 +34,7 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    files: ["src/**/*.{js,mjs,cjs,ts,tsx}", "*.config.{js,mjs,cjs,ts}", "scripts/**/*.{js,mjs,cjs,ts}", "public/**/*.js"],
+    files: ["src/**/*.{js,mjs,cjs,ts,tsx}", "e2e/**/*.{ts,tsx}", "*.config.{js,mjs,cjs,ts,mts}", "scripts/**/*.{js,mjs,cjs,ts}", "public/**/*.js"],
     plugins: {
       project: noProjectCommentsPlugin,
     },
@@ -59,6 +59,9 @@ const eslintConfig = defineConfig([
     "build/**",
     "graphify-out/**",
     "next-env.d.ts",
+    "test-results/**",
+    "playwright-report/**",
+    "coverage/**",
   ]),
 ]);
 
