@@ -18,7 +18,7 @@ export function InactiveBranchesGate({ children }: PropsWithChildren) {
     <InlineAlert
       role="alert"
       tone="danger"
-      className="rounded-4xl p-5"
+      className="rounded-4xl p-5 text-base"
     >
       <div className="flex items-start gap-3">
         <AlertCircle className="mt-1 size-5 shrink-0" />

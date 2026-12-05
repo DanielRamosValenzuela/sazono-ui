@@ -523,7 +523,7 @@ function RefundForm({
       <InlineAlert
         role="alert"
         tone="danger"
-        className="flex flex-col items-center gap-3 rounded-2xl px-6 py-8 text-center text-foreground"
+        className="flex flex-col items-center gap-3 rounded-2xl px-6 py-8 text-center text-base text-foreground"
       >
         <CircleAlert className="size-6 text-destructive" aria-hidden="true" />
         <p className="font-semibold text-destructive">

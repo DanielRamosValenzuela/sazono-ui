@@ -102,7 +102,7 @@ export function ReportQueryState({
       <InlineAlert
         role="alert"
         tone="danger"
-        className="flex flex-col items-center gap-3 rounded-3xl px-6 py-10 text-center text-foreground"
+        className="flex flex-col items-center gap-3 rounded-3xl px-6 py-10 text-center text-base text-foreground"
       >
         <CircleAlert className="size-6 text-destructive" />
         <div>

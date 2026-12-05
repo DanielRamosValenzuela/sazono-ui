@@ -1960,7 +1960,7 @@ interface InlineErrorProps {
 
 function InlineError({ title, description }: InlineErrorProps) {
   return (
-    <InlineAlert tone="danger" className="rounded-4xl p-5">
+    <InlineAlert tone="danger" className="rounded-4xl p-5 text-base">
       <div className="flex items-start gap-3">
         <AlertCircle className="mt-1 size-5 shrink-0" />
         <div>
