@@ -22,6 +22,7 @@ import { PaymentMethodOptions } from "@/features/payment-method-picker/ui/paymen
 import { qrApi } from "@/shared/api/qr-api";
 import { getApiErrorCode } from "@/shared/lib/api-error-code";
 import { formatAppDateTime, formatMoney } from "@/shared/lib/format";
+import { useIdempotencyAttempt } from "@/shared/lib/use-idempotency-attempt";
 import { getPaymentProviderLabelKey } from "@/shared/lib/payment-provider-label";
 import { PaymentProviderLogo } from "@/shared/ui/payment-provider-logo";
 import { isTransientApiError } from "@/shared/lib/transient-api-error";
@@ -169,6 +170,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
   const [brickInstanceKey, setBrickInstanceKey] = useState(0);
   const [brickFailed, setBrickFailed] = useState(false);
   const [unverified, setUnverified] = useState(false);
+  const getIdempotencyKey = useIdempotencyAttempt();
   const [chosenProvider, setChosenProvider] =
     useState<PaymentGatewayProvider | null>(null);
 
@@ -290,7 +292,8 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
             ...(tipAmount > 0 ? { tipAmount: String(tipAmount) } : {}),
             ...checkout,
           },
-          signal
+          signal,
+          getIdempotencyKey({ participantToken, tipAmount })
         )
         .then(() => undefined),
     pollStatus: async () => {
@@ -306,6 +309,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       return "unresolved";
     },
     onApproved: () => {
+      getIdempotencyKey.reset();
       toast.success(t("paySuccessToast"));
       void participantQuery.refetch();
     },
@@ -315,6 +319,7 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
         return;
       }
 
+      getIdempotencyKey.reset();
       setBrickInstanceKey((key) => key + 1);
       toast.error(error ? describePayError(error) : t("payDeclinedToast"));
 

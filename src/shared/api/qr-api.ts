@@ -86,7 +86,8 @@ export const qrApi = {
     qrToken: string,
     orderId: string,
     payload: PayQrOrderRequest = {},
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    idempotencyKey?: string
   ) {
     return apiRequest<PaymentResult>(
       `/qr/tables/${encodeURIComponent(qrToken)}/orders/${orderId}/pay`,
@@ -94,6 +95,7 @@ export const qrApi = {
         method: "POST",
         body: payload,
         signal,
+        ...(idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : {}),
       }
     );
   },
@@ -104,13 +106,19 @@ export const qrApi = {
       )}/payment-status`
     );
   },
-  payBill(qrToken: string, payload: PayQrBillRequest, signal?: AbortSignal) {
+  payBill(
+    qrToken: string,
+    payload: PayQrBillRequest,
+    signal?: AbortSignal,
+    idempotencyKey?: string
+  ) {
     return apiRequest<PaymentResult>(
       `/qr/tables/${encodeURIComponent(qrToken)}/bill/payments`,
       {
         method: "POST",
         body: payload,
         signal,
+        ...(idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : {}),
       }
     );
   },
@@ -159,7 +167,8 @@ export const qrApi = {
   payBillSplitParticipant(
     participantToken: string,
     payload: PayBillSplitParticipantRequest = {},
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    idempotencyKey?: string
   ) {
     return apiRequest<PaymentResult>(
       `/qr/split-participants/${encodeURIComponent(participantToken)}/pay`,
@@ -167,6 +176,7 @@ export const qrApi = {
         method: "POST",
         body: payload,
         signal,
+        ...(idempotencyKey ? { headers: { "Idempotency-Key": idempotencyKey } } : {}),
       }
     );
   },

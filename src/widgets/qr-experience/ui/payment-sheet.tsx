@@ -13,6 +13,7 @@ import { useCardCheckoutPayment } from "@/features/mercado-pago-checkout/model/u
 import { PaymentMethodOptions } from "@/features/payment-method-picker/ui/payment-method-options";
 import { qrApi } from "@/shared/api/qr-api";
 import { formatMoney } from "@/shared/lib/format";
+import { useIdempotencyAttempt } from "@/shared/lib/use-idempotency-attempt";
 import { getPaymentProviderLabelKey } from "@/shared/lib/payment-provider-label";
 import { PaymentProviderLogo } from "@/shared/ui/payment-provider-logo";
 import { setPaymentRedirectReturnPath } from "@/shared/lib/payment-redirect-return-path";
@@ -50,6 +51,7 @@ export function PaymentSheet({
 }: PaymentSheetProps) {
   const t = useTranslations("QrPage");
   const describePayError = useQrPayErrorText();
+  const getIdempotencyKey = useIdempotencyAttempt();
   const [tipChoice, setTipChoice] = useState<number | null>(null);
   const [customTip, setCustomTip] = useState("");
   const [useCustomTip, setUseCustomTip] = useState(false);
@@ -113,7 +115,8 @@ export function PaymentSheet({
             ...(tipAmount > 0 ? { tipAmount: String(tipAmount) } : {}),
             ...checkout,
           },
-          signal
+          signal,
+          getIdempotencyKey({ orderId: order.orderId, tipAmount })
         )
         .then(() => undefined),
     pollStatus: async () => {
@@ -141,10 +144,15 @@ export function PaymentSheet({
       return "unresolved";
     },
     onApproved: () => {
+      getIdempotencyKey.reset();
       toast.success(t("pay_successToast"));
       onPaid();
     },
     onDeclined: (reason, message) => {
+      if (reason === "declined") {
+        getIdempotencyKey.reset();
+      }
+
       setBrickInstanceKey((key) => key + 1);
       toast.error(
         reason === "unverified"
