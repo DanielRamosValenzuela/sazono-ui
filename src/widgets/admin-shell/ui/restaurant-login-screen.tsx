@@ -176,7 +176,7 @@ export function RestaurantLoginScreen({
             </Button>
           </form>
 
-          <p className="mt-6 flex flex-col items-center text-center text-sm">
+          <p className="mt-6 flex flex-col items-center gap-2 pointer-coarse:gap-0 text-center text-sm">
             <Link
               href="/recuperar"
               className="inline-flex items-center font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:min-h-11"
