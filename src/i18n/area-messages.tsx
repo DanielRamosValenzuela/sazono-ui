@@ -13,6 +13,7 @@ const publicOnly = [
   "PaymentReturn",
   "RestaurantLoginScreen",
   "PinLogin",
+  "PasswordRecovery",
 ];
 
 const adminOnly = [
@@ -54,6 +55,7 @@ const areas = {
       "TermsPage",
       "PrivacyPage",
       "FindRestaurantScreen",
+      "PasswordRecovery",
     ],
   },
   login: {

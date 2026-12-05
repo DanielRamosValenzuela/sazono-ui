@@ -1382,7 +1382,8 @@
     "emailPlaceholder": "you@sazono.com",
     "restaurantPrompt": "Do you manage a restaurant?",
     "restaurantLink": "Go to the restaurant login",
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "forgotPassword": "Forgot your password?"
   },
   "RestaurantLoginScreen": {
     "subtitle": "Sign in with your account for this restaurant.",
@@ -1400,7 +1401,8 @@
     "loadErrorDescription": "Check your connection and try again.",
     "retry": "Try again",
     "findRestaurant": "Find my restaurant",
-    "changeRestaurant": "Switch restaurant"
+    "changeRestaurant": "Switch restaurant",
+    "forgotPassword": "Forgot your password?"
   },
   "StaffLoginRequired": {
     "title": "Sign in to continue",
@@ -3629,7 +3631,9 @@
     "paymentReturn": "Payment result",
     "qr": "Menu and order",
     "split": "Split the bill",
-    "restaurantLogin": "Restaurant sign in"
+    "restaurantLogin": "Restaurant sign in",
+    "recoverPassword": "Recover password",
+    "resetPassword": "New password"
   },
   "ApiErrors": {
     "network": "We couldn't reach the server. Check your connection and try again.",
@@ -3733,7 +3737,9 @@
       "AUDIT_DATE_INVALID": "The date you entered is not valid.",
       "AUDIT_RANGE_INVALID": "The start date cannot be after the end date.",
       "BILL_NOT_PAYABLE": "This bill no longer accepts payments: it may already be paid, abandoned or voided.",
-      "PAYMENT_IN_PROGRESS": "A payment is in progress on this bill. Wait a few seconds and try again."
+      "PAYMENT_IN_PROGRESS": "A payment is in progress on this bill. Wait a few seconds and try again.",
+      "PASSWORD_RESET_TOKEN_INVALID": "The link is not valid or has expired. Request a new one.",
+      "MAIL_NOT_CONFIGURED": "Email recovery is not available right now. Ask your administrator to reset your password."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
@@ -4013,5 +4019,37 @@
     "cancel": "Cancel",
     "success": "Your PIN was updated.",
     "error": "We could not change the PIN. Please try again."
+  },
+  "PasswordRecovery": {
+    "forgotTitle": "Forgot your password?",
+    "forgotSubtitle": "Enter the email you sign in with and we will send you a link to choose a new password.",
+    "email": "Email",
+    "emailPlaceholder": "you@email.com",
+    "emailRequired": "Enter your email.",
+    "emailInvalid": "Check the email: it looks incomplete.",
+    "submit": "Send link",
+    "submitting": "Sending...",
+    "sentTitle": "Check your email",
+    "sentDescription": "If the email belongs to an active account, we sent you a link that expires in 30 minutes. Check your spam folder too.",
+    "useAnotherEmail": "Use another email",
+    "unavailable": "Email recovery is not available right now. Ask your administrator to reset your password.",
+    "backToLogin": "Back to sign in",
+    "platformLogin": "Sazono team sign in",
+    "resetTitle": "Choose a new password",
+    "resetSubtitle": "Once saved, your sessions on other devices will stop renewing.",
+    "newPassword": "New password",
+    "confirmPassword": "Repeat the new password",
+    "minHint": "At least {count} characters.",
+    "passwordTooShort": "The password must be at least {count} characters.",
+    "mismatch": "The passwords do not match.",
+    "resetSubmit": "Save password",
+    "resetSubmitting": "Saving...",
+    "resetDoneTitle": "Password updated",
+    "resetDoneDescription": "You can now sign in with your new password.",
+    "goToLogin": "Go to sign in",
+    "missingToken": "This link is incomplete. Request a new one to continue.",
+    "requestNewLink": "Request a new link",
+    "invalidHint": "If you already saved a password with this link, sign in with it.",
+    "resetError": "We could not save the password. Please try again."
   }
 }

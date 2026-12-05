@@ -1382,7 +1382,8 @@
     "emailPlaceholder": "tucorreo@sazono.cl",
     "restaurantPrompt": "¿Administras un restaurante?",
     "restaurantLink": "Ir al ingreso de restaurantes",
-    "backHome": "Volver al inicio"
+    "backHome": "Volver al inicio",
+    "forgotPassword": "¿Olvidaste tu contraseña?"
   },
   "RestaurantLoginScreen": {
     "subtitle": "Entra con tu cuenta de este restaurante.",
@@ -1400,7 +1401,8 @@
     "loadErrorDescription": "Revisa tu conexión e inténtalo de nuevo.",
     "retry": "Reintentar",
     "findRestaurant": "Buscar mi restaurante",
-    "changeRestaurant": "Cambiar de restaurante"
+    "changeRestaurant": "Cambiar de restaurante",
+    "forgotPassword": "¿Olvidaste tu contraseña?"
   },
   "StaffLoginRequired": {
     "title": "Inicia sesión para continuar",
@@ -3629,7 +3631,9 @@
     "paymentReturn": "Resultado del pago",
     "qr": "Carta y pedido",
     "split": "Dividir la cuenta",
-    "restaurantLogin": "Ingresar al restaurante"
+    "restaurantLogin": "Ingresar al restaurante",
+    "recoverPassword": "Recuperar contraseña",
+    "resetPassword": "Nueva contraseña"
   },
   "ApiErrors": {
     "network": "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
@@ -3733,7 +3737,9 @@
       "AUDIT_DATE_INVALID": "La fecha indicada no es válida.",
       "AUDIT_RANGE_INVALID": "La fecha inicial no puede ser posterior a la final.",
       "BILL_NOT_PAYABLE": "La cuenta ya no admite pagos: puede que ya esté pagada, abandonada o anulada.",
-      "PAYMENT_IN_PROGRESS": "Hay un pago en curso sobre esta cuenta. Espera unos segundos e inténtalo de nuevo."
+      "PAYMENT_IN_PROGRESS": "Hay un pago en curso sobre esta cuenta. Espera unos segundos e inténtalo de nuevo.",
+      "PASSWORD_RESET_TOKEN_INVALID": "El enlace no es válido o ya venció. Solicita uno nuevo.",
+      "MAIL_NOT_CONFIGURED": "La recuperación por correo no está disponible por ahora. Pide a tu administrador que restablezca tu contraseña."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
@@ -4013,5 +4019,37 @@
     "cancel": "Cancelar",
     "success": "Tu PIN quedó actualizado.",
     "error": "No pudimos cambiar el PIN. Inténtalo de nuevo."
+  },
+  "PasswordRecovery": {
+    "forgotTitle": "¿Olvidaste tu contraseña?",
+    "forgotSubtitle": "Escribe el correo con el que ingresas y te enviaremos un enlace para elegir una contraseña nueva.",
+    "email": "Correo electrónico",
+    "emailPlaceholder": "tu@correo.cl",
+    "emailRequired": "Escribe tu correo.",
+    "emailInvalid": "Revisa el correo: parece incompleto.",
+    "submit": "Enviar enlace",
+    "submitting": "Enviando...",
+    "sentTitle": "Revisa tu correo",
+    "sentDescription": "Si el correo corresponde a una cuenta activa, te enviamos un enlace que vence en 30 minutos. Revisa también la carpeta de spam.",
+    "useAnotherEmail": "Usar otro correo",
+    "unavailable": "La recuperación por correo no está disponible por ahora. Pide a tu administrador que restablezca tu contraseña.",
+    "backToLogin": "Volver a iniciar sesión",
+    "platformLogin": "Acceso del equipo Sazono",
+    "resetTitle": "Elige una contraseña nueva",
+    "resetSubtitle": "Al guardarla, las sesiones abiertas en tus otros dispositivos dejarán de renovarse.",
+    "newPassword": "Contraseña nueva",
+    "confirmPassword": "Repite la contraseña nueva",
+    "minHint": "Mínimo {count} caracteres.",
+    "passwordTooShort": "La contraseña debe tener al menos {count} caracteres.",
+    "mismatch": "Las contraseñas no coinciden.",
+    "resetSubmit": "Guardar contraseña",
+    "resetSubmitting": "Guardando...",
+    "resetDoneTitle": "Contraseña actualizada",
+    "resetDoneDescription": "Ya puedes iniciar sesión con tu contraseña nueva.",
+    "goToLogin": "Ir a iniciar sesión",
+    "missingToken": "Este enlace está incompleto. Pide uno nuevo para continuar.",
+    "requestNewLink": "Pedir un enlace nuevo",
+    "invalidHint": "Si ya guardaste una contraseña con este enlace, inicia sesión con ella.",
+    "resetError": "No pudimos guardar la contraseña. Inténtalo de nuevo."
   }
 }
