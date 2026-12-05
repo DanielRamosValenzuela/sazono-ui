@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { routing } from "@/i18n/routing";
 
 const RETURN_PARAM_NAMES = [
   "token_ws",
@@ -12,10 +11,7 @@ function buildRedirectUrl(
   request: NextRequest,
   params: Record<string, string | undefined>
 ): URL {
-  const url = new URL(
-    `/${routing.defaultLocale}/pago/retorno`,
-    request.nextUrl.origin
-  );
+  const url = new URL("/pago/retorno", request.nextUrl.origin);
 
   for (const name of RETURN_PARAM_NAMES) {
     const value = params[name];

@@ -4,12 +4,13 @@ import { useEffect, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
 import type { PushNotificationSchema } from "@capacitor/push-notifications";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import {
   deviceTokensApi,
   type DevicePlatform,
 } from "@/shared/api/device-tokens-api";
+import { registerDeviceToken } from "../lib/register-device-token";
 import { useAdminSessionStore } from "@/features/admin-session/model/admin-session.store";
 import { ApiError } from "@/shared/api/http-client";
 import { useRouter } from "@/i18n/navigation";
@@ -53,6 +54,7 @@ function resolveNotificationRoute(type: unknown) {
 
 export function usePushRegistration() {
   const t = useTranslations("KitchenBoard");
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const router = useRouter();
   const tRef = useRef(t);
@@ -67,6 +69,7 @@ export function usePushRegistration() {
   const staffProfileIdRef = useRef(staffProfileId);
   const fcmTokenRef = useRef<string | null>(null);
   const registeredKeyRef = useRef<string | null>(null);
+  const localeRef = useRef(locale);
 
   const registerDeviceTokenIfPending = () => {
     const currentAccessToken = accessTokenRef.current;
@@ -77,7 +80,7 @@ export function usePushRegistration() {
       return;
     }
 
-    const registrationKey = `${currentStaffProfileId}:${currentFcmToken}`;
+    const registrationKey = `${currentStaffProfileId}:${currentFcmToken}:${localeRef.current}`;
 
     if (registeredKeyRef.current === registrationKey) {
       return;
@@ -85,12 +88,12 @@ export function usePushRegistration() {
 
     registeredKeyRef.current = registrationKey;
 
-    void deviceTokensApi
-      .register(
-        currentAccessToken,
-        currentFcmToken,
-        Capacitor.getPlatform() as DevicePlatform
-      )
+    void registerDeviceToken(
+      currentAccessToken,
+      currentFcmToken,
+      Capacitor.getPlatform() as DevicePlatform,
+      localeRef.current
+    )
       .then(() => deviceTokensApi.getSound(currentAccessToken, currentFcmToken))
       .then((preference) => setPushSoundEnabled(preference.soundEnabled))
       .catch((error) => {
@@ -109,6 +112,11 @@ export function usePushRegistration() {
   }, [t, queryClient, router]);
 
   const hasStaffProfile = Boolean(staffProfileId);
+
+  useEffect(() => {
+    localeRef.current = locale;
+    registerDeviceTokenIfPending();
+  }, [locale]);
 
   useEffect(() => {
     const installedPwa =

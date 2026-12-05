@@ -11,7 +11,7 @@ import {
   SearchX,
   WifiOff,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,7 +21,7 @@ import { useCardCheckoutPayment } from "@/features/mercado-pago-checkout/model/u
 import { PaymentMethodOptions } from "@/features/payment-method-picker/ui/payment-method-options";
 import { qrApi } from "@/shared/api/qr-api";
 import { getApiErrorCode } from "@/shared/lib/api-error-code";
-import { formatMoney } from "@/shared/lib/format";
+import { formatAppDateTime, formatMoney } from "@/shared/lib/format";
 import { getPaymentProviderLabelKey } from "@/shared/lib/payment-provider-label";
 import { PaymentProviderLogo } from "@/shared/ui/payment-provider-logo";
 import { isTransientApiError } from "@/shared/lib/transient-api-error";
@@ -161,12 +161,14 @@ function SplitContext({
 export function SplitPayment({ participantToken }: SplitPaymentProps) {
   const t = useTranslations("SplitPayment");
   const tq = useTranslations("QrPage");
+  const locale = useLocale();
   const isClientReady = useClientReady();
   const [tipChoice, setTipChoice] = useState<number | null>(null);
   const [customTip, setCustomTip] = useState("");
   const [useCustomTip, setUseCustomTip] = useState(false);
   const [brickInstanceKey, setBrickInstanceKey] = useState(0);
   const [brickFailed, setBrickFailed] = useState(false);
+  const [unverified, setUnverified] = useState(false);
   const [chosenProvider, setChosenProvider] =
     useState<PaymentGatewayProvider | null>(null);
 
@@ -218,9 +220,19 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       return t("payTipTooHighToast");
     }
 
+    if (code === "PARTICIPANT_NOT_PAYABLE") {
+      return apiErrorMessage(error, t("payErrorToast"));
+    }
+
+    if (code === "PAYMENT_REJECTED") {
+      return t("payDeclinedToast");
+    }
+
     if (
-      getApiErrorCode(error) === "PAYMENT_REJECTED" ||
-      (error instanceof ApiError && error.status === 409 && options.length === 0)
+      error instanceof ApiError &&
+      error.status === 409 &&
+      !code &&
+      options.length === 0
     ) {
       return t("payUnavailableToast");
     }
@@ -247,7 +259,11 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
     onError: (error) => {
       const code = getApiErrorCode(error);
 
-      if (code === "SPLIT_OUT_OF_SYNC" || code === "PAYMENT_IN_PROGRESS") {
+      if (
+        code === "SPLIT_OUT_OF_SYNC" ||
+        code === "PAYMENT_IN_PROGRESS" ||
+        code === "PARTICIPANT_NOT_PAYABLE"
+      ) {
         toast.error(describePayError(error));
         void participantQuery.refetch();
         return;
@@ -293,17 +309,25 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
       toast.success(t("paySuccessToast"));
       void participantQuery.refetch();
     },
-    onDeclined: (reason, message) => {
+    onDeclined: (reason, _message, error) => {
+      if (reason === "unverified") {
+        setUnverified(true);
+        return;
+      }
+
       setBrickInstanceKey((key) => key + 1);
-      toast.error(
-        reason === "unverified"
-          ? t("payVerifyUncertainToast")
-          : message || t("payDeclinedToast")
-      );
+      toast.error(error ? describePayError(error) : t("payDeclinedToast"));
+
+      if (
+        error instanceof ApiError &&
+        (error.status === 409 || error.status === 0)
+      ) {
+        void participantQuery.refetch();
+      }
     },
   });
 
-  const isCardBusy = cardPhase !== "idle";
+  const isCardBusy = cardPhase !== "idle" || unverified;
   const isBusy = isCardBusy || startRedirect.isPending;
 
   const handleSelectOption = (option: QrPaymentConfigOption) => {
@@ -386,6 +410,62 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
               amount: formatMoney(participant.paidAmount, participant.currency),
             })}
           </p>
+        ) : null}
+        {participant.paidAt || participant.receiptCode ? (
+          <section
+            aria-labelledby="split-receipt-title"
+            className="w-full rounded-2xl border border-border/70 bg-card px-4 py-3 text-left"
+          >
+            <h2
+              id="split-receipt-title"
+              className="text-sm font-semibold text-foreground"
+            >
+              {t("receipt_title")}
+            </h2>
+            <dl className="mt-2 space-y-1.5 text-sm">
+              {participant.paidAt ? (
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {t("receipt_paidAt")}
+                  </dt>
+                  <dd className="text-right font-medium tabular-nums text-foreground">
+                    {formatAppDateTime(participant.paidAt, locale, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </dd>
+                </div>
+              ) : null}
+              {Number(participant.tipAmount ?? 0) > 0 ? (
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-muted-foreground">{t("tip")}</dt>
+                  <dd className="font-medium tabular-nums text-foreground">
+                    {formatMoney(participant.tipAmount ?? 0, participant.currency)}
+                  </dd>
+                </div>
+              ) : null}
+              {participant.receiptCode ? (
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {t("receipt_code")}
+                  </dt>
+                  <dd className="font-mono font-medium text-foreground">
+                    {participant.receiptCode}
+                  </dd>
+                </div>
+              ) : null}
+              {participant.paymentReference ? (
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {t("receipt_reference")}
+                  </dt>
+                  <dd className="min-w-0 break-all text-right font-mono font-medium text-foreground">
+                    {participant.paymentReference}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+          </section>
         ) : null}
         <SplitContext participant={participant} />
       </StatusScreen>
@@ -560,6 +640,39 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
                     <Spinner className="size-4 shrink-0" />
                     <span>{t("verifyingDescription")}</span>
                   </div>
+                ) : null}
+
+                {unverified ? (
+                  <InlineAlert
+                    tone="warning"
+                    role="status"
+                    className="space-y-3 rounded-xl px-3.5 py-3 text-sm"
+                  >
+                    <p>{t("payVerifyUncertainToast")}</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-11"
+                        disabled={participantQuery.isFetching}
+                        onClick={() => void participantQuery.refetch()}
+                      >
+                        {participantQuery.isFetching ? <Spinner /> : null}
+                        {t("payCheckStatus")}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="h-11"
+                        onClick={() => {
+                          setUnverified(false);
+                          setBrickInstanceKey((key) => key + 1);
+                        }}
+                      >
+                        {t("payTryAnotherCard")}
+                      </Button>
+                    </div>
+                  </InlineAlert>
                 ) : null}
 
                 {brickFailed ? (

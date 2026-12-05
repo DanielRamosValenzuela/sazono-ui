@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { reportsApi, retryReportRequest } from "@/shared/api/reports-api";
+import { downloadLocalizedCsv } from "../lib/download-localized-csv";
 import {
   DEFAULT_REPORT_SORT,
   REPORT_FILTER_SUPPORT,
@@ -361,15 +362,22 @@ function ReportsContent() {
         target.kind === "sales-by-order" ||
         target.kind === "payments" ||
         target.kind === "refunds";
-      const blob = await reportsApi.downloadCsv(
-        session.accessToken!,
-        branchId!,
-        target.kind,
-        { ...range, filters: tabFilters, sort: sorted ? tabSort : undefined },
-        undefined,
-        target.kind === "discounts" || target.kind === "waste"
-          ? { ...target.extra, locale }
-          : target.extra,
+      const blob = await downloadLocalizedCsv(
+        (extra) =>
+          reportsApi.downloadCsv(
+            session.accessToken!,
+            branchId!,
+            target.kind,
+            {
+              ...range,
+              filters: tabFilters,
+              sort: sorted ? tabSort : undefined,
+            },
+            undefined,
+            extra,
+          ),
+        locale,
+        target.extra,
       );
       downloadBlob(
         blob,

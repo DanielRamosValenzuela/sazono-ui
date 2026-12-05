@@ -492,7 +492,16 @@
     "backHomeButton": "Go home",
     "noInfoTitle": "No payment information",
     "noInfoDescription": "This link has no payment data. If you paid, check with your waiter.",
-    "scanToReturnHint": "Scan the QR code on your table to go back to your order."
+    "scanToReturnHint": "Scan the QR code on your table to go back to your order.",
+    "approvedOrderSent": "Your order has been sent to the kitchen.",
+    "approvedBillRemaining": "Still to be paid on the bill: {amount}.",
+    "approvedBillSettled": "The table's bill is now fully paid.",
+    "approvedSplit": "Your share of the bill is paid.",
+    "placeTable": "Table {table}",
+    "notFoundTitle": "We could not find this payment",
+    "notFoundDescription": "If you were charged, tell the staff and show them your bank receipt.",
+    "approvedUnreconciledTitle": "Your payment was approved, but we could not record it",
+    "approvedUnreconciledDescription": "Do not pay again. Tell the venue's staff and show them your bank receipt so they can sort it out."
   },
   "SplitPayment": {
     "noToken_title": "Missing payment link",
@@ -535,7 +544,13 @@
     "payInProgressToast": "A payment for your share is already in progress. Wait a few seconds.",
     "payUnavailableToast": "This venue does not accept QR payments yet. Ask the staff to collect your share.",
     "payTipTooHighToast": "The tip cannot exceed your share.",
-    "payNoGateway": "This venue does not accept QR payments yet. Ask staff to collect your share."
+    "payNoGateway": "This venue does not accept QR payments yet. Ask staff to collect your share.",
+    "receipt_title": "Receipt",
+    "receipt_paidAt": "Date and time",
+    "receipt_code": "Receipt code",
+    "receipt_reference": "Gateway reference",
+    "payCheckStatus": "Check payment status",
+    "payTryAnotherCard": "Try another card"
   },
   "StaffPage": {
     "eyebrow": "Floor",
@@ -3770,7 +3785,8 @@
       "CONSOLIDATED_TOO_MANY_BRANCHES": "You selected too many branches. The maximum is {max}.",
       "REPORT_VIEW_LIMIT_REACHED": "You reached the limit of {limit} views. Delete one to save another.",
       "REPORT_VIEW_NOT_FOUND": "That view no longer exists.",
-      "REPORT_VIEWS_UNAVAILABLE": "Saved views are not available on this server yet."
+      "REPORT_VIEWS_UNAVAILABLE": "Saved views are not available on this server yet.",
+      "PARTICIPANT_NOT_PAYABLE": "This payment was already completed or cancelled. We refreshed the screen."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",

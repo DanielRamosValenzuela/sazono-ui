@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { ChevronRight, Download } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { reportsApi, retryReportRequest } from "@/shared/api/reports-api";
+import { downloadLocalizedCsv } from "../lib/download-localized-csv";
 import { formatMoney } from "@/shared/lib/format";
 import {
   HIERARCHY_GROUP_BYS,
@@ -237,6 +238,7 @@ export function HierarchyTab({
   onClearFilters,
 }: HierarchyTabProps) {
   const t = useTranslations("Reports");
+  const locale = useLocale();
   const [groupBy, setGroupBy] = useState<HierarchyGroupBy>("category");
   const [includeModifiers, setIncludeModifiers] = useState(true);
   const [sortBy, setSortBy] = useState<SortKey>("amount");
@@ -260,12 +262,17 @@ export function HierarchyTab({
 
   const exportMutation = useMutation({
     mutationFn: async () => {
-      const blob = await reportsApi.downloadCsv(
-        accessToken!,
-        branchId,
-        "sales-by-hierarchy",
-        { ...range, filters },
-        { groupBy, includeModifiers, parentId: parentId ?? undefined },
+      const blob = await downloadLocalizedCsv(
+        (extra) =>
+          reportsApi.downloadCsv(
+            accessToken!,
+            branchId,
+            "sales-by-hierarchy",
+            { ...range, filters },
+            { groupBy, includeModifiers, parentId: parentId ?? undefined },
+            extra,
+          ),
+        locale,
       );
       downloadBlob(
         blob,

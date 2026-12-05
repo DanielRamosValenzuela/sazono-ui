@@ -15,7 +15,11 @@ export type UseCardCheckoutPaymentOptions = {
   submit: (checkout: CardCheckoutFields, signal: AbortSignal) => Promise<void>;
   pollStatus: () => Promise<CardCheckoutPollOutcome>;
   onApproved: () => void;
-  onDeclined: (reason: CardCheckoutDeclineReason, message: string) => void;
+  onDeclined: (
+    reason: CardCheckoutDeclineReason,
+    message: string,
+    error?: unknown
+  ) => void;
   submitTimeoutMs?: number;
   pollIntervalMs?: number;
   pollTimeoutMs?: number;
@@ -144,7 +148,11 @@ export function useCardCheckoutPayment(
       }
 
       setPhase("idle");
-      optionsRef.current.onDeclined("declined", extractDeclineMessage(error));
+      optionsRef.current.onDeclined(
+        "declined",
+        extractDeclineMessage(error),
+        error
+      );
       throw error;
     }
   };

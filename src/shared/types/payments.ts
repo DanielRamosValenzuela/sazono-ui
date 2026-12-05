@@ -87,10 +87,27 @@ export type ConfirmRedirectPaymentStatus =
   | "ABORTED"
   | "TIMEOUT";
 
+export type ConfirmRedirectFailureCode =
+  | "PAYMENT_ABORTED"
+  | "PAYMENT_TIMEOUT"
+  | "PAYMENT_NOT_FOUND"
+  | "PAYMENT_REJECTED"
+  | "PAYMENT_APPROVED_UNRECONCILED"
+  | "GATEWAY_UNAVAILABLE";
+
+export interface ConfirmRedirectContext {
+  kind: "ORDER" | "BILL" | "SPLIT_PARTICIPANT";
+  restaurantName: string;
+  branchName: string;
+  tableLabel: string | null;
+}
+
 export interface ConfirmRedirectPaymentResponse {
   status: ConfirmRedirectPaymentStatus;
   payment: PaymentResult | null;
   failureReason?: string;
+  failureCode?: ConfirmRedirectFailureCode;
+  context?: ConfirmRedirectContext | null;
 }
 
 export interface CardCheckoutFields {
