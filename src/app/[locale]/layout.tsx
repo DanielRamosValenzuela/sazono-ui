@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Libre_Baskerville, Poppins } from "next/font/google";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { AppProviders } from "@/app/providers/app-providers";
 import { AreaIntlProvider } from "@/i18n/area-messages";
 import { routing } from "@/i18n/routing";
 import { appMetadata, appViewport } from "@/shared/config/app-metadata";
+import { isCspEnabled } from "@/shared/config/content-security-policy";
 import { ApiErrorBridge } from "@/shared/ui/api-error-bridge";
 import { ThemeBootstrap } from "@/shared/ui/theme-bootstrap";
 import { ServiceWorkerRegistration } from "@/shared/ui/service-worker-registration";
@@ -56,6 +58,9 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
+  const nonce = isCspEnabled()
+    ? ((await headers()).get("x-nonce") ?? undefined)
+    : undefined;
   const tShared = await getTranslations({ locale, namespace: "Shared" });
 
   return (
@@ -67,7 +72,7 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <head>
-        <ThemeBootstrap />
+        <ThemeBootstrap nonce={nonce} />
       </head>
       <body className="min-h-full flex flex-col">
         <a
