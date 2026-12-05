@@ -103,7 +103,7 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { ConfirmDialog, useConfirm } from "@/shared/ui/confirm-dialog";
-import { MenuView } from "@/widgets/qr-experience/ui/menu-view";
+import { MenuView } from "./lazy-dialogs";
 import { useMenuAvailability } from "@/features/menu-availability/model/use-menu-availability";
 import { AvailabilitySwitch } from "@/features/menu-availability/ui/availability-switch";
 import {
@@ -118,7 +118,7 @@ import { PublishIssueList } from "./publish-check-panel";
 import { menusApi } from "@/shared/api/menus-api";
 import { MAX_PRICE_DIGITS } from "./menu-validation";
 import { NameDialog } from "./menu-versions-panel";
-import { ModifierGroupsEditor } from "./modifier-groups-editor";
+import { ModifierGroupsEditor } from "./lazy-dialogs";
 import { useMenuDeletes } from "./use-menu-deletes";
 import { EmptyState } from "@/shared/ui/empty-state";
 

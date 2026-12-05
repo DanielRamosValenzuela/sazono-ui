@@ -36,6 +36,7 @@ import type {
 } from "@/shared/types/menu";
 import { FieldGroup, FieldLabel, SelectInput } from "@/shared/ui/form-controls";
 import { MenuEditorPanel } from "./menu-editor-panel";
+import { preloadMenuStudioDialogs } from "./lazy-dialogs";
 import { MenuTransferDialog, type TransferDone } from "./menu-transfer-dialog";
 import { MenuVersionsPanel } from "./menu-versions-panel";
 import { StationsPanel } from "./stations-panel";
@@ -160,6 +161,11 @@ export function MenuStudio() {
         menus[0]?.menuId ||
         ""
       : rememberedMenuId);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(preloadMenuStudioDialogs, 3_000);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
 
   useEffect(() => {
     if (

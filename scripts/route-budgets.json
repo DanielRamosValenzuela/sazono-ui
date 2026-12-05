@@ -1,0 +1,145 @@
+{
+  "bundler": "turbopack",
+  "routes": {
+    "/_not-found": {
+      "baselineKB": 152,
+      "maxKB": 155
+    },
+    "/[locale]": {
+      "baselineKB": 257,
+      "maxKB": 260
+    },
+    "/[locale]/[...rest]": {
+      "baselineKB": 204,
+      "maxKB": 207
+    },
+    "/[locale]/admin": {
+      "baselineKB": 294,
+      "maxKB": 297
+    },
+    "/[locale]/admin/actividad": {
+      "baselineKB": 283,
+      "maxKB": 286
+    },
+    "/[locale]/admin/billing": {
+      "baselineKB": 282,
+      "maxKB": 285
+    },
+    "/[locale]/admin/branches": {
+      "baselineKB": 286,
+      "maxKB": 289
+    },
+    "/[locale]/admin/consolidated": {
+      "baselineKB": 287,
+      "maxKB": 290
+    },
+    "/[locale]/admin/impresion": {
+      "baselineKB": 293,
+      "maxKB": 296
+    },
+    "/[locale]/admin/invoicing": {
+      "baselineKB": 299,
+      "maxKB": 302
+    },
+    "/[locale]/admin/leads": {
+      "baselineKB": 281,
+      "maxKB": 284
+    },
+    "/[locale]/admin/payments": {
+      "baselineKB": 285,
+      "maxKB": 288
+    },
+    "/[locale]/admin/reports": {
+      "baselineKB": 317,
+      "maxKB": 320
+    },
+    "/[locale]/admin/restaurants": {
+      "baselineKB": 281,
+      "maxKB": 284
+    },
+    "/[locale]/admin/restaurants/[restaurantId]": {
+      "baselineKB": 283,
+      "maxKB": 286
+    },
+    "/[locale]/admin/team": {
+      "baselineKB": 283,
+      "maxKB": 286
+    },
+    "/[locale]/admin/terminales": {
+      "baselineKB": 283,
+      "maxKB": 286
+    },
+    "/[locale]/ingresar": {
+      "baselineKB": 232,
+      "maxKB": 235
+    },
+    "/[locale]/pago/retorno": {
+      "baselineKB": 220,
+      "maxKB": 223
+    },
+    "/[locale]/privacidad": {
+      "baselineKB": 234,
+      "maxKB": 237
+    },
+    "/[locale]/qr": {
+      "baselineKB": 271,
+      "maxKB": 274
+    },
+    "/[locale]/qr/receipt": {
+      "baselineKB": 212,
+      "maxKB": 215
+    },
+    "/[locale]/r/[slug]/login": {
+      "baselineKB": 242,
+      "maxKB": 245
+    },
+    "/[locale]/recuperar": {
+      "baselineKB": 230,
+      "maxKB": 233
+    },
+    "/[locale]/restablecer": {
+      "baselineKB": 230,
+      "maxKB": 233
+    },
+    "/[locale]/split": {
+      "baselineKB": 233,
+      "maxKB": 236
+    },
+    "/[locale]/staff": {
+      "baselineKB": 330,
+      "maxKB": 324
+    },
+    "/[locale]/staff/caja": {
+      "baselineKB": 290,
+      "maxKB": 293
+    },
+    "/[locale]/staff/kitchen": {
+      "baselineKB": 312,
+      "maxKB": 315
+    },
+    "/[locale]/staff/menu": {
+      "baselineKB": 344,
+      "maxKB": 337
+    },
+    "/[locale]/staff/printing": {
+      "baselineKB": 285,
+      "maxKB": 288
+    },
+    "/[locale]/terminos": {
+      "baselineKB": 235,
+      "maxKB": 238
+    }
+  },
+  "sharedByAllBaselineKB": 204,
+  "sharedByAllMaxKB": 207,
+  "htmlGzMaxKB": {
+    "/es/staff": 57,
+    "/es/staff/caja": 57,
+    "/es/staff/kitchen": 57,
+    "/es/staff/menu": 57,
+    "/es/staff/printing": 57,
+    "/es/admin": 52,
+    "/es/admin/team": 52,
+    "/es/admin/reports": 52
+  }
+}

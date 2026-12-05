@@ -7,7 +7,11 @@
     "build": "node scripts/check-route-messages.mjs && next build",
     "start": "next start",
     "lint": "eslint",
+<<<<<<< HEAD
     "check:messages": "node scripts/check-route-messages.mjs"
+=======
+    "check:bundles": "node scripts/check-route-bundles.mjs --strict"
+>>>>>>> audit/r5-d18-lazy
   },
   "overrides": {
     "postcss": "8.5.32",
