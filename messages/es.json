@@ -468,7 +468,7 @@
     "menu_hiddenByScheduleItem": "{name}: desde {when}",
     "menu_hiddenByScheduleItemNoDate": "{name}",
     "menu_emptyBySchedule_title": "Ahora no hay platos disponibles",
-    "menu_emptyBySchedule_description": "Las categorías de abajo se habilitan más tarde. Vuelve a mirar en un rato."
+    "menu_emptyBySchedule_description": "Las categorías de arriba se habilitan más tarde. Vuelve a mirar en un rato."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",

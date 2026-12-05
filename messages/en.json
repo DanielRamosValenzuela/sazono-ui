@@ -468,7 +468,7 @@
     "menu_hiddenByScheduleItem": "{name}: from {when}",
     "menu_hiddenByScheduleItemNoDate": "{name}",
     "menu_emptyBySchedule_title": "No dishes available right now",
-    "menu_emptyBySchedule_description": "The categories below open up later. Check back in a while."
+    "menu_emptyBySchedule_description": "The categories above open up later. Check back in a while."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
