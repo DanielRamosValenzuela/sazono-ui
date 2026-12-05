@@ -14,6 +14,7 @@ const out = (text) => process.stdout.write(`${text}
 `);
 const FRESHNESS_SLACK_MS = 60_000;
 const BUDGET_MARGIN_KB = 3;
+const HTML_MARGIN_KB = 2;
 const HTML_ROUTES = [
   "staff",
   "staff/caja",
@@ -135,7 +136,7 @@ function readStats() {
   }
   let shared = 0;
   for (const [chunk, count] of counts) {
-    if (count === stats.length) {
+    if (count >= stats.length - 2) {
       shared += sizes.get(chunk);
     }
   }
@@ -180,14 +181,16 @@ function main() {
   }
 
   if (init) {
-    const previous = readBudgets();
     const budgets = {
       bundler: "turbopack",
       routes: {},
       sharedByAllBaselineKB: Math.ceil(measured.sharedKB),
       sharedByAllMaxKB: Math.ceil(measured.sharedKB) + BUDGET_MARGIN_KB,
-      htmlGzMaxKB: previous?.htmlGzMaxKB ?? {},
+      htmlGzMaxKB: {},
     };
+    for (const [route, size] of Object.entries(readHtml())) {
+      budgets.htmlGzMaxKB[route] = Math.ceil(size) + HTML_MARGIN_KB;
+    }
     for (const row of [...measured.routes].sort((a, b) => a.route.localeCompare(b.route))) {
       const baselineKB = Math.ceil(row.gzKB);
       budgets.routes[row.route] = {
