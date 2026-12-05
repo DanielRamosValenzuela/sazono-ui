@@ -57,9 +57,11 @@
   ],
   "page/admin/impresion": [
     "AdminPrinting",
-    "PrintErrors"
+    "PrintErrors",
+    "PrintJobKinds"
   ],
   "page/admin/invoicing": [
+    "ApprovalPin",
     "BillPrint",
     "ConfirmActions.money",
     "Refunds",
@@ -74,6 +76,7 @@
     "ConfirmActions.admin"
   ],
   "page/admin/reports": [
+    "ApprovalPin",
     "BillPrint",
     "ConfirmActions.money",
     "Discounts",
@@ -103,6 +106,7 @@
     "PrintErrors"
   ],
   "page/staff": [
+    "ApprovalPin",
     "BillPrint",
     "CardTerminals.charge",
     "CardTerminals.errors",
