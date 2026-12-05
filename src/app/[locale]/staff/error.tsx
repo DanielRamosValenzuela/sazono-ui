@@ -29,9 +29,13 @@ export default function StaffError({ error, reset }: StaffErrorProps) {
           {t("description")}
         </p>
       </div>
-      <Button type="button" onClick={() =>
-        isChunkLoadError(error) ? window.location.reload() : reset()
-      } className="mt-2">
+      <Button
+        type="button"
+        onClick={() =>
+          isChunkLoadError(error) ? window.location.reload() : reset()
+        }
+        className="mt-2"
+      >
         {t("retry")}
       </Button>
     </div>
