@@ -1,0 +1,147 @@
+{
+  "layout/admin": [
+    "AdminShell",
+    "ChangePassword",
+    "ChangePin",
+    "Confirm",
+    "ConfirmActions.staff.staff-logout",
+    "Connectivity",
+    "KitchenBoard",
+    "PlatformLoginScreen",
+    "StaffAlerts",
+    "StaffLoginRequired"
+  ],
+  "layout/staff": [
+    "AdminShell",
+    "ChangePassword",
+    "ChangePin",
+    "Confirm",
+    "ConfirmActions.staff.staff-logout",
+    "Connectivity",
+    "KitchenBoard",
+    "PlatformLoginScreen",
+    "PrintClient",
+    "PrintErrors",
+    "StaffAlerts",
+    "StaffLoginRequired"
+  ],
+  "page/admin": [
+    "AdminBranch",
+    "AdminConsole",
+    "BranchGeneral",
+    "ConfirmActions.admin",
+    "PlatformOverview",
+    "RestaurantOverview",
+    "SetupChecklist"
+  ],
+  "page/admin/actividad": [
+    "AdminActivity",
+    "AdminPrinting",
+    "PrintErrors"
+  ],
+  "page/admin/billing": [
+    "AdminBilling",
+    "ConfirmActions.money",
+    "Reports.methods"
+  ],
+  "page/admin/branches": [
+    "AdminBranch",
+    "AdminConsole",
+    "BranchGeneral",
+    "ConfirmActions.admin"
+  ],
+  "page/admin/consolidated": [
+    "Consolidated",
+    "Reports",
+    "RestaurantOverview.attention"
+  ],
+  "page/admin/impresion": [
+    "AdminPrinting",
+    "PrintErrors"
+  ],
+  "page/admin/invoicing": [
+    "BillPrint",
+    "ConfirmActions.money",
+    "Refunds",
+    "Reports",
+    "TaxInvoicing"
+  ],
+  "page/admin/leads": [
+    "AdminLeads"
+  ],
+  "page/admin/payments": [
+    "AdminPayments",
+    "ConfirmActions.admin"
+  ],
+  "page/admin/reports": [
+    "BillPrint",
+    "ConfirmActions.money",
+    "Discounts",
+    "Refunds",
+    "Reports",
+    "ReportsSavedViews",
+    "TaxInvoicing"
+  ],
+  "page/admin/restaurants": [
+    "AdminBootstrap",
+    "RestaurantsDirectory"
+  ],
+  "page/admin/restaurants/[restaurantId]": [
+    "AdminBootstrap",
+    "ConfirmActions.admin",
+    "RestaurantDetail",
+    "RestaurantsDirectory",
+    "TaxInvoicing.emitter"
+  ],
+  "page/admin/team": [
+    "AdminStaff",
+    "ConfirmActions.admin"
+  ],
+  "page/admin/terminales": [
+    "AdminPrinting",
+    "CardTerminals.admin",
+    "PrintErrors"
+  ],
+  "page/staff": [
+    "BillPrint",
+    "CardTerminals.charge",
+    "CardTerminals.errors",
+    "CashRegister",
+    "ConfirmActions.floor.floor-add-order-dismiss",
+    "ConfirmActions.floor.floor-assign-select",
+    "ConfirmActions.floor.floor-merge-session",
+    "ConfirmActions.floor.floor-split-cancel",
+    "ConfirmActions.floor.floor-take-table",
+    "ConfirmActions.floor.floor-zone-delete",
+    "ConfirmActions.money",
+    "ConfirmActions.qr.qr-tip-custom",
+    "CounterBoard",
+    "DietaryTags",
+    "Discounts",
+    "FloorAssignment",
+    "FloorConsole",
+    "MenuAvailability",
+    "Reports.methods",
+    "StaffPage",
+    "TaxInvoicing"
+  ],
+  "page/staff/caja": [
+    "CashRegister",
+    "ConfirmActions.money"
+  ],
+  "page/staff/kitchen": [
+    "MenuAvailability"
+  ],
+  "page/staff/menu": [
+    "ConfirmActions.menu.menu-item-image-remove",
+    "ConfirmActions.menu.menu-item-unsaved-close",
+    "ConfirmActions.menu.menu-option-image-remove",
+    "ConfirmActions.menu.menu-publish",
+    "DietaryTags",
+    "MenuAvailability",
+    "MenuStudio",
+    "MenuStudioPage",
+    "QrPage"
+  ],
+  "page/staff/printing": []
+}

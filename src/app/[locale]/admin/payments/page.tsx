@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { RouteMessages } from "@/i18n/route-messages";
 import { RoleGate } from "@/widgets/admin-shell/ui/role-gate";
 import { PaymentsPanel } from "@/widgets/restaurant-dashboard/ui/payments-panel";
 import { pageMetadata } from "@/shared/config/page-metadata";
@@ -16,8 +17,10 @@ export default async function AdminPaymentsPage({ params }: LocalePageProps) {
   setRequestLocale(locale);
 
   return (
-    <RoleGate allow="restaurantAdmin">
-      <PaymentsPanel />
-    </RoleGate>
+    <RouteMessages entry="page/admin/payments">
+      <RoleGate allow="restaurantAdmin">
+        <PaymentsPanel />
+      </RoleGate>
+    </RouteMessages>
   );
 }

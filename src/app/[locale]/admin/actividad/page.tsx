@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { RouteMessages } from "@/i18n/route-messages";
 import { RoleGate } from "@/widgets/admin-shell/ui/role-gate";
 import { ActivityLogPanel } from "@/widgets/admin-activity/ui/activity-log-panel";
 import { pageMetadata } from "@/shared/config/page-metadata";
@@ -18,8 +19,10 @@ export default async function AdminActivityPage({
   setRequestLocale(locale);
 
   return (
-    <RoleGate allow="restaurantAdmin">
-      <ActivityLogPanel />
-    </RoleGate>
+    <RouteMessages entry="page/admin/actividad">
+      <RoleGate allow="restaurantAdmin">
+        <ActivityLogPanel />
+      </RoleGate>
+    </RouteMessages>
   );
 }

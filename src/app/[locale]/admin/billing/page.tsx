@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { RouteMessages } from "@/i18n/route-messages";
 import { RoleGate } from "@/widgets/admin-shell/ui/role-gate";
 import { MonthlyStatements } from "@/widgets/platform-dashboard/ui/monthly-statements";
 import { pageMetadata } from "@/shared/config/page-metadata";
@@ -16,8 +17,10 @@ export default async function AdminBillingPage({ params }: LocalePageProps) {
   setRequestLocale(locale);
 
   return (
-    <RoleGate allow="platform">
-      <MonthlyStatements />
-    </RoleGate>
+    <RouteMessages entry="page/admin/billing">
+      <RoleGate allow="platform">
+        <MonthlyStatements />
+      </RoleGate>
+    </RouteMessages>
   );
 }
