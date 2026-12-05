@@ -2,6 +2,7 @@
 
 import { formatModifierLines } from "@/shared/lib/modifiers";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import {
   keepPreviousData,
@@ -118,6 +119,12 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { TableAssignmentRow } from "./table-assignment-row";
 import { TableQrPrintSheet } from "./table-qr-print-sheet";
 import { FloorKeepAwakeToggle } from "./floor-keep-awake-toggle";
+import {
+  TableTransferButtons,
+  TableTransferDialogs,
+  getMergeAvailability,
+  useTableTransfer,
+} from "./table-transfer";
 
 interface CreateTableFormValues {
   code: string;
@@ -149,6 +156,8 @@ const DISCOUNT_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_CANCEL_ORDER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_CANCEL_IN_PRODUCTION_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const FLOOR_ABANDON_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
+const FLOOR_MOVE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER", "WAITER"];
+const FLOOR_MERGE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_DELIVER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER", "WAITER", "KITCHEN"];
 const FLOOR_REASSIGN_ANYONE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 
@@ -667,6 +676,7 @@ export function FloorConsole() {
   useHistoryOverlay(manageZonesOpen, () => setManageZonesOpen(false));
   useHistoryOverlay(manageTablesOpen, () => setManageTablesOpen(false));
   useHistoryOverlay(qrPrintTableId !== undefined, () => setQrPrintTableId(undefined));
+  const transfer = useTableTransfer();
 
   const openTableDetail = (tableId: string) => {
     setFocusedTableId(tableId);
@@ -1629,6 +1639,29 @@ export function FloorConsole() {
           isLoadingBill={isCurrentBillLoading}
           isSettled={isBillSettled(currentBill)}
           locale={locale}
+          transferActions={
+            activeSessionId && focusedTable.currentSession ? (
+              <TableTransferButtons
+                canMove={hasBranchPermission(selectedBranch, FLOOR_MOVE_ROLES)}
+                canMerge={
+                  canReadOpenBills &&
+                  hasBranchPermission(selectedBranch, FLOOR_MERGE_ROLES)
+                }
+                mergeAvailability={getMergeAvailability(currentBill)}
+                onMove={() => transfer.openMove(activeSessionId, focusedTable.tableId)}
+                onMerge={() =>
+                  transfer.openMerge({
+                    tableSessionId: activeSessionId,
+                    tableId: focusedTable.tableId,
+                    tableName: focusedTable.name,
+                    orderCount: sessionOrders.filter((order) => order.status !== "CANCELLED")
+                      .length,
+                    amount: Number(currentBill?.totalAmount ?? 0),
+                  })
+                }
+              />
+            ) : null
+          }
           onAbandonClick={() => setAbandonOpen(true)}
           onSplitBillClick={() => setSplitBillOpen(true)}
           onDiscountClick={() => setDiscountOpen(true)}
@@ -1687,6 +1720,16 @@ export function FloorConsole() {
           onClose={() => setAbandonOpen(false)}
         />
       ) : null}
+
+      <TableTransferDialogs
+        request={transfer.request}
+        accessToken={accessToken!}
+        tables={allTables}
+        zones={zones}
+        openBillsByTableId={openBillsByTableId}
+        onTransferred={setFocusedTableId}
+        onClose={transfer.close}
+      />
 
       {payOpen && currentBill ? (
         <BillPayDialog
@@ -2185,6 +2228,7 @@ interface BillAndCloseCardProps {
   onAbandonClick: () => void;
   onSplitBillClick: () => void;
   onDiscountClick: () => void;
+  transferActions?: ReactNode;
   onSubmit: (values: CloseSessionFormValues) => void;
   t: ReturnType<typeof useTranslations<"FloorConsole">>;
 }
@@ -2201,6 +2245,7 @@ function BillAndCloseCard({
   onAbandonClick,
   onSplitBillClick,
   onDiscountClick,
+  transferActions,
   onSubmit,
   t,
 }: BillAndCloseCardProps) {
@@ -2229,6 +2274,8 @@ function BillAndCloseCard({
           {t("splitAction")}
         </Button>
       ) : null}
+
+      {hasActiveSession ? transferActions : null}
 
       {hasActiveSession ? (
         <form
@@ -2343,6 +2390,7 @@ interface TableDetailSheetProps {
   onAbandonClick: () => void;
   onSplitBillClick: () => void;
   onDiscountClick: () => void;
+  transferActions?: ReactNode;
   onPayClick: () => void;
   onCloseSubmit: (values: CloseSessionFormValues) => void;
   onRefresh: () => void;
@@ -2399,6 +2447,7 @@ function TableDetailSheet({
   onAbandonClick,
   onSplitBillClick,
   onDiscountClick,
+  transferActions,
   onPayClick,
   onCloseSubmit,
   onRefresh,
@@ -2664,6 +2713,7 @@ function TableDetailSheet({
             onAbandonClick={onAbandonClick}
             onSplitBillClick={onSplitBillClick}
             onDiscountClick={onDiscountClick}
+            transferActions={transferActions}
             onSubmit={onCloseSubmit}
             t={t}
           />

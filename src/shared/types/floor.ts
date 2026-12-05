@@ -89,6 +89,38 @@ export interface TableSessionDetail {
   guestCount: number | null;
 }
 
+export interface MoveTableSessionRequest {
+  targetTableId: string;
+  expectedTableId?: string;
+}
+
+export interface MoveTableSessionResponse extends TableSessionDetail {
+  previousTableId: string;
+  moved: boolean;
+}
+
+export interface MergeTableSessionsRequest {
+  targetTableSessionId: string;
+}
+
+export interface MergeTableSessionsResponse {
+  merged: boolean;
+  sourceTableSessionId: string;
+  sourceTableId: string;
+  targetTableSessionId: string;
+  targetTableId: string;
+  targetBillId: string;
+  mergedOrderCount: number;
+  mergedItemCount: number;
+  mergedAmount: string;
+  bill: {
+    billId: string;
+    status: string;
+    totalAmount: string;
+    remainingAmount: string;
+  };
+}
+
 export interface TableZone {
   zoneId: string;
   branchId: string;

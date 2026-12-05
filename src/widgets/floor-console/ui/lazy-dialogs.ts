@@ -7,6 +7,8 @@ const loadManageTablesDialog = () => import("./manage-tables-dialog");
 const loadOpenTableDialog = () => import("./open-table-dialog");
 const loadSplitBillDialog = () => import("./split-bill-dialog");
 const loadBillDiscountDialog = () => import("@/widgets/bill-discount");
+const loadMoveSessionDialog = () => import("./move-session-dialog");
+const loadMergeSessionDialog = () => import("./merge-session-dialog");
 
 export const AddOrderSheet = dynamic(
   () => loadAddOrderSheet().then((module) => module.AddOrderSheet),
@@ -41,6 +43,14 @@ export const BillDiscountDialog = dynamic(
   () => loadBillDiscountDialog().then((module) => module.BillDiscountDialog),
   { ssr: false }
 );
+export const MoveSessionDialog = dynamic(
+  () => loadMoveSessionDialog().then((module) => module.MoveSessionDialog),
+  { ssr: false }
+);
+export const MergeSessionDialog = dynamic(
+  () => loadMergeSessionDialog().then((module) => module.MergeSessionDialog),
+  { ssr: false }
+);
 
 export function preloadFloorDialogs() {
   for (const load of [
@@ -51,6 +61,8 @@ export function preloadFloorDialogs() {
     loadOpenTableDialog,
     loadSplitBillDialog,
     loadBillDiscountDialog,
+    loadMoveSessionDialog,
+    loadMergeSessionDialog,
   ]) {
     void load().catch(() => undefined);
   }
