@@ -23,7 +23,8 @@ El sitio envía una Content-Security-Policy obligatoria. Los tokens de sesión v
 | `frame-src` | mismos dominios de Mercado Pago | Iframes del Brick y desafío 3-D Secure. |
 | `form-action` | `'self' https://*.transbank.cl` | El pago Webpay envía un formulario POST a Transbank. |
 | `frame-ancestors` | `'none'` | Nadie puede incrustar el sitio. |
-| `base-uri`, `object-src`, `worker-src`, `manifest-src` | `'self'` / `'none'` | Cierra vectores sin uso (el service worker y el manifiesto son del mismo origen). |
+| `base-uri`, `worker-src`, `manifest-src` | `'self'` | Cierra vectores sin uso (el service worker y el manifiesto son del mismo origen). |
+| `object-src` | `'self' blob:` | Permite que el visor de PDF de Chrome muestre la boleta en el popup `blob:`; con `'none'` podía quedar bloqueado y no se puede probar en Chromium sin interfaz. Endurecer a `'none'` solo si se comprueba en Chrome de escritorio que el PDF se ve igual. |
 | `report-uri` | `/api/csp-report` | Hace visibles los bloqueos en producción. |
 
 No se incluye `upgrade-insecure-requests`: la app Android en desarrollo carga `http://10.0.2.2:3000` y `localhost`, y la directiva forzaría https.
@@ -69,7 +70,7 @@ Con `next build --webpack` en el worktree y `next start -p 3101`:
 
 ## Pendientes manuales antes de producción
 
-- Abrir en Chrome de escritorio el PDF de una boleta (popup `blob:`); si `object-src 'none'` bloquea el visor, cambiar a `object-src 'self' blob:`. No se puede probar en Chromium headless.
+- Abrir en Chrome de escritorio el PDF de una boleta (popup `blob:`) y confirmar que se ve; la política ya usa `object-src 'self' blob:` por precaución. No se puede probar en Chromium headless.
 - Pago real con tarjeta de prueba de Mercado Pago que pida 3-D Secure en QA: confirmar que el desafío carga y que no aparece `[csp-violation]`. Retorno real de Webpay: igual.
 
 ## Mediciones

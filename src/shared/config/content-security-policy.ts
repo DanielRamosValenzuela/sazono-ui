@@ -62,7 +62,7 @@ export function buildContentSecurityPolicy({
     "form-action 'self' https://*.transbank.cl",
     "frame-ancestors 'none'",
     "base-uri 'self'",
-    "object-src 'none'",
+    "object-src 'self' blob:",
     "worker-src 'self'",
     "manifest-src 'self'",
     "report-uri /api/csp-report",
