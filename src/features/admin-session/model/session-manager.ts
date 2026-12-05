@@ -82,6 +82,8 @@ function startRefresh(
   }
 
   inFlightRefresh = (async (): Promise<RefreshOutcome> => {
+    let usedRefreshToken: string | null = null;
+
     try {
       if (!Capacitor.isNativePlatform()) {
         const before = useAdminSessionStore.getState().accessToken;
@@ -108,10 +110,21 @@ function startRefresh(
         return { renewed: false, transientError: null };
       }
 
+      usedRefreshToken = refreshToken;
       const response = await authApi.refresh(refreshToken);
       setSession(response);
       return { renewed: true, transientError: null };
     } catch (error) {
+      const latestRefreshToken = useAdminSessionStore.getState().refreshToken;
+
+      if (
+        usedRefreshToken &&
+        latestRefreshToken &&
+        latestRefreshToken !== usedRefreshToken
+      ) {
+        return { renewed: true, transientError: null };
+      }
+
       if (isTransientRefreshError(error)) {
         return { renewed: false, transientError: error };
       }
