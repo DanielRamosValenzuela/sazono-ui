@@ -513,9 +513,9 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
           </div>
           <div className="min-w-0">
             <h1 className="break-words font-heading text-2xl font-bold text-foreground">
-              {t("title", {
-                name: participant.displayName || t("guestFallback"),
-              })}
+              {participant.displayName
+                ? t("title", { name: participant.displayName })
+                : t("titleUnnamed")}
             </h1>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">
               {t("description")}

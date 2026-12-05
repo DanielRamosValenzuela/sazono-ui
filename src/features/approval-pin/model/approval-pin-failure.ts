@@ -69,7 +69,7 @@ export function readApprovalPinFailure(
     return {
       kind: "locked",
       lockedUntil: lockUntil(),
-      scope: "approver",
+      scope: details.scope === "requester" ? "requester" : "approver",
     };
   }
 

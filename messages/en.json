@@ -583,7 +583,7 @@
     "error_description": "This link may no longer be active. Let someone from the restaurant team know.",
     "paid_title": "You already paid your share!",
     "paid_description": "Thanks. There's nothing pending on your end.",
-    "guestFallback": "guest",
+    "titleUnnamed": "Your share",
     "title": "{name}'s share",
     "description": "Check the amount and pay your share of the bill whenever you're ready.",
     "tipLabel": "Would you like to leave a tip?",

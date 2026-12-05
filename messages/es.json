@@ -583,7 +583,7 @@
     "error_description": "Puede que el enlace ya no esté activo. Avísale a alguien del equipo del restaurante.",
     "paid_title": "¡Ya pagaste tu parte!",
     "paid_description": "Gracias. No queda nada pendiente de tu lado.",
-    "guestFallback": "invitado",
+    "titleUnnamed": "Tu parte",
     "title": "La parte de {name}",
     "description": "Revisa el monto y paga tu parte de la cuenta cuando quieras.",
     "tipLabel": "¿Quieres dejar una propina?",
