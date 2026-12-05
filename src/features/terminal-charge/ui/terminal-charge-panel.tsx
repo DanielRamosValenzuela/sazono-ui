@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { ApprovalPinAlert } from "@/features/approval-pin/ui/approval-pin-alert";
+import { useApprovalPinFeedback } from "@/features/approval-pin/model/use-approval-pin-feedback";
 import { cardTerminalsApi } from "@/shared/api/card-terminals-api";
 import { ApiError } from "@/shared/api/http-client";
 import { formatMoney } from "@/shared/lib/format";
@@ -404,6 +406,7 @@ function UnknownResolver({
   );
   const [approverId, setApproverId] = useState("");
   const [pin, setPin] = useState("");
+  const approvalFeedback = useApprovalPinFeedback(approverId);
 
   const resolveMutation = useMutation({
     mutationFn: () =>
@@ -421,6 +424,7 @@ function UnknownResolver({
           : {}),
       }),
     onSuccess: (next) => {
+      approvalFeedback.clear();
       queryClient.setQueryData(
         ["terminal-charges", "charge", branchId, next.id],
         next,
@@ -445,6 +449,11 @@ function UnknownResolver({
         return;
       }
 
+      if (approvalFeedback.capture(error)) {
+        setPin("");
+        return;
+      }
+
       if (
         typeof details?.code === "string" &&
         APPROVAL_ERROR_CODES.includes(details.code)
@@ -460,6 +469,7 @@ function UnknownResolver({
     approvers === null || (approverId !== "" && PIN_PATTERN.test(pin));
   const canSubmit =
     approvalReady &&
+    !(approvers !== null && approvalFeedback.isLocked) &&
     (choice === "NOT_CHARGED" ||
       (operation.trim().length >= 4 && last4.length === 4));
 
@@ -581,13 +591,15 @@ function UnknownResolver({
                   maxLength={6}
                   value={pin}
                   disabled={resolveMutation.isPending}
-                  onChange={(event) =>
-                    setPin(event.target.value.replace(/\D/g, "").slice(0, 6))
-                  }
+                  onChange={(event) => {
+                    approvalFeedback.clearInvalid();
+                    setPin(event.target.value.replace(/\D/g, "").slice(0, 6));
+                  }}
                 />
               </FieldGroup>
             </div>
           )}
+          <ApprovalPinAlert feedback={approvalFeedback} />
         </fieldset>
       ) : null}
 
