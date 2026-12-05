@@ -172,7 +172,8 @@ export function KpiCardsSkeleton() {
       <Skeleton className="h-10 w-full rounded-full sm:hidden" />
       <Skeleton className="h-4 w-48" />
     </div>
-  );}
+  );
+}
 
 export function KpiCards({
   data,
