@@ -3733,7 +3733,10 @@
       "AUDIT_DATE_INVALID": "The date you entered is not valid.",
       "AUDIT_RANGE_INVALID": "The start date cannot be after the end date.",
       "BILL_NOT_PAYABLE": "This bill no longer accepts payments: it may already be paid, abandoned or voided.",
-      "PAYMENT_IN_PROGRESS": "A payment is in progress on this bill. Wait a few seconds and try again."
+      "PAYMENT_IN_PROGRESS": "A payment is in progress on this bill. Wait a few seconds and try again.",
+      "REPORT_VIEW_LIMIT_REACHED": "You reached the limit of {limit} views. Delete one to save another.",
+      "REPORT_VIEW_NOT_FOUND": "That view no longer exists.",
+      "REPORT_VIEWS_UNAVAILABLE": "Saved views are not available on this server yet."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
@@ -4013,5 +4016,45 @@
     "cancel": "Cancel",
     "success": "Your PIN was updated.",
     "error": "We could not change the PIN. Please try again."
+  },
+  "ReportsSavedViews": {
+    "tabDiscounts": "Discounts",
+    "tabWaste": "Waste",
+    "discSummary": "Discounts summary",
+    "discTotal": "Total discounted",
+    "discCount": "Active discounts",
+    "discVoidedCount": "Voided discounts",
+    "discByReason": "By reason",
+    "discByCashier": "By who applied it",
+    "discByApprover": "By who approved it",
+    "discDetail": "Discount detail",
+    "discTruncated": "Showing the first {count} of {total} discounts. Totals count all of them. Narrow with filters to see the rest.",
+    "discRepeatAlert": "Many discounts",
+    "discHighPercent": "80% or more of the bill",
+    "discVoidedBadge": "Voided",
+    "discWholeBill": "Whole bill",
+    "colLine": "Line",
+    "colAppliedBy": "Applied by",
+    "colApprovedBy": "Approved by",
+    "wasteSummary": "Waste summary",
+    "wasteHint": "Already prepared products that were refunded and flagged as kitchen waste.",
+    "wasteQuantity": "Wasted units",
+    "wasteAmount": "Waste value",
+    "wasteByStation": "By station",
+    "wasteByProduct": "By product",
+    "colProduct": "Product",
+    "colStation": "Station",
+    "colRefundsCount": "Refunds",
+    "views": {
+      "loading": "Loading your views",
+      "loadError": "We couldn't load your saved views.",
+      "saveError": "We couldn't save the view. Please try again.",
+      "deleteError": "We couldn't delete the view. Please try again.",
+      "saved": "View {name} saved.",
+      "replaced": "View {name} updated.",
+      "migrated": "{count, plural, one {We moved # view from this device to your account.} other {We moved # views from this device to your account.}}",
+      "migratedPartial": "We moved {imported} of {total} views to your account. The rest already existed or exceeded the limit of 20.",
+      "deviceOnly": "For now, views are saved on this device only."
+    }
   }
 }

@@ -11,6 +11,9 @@ import {
   type ReportKindKey,
   type ReportSort,
   type ReportSortField,
+  type ReportViewTab,
+  type SavedViewBody,
+  type SavedViewRecord,
 } from "@/shared/types/reports";
 
 export type FilterPatch = Partial<Record<ReportFilterKey, string>>;
@@ -26,7 +29,8 @@ const UUID_PATTERN =
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const INTEGER_PATTERN = /^\d{1,10}$/;
 const MAX_CATEGORY_DEPTH = 4;
-const MAX_SAVED_VIEWS = 20;
+export const MAX_SAVED_VIEWS = 20;
+export const MAX_SAVED_VIEW_NAME = 40;
 
 export function splitList(value: string | undefined): string[] {
   return value ? value.split(",").filter(Boolean) : [];
@@ -212,6 +216,7 @@ export function toggleListValue(
 export type SavedView = {
   id: string;
   name: string;
+  tab?: ReportViewTab | null;
   filters: ReportFilters;
   sort: ReportSort;
 };
@@ -290,4 +295,63 @@ export function persistSavedViews(branchId: string, views: SavedView[]) {
   } catch {
     return;
   }
+}
+
+export function clearLocalSavedViews(branchId: string) {
+  try {
+    window.localStorage.removeItem(storageKey(branchId));
+  } catch {
+    return;
+  }
+}
+
+function stripControlCharacters(value: string) {
+  return Array.from(value)
+    .filter((char) => {
+      const code = char.charCodeAt(0);
+
+      return code > 31 && code !== 127;
+    })
+    .join("");
+}
+
+export function toImportPayload(views: SavedView[]): SavedViewBody[] {
+  const seen = new Set<string>();
+  const result: SavedViewBody[] = [];
+
+  for (const view of views) {
+    const name = stripControlCharacters(view.name)
+      .trim()
+      .slice(0, MAX_SAVED_VIEW_NAME)
+      .trim();
+    const key = name.toLowerCase();
+
+    if (!name || seen.has(key)) {
+      continue;
+    }
+
+    seen.add(key);
+    result.push({ name, tab: null, filters: view.filters, sort: view.sort });
+
+    if (result.length >= MAX_SAVED_VIEWS) {
+      break;
+    }
+  }
+
+  return result;
+}
+
+export function recordToView(record: SavedViewRecord): SavedView {
+  const filters: Record<string, string> = { ...record.filters };
+
+  return {
+    id: record.id,
+    name: record.name,
+    tab: record.tab,
+    filters: parseFilters({ get: (key) => filters[key] ?? null }),
+    sort: parseSort({
+      get: (key) =>
+        key === "sort" ? record.sort.field : record.sort.direction,
+    }),
+  };
 }

@@ -81,6 +81,16 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
 const TabFallback = () => <Skeleton className="h-96 w-full" />;
 
+const DiscountsTab = dynamic(
+  () => import("./discounts-tab").then((module) => module.DiscountsTab),
+  { loading: TabFallback }
+);
+
+const WasteTab = dynamic(
+  () => import("./waste-tab").then((module) => module.WasteTab),
+  { loading: TabFallback }
+);
+
 const DailyZTab = dynamic(
   () => import("./daily-z-tab").then((module) => module.DailyZTab),
   { loading: TabFallback }
@@ -130,6 +140,7 @@ export function ReportsPanel() {
 
 function ReportsContent() {
   const t = useTranslations("Reports");
+  const tViews = useTranslations("ReportsSavedViews");
   const session = useAdminSession();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -249,10 +260,16 @@ function ReportsContent() {
         REPORT_FILTER_SUPPORT[target].some((entry) => entry === key),
       );
 
+    const target = view.tab && tabs.includes(view.tab) ? view.tab : null;
+
     updateParams({
       ...filtersToParams(view.filters),
       ...sortToParams(view.sort),
-      ...(supportsAll(kind) ? {} : { tab: "sales" }),
+      ...(target
+        ? { tab: target }
+        : supportsAll(kind)
+          ? {}
+          : { tab: "sales" }),
     });
   };
 
@@ -464,10 +481,11 @@ function ReportsContent() {
               </>
             ) : null}
 
-            {tab === "dailyZ" ? null : (
+            {tab === "dailyZ" || tab === "waste" ? null : (
               <ReportFilterBar
                 key={branch.branchId}
                 branchId={branch.branchId}
+                tab={tab}
                 kind={kind}
                 filters={filters}
                 effective={tabFilters}
@@ -522,7 +540,7 @@ function ReportsContent() {
         </p>
       )}
 
-      {tab === "dailyZ" ? null : fullAccess ? (
+      {tab === "dailyZ" || tab === "discounts" || tab === "waste" ? null : fullAccess ? (
         <KpiStrip
           token={session.accessToken ?? null}
           branchId={branch.branchId}
@@ -567,7 +585,13 @@ function ReportsContent() {
       )}
 
       <TabBar
-        tabs={tabs.map((entry) => ({ id: entry, label: t(TAB_LABELS[entry]) }))}
+        tabs={tabs.map((entry) => ({
+          id: entry,
+          label:
+            entry === "discounts" || entry === "waste"
+              ? tViews(TAB_LABELS[entry])
+              : t(TAB_LABELS[entry]),
+        }))}
         value={tab}
         onChange={(entry) => updateParams({ tab: entry })}
         label={t("tabsLabel")}
@@ -659,6 +683,25 @@ function ReportsContent() {
           isFiltered={filterCount > 0}
           onClearFilters={clearFilters}
           onKindChange={(next) => updateParams({ openKind: next })}
+        />
+      ) : tab === "discounts" ? (
+        <DiscountsTab
+          key={branch.branchId}
+          token={session.accessToken ?? null}
+          branchId={branch.branchId}
+          range={range}
+          filters={tabFilters}
+          enabled={enabled}
+          isFiltered={filterCount > 0}
+          onClearFilters={clearFilters}
+        />
+      ) : tab === "waste" ? (
+        <WasteTab
+          key={branch.branchId}
+          token={session.accessToken ?? null}
+          branchId={branch.branchId}
+          range={range}
+          enabled={enabled}
         />
       ) : tab === "hierarchy" ? (
         <HierarchyTab

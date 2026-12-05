@@ -3733,7 +3733,10 @@
       "AUDIT_DATE_INVALID": "La fecha indicada no es válida.",
       "AUDIT_RANGE_INVALID": "La fecha inicial no puede ser posterior a la final.",
       "BILL_NOT_PAYABLE": "La cuenta ya no admite pagos: puede que ya esté pagada, abandonada o anulada.",
-      "PAYMENT_IN_PROGRESS": "Hay un pago en curso sobre esta cuenta. Espera unos segundos e inténtalo de nuevo."
+      "PAYMENT_IN_PROGRESS": "Hay un pago en curso sobre esta cuenta. Espera unos segundos e inténtalo de nuevo.",
+      "REPORT_VIEW_LIMIT_REACHED": "Llegaste al máximo de {limit} vistas. Elimina una para guardar otra.",
+      "REPORT_VIEW_NOT_FOUND": "La vista ya no existe.",
+      "REPORT_VIEWS_UNAVAILABLE": "Las vistas guardadas todavía no están disponibles en este servidor."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
@@ -4013,5 +4016,45 @@
     "cancel": "Cancelar",
     "success": "Tu PIN quedó actualizado.",
     "error": "No pudimos cambiar el PIN. Inténtalo de nuevo."
+  },
+  "ReportsSavedViews": {
+    "tabDiscounts": "Descuentos",
+    "tabWaste": "Merma",
+    "discSummary": "Resumen de descuentos",
+    "discTotal": "Total descontado",
+    "discCount": "Descuentos vigentes",
+    "discVoidedCount": "Descuentos anulados",
+    "discByReason": "Por motivo",
+    "discByCashier": "Por quién lo aplicó",
+    "discByApprover": "Por quién lo aprobó",
+    "discDetail": "Detalle de descuentos",
+    "discTruncated": "Mostrando los primeros {count} de {total} descuentos. Los totales cuentan todos. Acota con filtros para ver el resto.",
+    "discRepeatAlert": "Muchos descuentos",
+    "discHighPercent": "80% o más de la cuenta",
+    "discVoidedBadge": "Anulado",
+    "discWholeBill": "Toda la cuenta",
+    "colLine": "Línea",
+    "colAppliedBy": "Aplicado por",
+    "colApprovedBy": "Aprobado por",
+    "wasteSummary": "Resumen de merma",
+    "wasteHint": "Productos ya preparados que se reembolsaron y se marcaron como merma de cocina.",
+    "wasteQuantity": "Unidades desperdiciadas",
+    "wasteAmount": "Valor de la merma",
+    "wasteByStation": "Por estación",
+    "wasteByProduct": "Por producto",
+    "colProduct": "Producto",
+    "colStation": "Estación",
+    "colRefundsCount": "Reembolsos",
+    "views": {
+      "loading": "Cargando tus vistas",
+      "loadError": "No pudimos cargar tus vistas guardadas.",
+      "saveError": "No pudimos guardar la vista. Inténtalo de nuevo.",
+      "deleteError": "No pudimos eliminar la vista. Inténtalo de nuevo.",
+      "saved": "Vista {name} guardada.",
+      "replaced": "Vista {name} actualizada.",
+      "migrated": "{count, plural, one {Pasamos # vista de este equipo a tu cuenta.} other {Pasamos # vistas de este equipo a tu cuenta.}}",
+      "migratedPartial": "Pasamos {imported} de {total} vistas a tu cuenta. Las demás ya existían o superaban el máximo de 20.",
+      "deviceOnly": "Por ahora las vistas se guardan solo en este dispositivo."
+    }
   }
 }

@@ -19,6 +19,7 @@ import {
   type ReportFilters,
   type ReportKindKey,
   type ReportSort,
+  type ReportTab,
 } from "@/shared/types/reports";
 import { FilterFields } from "./filter-fields";
 import {
@@ -33,6 +34,7 @@ import { useIsDesktop } from "./use-is-desktop";
 
 type FilterBarProps = {
   branchId: string;
+  tab: ReportTab;
   kind: ReportKindKey;
   filters: ReportFilters;
   effective: ReportFilters;
@@ -56,6 +58,7 @@ const DESKTOP_DEBOUNCE_MS = 400;
 
 export function ReportFilterBar({
   branchId,
+  tab,
   kind,
   filters,
   effective,
@@ -288,6 +291,7 @@ export function ReportFilterBar({
 
       <SavedViewsMenu
         branchId={branchId}
+        tab={tab}
         filters={effective}
         sort={sort}
         canSave={count > 0 || !sortIsDefault}

@@ -26,6 +26,8 @@ const FULL_TABS: ReportTab[] = [
   "refunds",
   "salesBy",
   "tips",
+  "discounts",
+  "waste",
   "openTabs",
   "hierarchy",
   "dailyZ",
@@ -49,6 +51,8 @@ export const TAB_LABELS: Record<ReportTab, string> = {
   tips: "tabTips",
   openTabs: "tabOpenTabs",
   dailyZ: "tabDailyZ",
+  discounts: "tabDiscounts",
+  waste: "tabWaste",
 };
 
 export function visibleTabs(fullAccess: boolean): ReportTab[] {
@@ -167,6 +171,10 @@ export function tabKind({ tab, salesBy }: TabView): ReportKindKey {
       return "tips";
     case "openTabs":
       return "open-tabs";
+    case "discounts":
+      return "discounts";
+    case "waste":
+      return "waste";
     default:
       return "sales-by-order";
   }
@@ -199,6 +207,10 @@ export function exportTarget(view: TabView): ExportTarget {
       };
     case "tips":
       return { kind, extra: {}, file: "propinas" };
+    case "discounts":
+      return { kind, extra: {}, file: "descuentos" };
+    case "waste":
+      return { kind, extra: {}, file: "merma" };
     case "openTabs":
       return {
         kind,

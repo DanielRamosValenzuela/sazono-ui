@@ -4,6 +4,7 @@ import {
   DEFAULT_REPORT_SORT,
   REPORT_FILTER_SUPPORT,
   type DailyZResponse,
+  type DiscountsReportResponse,
   type HierarchyParams,
   type OpenTabKind,
   type OpenTabsResponse,
@@ -20,6 +21,7 @@ import {
   type SummaryKpisResponse,
   type TimeBucket,
   type TipsResponse,
+  type WasteReportResponse,
 } from "@/shared/types/reports";
 
 export type ReportKind = ReportKindKey;
@@ -208,6 +210,18 @@ export const reportsApi = {
   getOrderDetail(token: string, branchId: string, billId: string) {
     return apiRequest<OrderDetailResponse>(
       `/reports/branches/${branchId}/orders/${billId}/detail`,
+      { token }
+    );
+  },
+  getDiscounts(token: string, branchId: string, params: ReportRangeParams) {
+    return apiRequest<DiscountsReportResponse>(
+      `/reports/branches/${branchId}/discounts?${buildQuery("discounts", params)}`,
+      { token }
+    );
+  },
+  getWaste(token: string, branchId: string, params: ReportRangeParams) {
+    return apiRequest<WasteReportResponse>(
+      `/reports/branches/${branchId}/waste?${buildQuery("waste", params)}`,
       { token }
     );
   },
