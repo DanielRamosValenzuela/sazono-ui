@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChefHat } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { useCountdown } from "@/shared/lib/use-countdown";
 import { PinDots } from "./pin-dots";
 import { PinPad } from "./pin-pad";
 import { PinScreenShell } from "./pin-screen-shell";
@@ -32,27 +33,7 @@ export function PinPadScreen({
   const t = useTranslations("PinLogin");
   const tLock = useTranslations("PinLockout");
   const [pin, setPin] = useState("");
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    if (!lockedUntil) {
-      return;
-    }
-
-    const tick = () => setNow(Date.now());
-    tick();
-    const id = window.setInterval(tick, 1000);
-
-    return () => window.clearInterval(id);
-  }, [lockedUntil]);
-
-  const remainingSeconds = lockedUntil
-    ? Math.max(0, Math.ceil((lockedUntil - now) / 1000))
-    : 0;
-  const isLocked = remainingSeconds > 0;
-  const countdown = `${Math.floor(remainingSeconds / 60)}:${String(
-    remainingSeconds % 60,
-  ).padStart(2, "0")}`;
+  const { isActive: isLocked, label: countdown } = useCountdown(lockedUntil);
   const message = isLocked ? tLock("lockedMessage") : errorMessage;
 
   const handlePinChange = (nextPin: string) => {

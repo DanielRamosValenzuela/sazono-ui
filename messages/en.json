@@ -4635,5 +4635,13 @@
     "requestNewLink": "Request a new link",
     "invalidHint": "If you already saved a password with this link, sign in with it.",
     "resetError": "We could not save the password. Please try again."
+  },
+  "ApprovalPin": {
+    "invalid": "Incorrect PIN. Check it and try again.",
+    "invalidAttempts": "Incorrect PIN. {count, plural, one {# attempt left} other {# attempts left}}.",
+    "locked": "This administrator's PIN is locked after failed attempts. Wait for the countdown to finish or choose another administrator.",
+    "blocked": "There were too many failed approval attempts. Wait for the countdown to finish or ask an administrator to do it directly.",
+    "countdown": "You can try again in {time}",
+    "unlocked": "You can try again now."
   }
 }

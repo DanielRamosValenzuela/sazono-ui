@@ -19,6 +19,8 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { PrintActionButton } from "@/features/bill-print/ui/print-action-button";
+import { ApprovalPinAlert } from "@/features/approval-pin/ui/approval-pin-alert";
+import { useApprovalPinFeedback } from "@/features/approval-pin/model/use-approval-pin-feedback";
 import { billPrintApi } from "@/shared/api/bill-print-api";
 import { ApiError } from "@/shared/api/http-client";
 import { refundsApi } from "@/shared/api/refunds-api";
@@ -160,6 +162,7 @@ function RefundForm({
   );
   const [approverId, setApproverId] = useState("");
   const [pin, setPin] = useState("");
+  const approvalFeedback = useApprovalPinFeedback(approverId);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RefundResult | null>(null);
   const [registerManual, setRegisterManual] = useState(false);
@@ -262,7 +265,12 @@ function RefundForm({
     ? previewTotal !== null && previewTotal > 0 && !previewQuery.isFetching
     : amountValue !== null && amountValue <= maxAmount;
   const canSubmit =
-    allowed && amountReady && reasonCode !== "" && reasonValid && approvalReady;
+    allowed &&
+    amountReady &&
+    reasonCode !== "" &&
+    reasonValid &&
+    approvalReady &&
+    !(approval !== null && approvalFeedback.isLocked);
 
   const errorMessage = (code: string | null, status: number) => {
     if (code && t.has(`errors.${code}`)) {
@@ -330,6 +338,7 @@ function RefundForm({
     onSuccess: (data) => {
       setResult(data);
       setError(null);
+      approvalFeedback.clear();
       toast.success(
         t(data.idempotentReplay ? "toastReplay" : "toastSuccess", {
           amount: formatMoney(data.refund.amount),
@@ -355,6 +364,12 @@ function RefundForm({
           approvers,
         });
         setApproverId(approvers.length === 1 ? approvers[0].staffUserId : "");
+        setPin("");
+        setError(null);
+        return;
+      }
+
+      if (approvalFeedback.capture(failure)) {
         setPin("");
         setError(null);
         return;
@@ -890,13 +905,15 @@ function RefundForm({
                   maxLength={6}
                   value={pin}
                   disabled={mutation.isPending}
-                  onChange={(event) =>
-                    setPin(event.target.value.replace(/\D/g, "").slice(0, 6))
-                  }
+                  onChange={(event) => {
+                    approvalFeedback.clearInvalid();
+                    setPin(event.target.value.replace(/\D/g, "").slice(0, 6));
+                  }}
                 />
               </FieldGroup>
             </div>
           )}
+          <ApprovalPinAlert feedback={approvalFeedback} />
         </fieldset>
       ) : null}
 

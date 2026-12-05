@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { ApprovalPinAlert } from "@/features/approval-pin/ui/approval-pin-alert";
+import { useApprovalPinFeedback } from "@/features/approval-pin/model/use-approval-pin-feedback";
 import { discountsApi } from "@/shared/api/discounts-api";
 import { ApiError } from "@/shared/api/http-client";
 import { formatMoney } from "@/shared/lib/format";
@@ -103,6 +105,7 @@ export function BillDiscountDialog({
   const [forcedApprovers, setForcedApprovers] = useState<DiscountApprover[] | null>(
     null
   );
+  const approvalFeedback = useApprovalPinFeedback(approverId);
   const [error, setError] = useState<string | null>(null);
   const [voidingId, setVoidingId] = useState<string | null>(null);
   const [voidReason, setVoidReason] = useState("");
@@ -183,6 +186,7 @@ export function BillDiscountDialog({
     reasonCode !== "" &&
     reasonValid &&
     approvalReady &&
+    !(needsApproval && approvalFeedback.isLocked) &&
     !blockedScope &&
     !previewError;
 
@@ -240,6 +244,7 @@ export function BillDiscountDialog({
       setApproverId("");
       setForcedApprovers(null);
       setError(null);
+      approvalFeedback.clear();
       await refreshAll();
     },
     onError: (failure) => {
@@ -252,6 +257,12 @@ export function BillDiscountDialog({
 
         setForcedApprovers(list);
         setApproverId(list.length === 1 ? list[0].staffUserId : "");
+        setPin("");
+        setError(null);
+        return;
+      }
+
+      if (approvalFeedback.capture(failure)) {
         setPin("");
         setError(null);
         return;
@@ -631,13 +642,15 @@ export function BillDiscountDialog({
                         maxLength={6}
                         value={pin}
                         disabled={createMutation.isPending}
-                        onChange={(event) =>
-                          setPin(event.target.value.replace(/\D/g, "").slice(0, 6))
-                        }
+                        onChange={(event) => {
+                          approvalFeedback.clearInvalid();
+                          setPin(event.target.value.replace(/\D/g, "").slice(0, 6));
+                        }}
                       />
                     </FieldGroup>
                   </div>
                 )}
+                <ApprovalPinAlert feedback={approvalFeedback} />
               </fieldset>
             ) : null}
 

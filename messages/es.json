@@ -4635,5 +4635,13 @@
     "requestNewLink": "Pedir un enlace nuevo",
     "invalidHint": "Si ya guardaste una contraseña con este enlace, inicia sesión con ella.",
     "resetError": "No pudimos guardar la contraseña. Inténtalo de nuevo."
+  },
+  "ApprovalPin": {
+    "invalid": "PIN incorrecto. Revísalo y reintenta.",
+    "invalidAttempts": "PIN incorrecto. {count, plural, one {Te queda # intento} other {Te quedan # intentos}}.",
+    "locked": "El PIN de este administrador está bloqueado por intentos fallidos. Espera a que termine la cuenta regresiva o elige otro administrador.",
+    "blocked": "Hubo demasiados intentos de aprobación fallidos. Espera a que termine la cuenta regresiva o pide a un administrador que lo haga directamente.",
+    "countdown": "Podrás reintentar en {time}",
+    "unlocked": "Ya puedes intentarlo de nuevo."
   }
 }
