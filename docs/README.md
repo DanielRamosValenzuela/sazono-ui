@@ -36,13 +36,18 @@ de pagos (flujos de dinero, por que existen dos pasarelas, matriz de
 capacidad flujo x proveedor, gaps conocidos consolidados) ver
 `sazono-backend-monolith/docs/24-pagos-vision-general.md`.
 
+## Documentos de la ronda 5 (sin número)
+
+Llevan el prefijo `r5-` y la clave de la función (D01 a D19) o del pendiente en vez de un número; otros documentos los enlazan con ese nombre.
+
+- [r5-d01-horarios-admin.md](r5-d01-horarios-admin.md): editor de horarios de atención y ventanas por categoría en el panel de administración.
+- [r5-d01-horarios-qr-personal.md](r5-d01-horarios-qr-personal.md): horarios de atención y ventanas por categoría en el QR del comensal y en la hoja de nuevo pedido del personal.
+- [r5-d06-vistas-guardadas.md](r5-d06-vistas-guardadas.md): vistas guardadas de reportes en el servidor y pestañas Descuentos y Merma.
+- [r5-d17-politica-de-seguridad-de-contenido.md](r5-d17-politica-de-seguridad-de-contenido.md): CSP obligatoria con nonce por petición, modo CSP_MODE, endpoint de reportes y humo de verificación.
+- [r5-d18-rendimiento-ui.md](r5-d18-rendimiento-ui.md): mensajes por ruta (RouteMessages) y el verificador check-route-messages.
+- [r5-d18-carga-diferida-presupuestos.md](r5-d18-carga-diferida-presupuestos.md): D18b, carga diferida del cobro, la vista previa de la carta y los grupos de modificadores, y presupuestos de peso por ruta.
+- [r5-c096-convergencia-diseno.md](r5-c096-convergencia-diseno.md): C096, variante `plain` de Card, InlineAlert y EmptyState compartidos y cómo migrar cajas artesanales.
+
 ## Objetivo
 
 Estos documentos existen para que una IA que trabaje en el frontend tenga suficiente contexto de producto y arquitectura sin cargar detalles internos del backend que no necesita para avanzar.
-- [r5-d06-vistas-guardadas.md](r5-d06-vistas-guardadas.md): vistas guardadas de reportes en el servidor y pestañas Descuentos y Merma.
-- [R5 D01 Horarios y ventanas por categoría (admin)](r5-d01-horarios-admin.md)
-- [r5-d01-horarios-qr-personal.md](r5-d01-horarios-qr-personal.md): horarios de atención y ventanas por categoría en el QR del comensal y en la hoja de nuevo pedido del personal.
-- [r5-d18-rendimiento-ui.md](r5-d18-rendimiento-ui.md): mensajes por ruta (RouteMessages) y el verificador check-route-messages.
-- [r5-d18-carga-diferida-presupuestos.md](r5-d18-carga-diferida-presupuestos.md): D18b, carga diferida del cobro, la vista previa de la carta y los grupos de modificadores, y presupuestos de peso por ruta.
-- [r5-d17-politica-de-seguridad-de-contenido.md](r5-d17-politica-de-seguridad-de-contenido.md): CSP obligatoria con nonce por petición, modo CSP_MODE, endpoint de reportes y humo de verificación.
-- [r5-c096-convergencia-diseno.md](r5-c096-convergencia-diseno.md): C096, variante `plain` de Card, InlineAlert y EmptyState compartidos y cómo migrar cajas artesanales.
