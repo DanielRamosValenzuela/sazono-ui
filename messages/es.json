@@ -3733,7 +3733,8 @@
       "AUDIT_DATE_INVALID": "La fecha indicada no es válida.",
       "AUDIT_RANGE_INVALID": "La fecha inicial no puede ser posterior a la final.",
       "BILL_NOT_PAYABLE": "La cuenta ya no admite pagos: puede que ya esté pagada, abandonada o anulada.",
-      "PAYMENT_IN_PROGRESS": "Hay un pago en curso sobre esta cuenta. Espera unos segundos e inténtalo de nuevo."
+      "PAYMENT_IN_PROGRESS": "Hay un pago en curso sobre esta cuenta. Espera unos segundos e inténtalo de nuevo.",
+      "STAFF_ALERTS_UNAVAILABLE": "Los avisos del equipo todavía no están disponibles. Inténtalo más tarde."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",
@@ -4013,5 +4014,37 @@
     "cancel": "Cancelar",
     "success": "Tu PIN quedó actualizado.",
     "error": "No pudimos cambiar el PIN. Inténtalo de nuevo."
+  },
+  "StaffAlerts": {
+    "bellLabel": "Avisos del equipo",
+    "bellLabelUnread": "Avisos del equipo, {count} sin leer",
+    "title": "Avisos del equipo",
+    "description": "Envía un aviso corto a otros roles de tu sucursal. Lo reciben en pantalla y, en la app Android, como notificación.",
+    "composeTitle": "Enviar un aviso",
+    "quickLabel": "Frases rápidas",
+    "quickOutOfStock": "Agotado:",
+    "quickUrgentTable": "Urgente mesa",
+    "quickNeedHelp": "Necesito ayuda en",
+    "quickDelayed": "Pedido demorado:",
+    "messageLabel": "Mensaje",
+    "messagePlaceholder": "Ej.: Agotado: salmón",
+    "messageCounter": "{count} de {max}",
+    "targetsLabel": "¿A quién avisar?",
+    "noRolesSelected": "Elige al menos un rol.",
+    "send": "Enviar aviso",
+    "sending": "Enviando…",
+    "sentToast": "Aviso enviado",
+    "sendError": "No se pudo enviar el aviso. Inténtalo de nuevo.",
+    "listTitle": "Últimas 24 horas",
+    "emptyTitle": "Sin avisos",
+    "emptyDescription": "Cuando alguien te envíe un aviso aparecerá aquí.",
+    "loadError": "No pudimos cargar los avisos.",
+    "retry": "Reintentar",
+    "fromLine": "{name} · {role}",
+    "toLine": "Para: {roles}",
+    "mine": "Enviado por ti",
+    "newBadge": "Nuevo",
+    "newAlertToast": "{name} ({role}): {message}",
+    "toastOpen": "Ver"
   }
 }

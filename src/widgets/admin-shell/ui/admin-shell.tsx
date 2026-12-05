@@ -56,6 +56,8 @@ import {
 import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
 import { useSessionExpiryWatcher } from "@/features/admin-session/model/use-session-expiry-watcher";
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
+import { useBranchPulse } from "@/features/staff-alerts/model/use-branch-pulse";
+import { AlertsBell } from "@/features/staff-alerts/ui/alerts-bell";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { useRoleLabel } from "@/shared/lib/role-label";
 import { AdminShellLoading } from "./admin-shell-loading";
@@ -107,6 +109,11 @@ export function AdminShell({ children, area }: AdminShellProps) {
       session.canViewFullReports,
   });
   usePushRegistration();
+  useBranchPulse({
+    enabled:
+      area === "staff" &&
+      (pathname === "/staff" || pathname === "/staff/kitchen"),
+  });
   useAndroidBackButton();
   useSessionExpiryWatcher();
   const updateGate = useAppUpdateGate();
@@ -481,10 +488,11 @@ export function AdminShell({ children, area }: AdminShellProps) {
               </div>
             </div>
             {!collapseToHeader ? <div className="hidden lg:block" /> : null}
+            <div className="ml-auto flex items-center gap-2">
             {attentionTotal > 0 ? (
               <Button
                 variant="outline"
-                className="ml-auto h-11 gap-1.5 rounded-full border-warning/40 bg-warning/10 px-3 lg:hidden"
+                className="h-11 gap-1.5 rounded-full border-warning/40 bg-warning/10 px-3 lg:hidden"
                 aria-label={t("attentionSummary", { count: attentionTotal })}
                 onClick={openAttention}
               >
@@ -494,6 +502,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                 </span>
               </Button>
             ) : null}
+            <AlertsBell />
             <div
               className={
                 "hidden items-center gap-2 lg:flex"
@@ -527,6 +536,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                   {t("logout")}
                 </Button>
               ) : null}
+            </div>
             </div>
           </div>
           <OnlineStatusBanner />
