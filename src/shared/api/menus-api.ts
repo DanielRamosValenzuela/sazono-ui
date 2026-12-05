@@ -1,5 +1,6 @@
 import { ApiError, apiRequest } from "@/shared/api/http-client";
 import type {
+  CategoryAvailability,
   CreatedMenuItem,
   CreateMenuCategoryRequest,
   CreateMenuItemRequest,
@@ -109,6 +110,21 @@ export const menusApi = {
       `/menus/items/${menuItemId}/availability`,
       { method: "PATCH", token, body: { isAvailable } }
     );
+  },
+  setCategoryAvailability(
+    token: string,
+    menuCategoryId: string,
+    availability: CategoryAvailability | null
+  ) {
+    return apiRequest<{
+      menuCategoryId: string;
+      menuId: string;
+      availability: CategoryAvailability | null;
+    }>(`/menus/categories/${menuCategoryId}/availability`, {
+      method: "PATCH",
+      token,
+      body: { availability },
+    });
   },
   setModifierOptionAvailability(
     token: string,
