@@ -54,7 +54,7 @@ import type { StatusTone } from "@/shared/lib/status-tone";
 import Image from "next/image";
 import { StatCard } from "@/shared/ui/stat-card";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
-import { BillPayDialog } from "@/features/bill-payment/ui/bill-pay-dialog";
+import { BillPayDialog } from "@/features/bill-payment/ui/lazy-bill-pay-dialog";
 import { BillPrintButtons } from "@/features/bill-print/ui/bill-print-buttons";
 import { adminApi } from "@/shared/api/admin-api";
 import { billingApi } from "@/shared/api/billing-api";

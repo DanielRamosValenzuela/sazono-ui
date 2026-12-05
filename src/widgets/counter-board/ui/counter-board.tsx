@@ -49,7 +49,7 @@ import {
   SplitBillDialog,
 } from "@/widgets/floor-console/ui/lazy-dialogs";
 import { StationDeliverActions } from "@/widgets/floor-console/ui/station-deliver-actions";
-import { BillPayDialog } from "@/features/bill-payment/ui/bill-pay-dialog";
+import { BillPayDialog } from "@/features/bill-payment/ui/lazy-bill-pay-dialog";
 import {
   COUNTER_ABANDON_ROLES,
   COUNTER_CLOSE_ROLES,

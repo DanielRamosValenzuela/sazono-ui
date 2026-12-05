@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { AlertTriangle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { isChunkLoadError } from "@/shared/lib/chunk-load-error";
 
 type StaffErrorProps = {
   error: Error & { digest?: string };
@@ -28,7 +29,9 @@ export default function StaffError({ error, reset }: StaffErrorProps) {
           {t("description")}
         </p>
       </div>
-      <Button type="button" onClick={reset} className="mt-2">
+      <Button type="button" onClick={() =>
+        isChunkLoadError(error) ? window.location.reload() : reset()
+      } className="mt-2">
         {t("retry")}
       </Button>
     </div>

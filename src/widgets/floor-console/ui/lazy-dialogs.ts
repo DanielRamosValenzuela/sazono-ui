@@ -1,4 +1,5 @@
 import dynamic from "next/dynamic";
+import { preloadBillPayDialog } from "@/features/bill-payment/ui/lazy-bill-pay-dialog";
 
 const loadAddOrderSheet = () => import("./add-order-sheet");
 const loadAbandonSessionDialog = () => import("./abandon-session-dialog");
@@ -66,4 +67,5 @@ export function preloadFloorDialogs() {
   ]) {
     void load().catch(() => undefined);
   }
+  preloadBillPayDialog();
 }
