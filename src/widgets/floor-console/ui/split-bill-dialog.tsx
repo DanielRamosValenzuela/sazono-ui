@@ -35,6 +35,7 @@ import type { BillSplitParticipantStatus } from "@/shared/types/billing";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const SPLIT_MAX_PARTICIPANTS = 20;
 const SPLIT_REFETCH_MS = 8000;
@@ -234,9 +235,10 @@ export function SplitBillDialog({
             <Skeleton className="h-16 w-full" />
           </div>
         ) : currentSplitQuery.isError && !activeSplit ? (
-          <div
+          <InlineAlert
             role="alert"
-            className="space-y-3 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+            tone="danger"
+            className="space-y-3 rounded-2xl p-4 text-sm"
           >
             <p>{t("splitLoadError")}</p>
             <Button
@@ -247,7 +249,7 @@ export function SplitBillDialog({
             >
               {t("splitRetry")}
             </Button>
-          </div>
+          </InlineAlert>
         ) : activeSplit ? (
           <div className="space-y-3">
             <div

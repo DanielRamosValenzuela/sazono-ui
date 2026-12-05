@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { EmptyState } from "./empty-state";
 
 export type BarChartDatum = {
   label: string;
@@ -41,15 +42,11 @@ export function BarChart({
 
   if (data.length === 0 || !hasData) {
     return (
-      <div
-        className={cn(
-          "flex items-center justify-center rounded-2xl border border-dashed border-border/80 text-sm text-muted-foreground",
-          className
-        )}
+      <EmptyState
+        description={emptyLabel}
+        className={cn("justify-center p-0", className)}
         style={{ height: height + 44 }}
-      >
-        {emptyLabel}
-      </div>
+      />
     );
   }
 
@@ -85,7 +82,7 @@ export function BarChart({
                 <div
                   role="img"
                   aria-label={`${datum.hint ?? datum.label}: ${formatValue(datum.value)}`}
-                  className="w-full rounded-t-[4px] bg-chart-2 transition-colors group-hover:bg-chart-1"
+                  className="w-full rounded-t-md bg-chart-2 transition-colors group-hover:bg-chart-1"
                   style={{
                     height: `${Math.max(ratio * 100, datum.value > 0 ? 1.5 : 0)}%`,
                   }}
@@ -143,14 +140,10 @@ export function BarList({
 
   if (data.length === 0 || maxValue <= 0) {
     return (
-      <div
-        className={cn(
-          "flex h-28 items-center justify-center rounded-2xl border border-dashed border-border/80 text-sm text-muted-foreground",
-          className
-        )}
-      >
-        {emptyLabel}
-      </div>
+      <EmptyState
+        description={emptyLabel}
+        className={cn("h-28 justify-center p-0", className)}
+      />
     );
   }
 

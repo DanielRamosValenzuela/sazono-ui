@@ -17,6 +17,7 @@ import {
 } from "@/features/branch-attention/model/attention-panel-target";
 import type { AttentionKind } from "@/shared/types/analytics";
 import { Link } from "@/i18n/navigation";
+import { Card } from "@/components/ui/card";
 
 const REFETCH_MS = 60_000;
 
@@ -75,9 +76,11 @@ export function AttentionPanel({
     const failed = query.isError;
 
     content = (
-      <section
+      <Card
         aria-label={t("title")}
-        className="flex h-14 items-center gap-2 rounded-3xl border border-border/70 bg-card px-5 text-sm text-muted-foreground shadow-sm"
+        variant="plain"
+        as="section"
+        className="flex h-14 items-center gap-2 px-5 text-sm text-muted-foreground"
       >
         {failed ? (
           <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
@@ -88,7 +91,7 @@ export function AttentionPanel({
           />
         )}
         {failed ? t("unavailable") : t("allClear")}
-      </section>
+      </Card>
     );
   } else {
     content = (

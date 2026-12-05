@@ -27,6 +27,7 @@ import { useAdminSession } from "@/features/admin-session/model/use-admin-sessio
 import { EmptyState } from "@/shared/ui/empty-state";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatAppDateTime } from "@/shared/lib/format";
+import { Card } from "@/components/ui/card";
 
 const CURRENCY_OPTIONS = ["CLP", "USD", "EUR", "MXN", "COP", "PEN", "ARS", "UYU"] as const;
 
@@ -256,12 +257,12 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
       detailQuery.error instanceof ApiError && detailQuery.error.status === 404;
 
     return (
-      <div className="flex flex-col items-center gap-4 rounded-3xl border border-border/70 bg-card px-6 py-14 text-center shadow-sm">
+      <Card variant="plain" className="flex flex-col items-center gap-4 px-6 py-14 text-center">
         <p className="font-medium">
           {isNotFound ? t("notFound") : t("loadError")}
         </p>
         <BackLink label={t("backToList")} />
-      </div>
+      </Card>
     );
   }
 
@@ -583,7 +584,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
         </form>
 
         <div className="space-y-6">
-          <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">
+          <Card variant="plain" as="section" className="p-6">
             <h2 className="text-lg font-semibold">{t("loginUrlTitle")}</h2>
             <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
               {t("loginUrlDescription")}
@@ -601,9 +602,9 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 <Copy className="size-4" />
               </Button>
             </div>
-          </section>
+          </Card>
 
-          <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">
+          <Card variant="plain" as="section" className="p-6">
             <div className="flex items-center gap-3">
               <span className="flex size-10 items-center justify-center rounded-xl bg-accent text-accent-foreground">
                 <Power className="size-5" />
@@ -631,9 +632,9 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 t("activate")
               )}
             </Button>
-          </section>
+          </Card>
 
-          <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">
+          <Card variant="plain" as="section" className="p-6">
             <h2 className="text-lg font-semibold">{t("branchesTitle")}</h2>
             {restaurant.branches.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">
@@ -666,11 +667,11 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 ))}
               </ul>
             )}
-          </section>
+          </Card>
         </div>
       </div>
 
-      <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-8">
+      <Card variant="plain" as="section" className="p-6 sm:p-8">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-semibold">{t("membersTitle")}</h2>
           <Badge variant="secondary">
@@ -723,7 +724,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
             ))}
           </ul>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

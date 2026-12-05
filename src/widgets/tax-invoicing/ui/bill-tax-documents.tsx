@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { taxDocumentsApi } from "@/shared/api/tax-documents-api";
 import { TaxDocumentRow } from "./tax-document-row";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 type BillTaxDocumentsProps = {
   token: string | null;
@@ -49,9 +50,10 @@ export function BillTaxDocuments({
 
   if (docs.length === 0) {
     return awaitDocuments ? (
-      <p className="rounded-2xl border border-dashed border-border/70 px-4 py-3 text-sm text-muted-foreground">
-        {t("billAwaiting")}
-      </p>
+      <EmptyState
+        description={t("billAwaiting")}
+        className="px-4 py-3"
+      />
     ) : null;
   }
 

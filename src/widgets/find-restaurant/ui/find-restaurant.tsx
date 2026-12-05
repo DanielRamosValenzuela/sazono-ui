@@ -20,6 +20,7 @@ import {
   getLastRestaurantSlug,
   restaurantLoginHref,
 } from "@/features/admin-session/model/last-restaurant";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 type SearchFormValues = {
   q: string;
@@ -154,19 +155,20 @@ export function FindRestaurant() {
           ) : null}
 
           {showEmptyState ? (
-            <div className="animate-in fade-in mt-5 flex flex-col items-center rounded-2xl border border-dashed border-border/80 px-6 py-8 text-center duration-300">
-              <MapPinOff className="size-6 text-muted-foreground" />
-              <p className="mt-3 font-medium">{t("emptyTitle")}</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t("emptyDescription")}
-              </p>
-              <Link
-                href="/#contacto"
-                className="mt-4 text-sm font-medium text-primary hover:underline"
-              >
-                {t("emptyContactCta")}
-              </Link>
-            </div>
+            <EmptyState
+              className="animate-in fade-in mt-5 px-6 py-8 duration-300"
+              icon={<MapPinOff className="text-muted-foreground" />}
+              title={t("emptyTitle")}
+              description={t("emptyDescription")}
+              action={
+                <Link
+                  href="/#contacto"
+                  className="text-sm font-medium text-primary hover:underline"
+                >
+                  {t("emptyContactCta")}
+                </Link>
+              }
+            />
           ) : null}
         </div>
       </div>

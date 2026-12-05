@@ -6,18 +6,22 @@ function Card({
   className,
   size = "default",
   variant = "default",
+  as: Component = "div",
   ...props
 }: React.ComponentProps<"div"> & {
   size?: "default" | "sm"
-  variant?: "default" | "hero"
+  variant?: "default" | "hero" | "plain"
+  as?: "div" | "section" | "article"
 }) {
   return (
-    <div
+    <Component
       data-slot="card"
       data-size={size}
       data-variant={variant}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-3xl border border-border/70 bg-card py-(--card-spacing) text-sm text-card-foreground shadow-sm data-[variant=hero]:rounded-4xl data-[variant=hero]:bg-card/85 data-[variant=hero]:shadow-lg data-[variant=hero]:shadow-primary/8 data-[variant=hero]:backdrop-blur [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+        variant === "plain"
+          ? "rounded-3xl border border-border/70 bg-card shadow-sm"
+          : "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-3xl border border-border/70 bg-card py-(--card-spacing) text-sm text-card-foreground shadow-sm data-[variant=hero]:rounded-4xl data-[variant=hero]:bg-card/85 data-[variant=hero]:shadow-lg data-[variant=hero]:shadow-primary/8 data-[variant=hero]:backdrop-blur [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
         className
       )}
       {...props}

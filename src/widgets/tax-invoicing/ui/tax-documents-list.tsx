@@ -17,6 +17,8 @@ import { InlineAlert } from "@/shared/ui/inline-alert";
 import { dayBoundIso } from "@/widgets/admin-activity/ui/day-bounds";
 import { OrderDetailDialog } from "@/widgets/reports/ui/order-detail-dialog";
 import { TaxDocumentRow } from "./tax-document-row";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 type TaxDocumentsListProps = {
   token: string | null;
@@ -106,7 +108,7 @@ export function TaxDocumentsList({ token, branchId }: TaxDocumentsListProps) {
   };
 
   return (
-    <section className="space-y-4 rounded-3xl border border-border/70 bg-card p-4 shadow-sm sm:p-6">
+    <Card variant="plain" as="section" className="space-y-4 p-4 sm:p-6">
       <div>
         <h2 className="text-lg font-semibold">{t("listTitle")}</h2>
         <p className="text-sm text-muted-foreground">{t("listDescription")}</p>
@@ -201,9 +203,10 @@ export function TaxDocumentsList({ token, branchId }: TaxDocumentsListProps) {
           {t("listError")}
         </p>
       ) : docs.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border/70 py-6 text-center text-sm text-muted-foreground">
-          {hasFilters ? t("listEmptyFiltered") : t("listEmpty")}
-        </p>
+        <EmptyState
+          description={hasFilters ? t("listEmptyFiltered") : t("listEmpty")}
+          className="px-0 py-6"
+        />
       ) : (
         <>
           <ul className="divide-y divide-border/60 rounded-2xl border border-border/70">
@@ -250,6 +253,6 @@ export function TaxDocumentsList({ token, branchId }: TaxDocumentsListProps) {
         orderNumber={selected?.billLabel ?? null}
         onClose={() => setSelected(null)}
       />
-    </section>
+    </Card>
   );
 }

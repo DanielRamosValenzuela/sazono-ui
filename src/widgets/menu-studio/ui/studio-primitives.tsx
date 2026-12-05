@@ -11,6 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { formatAppDateTime } from "@/shared/lib/format";
 import { isNotBlank, isValidPrice } from "./menu-validation";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 export function textRules(requiredMessage: string, maxMessage: string, max: number) {
   return {
@@ -42,9 +43,10 @@ export function InlineError({
   onRetry?: () => void;
 }) {
   return (
-    <section
+    <InlineAlert
       role="alert"
-      className="rounded-4xl border border-destructive/20 bg-destructive/8 p-5 text-destructive"
+      tone="danger"
+      className="rounded-4xl p-5"
     >
       <div className="flex items-start gap-3">
         <AlertCircle className="mt-1 size-5 shrink-0" />
@@ -63,7 +65,7 @@ export function InlineError({
           ) : null}
         </div>
       </div>
-    </section>
+    </InlineAlert>
   );
 }
 

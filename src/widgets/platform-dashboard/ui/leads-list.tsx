@@ -22,6 +22,7 @@ import { SelectInput } from "@/shared/ui/form-controls";
 import { TabBar } from "@/shared/ui/tab-bar";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatAppDateTime } from "@/shared/lib/format";
+import { Card } from "@/components/ui/card";
 
 const PAGE_SIZE = 20;
 
@@ -149,15 +150,16 @@ export function LeadsList() {
       {leadsQuery.isLoading ? (
         <Skeleton className="h-96 w-full rounded-3xl" />
       ) : leadsQuery.isError && !page ? (
-        <div
+        <Card
           role="alert"
-          className="flex flex-col items-center gap-3 rounded-3xl border border-border/70 bg-card px-6 py-14 text-center shadow-sm"
+          variant="plain"
+          className="flex flex-col items-center gap-3 px-6 py-14 text-center"
         >
           <p className="font-medium">{t("loadError")}</p>
           <Button variant="outline" onClick={() => leadsQuery.refetch()}>
             {t("retry")}
           </Button>
-        </div>
+        </Card>
       ) : leads.length === 0 ? (
         <EmptyState
           description={filter === "ALL" ? t("empty") : t("emptyFiltered")}
@@ -171,11 +173,12 @@ export function LeadsList() {
               : "space-y-4"
           }
         >
-          <div
+          <Card
             role="region"
             tabIndex={0}
             aria-label={t("pageTitle")}
-            className="hidden overflow-x-auto rounded-3xl border border-border/70 bg-card shadow-sm md:block"
+            variant="plain"
+            className="hidden overflow-x-auto md:block"
           >
             <table className="w-full text-sm">
               <thead>
@@ -201,7 +204,7 @@ export function LeadsList() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Card>
 
           <ul className="grid grid-cols-1 gap-3 md:hidden">
             {leads.map((lead) => (

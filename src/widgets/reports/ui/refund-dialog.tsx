@@ -520,9 +520,10 @@ function RefundForm({
     const { status, code } = errorDetails(stateQuery.error);
 
     return (
-      <div
+      <InlineAlert
         role="alert"
-        className="flex flex-col items-center gap-3 rounded-2xl border border-destructive/25 bg-destructive/8 px-6 py-8 text-center"
+        tone="danger"
+        className="flex flex-col items-center gap-3 rounded-2xl px-6 py-8 text-center text-foreground"
       >
         <CircleAlert className="size-6 text-destructive" aria-hidden="true" />
         <p className="font-semibold text-destructive">
@@ -535,7 +536,7 @@ function RefundForm({
         >
           {t("retry")}
         </Button>
-      </div>
+      </InlineAlert>
     );
   }
 

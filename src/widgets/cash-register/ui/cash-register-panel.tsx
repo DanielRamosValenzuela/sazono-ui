@@ -29,6 +29,7 @@ import { digitsOnly, errorMessage, formatDateTime } from "./cash-helpers";
 import { CloseSheet, MovementSheet, Row } from "./cash-sheets";
 import { pollInterval } from "@/shared/lib/poll-interval";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { Card } from "@/components/ui/card";
 
 const CASH_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const OPEN_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
@@ -177,9 +178,10 @@ export function CashRegisterPanel() {
       {currentQuery.isLoading ? (
         <Skeleton className="h-96 w-full rounded-3xl" />
       ) : currentQuery.isError ? (
-        <div
+        <InlineAlert
           role="alert"
-          className="space-y-3 rounded-3xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive"
+          tone="danger"
+          className="space-y-3 rounded-3xl p-5 text-sm"
         >
           <p>{t("loadError")}</p>
           <Button
@@ -189,9 +191,9 @@ export function CashRegisterPanel() {
           >
             {t("retry")}
           </Button>
-        </div>
+        </InlineAlert>
       ) : current ? (
-        <section className="space-y-4 rounded-3xl border border-border/70 bg-card p-5 shadow-sm">
+        <Card variant="plain" as="section" className="space-y-4 p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-sm text-muted-foreground">
@@ -298,9 +300,9 @@ export function CashRegisterPanel() {
                 : t("showAll", { count: movementsQuery.data.movements.length })}
             </Button>
           ) : null}
-        </section>
+        </Card>
       ) : canOpen ? (
-        <section className="space-y-4 rounded-3xl border border-border/70 bg-card p-5 shadow-sm">
+        <Card variant="plain" as="section" className="space-y-4 p-5">
           <div className="flex items-center gap-2">
             <Wallet className="size-5 text-primary" />
             <h2 className="text-lg font-semibold">{t("openTitle")}</h2>
@@ -336,7 +338,7 @@ export function CashRegisterPanel() {
             {openMutation.isPending ? <Spinner /> : <ArrowDownToLine />}
             {t("openAction")}
           </Button>
-        </section>
+        </Card>
       ) : (
         <p className="rounded-2xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">
           {t("noOwnSession")}

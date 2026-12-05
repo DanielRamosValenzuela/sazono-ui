@@ -31,6 +31,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { SectionCard } from "@/widgets/admin-printing/ui/printing-shared";
 import { dayBoundIso } from "./day-bounds";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const PAGE_SIZE = 30;
 
@@ -382,9 +383,10 @@ export function ActivityLogPanel() {
                 <Skeleton className="h-24 w-full rounded-2xl" />
               </div>
             ) : logsQuery.isError ? (
-              <div
+              <InlineAlert
                 role="alert"
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+                tone="danger"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 text-sm"
               >
                 <span>
                   {apiErrorMessage(logsQuery.error, t("listError"))}
@@ -397,7 +399,7 @@ export function ActivityLogPanel() {
                 >
                   {t("retry")}
                 </Button>
-              </div>
+              </InlineAlert>
             ) : !rangeInvalid && entries.length === 0 ? (
               <EmptyState icon={<ScrollText />} description={t("empty")} />
             ) : (

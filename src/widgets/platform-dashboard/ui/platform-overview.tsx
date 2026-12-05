@@ -11,6 +11,7 @@ import { StatCard } from "@/shared/ui/stat-card";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { Card } from "@/components/ui/card";
 
 function formatMonthLabel(month: string, locale: string) {
   const [year, monthNumber] = month.split("-").map(Number);
@@ -155,7 +156,7 @@ export function PlatformOverview() {
       ) : null}
 
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">
+        <Card variant="plain" className="p-6">
           <h2 className="text-lg font-semibold">{t("monthlyTitle")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {t("monthlyDescription")}
@@ -175,9 +176,9 @@ export function PlatformOverview() {
               />
             )}
           </div>
-        </div>
+        </Card>
 
-        <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">
+        <Card variant="plain" className="p-6">
           <h2 className="text-lg font-semibold">{t("topTitle")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {t("topDescription")}
@@ -201,7 +202,7 @@ export function PlatformOverview() {
               />
             )}
           </div>
-        </div>
+        </Card>
       </section>
     </div>
   );

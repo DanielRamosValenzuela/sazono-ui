@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/shared/api/http-client";
 import { formatMoney, intlNumberLocale } from "@/shared/lib/format";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 export function ShareCell({ share }: { share: number }) {
   const locale = useLocale();
@@ -98,9 +99,10 @@ export function ReportQueryState({
       (error.status === 400 || error.status === 422);
 
     return (
-      <div
+      <InlineAlert
         role="alert"
-        className="flex flex-col items-center gap-3 rounded-3xl border border-destructive/25 bg-destructive/8 px-6 py-10 text-center"
+        tone="danger"
+        className="flex flex-col items-center gap-3 rounded-3xl px-6 py-10 text-center text-foreground"
       >
         <CircleAlert className="size-6 text-destructive" />
         <div>
@@ -114,7 +116,7 @@ export function ReportQueryState({
             {t("retry")}
           </Button>
         )}
-      </div>
+      </InlineAlert>
     );
   }
 

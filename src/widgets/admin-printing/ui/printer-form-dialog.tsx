@@ -42,6 +42,7 @@ import {
   printerFieldError,
 } from "../model/printer-host";
 import { invalidatePrinting, usePrintingErrorMessage } from "./printing-shared";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 class StationsSaveError extends Error {}
 
@@ -388,12 +389,13 @@ function PrinterForm({
         </SelectInput>
         <FieldHint>{t(`transportHint.${transport}`)}</FieldHint>
         {tcpUnavailable ? (
-          <p
+          <InlineAlert
             role="alert"
-            className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
+            tone="warning"
+            className="rounded-xl px-3 py-2 text-xs text-foreground"
           >
             {t("tcpDisabledWarning")}
-          </p>
+          </InlineAlert>
         ) : null}
       </FieldGroup>
 

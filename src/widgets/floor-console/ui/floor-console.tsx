@@ -117,6 +117,7 @@ import { StationDeliverActions } from "./station-deliver-actions";
 import { resolveTipConfig } from "@/shared/lib/tip-config";
 import { pollInterval } from "@/shared/lib/poll-interval";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { TableAssignmentRow } from "./table-assignment-row";
 import { TableQrPrintSheet } from "./table-qr-print-sheet";
@@ -1959,7 +1960,7 @@ interface InlineErrorProps {
 
 function InlineError({ title, description }: InlineErrorProps) {
   return (
-    <section className="rounded-4xl border border-destructive/20 bg-destructive/8 p-5 text-destructive">
+    <InlineAlert tone="danger" className="rounded-4xl p-5">
       <div className="flex items-start gap-3">
         <AlertCircle className="mt-1 size-5 shrink-0" />
         <div>
@@ -1967,7 +1968,7 @@ function InlineError({ title, description }: InlineErrorProps) {
           <p className="mt-2 text-sm leading-7 text-foreground/80">{description}</p>
         </div>
       </div>
-    </section>
+    </InlineAlert>
   );
 }
 

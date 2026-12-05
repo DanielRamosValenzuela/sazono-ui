@@ -15,6 +15,7 @@ import {
   HeadCell,
   TableScroller,
 } from "@/widgets/reports/ui/report-table";
+import { Card } from "@/components/ui/card";
 
 export function ConsolidatedBranchTable({
   data,
@@ -34,9 +35,11 @@ export function ConsolidatedBranchTable({
   const { current: totals } = data.totals;
 
   return (
-    <section
+    <Card
       aria-label={t("tableTitle")}
-      className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm"
+      variant="plain"
+      as="section"
+      className="p-6"
     >
       <h2 className="text-lg font-semibold">{t("tableTitle")}</h2>
       <TableScroller className="mt-4">
@@ -144,6 +147,6 @@ export function ConsolidatedBranchTable({
           </tfoot>
         </table>
       </TableScroller>
-    </section>
+    </Card>
   );
 }

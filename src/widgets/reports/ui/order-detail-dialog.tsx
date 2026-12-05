@@ -29,6 +29,7 @@ import { BillTaxDocuments } from "@/widgets/tax-invoicing/ui/bill-tax-documents"
 import { RefundDialog } from "./refund-dialog";
 import { DetailGrid, RefundedItemsList } from "./report-parts";
 import { formatReportDateTime } from "./report-range";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type OrderDetailDialogProps = {
   token: string | null;
@@ -188,9 +189,10 @@ export function OrderDetailDialog({
               <Skeleton className="h-24 w-full" />
             </div>
           ) : query.isError ? (
-            <div
+            <InlineAlert
               role="alert"
-              className="flex flex-col items-center gap-3 rounded-2xl border border-destructive/25 bg-destructive/8 px-6 py-8 text-center"
+              tone="danger"
+              className="flex flex-col items-center gap-3 rounded-2xl px-6 py-8 text-center text-foreground"
             >
               <CircleAlert className="size-6 text-destructive" />
               <p className="font-semibold text-destructive">
@@ -204,7 +206,7 @@ export function OrderDetailDialog({
               >
                 {t("retry")}
               </Button>
-            </div>
+            </InlineAlert>
           ) : detail ? (
             <>
               <DetailGrid

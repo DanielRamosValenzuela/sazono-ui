@@ -19,6 +19,7 @@ import type {
 } from "@/shared/types/reports";
 import { formatDateKey, formatDecimal, formatPercent } from "./report-format";
 import type { DateRange } from "./report-range";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type KpiStripProps = {
   token: string | null;
@@ -117,9 +118,10 @@ export function KpiStrip({
 
   if (query.isError) {
     return (
-      <div
+      <InlineAlert
         role="alert"
-        className="flex flex-wrap items-center gap-3 rounded-2xl border border-destructive/25 bg-destructive/8 px-4 py-3 text-sm"
+        tone="danger"
+        className="flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-sm text-foreground"
       >
         <CircleAlert className="size-4 text-destructive" aria-hidden="true" />
         <span className="text-destructive">{t("kpiError")}</span>
@@ -130,7 +132,7 @@ export function KpiStrip({
         >
           {t("retry")}
         </Button>
-      </div>
+      </InlineAlert>
     );
   }
 

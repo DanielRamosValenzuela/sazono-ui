@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl";
 import { formatMoney } from "@/shared/lib/format";
 import { cn } from "@/lib/utils";
 import type { QrOrderResponse, OrderStatus, PaymentBillSummary } from "@/shared/types/order";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const PAYABLE_STATUSES: OrderStatus[] = ["AWAITING_PAYMENT", "PAYMENT_FAILED"];
 
@@ -54,9 +55,10 @@ function CancelledNotice({ orders }: { orders: QrOrderResponse[] | undefined }) 
   }
 
   return (
-    <div
+    <InlineAlert
       role="status"
-      className="mt-5 flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3"
+      tone="danger"
+      className="mt-5 flex items-start gap-2.5 rounded-2xl px-4 py-3 text-foreground"
     >
       <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" />
       <span className="flex-1 text-sm font-medium text-foreground">
@@ -75,7 +77,7 @@ function CancelledNotice({ orders }: { orders: QrOrderResponse[] | undefined }) 
       >
         <X className="size-4" />
       </button>
-    </div>
+    </InlineAlert>
   );
 }
 

@@ -10,6 +10,7 @@ import { useClientReady } from "@/shared/lib/use-client-ready";
 import { cn } from "@/lib/utils";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { getLastRestaurantSlug } from "@/features/admin-session/model/last-restaurant";
+import { Card } from "@/components/ui/card";
 
 export function TeamLoginLink() {
   const t = useTranslations("AdminStaff.loginLink");
@@ -46,9 +47,11 @@ export function TeamLoginLink() {
   };
 
   return (
-    <section
+    <Card
       aria-label={t("title")}
-      className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-8"
+      variant="plain"
+      as="section"
+      className="p-6 sm:p-8"
     >
       <h2 className="text-xl font-semibold">{t("title")}</h2>
       <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
@@ -80,6 +83,6 @@ export function TeamLoginLink() {
           {t("whatsapp")}
         </a>
       </div>
-    </section>
+    </Card>
   );
 }

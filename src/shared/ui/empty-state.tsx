@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type EmptyStateProps = {
@@ -7,6 +7,7 @@ type EmptyStateProps = {
   icon?: ReactNode;
   action?: ReactNode;
   className?: string;
+  style?: CSSProperties;
 };
 
 export function EmptyState({
@@ -15,6 +16,7 @@ export function EmptyState({
   icon,
   action,
   className,
+  style,
 }: EmptyStateProps) {
   return (
     <div
@@ -22,6 +24,7 @@ export function EmptyState({
         "flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-background/45 p-5 text-center text-sm leading-6 text-muted-foreground",
         className
       )}
+      style={style}
     >
       {icon ? <span className="[&_svg]:size-7">{icon}</span> : null}
       {title ? <p className="font-medium text-foreground">{title}</p> : null}
