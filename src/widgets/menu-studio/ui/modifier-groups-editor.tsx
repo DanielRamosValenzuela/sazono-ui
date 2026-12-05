@@ -252,6 +252,7 @@ function GroupForm({
       {translation ? (
         <ModifierTranslationInput
           id={`${idPrefix}-translation`}
+          className="sm:col-span-2"
           locale={translation.locale}
           value={translatedName}
           disabled={pending}
