@@ -494,3 +494,8 @@ Un 409 casi nunca se muestra crudo: cada pantalla lo traduce según su contexto,
 - La configuración real de Vercel (valores y entornos): lo escrito en G sale de `.env.example` y del código.
 - Los contratos del backend citados en E (forma de las respuestas, códigos, campos como `activeTerminalChargeId`, `billLabel`, `dailyLimit` o `dietaryTags`): se documenta lo que la UI envía y espera; el detalle está en la documentación del backend.
 - El resultado visual en dispositivos reales (WebView de Android, teclado en pantalla, Android 14 y 15): los reportes de la auditoría lo listan como pendiente.
+
+## Ronda 5: canal en vivo y campana de avisos
+
+- Nuevo feature `src/features/staff-alerts` (`model/use-branch-pulse.ts`, `model/pulse-topics.ts`, `model/use-staff-alerts.ts`, `model/alerts-open-request.ts`, `ui/alerts-bell.tsx`, `ui/alert-composer.tsx`, `ui/alert-list.tsx`), con cliente `shared/api/staff-alerts-api.ts` y tipos `shared/types/staff-alerts.ts`. Textos en el namespace `StaffAlerts`.
+- La espera larga del canal pasa por la rama de GET normal del proxy (timeout de 60 s); `route.ts` no cambia. Ver doc 16 para la matriz de invalidación y el kill switch.
