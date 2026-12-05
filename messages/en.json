@@ -2752,7 +2752,10 @@
     "zStraddleNote": "A bill paid in parts across midnight is assigned in full to the day of its last payment; expected cash is calculated by the time of each payment.",
     "zPartialCollections": "Collections on unclosed bills",
     "zPartialCollectionsHint": "{count, plural, one {# bill} other {# bills}}",
-    "partialCollectionsLine": "Collections on unclosed bills: {amount} across {count, plural, one {# bill} other {# bills}}. They are included in the totals but not in the bill count."
+    "partialCollectionsLine": "Collections on unclosed bills: {amount} across {count, plural, one {# bill} other {# bills}}. They are included in the totals but not in the bill count.",
+    "zSendToPrinter": "Send to receipt printer",
+    "zByItem": "By product",
+    "zItem": "Product"
   },
   "CashRegister": {
     "title": "Cash register",
@@ -3844,7 +3847,18 @@
       "MERGE_SOURCE_HAS_PAYMENTS": "The bill being merged already has payments, a tip or a discount. Open the other table and merge it into this one.",
       "MERGE_BILL_HAS_DISCOUNT": "One of the bills has an active discount. Void it before merging.",
       "MERGE_BILL_HAS_SPLIT": "One of the bills has an active split. Cancel it before merging.",
-      "PRINT_NOTICE_NOT_REPRINTABLE": "Table-change notice slips cannot be reprinted."
+      "PRINT_NOTICE_NOT_REPRINTABLE": "Table-change notice slips cannot be reprinted.",
+      "BILL_NOT_OPEN": "This bill is already paid or closed. Print the receipt instead.",
+      "BILL_EMPTY": "The bill has no items to print.",
+      "BILL_NOT_PAID": "The bill has no recorded payments yet.",
+      "REFUND_NOT_COMPLETED": "The refund is not completed yet.",
+      "NO_RECEIPT_PRINTER": "There is no active receipt printer.",
+      "RECEIPT_PRINTER_REQUIRED": "Choose a printer and try again.",
+      "PRINTER_NOT_FOR_RECEIPTS": "That printer does not print receipts. Choose another.",
+      "PRINTER_NOT_FOUND": "That printer no longer exists. Choose another.",
+      "STATION_NOT_IN_BRANCH": "A station does not belong to this branch.",
+      "INVALID_DATE": "The date is not valid: it cannot be in the future.",
+      "PRINTING_TCP_DISABLED": "Direct network printing from the server is not enabled in this environment."
     },
     "notFound": "We couldn't find what you were looking for. It may no longer exist.",
     "conflict": "This changed while you were working on it. Refresh and try again.",
@@ -4242,6 +4256,23 @@
       "migrated": "{count, plural, one {We moved # view from this device to your account.} other {We moved # views from this device to your account.}}",
       "migratedPartial": "We moved {imported} of {total} views to your account. The rest already existed or exceeded the limit of 20.",
       "deviceOnly": "For now, views are saved on this device only."
+    }
+  },
+  "BillPrint": {
+    "group": "Document printing",
+    "preBill": "Print bill",
+    "receipt": "Print receipt",
+    "creditNote": "Print refund receipt",
+    "printer": "Printer",
+    "sentLabel": "Sent",
+    "sent": "Sent to {printer}",
+    "sentOffline": "{printer} is offline. It will print when it reconnects, within 15 minutes.",
+    "alreadySent": "Already sent to {printer} a moment ago.",
+    "noPrinter": "There is no receipt printer. Ask an administrator to mark one in Printing.",
+    "noPrinterAdmin": "Set up a printer",
+    "printersError": "Could not load the printer list. Tap to retry.",
+    "errors": {
+      "generic": "Could not send to the printer. Try again."
     }
   }
 }

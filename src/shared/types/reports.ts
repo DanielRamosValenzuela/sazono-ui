@@ -758,6 +758,13 @@ export interface DailyZCategoryRow {
   share: number;
 }
 
+export interface DailyZItemRow {
+  name: string;
+  quantity: number;
+  amount: string;
+  share: number;
+}
+
 export interface DailyZCashRow {
   staffUserId: string | null;
   name: string | null;
@@ -818,6 +825,7 @@ export interface DailyZResponse {
   } | null;
   byMethod: DailyZMethodRow[];
   byCategory: DailyZCategoryRow[];
+  byItem?: DailyZItemRow[];
   cashClosing: { rows: DailyZCashRow[]; expectedCash: string };
 }
 

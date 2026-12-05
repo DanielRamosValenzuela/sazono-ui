@@ -54,6 +54,7 @@ import Image from "next/image";
 import { StatCard } from "@/shared/ui/stat-card";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { BillPayDialog } from "@/features/bill-payment/ui/bill-pay-dialog";
+import { BillPrintButtons } from "@/features/bill-print/ui/bill-print-buttons";
 import { adminApi } from "@/shared/api/admin-api";
 import { billingApi } from "@/shared/api/billing-api";
 import { floorApi } from "@/shared/api/floor-api";
@@ -152,6 +153,7 @@ const FLOOR_MULTI_SOURCE_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
 const FLOOR_ORDER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "WAITER", "CASHIER", "KITCHEN"];
 const FLOOR_SPLIT_BILL_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_PAY_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
+const FLOOR_PRINT_BILL_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER", "WAITER"];
 const DISCOUNT_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_CANCEL_ORDER_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR", "CASHIER"];
 const FLOOR_CANCEL_IN_PRODUCTION_ROLES: BranchRole[] = ["ADMIN", "SUPERVISOR"];
@@ -388,6 +390,7 @@ export function FloorConsole() {
     FLOOR_SPLIT_BILL_ROLES,
   );
   const canPay = hasBranchPermission(selectedBranch, FLOOR_PAY_ROLES);
+  const canPrint = hasBranchPermission(selectedBranch, FLOOR_PRINT_BILL_ROLES);
   const canCancelOrder = hasBranchPermission(selectedBranch, FLOOR_CANCEL_ORDER_ROLES);
   const canCancelInProduction = hasBranchPermission(
     selectedBranch,
@@ -1561,6 +1564,7 @@ export function FloorConsole() {
           canSplitBill={canSplitBill && isSplitBillEnabled}
           canDiscount={hasBranchPermission(selectedBranch, DISCOUNT_ROLES)}
           canPay={canPay}
+          canPrint={canPrint}
           canManageQr={canCreateTables}
           onQrPrintClick={() => setQrPrintTableId(focusedTable.tableId)}
           isTableAssignmentEnabled={isTableAssignmentEnabled}
@@ -2122,6 +2126,9 @@ interface BillSummaryProps {
   bill: CurrentBill | undefined;
   billError: unknown;
   canPay: boolean;
+  canPrint: boolean;
+  token: string;
+  branchId: string;
   isLoadingBill: boolean;
   locale: string;
   onPayClick: () => void;
@@ -2132,6 +2139,9 @@ function BillSummary({
   bill,
   billError,
   canPay,
+  canPrint,
+  token,
+  branchId,
   isLoadingBill,
   locale,
   onPayClick,
@@ -2200,6 +2210,17 @@ function BillSummary({
               <Wallet className="size-4" />
               {t("chargeAction")}
             </Button>
+          ) : null}
+
+          {canPrint ? (
+            <BillPrintButtons
+              token={token}
+              branchId={branchId}
+              billId={bill.billId}
+              status={bill.status}
+              hasPayments={Number(bill.totalAmount) - Number(bill.remainingAmount) > 0}
+              show="both"
+            />
           ) : null}
         </div>
       ) : null}
@@ -2371,6 +2392,7 @@ interface TableDetailSheetProps {
   canSplitBill: boolean;
   canDiscount: boolean;
   canPay: boolean;
+  canPrint: boolean;
   canManageQr: boolean;
   onQrPrintClick: () => void;
   isTableAssignmentEnabled: boolean;
@@ -2399,6 +2421,8 @@ interface TableDetailSheetProps {
 }
 
 function TableDetailSheet({
+  accessToken,
+  branchId,
   table,
   session,
   sessionSource,
@@ -2428,6 +2452,7 @@ function TableDetailSheet({
   canSplitBill,
   canDiscount,
   canPay,
+  canPrint,
   canManageQr,
   onQrPrintClick,
   isTableAssignmentEnabled,
@@ -2573,6 +2598,9 @@ function TableDetailSheet({
             bill={bill}
             billError={billError}
             canPay={canPay}
+            canPrint={canPrint}
+            token={accessToken}
+            branchId={branchId}
             isLoadingBill={isLoadingBill}
             locale={locale}
             onPayClick={onPayClick}
