@@ -39,4 +39,4 @@ capacidad flujo x proveedor, gaps conocidos consolidados) ver
 ## Objetivo
 
 Estos documentos existen para que una IA que trabaje en el frontend tenga suficiente contexto de producto y arquitectura sin cargar detalles internos del backend que no necesita para avanzar.
-24. [24 Horarios de atención y ventanas por categoría: QR y personal](r5-d01-horarios-qr-personal.md)
+- [r5-d01-horarios-qr-personal.md](r5-d01-horarios-qr-personal.md): horarios de atención y ventanas por categoría en el QR del comensal y en la hoja de nuevo pedido del personal.
