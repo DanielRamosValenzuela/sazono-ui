@@ -59,9 +59,9 @@ export function ConsolidatedBranchTable({
           <tbody>
             {rows.map((row) => (
               <tr key={row.branchId}>
-                <BodyCell className="sticky left-0 z-[5] bg-card">
+                <BodyCell className="sticky left-0 z-[5] max-w-56 bg-card whitespace-normal">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{row.name}</span>
+                    <span className="font-medium break-words">{row.name}</span>
                     {row.branchId === data.highlights.bestBranchId ? (
                       <Badge variant="secondary">{t("badgeBest")}</Badge>
                     ) : null}
