@@ -14,6 +14,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  getPinLoginCandidate,
+  savePinLoginCandidate,
+} from "@/features/pin-login/model/pin-login-preferences";
 import { authApi } from "@/shared/api/auth-api";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import {
@@ -23,23 +27,24 @@ import {
   PasswordInput,
 } from "@/shared/ui/form-controls";
 
-const MIN_PIN_LENGTH = 4;
-const MAX_PIN_LENGTH = 6;
+const PIN_LENGTH = 4;
 const MAX_PASSWORD_LENGTH = 72;
 
 type ChangePinDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   accessToken: string;
+  profileId: string;
 };
 
 const digitsOnly = (value: string) =>
-  value.replace(/\D/g, "").slice(0, MAX_PIN_LENGTH);
+  value.replace(/\D/g, "").slice(0, PIN_LENGTH);
 
 export function ChangePinDialog({
   open,
   onOpenChange,
   accessToken,
+  profileId,
 }: ChangePinDialogProps) {
   const t = useTranslations("ChangePin");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -55,6 +60,11 @@ export function ChangePinDialog({
   const mutation = useMutation({
     mutationFn: () => authApi.setPin(newPin, accessToken, currentPassword),
     onSuccess: () => {
+      void getPinLoginCandidate().then((stored) =>
+        stored?.staffUserId === profileId && !stored.hasPin
+          ? savePinLoginCandidate({ ...stored, hasPin: true })
+          : undefined,
+      );
       toast.success(t("success"));
       reset();
       onOpenChange(false);
@@ -67,7 +77,7 @@ export function ChangePinDialog({
   const mismatch = confirmPin.length > 0 && confirmPin !== newPin;
   const canSubmit =
     currentPassword.length > 0 &&
-    newPin.length >= MIN_PIN_LENGTH &&
+    newPin.length === PIN_LENGTH &&
     confirmPin === newPin;
 
   return (
@@ -115,7 +125,7 @@ export function ChangePinDialog({
               id="change-pin-new"
               autoComplete="off"
               inputMode="numeric"
-              maxLength={MAX_PIN_LENGTH}
+              maxLength={PIN_LENGTH}
               value={newPin}
               onChange={(event) => setNewPin(digitsOnly(event.target.value))}
             />
@@ -128,7 +138,7 @@ export function ChangePinDialog({
               id="change-pin-confirm"
               autoComplete="off"
               inputMode="numeric"
-              maxLength={MAX_PIN_LENGTH}
+              maxLength={PIN_LENGTH}
               value={confirmPin}
               onChange={(event) => setConfirmPin(digitsOnly(event.target.value))}
             />

@@ -40,7 +40,7 @@ export function readPinFailure(
   const lockedUntil = readInstant(details.lockedUntil);
   const isLocked =
     error.code === "PIN_LOCKED" ||
-    error.status === 429 ||
+    (error.status === 429 && error.code !== "RATE_LIMITED") ||
     (error.code === "PIN_INVALID" && attemptsRemaining === 0) ||
     (!error.code && /bloqueado/i.test(error.message));
 

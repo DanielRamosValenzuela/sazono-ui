@@ -4395,7 +4395,7 @@
     "current": "Current password",
     "new": "New PIN",
     "confirm": "Repeat the new PIN",
-    "hint": "4 to 6 digits. Avoid repeats and sequences like 1111 or 1234.",
+    "hint": "4 digits. Avoid repeats and sequences like 1111 or 1234.",
     "mismatch": "The PINs do not match.",
     "submit": "Save PIN",
     "cancel": "Cancel",

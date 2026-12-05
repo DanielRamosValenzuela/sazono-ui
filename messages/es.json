@@ -1440,7 +1440,7 @@
     "addOrderItemOutOfScheduleRemoved": "Quitamos del pedido los productos que ya salieron de horario."
   },
   "PrintClient": {
-    "backgroundWarning": "Mantenga la app abierta y la pantalla encendida para imprimir",
+    "backgroundWarning": "Mantén la app abierta y la pantalla encendida para imprimir",
     "pageTitle": "Esta pantalla imprime",
     "pageDescription": "Empareja este equipo con la sucursal y elige en qué impresoras sale la comanda. Sirve igual para una tablet con la app o para un PC con navegador.",
     "status": {
@@ -4395,7 +4395,7 @@
     "current": "Contraseña actual",
     "new": "PIN nuevo",
     "confirm": "Repite el PIN nuevo",
-    "hint": "Entre 4 y 6 dígitos. Evita repeticiones y secuencias como 1111 o 1234.",
+    "hint": "4 dígitos. Evita repeticiones y secuencias como 1111 o 1234.",
     "mismatch": "Los PIN no coinciden.",
     "submit": "Guardar PIN",
     "cancel": "Cancelar",

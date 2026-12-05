@@ -1,5 +1,6 @@
 "use client";
 
+import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import {
   createContext,
   useContext,
@@ -67,6 +68,13 @@ export function ThemeProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     applyResolvedTheme(resolvedTheme);
+
+    if (Capacitor.isNativePlatform()) {
+      SystemBars.setStyle({
+        style:
+          resolvedTheme === "dark" ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
+      }).catch(() => undefined);
+    }
   }, [resolvedTheme]);
 
   const value = useMemo<ThemeContextValue>(

@@ -53,6 +53,14 @@ para que `logout()` pueda leerlo sin acoplar ambas features directamente.
   `restaurantSlug`, muestra `PinPadScreen` directo en vez del formulario de
   contraseña. Link "usar contraseña" para volver al formulario normal en cualquier
   momento (ej. si el PIN quedó bloqueado).
+- **Longitud del PIN (ronda 5).** El teclado de la app (`PinPadScreen`, `SetupPinScreen`)
+  usa exactamente 4 dígitos y envía solo al cuarto, así que el diálogo «Cambiar PIN»
+  (`ChangePinDialog`) también exige 4 (antes admitía 4 a 6 y un PIN de 5 o 6 dígitos no
+  se podía escribir en el teclado). El backend sigue aceptando 4 a 6 dígitos por
+  compatibilidad con los PIN ya creados y con el PIN de aprobación (descuentos,
+  reembolsos y terminales). Al guardar un PIN con «Cambiar PIN» se actualiza el
+  candidato recordado (`hasPin: true`), y un 429 de límite de peticiones (`RATE_LIMITED`)
+  ya no se muestra como PIN bloqueado (`readPinFailure`).
 
 ## D. Bug real encontrado — proxy forzaba `Content-Type` en respuestas vacías
 

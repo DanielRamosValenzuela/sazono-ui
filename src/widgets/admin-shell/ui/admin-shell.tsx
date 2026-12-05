@@ -673,6 +673,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
         open={changePinOpen}
         onOpenChange={setChangePinOpen}
         accessToken={session.accessToken}
+        profileId={user.profileId}
       />
       <ConfirmDialog
         open={logoutOpen}
