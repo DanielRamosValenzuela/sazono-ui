@@ -45,3 +45,4 @@ Estos documentos existen para que una IA que trabaje en el frontend tenga sufici
 - [r5-d18-rendimiento-ui.md](r5-d18-rendimiento-ui.md): mensajes por ruta (RouteMessages) y el verificador check-route-messages.
 - [r5-d18-carga-diferida-presupuestos.md](r5-d18-carga-diferida-presupuestos.md): D18b, carga diferida del cobro, la vista previa de la carta y los grupos de modificadores, y presupuestos de peso por ruta.
 - [r5-d17-politica-de-seguridad-de-contenido.md](r5-d17-politica-de-seguridad-de-contenido.md): CSP obligatoria con nonce por petición, modo CSP_MODE, endpoint de reportes y humo de verificación.
+- [r5-c096-convergencia-diseno.md](r5-c096-convergencia-diseno.md): C096, variante `plain` de Card, InlineAlert y EmptyState compartidos y cómo migrar cajas artesanales.

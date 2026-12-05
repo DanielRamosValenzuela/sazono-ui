@@ -5,6 +5,7 @@ import { ShieldAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { Card } from "@/components/ui/card";
 
 type RoleGateProps = PropsWithChildren<{
   allow: "platform" | "restaurantAdmin" | "reports";
@@ -27,7 +28,7 @@ export function RoleGate({ allow, children }: RoleGateProps) {
 
   if (!isAllowed) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-3xl border border-border/70 bg-card px-6 py-14 text-center shadow-sm">
+      <Card variant="plain" className="flex flex-col items-center gap-4 px-6 py-14 text-center">
         <span className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
           <ShieldAlert className="size-6" />
         </span>
@@ -43,7 +44,7 @@ export function RoleGate({ allow, children }: RoleGateProps) {
         >
           {t("backToOverview")}
         </Link>
-      </div>
+      </Card>
     );
   }
 

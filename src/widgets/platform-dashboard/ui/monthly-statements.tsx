@@ -30,6 +30,7 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { downloadBlob } from "@/widgets/reports/ui/download-blob";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { Card } from "@/components/ui/card";
 
 const STATUS_KEY: Record<StatementStatus, string> = {
   DRAFT: "statusDraft",
@@ -208,7 +209,7 @@ export function MonthlyStatements() {
         <EmptyState description={t("empty")} className="px-4 py-10" />
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-3xl border border-border/70 bg-card shadow-sm md:block">
+          <Card variant="plain" className="hidden overflow-x-auto md:block">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border/70 text-left text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase">
@@ -313,7 +314,7 @@ export function MonthlyStatements() {
                 </tr>
               </tfoot>
             </table>
-          </div>
+          </Card>
 
           <ul className="grid gap-3 md:hidden">
             {rows.map((row) => (

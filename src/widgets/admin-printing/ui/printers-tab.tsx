@@ -184,12 +184,13 @@ export function PrintersTab({ token, branchId }: PrintersTabProps) {
               </p>
 
               {printer.transport === "TCP" && !tcpEnabled ? (
-                <p
+                <InlineAlert
                   role="alert"
-                  className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
+                  tone="warning"
+                  className="rounded-xl px-3 py-2 text-xs text-foreground"
                 >
                   {t("tcpDisabledWarning")}
-                </p>
+                </InlineAlert>
               ) : null}
 
               {printer.lastError ? (

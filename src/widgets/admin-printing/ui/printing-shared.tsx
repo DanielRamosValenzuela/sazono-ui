@@ -15,6 +15,7 @@ import type {
   PrintJobStatus,
 } from "@/shared/types/printing";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { Card } from "@/components/ui/card";
 
 const KNOWN_ERROR_CODES = [
   "PRINTER_HAS_OPEN_JOBS",
@@ -159,7 +160,7 @@ export function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="space-y-3 rounded-3xl border border-border/70 bg-card p-4 shadow-sm sm:p-6">
+    <Card variant="plain" as="section" className="space-y-3 p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold">{title}</h2>
@@ -172,6 +173,6 @@ export function SectionCard({
         {actions}
       </div>
       {children}
-    </section>
+    </Card>
   );
 }

@@ -16,6 +16,7 @@ import { taxDocumentsApi } from "@/shared/api/tax-documents-api";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { useAdminSessionStore } from "@/features/admin-session/model/admin-session.store";
+import { Card } from "@/components/ui/card";
 
 type StepState = "done" | "pending" | "unknown";
 
@@ -214,9 +215,11 @@ export function SetupChecklist({ branchId }: { branchId: string }) {
   }
 
   return (
-    <section
+    <Card
       aria-label={t("title")}
-      className="rounded-3xl border border-border/70 bg-card p-5 shadow-sm sm:p-6"
+      variant="plain"
+      as="section"
+      className="p-5 sm:p-6"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -301,6 +304,6 @@ export function SetupChecklist({ branchId }: { branchId: string }) {
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   );
 }

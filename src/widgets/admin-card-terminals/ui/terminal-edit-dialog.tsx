@@ -23,6 +23,7 @@ import {
   FieldLabel,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type TerminalEditDialogProps = {
   terminal: CardTerminal | null;
@@ -163,12 +164,13 @@ function TerminalEditForm({
             </span>
           </CheckboxRow>
           {!testMode ? (
-            <p
+            <InlineAlert
               role="alert"
-              className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 text-sm font-medium text-amber-800 dark:text-amber-300"
+              tone="warning"
+              className="rounded-xl p-3 text-sm font-medium"
             >
               {t("liveWarning")}
-            </p>
+            </InlineAlert>
           ) : null}
         </>
       ) : (

@@ -300,9 +300,9 @@ export function JobsTab({ token, branchId }: JobsTabProps) {
               {job.status === "PENDING" &&
               jobsQuery.dataUpdatedAt - new Date(job.createdAt).getTime() >
                 STALE_PENDING_MS ? (
-                <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+                <InlineAlert tone="warning" className="rounded-xl px-3 py-2 text-xs">
                   {t("stalePending")}
-                </p>
+                </InlineAlert>
               ) : null}
 
               {job.lastError ? (

@@ -36,6 +36,7 @@ import { addDays, rangeDays } from "@/widgets/reports/ui/report-range";
 import { ConsolidatedBranchPicker } from "./consolidated-branch-picker";
 import { ConsolidatedBranchTable } from "./consolidated-branch-table";
 import { ConsolidatedStatus } from "./consolidated-status";
+import { Card } from "@/components/ui/card";
 
 const MAX_RANGE_DAYS = 92;
 
@@ -130,7 +131,7 @@ export function ConsolidatedPanel() {
 
   if (admins.length < 2) {
     return (
-      <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">
+      <Card variant="plain" className="p-6">
         <h1 className="sr-only">{t("title")}</h1>
         <EmptyState
           title={t("singleTitle")}
@@ -154,7 +155,7 @@ export function ConsolidatedPanel() {
             </div>
           }
         />
-      </div>
+      </Card>
     );
   }
 
@@ -187,9 +188,11 @@ export function ConsolidatedPanel() {
     <div className="space-y-8">
       {header}
 
-      <section
+      <Card
         aria-label={t("periodLabel")}
-        className="space-y-5 rounded-3xl border border-border/70 bg-card p-6 shadow-sm"
+        variant="plain"
+        as="section"
+        className="space-y-5 p-6"
       >
         <div className="flex flex-wrap items-center gap-3">
           <div className="w-full sm:w-56">
@@ -282,7 +285,7 @@ export function ConsolidatedPanel() {
           excluded={effectiveExcluded}
           onChange={setExcluded}
         />
-      </section>
+      </Card>
 
       {rangeIssue ? (
         <InlineAlert tone="info" className="rounded-2xl px-4 py-3 text-sm">
@@ -366,7 +369,7 @@ function SummaryBody({ summary }: { summary: ConsolidatedSummary }) {
         />
       ) : (
         <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-          <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">
+          <Card variant="plain" className="p-6">
             <h2 className="text-lg font-semibold">{t("methodsTitle")}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {t("methodsDescription")}
@@ -384,9 +387,9 @@ function SummaryBody({ summary }: { summary: ConsolidatedSummary }) {
                 emptyLabel={t("noData")}
               />
             </div>
-          </div>
+          </Card>
           {daily.length > 1 ? (
-            <div className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm">
+            <Card variant="plain" className="p-6">
               <h2 className="text-lg font-semibold">{t("dailyTitle")}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {t("dailyDescription")}
@@ -407,7 +410,7 @@ function SummaryBody({ summary }: { summary: ConsolidatedSummary }) {
                   emptyLabel={t("noData")}
                 />
               </div>
-            </div>
+            </Card>
           ) : null}
         </section>
       )}

@@ -15,6 +15,8 @@ import {
   isQrBaseUrlUncertain,
   renderTableQr,
 } from "@/shared/lib/table-qr";
+import { InlineAlert } from "@/shared/ui/inline-alert";
+import { EmptyState } from "@/shared/ui/empty-state";
 
 const PRINT_STYLE =
   "@media print{body>*:not([data-qr-print-root]){display:none!important}" +
@@ -97,19 +99,21 @@ export function TableQrPrintSheet({
         </div>
 
         {isQrBaseUrlUncertain() ? (
-          <div
+          <InlineAlert
             role="alert"
-            className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm print:hidden"
+            tone="warning"
+            className="flex items-start gap-3 rounded-2xl p-3 text-sm print:hidden text-foreground"
           >
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-300" />
             <p>{t("qrOriginWarning", { origin: getQrBaseUrl() })}</p>
-          </div>
+          </InlineAlert>
         ) : null}
 
         {tables.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground print:hidden">
-            {t("qrPrintEmpty")}
-          </p>
+          <EmptyState
+            description={t("qrPrintEmpty")}
+            className="print:hidden"
+          />
         ) : null}
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-2 print:gap-3">

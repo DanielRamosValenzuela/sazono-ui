@@ -15,6 +15,7 @@ import type { PaymentIntegrityFinding } from "@/shared/types/payments";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { SelectInput } from "@/shared/ui/form-controls";
 import { formatReportDateTime } from "@/widgets/reports/ui/report-range";
+import { Card } from "@/components/ui/card";
 
 type PaymentIntegrityCardProps = {
   token: string | null;
@@ -141,7 +142,7 @@ export function PaymentIntegrityCard({ token, enabled }: PaymentIntegrityCardPro
   const rateLimited = error instanceof ApiError && error.status === 429;
 
   return (
-    <section className="space-y-4 rounded-3xl border border-border/70 bg-card p-4 shadow-sm sm:p-6">
+    <Card variant="plain" as="section" className="space-y-4 p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-heading text-xl font-bold">{t("title")}</h2>
@@ -230,6 +231,6 @@ export function PaymentIntegrityCard({ token, enabled }: PaymentIntegrityCardPro
           {t("empty")}
         </p>
       )}
-    </section>
+    </Card>
   );
 }

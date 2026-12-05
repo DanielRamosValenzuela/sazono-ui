@@ -32,6 +32,7 @@ import { useAdminSession } from "@/features/admin-session/model/use-admin-sessio
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { Card } from "@/components/ui/card";
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -266,9 +267,11 @@ export function TeamPanel() {
           </Button>
         </form>
 
-        <section
+        <Card
           aria-label={t("currentTitle")}
-          className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-8"
+          variant="plain"
+          as="section"
+          className="p-6 sm:p-8"
         >
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -331,7 +334,7 @@ export function TeamPanel() {
               ))
             )}
           </div>
-        </section>
+        </Card>
       </div>
     </div>
   );

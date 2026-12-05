@@ -121,7 +121,7 @@ export function TimeHeatmap({ heatmap }: TimeHeatmapProps) {
                 const cellKey = `${dayIndex}-${hourIndex}`;
                 const isSelected = selectedCell === cellKey;
                 const cellClass = cn(
-                  "group relative h-7 rounded-[3px]",
+                  "group relative h-7 rounded-md",
                   !active && "bg-muted/40",
                   active &&
                     "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",

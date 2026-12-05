@@ -50,6 +50,7 @@ import { InlineAlert } from "@/shared/ui/inline-alert";
 import { PaymentIntegrityCard } from "./payment-integrity-card";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatAppDateTime } from "@/shared/lib/format";
+import { Card } from "@/components/ui/card";
 
 const MERCADO_PAGO_QUERY_KEY = ["admin", "payment-accounts", "mercado-pago"];
 const TRANSBANK_QUERY_KEY = ["admin", "payment-accounts", "transbank"];
@@ -91,7 +92,7 @@ function PaymentStatusError({ title, onRetry }: PaymentStatusErrorProps) {
   const t = useTranslations("AdminPayments");
 
   return (
-    <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-8">
+    <Card variant="plain" as="section" className="p-6 sm:p-8">
       <h2 className="text-xl font-semibold">{title}</h2>
       <p role="alert" className="mt-2 text-sm text-muted-foreground">
         {t("statusUnknown")}
@@ -104,7 +105,7 @@ function PaymentStatusError({ title, onRetry }: PaymentStatusErrorProps) {
       >
         {t("statusRetry")}
       </Button>
-    </section>
+    </Card>
   );
 }
 
@@ -664,7 +665,7 @@ function PaymentProviderCard({
   const statusMeta = getStatusMeta(status, t);
 
   return (
-    <section className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-8">
+    <Card variant="plain" as="section" className="p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-4">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
@@ -811,7 +812,7 @@ function PaymentProviderCard({
           connectSlot
         )}
       </div>
-    </section>
+    </Card>
   );
 }
 

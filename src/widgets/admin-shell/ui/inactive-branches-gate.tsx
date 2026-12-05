@@ -4,6 +4,7 @@ import type { PropsWithChildren } from "react";
 import { AlertCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 export function InactiveBranchesGate({ children }: PropsWithChildren) {
   const t = useTranslations("AdminShell");
@@ -14,9 +15,10 @@ export function InactiveBranchesGate({ children }: PropsWithChildren) {
   }
 
   return (
-    <section
+    <InlineAlert
       role="alert"
-      className="rounded-4xl border border-destructive/20 bg-destructive/8 p-5 text-destructive"
+      tone="danger"
+      className="rounded-4xl p-5 text-base"
     >
       <div className="flex items-start gap-3">
         <AlertCircle className="mt-1 size-5 shrink-0" />
@@ -27,6 +29,6 @@ export function InactiveBranchesGate({ children }: PropsWithChildren) {
           </p>
         </div>
       </div>
-    </section>
+    </InlineAlert>
   );
 }

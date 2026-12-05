@@ -24,6 +24,7 @@ import {
 import { formatReportDateTime } from "@/widgets/reports/ui/report-range";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { Card } from "@/components/ui/card";
 
 type TaxProviderCardProps = {
   token: string | null;
@@ -143,7 +144,7 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
   }
 
   return (
-    <section className="space-y-5 rounded-3xl border border-border/70 bg-card p-4 shadow-sm sm:p-6">
+    <Card variant="plain" as="section" className="space-y-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-lg font-semibold">{t("providerTitle")}</h2>
         {active ? (
@@ -312,6 +313,6 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
         })}
         onConfirm={confirmEnvChange}
       />
-    </section>
+    </Card>
   );
 }

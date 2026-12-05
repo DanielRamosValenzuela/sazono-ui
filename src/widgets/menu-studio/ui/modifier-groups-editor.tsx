@@ -45,6 +45,7 @@ import {
   MODIFIER_TRANSLATION_MAX_LENGTH,
   ModifierTranslationInput,
 } from "./modifier-translation-input";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 
 type ModifierGroupsEditorProps = {
   branchId: string;
@@ -1477,9 +1478,10 @@ export function ModifierGroupsEditor({
         ) : null}
 
         {groupsQuery.isError ? (
-          <div
+          <InlineAlert
             role="alert"
-            className="rounded-xl border border-destructive/20 bg-destructive/8 p-3 text-sm text-destructive"
+            tone="danger"
+            className="rounded-xl p-3 text-sm"
           >
             <p>{t("modifierGroupsLoadError")}</p>
             <Button
@@ -1491,7 +1493,7 @@ export function ModifierGroupsEditor({
             >
               {t("modifierRetry")}
             </Button>
-          </div>
+          </InlineAlert>
         ) : null}
 
         {groupsQuery.isSuccess && totalGroups === 0 ? (

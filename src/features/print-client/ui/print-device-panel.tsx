@@ -27,13 +27,14 @@ import {
   unpairPrintDevice,
 } from "../model/use-print-client";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { Card } from "@/components/ui/card";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="space-y-4 rounded-3xl border border-border/70 bg-card p-4 shadow-sm sm:p-6">
+    <Card variant="plain" as="section" className="space-y-4 p-4 sm:p-6">
       <h2 className="text-lg font-semibold">{title}</h2>
       {children}
-    </section>
+    </Card>
   );
 }
 
@@ -73,12 +74,13 @@ function PairForm() {
   return (
     <Section title={t("pairTitle")}>
       {revoked ? (
-        <p
+        <InlineAlert
           role="alert"
-          className="rounded-xl border border-destructive/25 bg-destructive/8 px-3 py-2 text-sm font-medium text-destructive"
+          tone="danger"
+          className="rounded-xl px-3 py-2 text-sm font-medium"
         >
           {t("revokedNotice")}
-        </p>
+        </InlineAlert>
       ) : null}
       <p className="text-sm leading-6 text-muted-foreground">
         {t("pairDescription")}
