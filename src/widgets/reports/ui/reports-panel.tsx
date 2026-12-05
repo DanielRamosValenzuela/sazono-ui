@@ -7,7 +7,7 @@ import {
   useMutation,
 } from "@tanstack/react-query";
 import { Download, Receipt, Users, Wallet, HandCoins } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -141,6 +141,7 @@ export function ReportsPanel() {
 function ReportsContent() {
   const t = useTranslations("Reports");
   const tViews = useTranslations("ReportsSavedViews");
+  const locale = useLocale();
   const session = useAdminSession();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -366,7 +367,9 @@ function ReportsContent() {
         target.kind,
         { ...range, filters: tabFilters, sort: sorted ? tabSort : undefined },
         undefined,
-        target.extra,
+        target.kind === "discounts" || target.kind === "waste"
+          ? { ...target.extra, locale }
+          : target.extra,
       );
       downloadBlob(
         blob,
