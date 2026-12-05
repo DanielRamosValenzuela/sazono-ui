@@ -1050,7 +1050,7 @@
     "transferIssue_IMAGE_URL_NOT_ALLOWED": "La imagen no es de Sazono y se descartó.",
     "transferIssue_OPTION_IMAGE_SKIPPED": "{count} imágenes de opciones no se copian.",
     "transferIssue_TRANSLATION_LOCALE_UNSUPPORTED": "El idioma {locale} no está soportado y se ignoró.",
-    "transferIssue_MODIFIER_TRANSLATIONS_NOT_COPIED": "Las traducciones de {count} grupos u opciones no se copiaron.",
+    "transferIssue_CATEGORY_AVAILABILITY_INVALID": "El horario de la categoría no es válido: revisa los días y las horas.",
     "transferIssue_ITEM_NAME_DUPLICATE": "Hay otro producto con el mismo nombre en esta categoría.",
     "transferIssue_ITEM_PRICE_ZERO": "El producto tiene precio $0.",
     "transferIssue_DEFAULT_LANGUAGE_FALLBACK": "El idioma de la carta no es es ni en; se usó es.",

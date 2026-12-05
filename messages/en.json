@@ -1050,7 +1050,7 @@
     "transferIssue_IMAGE_URL_NOT_ALLOWED": "The image is not hosted by Sazono and was dropped.",
     "transferIssue_OPTION_IMAGE_SKIPPED": "{count} option images are not copied.",
     "transferIssue_TRANSLATION_LOCALE_UNSUPPORTED": "The language {locale} is not supported and was ignored.",
-    "transferIssue_MODIFIER_TRANSLATIONS_NOT_COPIED": "The translations of {count} groups or options were not copied.",
+    "transferIssue_CATEGORY_AVAILABILITY_INVALID": "The category schedule is not valid: check the days and the times.",
     "transferIssue_ITEM_NAME_DUPLICATE": "Another product has the same name in this category.",
     "transferIssue_ITEM_PRICE_ZERO": "The product has a price of $0.",
     "transferIssue_DEFAULT_LANGUAGE_FALLBACK": "The menu language is neither es nor en; es was used.",
