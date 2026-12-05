@@ -1122,27 +1122,6 @@ export function FloorConsole() {
             />
           ) : (
           <>
-          <section className="order-last grid grid-cols-3 gap-2 md:gap-4">
-            <StatCard
-              size="xs"
-              icon={<UtensilsCrossed />}
-              label={t("metricTables")}
-              value={String(totalTables)}
-            />
-            <StatCard
-              size="xs"
-              icon={<CircleDot />}
-              label={t("metricAvailable")}
-              value={String(availableTables)}
-            />
-            <StatCard
-              size="xs"
-              icon={<DoorOpen />}
-              label={t("metricOccupied")}
-              value={String(occupiedTables)}
-            />
-          </section>
-
           {visibleReadySummary.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2 rounded-3xl border border-primary/20 bg-primary/6 p-3">
               <Bell className="size-4 shrink-0 text-primary" />
@@ -1184,110 +1163,6 @@ export function FloorConsole() {
             now={now}
             onOpenTable={openTableDetail}
           />
-
-          {canCreateTables ? (
-          <Card variant="hero" className="order-last">
-            <CardHeader>
-              <div className="flex items-center gap-2 text-primary">
-                <Plus className="size-4" />
-                <p className="text-xs font-semibold uppercase tracking-[0.22em]">
-                  {t("createEyebrow")}
-                </p>
-              </div>
-              <CardTitle className="text-2xl">{t("createTitle")}</CardTitle>
-              <CardDescription className="leading-7">
-                {canCreateTables ? t("createDescription") : t("createForbidden")}
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent>
-              <form
-                noValidate
-                onSubmit={createTableForm.handleSubmit((values) =>
-                  createTableMutation.mutate(values)
-                )}
-                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-start"
-              >
-                <FieldGroup>
-                  <FieldLabel htmlFor="table-code">{t("codeLabel")}</FieldLabel>
-                  <TextInput
-                    id="table-code"
-                    placeholder="M01"
-                    maxLength={20}
-                    aria-invalid={Boolean(createTableForm.formState.errors.code)}
-                    aria-describedby={
-                      createTableForm.formState.errors.code ? "table-code-error" : undefined
-                    }
-                    disabled={!canCreateTables || createTableMutation.isPending}
-                    {...createTableForm.register("code", {
-                      required: t("createCodeRequired"),
-                      validate: (value) => value.trim().length > 0 || t("createCodeRequired"),
-                      onChange: () => createTableForm.clearErrors("code"),
-                    })}
-                  />
-                  {createTableForm.formState.errors.code ? (
-                    <p id="table-code-error" role="alert" className="text-xs text-destructive">
-                      {createTableForm.formState.errors.code.message}
-                    </p>
-                  ) : null}
-                </FieldGroup>
-
-                <FieldGroup>
-                  <FieldLabel htmlFor="table-name">{t("nameLabel")}</FieldLabel>
-                  <TextInput
-                    id="table-name"
-                    placeholder={t("namePlaceholder")}
-                    maxLength={80}
-                    disabled={!canCreateTables || createTableMutation.isPending}
-                    {...createTableForm.register("name")}
-                  />
-                  <FieldHint>{t("createNameHint")}</FieldHint>
-                </FieldGroup>
-
-                <FieldGroup>
-                  <FieldLabel htmlFor="table-capacity">{t("capacityLabel")}</FieldLabel>
-                  <TextInput
-                    id="table-capacity"
-                    type="number"
-                    min={1}
-                    max={24}
-                    aria-invalid={Boolean(createTableForm.formState.errors.capacity)}
-                    aria-describedby={
-                      createTableForm.formState.errors.capacity ? "table-capacity-error" : undefined
-                    }
-                    disabled={!canCreateTables || createTableMutation.isPending}
-                    {...createTableForm.register("capacity", {
-                      valueAsNumber: true,
-                      validate: (value) =>
-                        (Number.isInteger(value) && value >= 1 && value <= 24) ||
-                        t("createCapacityInvalid"),
-                    })}
-                  />
-                  {createTableForm.formState.errors.capacity ? (
-                    <p id="table-capacity-error" role="alert" className="text-xs text-destructive">
-                      {createTableForm.formState.errors.capacity.message}
-                    </p>
-                  ) : null}
-                </FieldGroup>
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  disabled={!canCreateTables || createTableMutation.isPending}
-                >
-                  {createTableMutation.isPending ? (
-                    <>
-                      <Spinner />
-                      {t("createSubmitting")}
-                    </>
-                  ) : (
-                    t("createSubmit")
-                  )}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-          ) : null}
 
           <Card variant="hero">
             <CardHeader>
@@ -1527,6 +1402,131 @@ export function FloorConsole() {
               ))}
             </CardContent>
           </Card>
+
+          <section className="grid grid-cols-3 gap-2 md:gap-4">
+            <StatCard
+              size="xs"
+              icon={<UtensilsCrossed />}
+              label={t("metricTables")}
+              value={String(totalTables)}
+            />
+            <StatCard
+              size="xs"
+              icon={<CircleDot />}
+              label={t("metricAvailable")}
+              value={String(availableTables)}
+            />
+            <StatCard
+              size="xs"
+              icon={<DoorOpen />}
+              label={t("metricOccupied")}
+              value={String(occupiedTables)}
+            />
+          </section>
+
+          {canCreateTables ? (
+          <Card variant="hero">
+            <CardHeader>
+              <div className="flex items-center gap-2 text-primary">
+                <Plus className="size-4" />
+                <p className="text-xs font-semibold uppercase tracking-[0.22em]">
+                  {t("createEyebrow")}
+                </p>
+              </div>
+              <CardTitle className="text-2xl">{t("createTitle")}</CardTitle>
+              <CardDescription className="leading-7">
+                {canCreateTables ? t("createDescription") : t("createForbidden")}
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent>
+              <form
+                noValidate
+                onSubmit={createTableForm.handleSubmit((values) =>
+                  createTableMutation.mutate(values)
+                )}
+                className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-start"
+              >
+                <FieldGroup>
+                  <FieldLabel htmlFor="table-code">{t("codeLabel")}</FieldLabel>
+                  <TextInput
+                    id="table-code"
+                    placeholder="M01"
+                    maxLength={20}
+                    aria-invalid={Boolean(createTableForm.formState.errors.code)}
+                    aria-describedby={
+                      createTableForm.formState.errors.code ? "table-code-error" : undefined
+                    }
+                    disabled={!canCreateTables || createTableMutation.isPending}
+                    {...createTableForm.register("code", {
+                      required: t("createCodeRequired"),
+                      validate: (value) => value.trim().length > 0 || t("createCodeRequired"),
+                      onChange: () => createTableForm.clearErrors("code"),
+                    })}
+                  />
+                  {createTableForm.formState.errors.code ? (
+                    <p id="table-code-error" role="alert" className="text-xs text-destructive">
+                      {createTableForm.formState.errors.code.message}
+                    </p>
+                  ) : null}
+                </FieldGroup>
+
+                <FieldGroup>
+                  <FieldLabel htmlFor="table-name">{t("nameLabel")}</FieldLabel>
+                  <TextInput
+                    id="table-name"
+                    placeholder={t("namePlaceholder")}
+                    maxLength={80}
+                    disabled={!canCreateTables || createTableMutation.isPending}
+                    {...createTableForm.register("name")}
+                  />
+                  <FieldHint>{t("createNameHint")}</FieldHint>
+                </FieldGroup>
+
+                <FieldGroup>
+                  <FieldLabel htmlFor="table-capacity">{t("capacityLabel")}</FieldLabel>
+                  <TextInput
+                    id="table-capacity"
+                    type="number"
+                    min={1}
+                    max={24}
+                    aria-invalid={Boolean(createTableForm.formState.errors.capacity)}
+                    aria-describedby={
+                      createTableForm.formState.errors.capacity ? "table-capacity-error" : undefined
+                    }
+                    disabled={!canCreateTables || createTableMutation.isPending}
+                    {...createTableForm.register("capacity", {
+                      valueAsNumber: true,
+                      validate: (value) =>
+                        (Number.isInteger(value) && value >= 1 && value <= 24) ||
+                        t("createCapacityInvalid"),
+                    })}
+                  />
+                  {createTableForm.formState.errors.capacity ? (
+                    <p id="table-capacity-error" role="alert" className="text-xs text-destructive">
+                      {createTableForm.formState.errors.capacity.message}
+                    </p>
+                  ) : null}
+                </FieldGroup>
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={!canCreateTables || createTableMutation.isPending}
+                >
+                  {createTableMutation.isPending ? (
+                    <>
+                      <Spinner />
+                      {t("createSubmitting")}
+                    </>
+                  ) : (
+                    t("createSubmit")
+                  )}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+          ) : null}
           </>
           )}
         </>
