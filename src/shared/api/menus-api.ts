@@ -29,6 +29,7 @@ import type {
   UpdatePreparationStationRequest,
   UpsertCategoryTranslationRequest,
   UpsertItemTranslationRequest,
+  UpsertModifierTranslationRequest,
 } from "@/shared/types/menu";
 
 export const menusApi = {
@@ -364,6 +365,48 @@ export const menusApi = {
         token,
         body: payload,
       }
+    );
+  },
+  upsertModifierGroupTranslation(
+    token: string,
+    modifierGroupId: string,
+    locale: string,
+    payload: UpsertModifierTranslationRequest
+  ) {
+    return apiRequest<MenuTranslation>(
+      `/menus/modifier-groups/${modifierGroupId}/translations/${locale}`,
+      { method: "PUT", token, body: payload }
+    );
+  },
+  deleteModifierGroupTranslation(
+    token: string,
+    modifierGroupId: string,
+    locale: string
+  ) {
+    return apiRequest<void>(
+      `/menus/modifier-groups/${modifierGroupId}/translations/${locale}`,
+      { method: "DELETE", token }
+    );
+  },
+  upsertModifierOptionTranslation(
+    token: string,
+    modifierOptionId: string,
+    locale: string,
+    payload: UpsertModifierTranslationRequest
+  ) {
+    return apiRequest<MenuTranslation>(
+      `/menus/modifier-options/${modifierOptionId}/translations/${locale}`,
+      { method: "PUT", token, body: payload }
+    );
+  },
+  deleteModifierOptionTranslation(
+    token: string,
+    modifierOptionId: string,
+    locale: string
+  ) {
+    return apiRequest<void>(
+      `/menus/modifier-options/${modifierOptionId}/translations/${locale}`,
+      { method: "DELETE", token }
     );
   },
   listModifierGroups(token: string, branchId: string) {

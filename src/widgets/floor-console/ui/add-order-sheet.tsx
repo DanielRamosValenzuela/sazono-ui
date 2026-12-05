@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CategoryHeading } from "@/shared/ui/category-heading";
 import {
   useMutation,
@@ -8,7 +8,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { Plus, Search, UtensilsCrossed, X } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { publishedMenuOptions } from "../model/published-menu";
+import { localizeMenuDetail } from "@/shared/lib/localize-menu";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { useMenuAvailability } from "@/features/menu-availability/model/use-menu-availability";
 import { ApiError } from "@/shared/api/http-client";
@@ -52,7 +53,11 @@ import {
   buildVisibleCategoryTree,
   flattenCategoryTree,
 } from "@/shared/lib/menu-tree";
-import type { MenuItemDetail, ModifierGroup } from "@/shared/types/menu";
+import type {
+  MenuDetail,
+  MenuItemDetail,
+  ModifierGroup,
+} from "@/shared/types/menu";
 import {
   FieldGroup,
   FieldHint,
@@ -141,7 +146,16 @@ export function AddOrderSheet({
   );
   const availability = useMenuAvailability(accessToken);
 
-  const menuQuery = useQuery(publishedMenuOptions(accessToken, branchId));
+  const locale = useLocale();
+  const selectLocalized = useCallback(
+    (menu: MenuDetail | null) =>
+      menu ? localizeMenuDetail(menu, locale) : menu,
+    [locale],
+  );
+  const menuQuery = useQuery({
+    ...publishedMenuOptions(accessToken, branchId),
+    select: selectLocalized,
+  });
 
   const publishedMenuId = menuQuery.data?.menuId;
 

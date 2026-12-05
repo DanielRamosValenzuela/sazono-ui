@@ -64,6 +64,7 @@ export interface ModifierOption {
   sortOrder: number;
   imageUrl: string | null;
   childGroups?: ModifierGroup[];
+  translations?: MenuTranslation[];
 }
 
 export interface ModifierGroup {
@@ -78,6 +79,7 @@ export interface ModifierGroup {
   parentOptionId?: string | null;
   depth?: number;
   options: ModifierOption[];
+  translations?: MenuTranslation[];
 }
 
 export interface MenuItemDetail {
@@ -261,6 +263,10 @@ export interface ReorderMenuItemsRequest {
 }
 
 export interface UpsertCategoryTranslationRequest {
+  name: string;
+}
+
+export interface UpsertModifierTranslationRequest {
   name: string;
 }
 

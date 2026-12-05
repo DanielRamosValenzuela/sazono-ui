@@ -1076,7 +1076,10 @@
     "categoryAvailabilityUndo": "Deshacer",
     "categoryAvailabilityNeedsRestriction": "Elige al menos un día o un rango de horas.",
     "categoryAvailabilityHoursRange": "de {from} a {until}",
-    "categoryAvailabilityDescriptionFor": "Categoría: {name}"
+    "categoryAvailabilityDescriptionFor": "Categoría: {name}",
+    "modifierTranslationHint": "Opcional. Se muestra a quienes usan la carta en este idioma. Si lo dejas vacío se usa el nombre original.",
+    "modifierTranslationError": "Guardamos los cambios, pero no pudimos guardar la traducción. Inténtalo de nuevo.",
+    "modifierTranslatedAs": "{locale}: {name}"
   },
   "FloorConsole": {
     "preparing": "Preparando el espacio del salón...",
@@ -4120,7 +4123,9 @@
       "CATEGORY_AVAILABILITY_ONLY_ONE_TIME": "Indica la hora de inicio y la de término, o ninguna.",
       "CATEGORY_AVAILABILITY_SAME_TIME": "La hora de inicio y la de término no pueden ser la misma.",
       "CATEGORY_AVAILABILITY_NO_RESTRICTION": "Elige al menos un día o un rango de horas; si no, quita el horario.",
-      "MENU_CATEGORY_MENU_ARCHIVED": "No se puede cambiar el horario de una categoría de una carta archivada."
+      "MENU_CATEGORY_MENU_ARCHIVED": "No se puede cambiar el horario de una categoría de una carta archivada.",
+      "MODIFIER_GROUP_NOT_FOUND": "El grupo ya no existe. Actualiza la carta e inténtalo de nuevo.",
+      "MODIFIER_OPTION_NOT_FOUND": "La opción ya no existe. Actualiza la carta e inténtalo de nuevo."
     },
     "notFound": "No encontramos lo que buscabas. Puede que ya no exista.",
     "conflict": "Esto cambió mientras lo hacías. Actualiza e inténtalo de nuevo.",

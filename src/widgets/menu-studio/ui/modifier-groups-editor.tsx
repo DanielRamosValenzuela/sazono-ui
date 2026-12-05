@@ -17,6 +17,7 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { ApiError } from "@/shared/api/http-client";
 import { menusApi } from "@/shared/api/menus-api";
 import { formatMoney } from "@/shared/lib/format";
+import { translatedName } from "@/shared/lib/localize-menu";
 import { validateImageFile } from "@/shared/lib/image-upload";
 import {
   resizeImageForUpload,
@@ -40,11 +41,16 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { FieldError } from "./studio-primitives";
 import { useMenuDeletes } from "./use-menu-deletes";
 import { isValidPriceDelta } from "./menu-validation";
+import {
+  MODIFIER_TRANSLATION_MAX_LENGTH,
+  ModifierTranslationInput,
+} from "./modifier-translation-input";
 
 type ModifierGroupsEditorProps = {
   branchId: string;
   accessToken: string;
   item: MenuItemDetail;
+  targetLocale: string;
 };
 
 const SELECTION_TYPES: ModifierSelectionType[] = ["ONE", "MANY"];
@@ -56,6 +62,35 @@ const WHOLE_NUMBER = /^\d+$/;
 function toWholeAmount(value: string) {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? String(Math.trunc(parsed)) : value;
+}
+
+class TranslationSaveError extends Error {
+  constructor(readonly original: unknown) {
+    super("translation-save-failed");
+  }
+}
+
+async function syncTranslation(
+  current: string,
+  next: string,
+  upsert: (name: string) => Promise<unknown>,
+  remove: () => Promise<unknown>,
+) {
+  const trimmed = next.trim();
+
+  if (trimmed === current) {
+    return;
+  }
+
+  try {
+    if (trimmed) {
+      await upsert(trimmed);
+    } else {
+      await remove();
+    }
+  } catch (error) {
+    throw new TranslationSaveError(error);
+  }
 }
 
 type GroupFormValues = {
@@ -86,6 +121,7 @@ function GroupForm({
   pending,
   submitLabel,
   serverError,
+  translation,
   onSubmit,
   onCancel,
 }: {
@@ -94,7 +130,8 @@ function GroupForm({
   pending: boolean;
   submitLabel: string;
   serverError?: string | null;
-  onSubmit: (values: GroupFormValues) => void;
+  translation?: { locale: string; initialName: string };
+  onSubmit: (values: GroupFormValues, translatedName: string) => void;
   onCancel?: () => void;
 }) {
   const t = useTranslations("MenuStudio");
@@ -112,10 +149,20 @@ function GroupForm({
       : "",
   );
   const [errors, setErrors] = useState<GroupFormErrors>({});
+  const [translatedName, setTranslatedName] = useState(
+    translation?.initialName ?? "",
+  );
+  const [translationError, setTranslationError] = useState<string>();
 
   const handleSubmit = () => {
     const nextErrors: GroupFormErrors = {};
     const trimmedName = name.trim();
+    const trimmedTranslation = translatedName.trim();
+    const nextTranslationError =
+      translation &&
+      trimmedTranslation.length > MODIFIER_TRANSLATION_MAX_LENGTH
+        ? t("fieldMaxLength", { max: MODIFIER_TRANSLATION_MAX_LENGTH })
+        : undefined;
 
     if (!trimmedName) {
       nextErrors.name = t("fieldRequired");
@@ -158,18 +205,22 @@ function GroupForm({
     }
 
     setErrors(nextErrors);
+    setTranslationError(nextTranslationError);
 
-    if (Object.keys(nextErrors).length > 0) {
+    if (Object.keys(nextErrors).length > 0 || nextTranslationError) {
       return;
     }
 
-    onSubmit({
-      name: trimmedName,
-      selectionType,
-      isRequired,
-      minSelect: min,
-      maxSelect: max,
-    });
+    onSubmit(
+      {
+        name: trimmedName,
+        selectionType,
+        isRequired,
+        minSelect: min,
+        maxSelect: max,
+      },
+      trimmedTranslation,
+    );
   };
 
   return (
@@ -198,6 +249,20 @@ function GroupForm({
         />
         <FieldError id={`${idPrefix}-name-error`} message={errors.name} />
       </FieldGroup>
+      {translation ? (
+        <ModifierTranslationInput
+          id={`${idPrefix}-translation`}
+          className="sm:col-span-2"
+          locale={translation.locale}
+          value={translatedName}
+          disabled={pending}
+          error={translationError}
+          onChange={(value) => {
+            setTranslatedName(value);
+            setTranslationError(undefined);
+          }}
+        />
+      ) : null}
       <FieldGroup>
         <FieldLabel htmlFor={`${idPrefix}-type`}>
           {t("modifierGroupTypeLabel")}
@@ -316,12 +381,14 @@ function ModifierGroupBlock({
   depth,
   branchId,
   accessToken,
+  targetLocale,
   onChanged,
 }: {
   group: ModifierGroup;
   depth: number;
   branchId: string;
   accessToken: string;
+  targetLocale: string;
   onChanged: () => unknown;
 }) {
   const t = useTranslations("MenuStudio");
@@ -368,28 +435,71 @@ function ModifierGroupBlock({
     },
   });
 
+  const groupTranslation = group.translations
+    ? translatedName(group.translations, targetLocale)
+    : undefined;
+
   const updateGroupMutation = useMutation({
-    mutationFn: (values: GroupFormValues) =>
-      menusApi.updateModifierGroup(accessToken, group.modifierGroupId, {
-        name: values.name,
-        selectionType: values.selectionType,
-        isRequired: values.isRequired,
-        ...(values.minSelect !== group.minSelect
-          ? { minSelect: values.minSelect }
-          : {}),
-        ...(values.maxSelect !== group.maxSelect
-          ? { maxSelect: values.maxSelect }
-          : {}),
-      }),
+    mutationFn: async ({
+      values,
+      translatedName: nextTranslation,
+    }: {
+      values: GroupFormValues;
+      translatedName: string;
+    }) => {
+      const updated = await menusApi.updateModifierGroup(
+        accessToken,
+        group.modifierGroupId,
+        {
+          name: values.name,
+          selectionType: values.selectionType,
+          isRequired: values.isRequired,
+          ...(values.minSelect !== group.minSelect
+            ? { minSelect: values.minSelect }
+            : {}),
+          ...(values.maxSelect !== group.maxSelect
+            ? { maxSelect: values.maxSelect }
+            : {}),
+        },
+      );
+
+      if (group.translations !== undefined) {
+        await syncTranslation(
+          groupTranslation ?? "",
+          nextTranslation,
+          (name) =>
+            menusApi.upsertModifierGroupTranslation(
+              accessToken,
+              group.modifierGroupId,
+              targetLocale,
+              { name },
+            ),
+          () =>
+            menusApi.deleteModifierGroupTranslation(
+              accessToken,
+              group.modifierGroupId,
+              targetLocale,
+            ),
+        );
+      }
+
+      return updated;
+    },
     onSuccess: (updated) => {
       setIsEditingGroup(false);
-      onChanged();
       toast.success(t("modifierGroupUpdateSuccess", { name: updated.name }));
     },
     onError: (error) => {
-      if (!(error instanceof ApiError && error.status === 400)) {
+      if (error instanceof TranslationSaveError) {
+        toast.error(
+          apiErrorMessage(error.original, t("modifierTranslationError")),
+        );
+      } else if (!(error instanceof ApiError && error.status === 400)) {
         toast.error(apiErrorMessage(error, t("modifierGroupUpdateError")));
       }
+    },
+    onSettled: async () => {
+      await onChanged();
     },
   });
 
@@ -427,6 +537,14 @@ function ModifierGroupBlock({
               : t("modifierOptionalLabel")}
             {ruleSummary ? `, ${ruleSummary}` : ""})
           </span>
+          {groupTranslation ? (
+            <span className="mt-0.5 block break-words text-xs font-normal text-muted-foreground">
+              {t("modifierTranslatedAs", {
+                locale: targetLocale,
+                name: groupTranslation,
+              })}
+            </span>
+          ) : null}
         </p>
       ) : ruleSummary ? (
         <p className="text-xs text-muted-foreground">{ruleSummary}</p>
@@ -441,13 +559,31 @@ function ModifierGroupBlock({
             submitLabel={t("modifierGroupSave")}
             serverError={
               updateGroupMutation.error
-                ? apiErrorMessage(
-                    updateGroupMutation.error,
-                    t("modifierGroupUpdateError"),
-                  )
+                ? updateGroupMutation.error instanceof TranslationSaveError
+                  ? apiErrorMessage(
+                      updateGroupMutation.error.original,
+                      t("modifierTranslationError"),
+                    )
+                  : apiErrorMessage(
+                      updateGroupMutation.error,
+                      t("modifierGroupUpdateError"),
+                    )
                 : null
             }
-            onSubmit={(values) => updateGroupMutation.mutate(values)}
+            translation={
+              group.translations !== undefined
+                ? {
+                    locale: targetLocale,
+                    initialName: groupTranslation ?? "",
+                  }
+                : undefined
+            }
+            onSubmit={(values, nextTranslation) =>
+              updateGroupMutation.mutate({
+                values,
+                translatedName: nextTranslation,
+              })
+            }
             onCancel={() => {
               updateGroupMutation.reset();
               setIsEditingGroup(false);
@@ -495,6 +631,7 @@ function ModifierGroupBlock({
               depth={depth}
               branchId={branchId}
               accessToken={accessToken}
+              targetLocale={targetLocale}
               onChanged={onChanged}
             />
           ))}
@@ -597,6 +734,7 @@ function ModifierOptionRow({
   depth,
   branchId,
   accessToken,
+  targetLocale,
   onChanged,
 }: {
   option: ModifierOption;
@@ -604,6 +742,7 @@ function ModifierOptionRow({
   depth: number;
   branchId: string;
   accessToken: string;
+  targetLocale: string;
   onChanged: () => unknown;
 }) {
   const t = useTranslations("MenuStudio");
@@ -622,7 +761,15 @@ function ModifierOptionRow({
   const [editErrors, setEditErrors] = useState<{
     name?: string;
     price?: string;
+    translation?: string;
   }>({});
+  const optionTranslation =
+    option.translations !== undefined
+      ? translatedName(option.translations, targetLocale)
+      : undefined;
+  const [draftTranslated, setDraftTranslated] = useState(
+    optionTranslation ?? "",
+  );
   const panelId = useId();
   const fieldId = useId();
   const isSaved = Boolean(option.modifierOptionId);
@@ -661,21 +808,52 @@ function ModifierOptionRow({
   });
 
   const updateOptionMutation = useMutation({
-    mutationFn: (payload: {
+    mutationFn: async ({
+      translatedName: nextTranslation,
+      ...payload
+    }: {
       name?: string;
       priceDelta?: string;
-    }) =>
-      menusApi.updateModifierOption(
+      translatedName: string;
+    }) => {
+      await menusApi.updateModifierOption(
         accessToken,
         option.modifierOptionId,
         payload,
-      ),
-    onSuccess: async () => {
+      );
+
+      if (option.translations !== undefined) {
+        await syncTranslation(
+          optionTranslation ?? "",
+          nextTranslation,
+          (name) =>
+            menusApi.upsertModifierOptionTranslation(
+              accessToken,
+              option.modifierOptionId,
+              targetLocale,
+              { name },
+            ),
+          () =>
+            menusApi.deleteModifierOptionTranslation(
+              accessToken,
+              option.modifierOptionId,
+              targetLocale,
+            ),
+        );
+      }
+    },
+    onSuccess: () => {
       setIsEditing(false);
-      await onChanged();
     },
     onError: (error) => {
-      toast.error(apiErrorMessage(error, t("modifierOptionUpdateError")));
+      toast.error(
+        error instanceof TranslationSaveError
+          ? apiErrorMessage(error.original, t("modifierTranslationError"))
+          : apiErrorMessage(error, t("modifierOptionUpdateError")),
+      );
+    },
+    onSettled: async () => {
+      await onChanged();
     },
   });
 
@@ -729,9 +907,14 @@ function ModifierOptionRow({
   };
 
   const saveEdit = () => {
-    const nextErrors: { name?: string; price?: string } = {};
+    const nextErrors: {
+      name?: string;
+      price?: string;
+      translation?: string;
+    } = {};
     const trimmedName = draftName.trim();
     const trimmedPrice = draftPrice.trim();
+    const trimmedTranslation = draftTranslated.trim();
 
     if (!trimmedName) {
       nextErrors.name = t("fieldRequired");
@@ -743,12 +926,22 @@ function ModifierOptionRow({
       nextErrors.price = t("modifierPriceInvalid");
     }
 
+    if (
+      option.translations !== undefined &&
+      trimmedTranslation.length > MODIFIER_TRANSLATION_MAX_LENGTH
+    ) {
+      nextErrors.translation = t("fieldMaxLength", {
+        max: MODIFIER_TRANSLATION_MAX_LENGTH,
+      });
+    }
+
     setEditErrors(nextErrors);
 
     if (Object.keys(nextErrors).length === 0) {
       updateOptionMutation.mutate({
         name: trimmedName,
         priceDelta: trimmedPrice,
+        translatedName: trimmedTranslation,
       });
     }
   };
@@ -818,7 +1011,29 @@ function ModifierOptionRow({
                 message={editErrors.price}
               />
             </FieldGroup>
-            <div className="flex gap-2 pt-7">
+            {option.translations !== undefined ? (
+              <ModifierTranslationInput
+                id={`${fieldId}-translation`}
+                locale={targetLocale}
+                value={draftTranslated}
+                disabled={updateOptionMutation.isPending}
+                error={editErrors.translation}
+                className="w-full basis-full"
+                onChange={(value) => {
+                  setDraftTranslated(value);
+                  setEditErrors((current) => ({
+                    ...current,
+                    translation: undefined,
+                  }));
+                }}
+              />
+            ) : null}
+            <div
+              className={cn(
+                "flex gap-2",
+                option.translations === undefined && "pt-7",
+              )}
+            >
               <Button
                 type="button"
                 size="sm"
@@ -854,6 +1069,14 @@ function ModifierOptionRow({
             >
               {option.name}
             </p>
+            {optionTranslation ? (
+              <p className="break-words text-xs text-muted-foreground">
+                {t("modifierTranslatedAs", {
+                  locale: targetLocale,
+                  name: optionTranslation,
+                })}
+              </p>
+            ) : null}
             <p className="flex flex-wrap items-center gap-2">
               <span>{formatMoney(option.priceDelta, "CLP")}</span>
               {!isAvailable ? (
@@ -876,6 +1099,7 @@ function ModifierOptionRow({
             onClick={() => {
               setDraftName(option.name);
               setDraftPrice(toWholeAmount(option.priceDelta));
+              setDraftTranslated(optionTranslation ?? "");
               setEditErrors({});
               setIsEditing(true);
             }}
@@ -1023,6 +1247,7 @@ function ModifierOptionRow({
               depth={depth + 1}
               branchId={branchId}
               accessToken={accessToken}
+              targetLocale={targetLocale}
               onChanged={onChanged}
             />
           ))}
@@ -1070,6 +1295,7 @@ export function ModifierGroupsEditor({
   branchId,
   accessToken,
   item,
+  targetLocale,
 }: ModifierGroupsEditorProps) {
   const t = useTranslations("MenuStudio");
   const queryClient = useQueryClient();
@@ -1284,6 +1510,10 @@ export function ModifierGroupsEditor({
           const isAttached = shownGroupIds.has(group.modifierGroupId);
           const isExpanded = expandedIds.has(group.modifierGroupId);
           const bodyId = `modifier-group-body-${group.modifierGroupId}`;
+          const listTranslation = translatedName(
+            group.translations,
+            targetLocale,
+          );
 
           return (
             <div
@@ -1315,6 +1545,14 @@ export function ModifierGroupsEditor({
                       })}
                       )
                     </span>
+                    {listTranslation ? (
+                      <span className="mt-0.5 block break-words text-xs text-muted-foreground">
+                        {t("modifierTranslatedAs", {
+                          locale: targetLocale,
+                          name: listTranslation,
+                        })}
+                      </span>
+                    ) : null}
                   </span>
                 </label>
                 <Button
@@ -1344,6 +1582,7 @@ export function ModifierGroupsEditor({
                     depth={1}
                     branchId={branchId}
                     accessToken={accessToken}
+                    targetLocale={targetLocale}
                     onChanged={invalidateAll}
                   />
                 </div>

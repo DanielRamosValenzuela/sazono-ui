@@ -2108,6 +2108,7 @@ function EditItemDialog({
             branchId={branchId}
             accessToken={accessToken}
             item={item}
+            targetLocale={targetLocale}
           />
         </div>
 
