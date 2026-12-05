@@ -520,6 +520,38 @@ export function SplitPayment({ participantToken }: SplitPaymentProps) {
 
         <SplitContext participant={participant} className="mt-4" />
 
+        {participant.items && participant.items.length > 0 ? (
+          <section
+            aria-labelledby="split-items-title"
+            className="mt-6 rounded-2xl border border-border/70 bg-card p-4"
+          >
+            <h2
+              id="split-items-title"
+              className="text-sm font-semibold text-foreground"
+            >
+              {t("items_title")}
+            </h2>
+            <ul className="mt-2 space-y-1 text-sm">
+              {participant.items.map((item, index) => (
+                <li
+                  key={`${item.description}-${index}`}
+                  className="flex items-baseline justify-between gap-3"
+                >
+                  <span className="min-w-0 break-words text-muted-foreground">
+                    <span className="font-semibold tabular-nums text-foreground">
+                      {item.quantity}×
+                    </span>{" "}
+                    {item.description}
+                  </span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">
+                    {formatMoney(item.amount, "CLP")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <FieldGroup className="mt-8">
           <FieldLabel id="split-tip-label">{t("tipLabel")}</FieldLabel>
           <div role="group" aria-labelledby="split-tip-label" className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-2">

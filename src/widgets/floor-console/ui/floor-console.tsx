@@ -30,6 +30,7 @@ import {
   Tag,
   Wallet,
   Sparkles,
+  SplitSquareHorizontal,
   UtensilsCrossed,
   Users,
 } from "lucide-react";
@@ -1459,6 +1460,9 @@ export function FloorConsole() {
                       t("readyBadge", { count: readyEntry.readyUndeliveredCount })
                     );
                   }
+                  if (bill?.activeSplit) {
+                    ariaLabelParts.push(t("splitTileLabel"));
+                  }
                   const ariaLabel = ariaLabelParts.join(", ");
 
                   return (
@@ -1499,6 +1503,14 @@ export function FloorConsole() {
                         {stale ? (
                           <span className="absolute -bottom-1 -left-1 flex size-[1.15rem] items-center justify-center rounded-full bg-orange-500 text-white ring-2 ring-card">
                             <Clock className="size-2.5" />
+                          </span>
+                        ) : null}
+                        {bill?.activeSplit ? (
+                          <span
+                            aria-hidden
+                            className="absolute -right-1 -bottom-1 flex size-[1.15rem] items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card"
+                          >
+                            <SplitSquareHorizontal className="size-2.5" />
                           </span>
                         ) : null}
                       </span>
@@ -2284,15 +2296,42 @@ function BillAndCloseCard({
         </Button>
       ) : null}
 
+      {bill?.activeSplit && Number(bill.remainingAmount) > 0 ? (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground"
+        >
+          <SplitSquareHorizontal className="mt-0.5 size-4 shrink-0 text-primary" />
+          <div className="space-y-1">
+            <p className="font-medium">
+              {t(
+                bill.activeSplit.createdBySource === "DINER"
+                  ? "splitBannerDiner"
+                  : "splitBannerStaff",
+                {
+                  paid: bill.activeSplit.paidCount,
+                  total: bill.activeSplit.participantCount,
+                }
+              )}
+            </p>
+            <p className="text-xs text-muted-foreground">{t("splitBannerHint")}</p>
+          </div>
+        </div>
+      ) : null}
+
       {bill && canSplitBill && Number(bill.remainingAmount) > 0 ? (
         <Button
           type="button"
           variant="outline"
-          className="w-full"
+          className="min-h-11 w-full"
           onClick={onSplitBillClick}
         >
-          <Wallet className="size-4" />
-          {t("splitAction")}
+          {bill.activeSplit ? (
+            <SplitSquareHorizontal className="size-4" />
+          ) : (
+            <Wallet className="size-4" />
+          )}
+          {t(bill.activeSplit ? "splitViewAction" : "splitAction")}
         </Button>
       ) : null}
 
