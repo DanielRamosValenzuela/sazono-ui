@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:bundles": "node scripts/check-route-bundles.mjs --strict"
   },
   "overrides": {
     "postcss": "8.5.32",
