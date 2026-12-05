@@ -472,7 +472,15 @@
     "menu_filter_results": "{count, plural, one {# dish matches} other {# dishes match}}",
     "menu_filter_empty_title": "No dishes match",
     "menu_filter_empty_description": "Try removing a filter.",
-    "menu_filter_disclaimer": "The -free filters only hide dishes the restaurant declares with that allergen; an unlabeled dish may still appear. If you have an allergy, tell your waiter before ordering."
+    "menu_filter_disclaimer": "The -free filters only hide dishes the restaurant declares with that allergen; an unlabeled dish may still appear. If you have an allergy, tell your waiter before ordering.",
+    "menu_searchLabel": "Search the menu",
+    "menu_searchPlaceholder": "Search dish, drink or ingredient",
+    "menu_searchClear": "Clear search",
+    "menu_searchResults": "{count, plural, one {# result} other {# results}}",
+    "menu_searchEmpty_title": "No results for “{query}”",
+    "menu_searchEmpty_description": "Try another word or check the spelling.",
+    "menu_searchEmpty_clear": "See the whole menu",
+    "menu_searchNoSafety": "Search does not replace telling the waiter about any allergies."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",

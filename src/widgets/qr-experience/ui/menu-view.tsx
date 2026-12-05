@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { SafeImage } from "@/shared/ui/safe-image";
-import { CookingPot, Minus, Plus } from "lucide-react";
+import { CookingPot, Minus, Plus, SearchX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,13 @@ import {
   type CategoryNode,
 } from "@/shared/lib/menu-tree";
 import type { MenuCategoryDetail, MenuDetail, MenuItemDetail } from "@/shared/types/menu";
+import { DIETARY_TAGS, type DietaryTag } from "@/shared/lib/dietary-tags";
+import {
+  countMenuItems,
+  filterMenuCategories,
+  queryMatchesAllergen,
+} from "../lib/menu-search";
+import { MenuSearchField } from "./menu-search-field";
 
 type MenuViewProps = {
   menu: MenuDetail;
@@ -238,6 +245,7 @@ export function MenuView({
   readOnly = false,
 }: MenuViewProps) {
   const t = useTranslations("QrPage");
+  const tDietary = useTranslations("DietaryTags");
 
   const baseCategories = useMemo(
     () => buildVisibleCategoryTree(menu.categories),
@@ -256,7 +264,7 @@ export function MenuView({
     () => selectedFilters.filter((id) => available.includes(id)),
     [selectedFilters, available]
   );
-  const categories = useMemo(
+  const dietaryCategories = useMemo(
     () =>
       buildVisibleCategoryTree(
         filterCategoriesByDietary(menu.categories, effective)
@@ -264,14 +272,45 @@ export function MenuView({
     [menu.categories, effective]
   );
 
-  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(
-    baseCategories[0]?.menuCategoryId ?? null
+  const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  const dietaryLabel = useMemo(
+    () => (tag: string) =>
+      (DIETARY_TAGS as readonly string[]).includes(tag)
+        ? tDietary(tag as DietaryTag)
+        : "",
+    [tDietary]
   );
-  const currentCategoryId = categories.some(
-    (category) => category.menuCategoryId === activeCategoryId
+
+  const categories = useMemo(
+    () => filterMenuCategories(dietaryCategories, deferredQuery, dietaryLabel),
+    [dietaryCategories, deferredQuery, dietaryLabel]
+  );
+
+  const resultCount = useMemo(() => countMenuItems(categories), [categories]);
+  const searching = deferredQuery.trim().length > 0;
+
+  const [selectedCategoryId, setActiveCategoryId] = useState<string | null>(null);
+  const activeCategoryId = categories.some(
+    (category) => category.menuCategoryId === selectedCategoryId
   )
-    ? activeCategoryId
+    ? selectedCategoryId
     : (categories[0]?.menuCategoryId ?? null);
+
+  useEffect(() => {
+    const top = resultsRef.current?.getBoundingClientRect().top ?? 0;
+
+    if (deferredQuery && top < 0) {
+      resultsRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "start",
+      });
+    }
+  }, [deferredQuery]);
 
   useEffect(() => {
     if (categories.length === 0) {
@@ -343,10 +382,10 @@ export function MenuView({
     setActiveCategoryId(null);
   };
 
-  const resultCount = flattenCategoryTree(categories).reduce(
-    (sum, node) => sum + node.items.length,
-    0
-  );
+  const clearAll = () => {
+    setQuery("");
+    onClear();
+  };
 
   const filterBar =
     available.length > 0 ? (
@@ -362,55 +401,81 @@ export function MenuView({
       />
     ) : null;
 
-  if (categories.length === 0) {
-    return (
-      <div>
-        {filterBar}
-        <DietaryFilterEmpty onClear={onClear} />
-      </div>
-    );
-  }
-
   return (
     <div>
-      {filterBar}
-      <nav
-        aria-label={t("tab_menu")}
-        className="sticky top-0 z-30 border-b border-border/60 bg-background/90 backdrop-blur"
+      <MenuSearchField value={query} onChange={setQuery} />
+      <p
+        role="status"
+        aria-live="polite"
+        className={cn(searching && resultCount > 0 ? "px-5 pt-2 text-xs text-muted-foreground" : "sr-only")}
       >
-        <div className="flex gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {categories.map((category) => (
-            <button
-              key={category.menuCategoryId}
-              type="button"
-              onClick={() => scrollToCategory(category.menuCategoryId)}
-              aria-current={currentCategoryId === category.menuCategoryId ? "true" : undefined}
-              className={cn(
-                "min-h-11 max-w-[70vw] shrink-0 cursor-pointer truncate rounded-full border px-4 py-1.5 text-sm font-semibold tracking-wide whitespace-nowrap transition-colors",
-                currentCategoryId === category.menuCategoryId
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border/80 bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
-              )}
-            >
-              {category.name}
-            </button>
-          ))}
-        </div>
-      </nav>
+        {searching ? t("menu_searchResults", { count: resultCount }) : ""}
+      </p>
+      {searching && resultCount > 0 && queryMatchesAllergen(deferredQuery, dietaryLabel) ? (
+        <p className="px-5 pt-1 text-xs text-muted-foreground">{t("menu_searchNoSafety")}</p>
+      ) : null}
+      {filterBar}
 
-      <div className="space-y-8 px-5 pt-6">
-        {categories.map((category) => (
-          <CategoryBlock
-            key={category.menuCategoryId}
-            node={category}
-            depth={0}
-            cart={cart}
-            readOnly={readOnly}
-            onSetQuantity={onSetQuantity}
-            onCustomize={onCustomize}
-          />
-        ))}
-      </div>
+      {categories.length === 0 ? (
+        searching ? (
+          <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+            <div className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <SearchX aria-hidden className="size-6" />
+            </div>
+            <h2 className="font-heading text-xl font-bold text-foreground">
+              {t("menu_searchEmpty_title", { query: deferredQuery.trim() })}
+            </h2>
+            <p className="max-w-xs text-sm leading-6 text-muted-foreground">
+              {t("menu_searchEmpty_description")}
+            </p>
+            <Button type="button" variant="outline" className="min-h-11" onClick={clearAll}>
+              {t("menu_searchEmpty_clear")}
+            </Button>
+          </div>
+        ) : (
+          <DietaryFilterEmpty onClear={onClear} />
+        )
+      ) : (
+        <>
+          <nav
+            aria-label={t("tab_menu")}
+            className="sticky top-0 z-30 border-b border-border/60 bg-background/90 backdrop-blur"
+          >
+            <div className="flex gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {categories.map((category) => (
+                <button
+                  key={category.menuCategoryId}
+                  type="button"
+                  onClick={() => scrollToCategory(category.menuCategoryId)}
+                  aria-current={activeCategoryId === category.menuCategoryId ? "true" : undefined}
+                  className={cn(
+                    "min-h-11 max-w-[70vw] shrink-0 cursor-pointer truncate rounded-full border px-4 py-1.5 text-sm font-semibold tracking-wide whitespace-nowrap transition-colors",
+                    activeCategoryId === category.menuCategoryId
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border/80 bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+                  )}
+                >
+                  {category.name}
+                </button>
+              ))}
+            </div>
+          </nav>
+
+          <div ref={resultsRef} className="scroll-mt-16 space-y-8 px-5 pt-6">
+            {categories.map((category) => (
+              <CategoryBlock
+                key={category.menuCategoryId}
+                node={category}
+                depth={0}
+                cart={cart}
+                readOnly={readOnly}
+                onSetQuantity={onSetQuantity}
+                onCustomize={onCustomize}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

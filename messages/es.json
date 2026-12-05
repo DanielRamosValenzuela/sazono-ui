@@ -472,7 +472,15 @@
     "menu_filter_results": "{count, plural, one {# plato coincide} other {# platos coinciden}}",
     "menu_filter_empty_title": "Ningún plato coincide",
     "menu_filter_empty_description": "Prueba quitando algún filtro.",
-    "menu_filter_disclaimer": "Los filtros Sin… solo ocultan los platos que el local declara con ese alérgeno; un plato sin etiqueta puede aparecer igual. Si tienes alergia, avísale a tu mesero antes de pedir."
+    "menu_filter_disclaimer": "Los filtros Sin… solo ocultan los platos que el local declara con ese alérgeno; un plato sin etiqueta puede aparecer igual. Si tienes alergia, avísale a tu mesero antes de pedir.",
+    "menu_searchLabel": "Buscar en la carta",
+    "menu_searchPlaceholder": "Buscar plato, bebida o ingrediente",
+    "menu_searchClear": "Borrar búsqueda",
+    "menu_searchResults": "{count, plural, one {# resultado} other {# resultados}}",
+    "menu_searchEmpty_title": "No encontramos «{query}»",
+    "menu_searchEmpty_description": "Prueba con otra palabra o revisa la ortografía.",
+    "menu_searchEmpty_clear": "Ver toda la carta",
+    "menu_searchNoSafety": "La búsqueda no reemplaza avisar al mesero si tienes alergias."
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
