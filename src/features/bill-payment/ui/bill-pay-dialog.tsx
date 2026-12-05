@@ -25,6 +25,7 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { getApiErrorCode, getApiErrorField } from "@/shared/lib/api-error-code";
 import { formatMoney } from "@/shared/lib/format";
 import { newIdempotencyKey } from "@/shared/lib/idempotency";
+import { invalidateBillSettled } from "@/shared/lib/query-invalidation";
 import { DEFAULT_TIP_PRESETS } from "@/shared/lib/tip-config";
 import type { PaymentResult } from "@/shared/types/order";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
@@ -223,16 +224,7 @@ export function BillPayDialog({
     },
     onSuccess: async (result: PaymentResult) => {
       keyRef.current = null;
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ["floor", "counter-sessions"],
-        }),
-        queryClient.invalidateQueries({ queryKey: ["floor", "tables"] }),
-        queryClient.invalidateQueries({ queryKey: ["billing"] }),
-        queryClient.invalidateQueries({
-          queryKey: ["orders", "branch-ready-summary"],
-        }),
-      ]);
+      await invalidateBillSettled(queryClient);
       const left = Number(result?.bill?.remainingAmount);
       toast.success(t("paySuccess"));
       setPaid({ remaining: Number.isFinite(left) ? left : null });
@@ -264,7 +256,12 @@ export function BillPayDialog({
         void queryClient.invalidateQueries({
           queryKey: ["floor", "counter-sessions"],
         });
-        void queryClient.invalidateQueries({ queryKey: ["billing"] });
+        void queryClient.invalidateQueries({
+          queryKey: ["billing", "current-bill"],
+        });
+        void queryClient.invalidateQueries({
+          queryKey: ["billing", "open-bills"],
+        });
         toast.error(t("payUncertain"));
 
         return;
@@ -283,7 +280,12 @@ export function BillPayDialog({
         void queryClient.invalidateQueries({
           queryKey: ["floor", "counter-sessions"],
         });
-        void queryClient.invalidateQueries({ queryKey: ["billing"] });
+        void queryClient.invalidateQueries({
+          queryKey: ["billing", "current-bill"],
+        });
+        void queryClient.invalidateQueries({
+          queryKey: ["billing", "open-bills"],
+        });
         toast.error(
           current === null
             ? t("payExceedsRemainingNoAmount")
@@ -298,7 +300,12 @@ export function BillPayDialog({
         void queryClient.invalidateQueries({
           queryKey: ["floor", "counter-sessions"],
         });
-        void queryClient.invalidateQueries({ queryKey: ["billing"] });
+        void queryClient.invalidateQueries({
+          queryKey: ["billing", "current-bill"],
+        });
+        void queryClient.invalidateQueries({
+          queryKey: ["billing", "open-bills"],
+        });
         toast.error(apiErrorMessage(error, t("payError")));
         onClose();
 
@@ -414,13 +421,6 @@ export function BillPayDialog({
             onInFlightChange={setChargeInFlight}
             onBack={() => setTerminalStage(false)}
             onPaid={() => {
-              void Promise.all([
-                queryClient.invalidateQueries({ queryKey: ["floor"] }),
-                queryClient.invalidateQueries({ queryKey: ["billing"] }),
-                queryClient.invalidateQueries({
-                  queryKey: ["orders", "branch-ready-summary"],
-                }),
-              ]);
               toast.success(t("paySuccess"));
               setPaid({ remaining: null });
             }}
