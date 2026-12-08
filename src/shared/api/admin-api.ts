@@ -17,14 +17,48 @@ import type {
   BranchAttention,
   PlatformMetrics,
   RestaurantDetail,
+  RestaurantStatus,
   RestaurantSummary,
   UpdateRestaurantRequest,
 } from "@/shared/types/analytics";
+
+export type ListRestaurantsParams = {
+  q?: string;
+  status?: RestaurantStatus;
+  limit?: number;
+};
+
+export type RestaurantsPage = {
+  items: RestaurantSummary[];
+  total: number;
+};
+
+export const RESTAURANTS_PAGE_LIMIT = 200;
+
 export const adminApi = {
-  listRestaurants(token: string) {
-    return apiRequest<RestaurantSummary[]>("/restaurants", {
-      token,
-    });
+  async listRestaurants(
+    token: string,
+    { q, status, limit = RESTAURANTS_PAGE_LIMIT }: ListRestaurantsParams = {}
+  ): Promise<RestaurantsPage> {
+    const search = new URLSearchParams({ limit: String(limit) });
+    const query = q?.trim();
+
+    if (query) {
+      search.set("q", query);
+    }
+
+    if (status) {
+      search.set("status", status);
+    }
+
+    const response = await apiRequest<RestaurantSummary[] | RestaurantsPage>(
+      `/restaurants?${search.toString()}`,
+      { token }
+    );
+
+    return Array.isArray(response)
+      ? { items: response, total: response.length }
+      : response;
   },
   getRestaurantDetail(token: string, restaurantId: string) {
     return apiRequest<RestaurantDetail>(`/restaurants/${restaurantId}`, {

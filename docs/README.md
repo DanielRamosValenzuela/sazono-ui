@@ -48,6 +48,10 @@ Llevan el prefijo `r5-` y la clave de la función (D01 a D19) o del pendiente en
 - [r5-d18-carga-diferida-presupuestos.md](r5-d18-carga-diferida-presupuestos.md): D18b, carga diferida del cobro, la vista previa de la carta y los grupos de modificadores, y presupuestos de peso por ruta.
 - [r5-c096-convergencia-diseno.md](r5-c096-convergencia-diseno.md): C096, variante `plain` de Card, InlineAlert y EmptyState compartidos y cómo migrar cajas artesanales.
 
+## Documentos de la ronda 6 (sin número)
+
+- [r6-ajustes-de-plataforma-ui.md](r6-ajustes-de-plataforma-ui.md): páginas *Ajustes* y *Estado del sistema* del super admin, mejoras de Leads y Restaurantes.
+
 ## Objetivo
 
 Estos documentos existen para que una IA que trabaje en el frontend tenga suficiente contexto de producto y arquitectura sin cargar detalles internos del backend que no necesita para avanzar.

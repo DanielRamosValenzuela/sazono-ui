@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Copy, Plus, Store, X } from "lucide-react";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { ChevronRight, Copy, Plus, Search, Store, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { toast } from "sonner";
@@ -15,13 +20,27 @@ import type {
   RestaurantBootstrapRequest,
   RestaurantBootstrapResponse,
 } from "@/shared/types/admin";
-import type { RestaurantSummary } from "@/shared/types/analytics";
+import type { RestaurantStatus, RestaurantSummary } from "@/shared/types/analytics";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { RegisterRestaurantForm } from "./register-restaurant-form";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { TextInput } from "@/shared/ui/form-controls";
+import { TabBar } from "@/shared/ui/tab-bar";
+import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatAppDateTime } from "@/shared/lib/format";
+
+const SEARCH_DEBOUNCE_MS = 300;
+const SEARCH_MAX_LENGTH = 80;
+
+type StatusFilter = "ALL" | RestaurantStatus;
+
+const STATUS_FILTERS: { id: StatusFilter; labelKey: string }[] = [
+  { id: "ALL", labelKey: "filterAll" },
+  { id: "ACTIVE", labelKey: "statusActive" },
+  { id: "INACTIVE", labelKey: "statusInactive" },
+];
 
 export function RestaurantsDirectory() {
   const t = useTranslations("RestaurantsDirectory");
@@ -33,10 +52,19 @@ export function RestaurantsDirectory() {
     null
   );
 
+  const [filter, setFilter] = useState<StatusFilter>("ALL");
+  const [search, setSearch] = useState("");
+  const searchTerm = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
+
   const restaurantsQuery = useQuery({
-    queryKey: ["admin", "restaurants"],
+    queryKey: ["admin", "restaurants", "list", filter, searchTerm],
     enabled: isClientReady && Boolean(accessToken),
-    queryFn: () => adminApi.listRestaurants(accessToken!),
+    placeholderData: keepPreviousData,
+    queryFn: () =>
+      adminApi.listRestaurants(accessToken!, {
+        q: searchTerm || undefined,
+        status: filter === "ALL" ? undefined : filter,
+      }),
   });
 
   const bootstrapMutation = useMutation({
@@ -59,7 +87,9 @@ export function RestaurantsDirectory() {
     },
   });
 
-  const restaurants = restaurantsQuery.data ?? [];
+  const restaurants = restaurantsQuery.data?.items ?? [];
+  const total = restaurantsQuery.data?.total ?? restaurants.length;
+  const isFiltered = filter !== "ALL" || searchTerm.length > 0;
 
   return (
     <div className="space-y-8">
@@ -96,6 +126,38 @@ export function RestaurantsDirectory() {
         />
       ) : null}
 
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-full max-w-sm">
+          <label htmlFor="restaurants-search" className="sr-only">
+            {t("searchLabel")}
+          </label>
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <TextInput
+            id="restaurants-search"
+            type="search"
+            value={search}
+            maxLength={SEARCH_MAX_LENGTH}
+            autoComplete="off"
+            placeholder={t("searchPlaceholder")}
+            className="pl-9"
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        <TabBar
+          label={t("filterLabel")}
+          idPrefix="restaurants-filter"
+          value={filter}
+          onChange={setFilter}
+          tabs={STATUS_FILTERS.map((entry) => ({
+            id: entry.id,
+            label: t(entry.labelKey),
+          }))}
+        />
+      </div>
+
       {restaurantsQuery.isError ? (
         <InlineAlert className="rounded-2xl px-4 py-3 text-sm">
           {t("loadError")}
@@ -112,20 +174,35 @@ export function RestaurantsDirectory() {
       ) : restaurants.length === 0 && !restaurantsQuery.isError ? (
         <EmptyState
           icon={<Store />}
-          title={t("emptyTitle")}
-          description={t("emptyDescription")}
+          title={isFiltered ? t("emptyFilteredTitle") : t("emptyTitle")}
+          description={
+            isFiltered ? t("emptyFilteredDescription") : t("emptyDescription")
+          }
           className="py-12"
         />
       ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {restaurants.map((restaurant) => (
-            <RestaurantCard
-              key={restaurant.restaurantId}
-              restaurant={restaurant}
-              locale={locale}
-            />
-          ))}
-        </ul>
+        <div className="space-y-3">
+          {restaurants.length > 0 ? (
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {t("showing", { count: restaurants.length, total })}
+            </p>
+          ) : null}
+          <ul
+            className={
+              restaurantsQuery.isPlaceholderData
+                ? "grid grid-cols-1 gap-4 opacity-60 transition-opacity md:grid-cols-2"
+                : "grid grid-cols-1 gap-4 md:grid-cols-2"
+            }
+          >
+            {restaurants.map((restaurant) => (
+              <RestaurantCard
+                key={restaurant.restaurantId}
+                restaurant={restaurant}
+                locale={locale}
+              />
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

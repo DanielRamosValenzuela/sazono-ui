@@ -7,7 +7,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -18,13 +18,17 @@ import type { StatusTone } from "@/shared/lib/status-tone";
 import type { Lead, LeadIntent, LeadStatus } from "@/shared/types/leads";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { EmptyState } from "@/shared/ui/empty-state";
-import { SelectInput } from "@/shared/ui/form-controls";
+import { SelectInput, TextInput } from "@/shared/ui/form-controls";
 import { TabBar } from "@/shared/ui/tab-bar";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatAppDateTime } from "@/shared/lib/format";
+import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { Card } from "@/components/ui/card";
+import { LeadDetailDialog } from "./lead-detail-dialog";
 
 const PAGE_SIZE = 20;
+const SEARCH_DEBOUNCE_MS = 300;
+const SEARCH_MAX_LENGTH = 80;
 
 type LeadFilter = "ALL" | LeadStatus;
 
@@ -59,17 +63,21 @@ export function LeadsList() {
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<LeadFilter>("ALL");
   const [offset, setOffset] = useState(0);
+  const [search, setSearch] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const searchTerm = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
   const enabled = session.isClientReady && Boolean(session.accessToken);
   const status = filter === "ALL" ? undefined : filter;
 
   const leadsQuery = useQuery({
-    queryKey: ["admin", "leads", "list", filter, offset],
+    queryKey: ["admin", "leads", "list", filter, searchTerm, offset],
     enabled,
     retry: false,
     placeholderData: keepPreviousData,
     queryFn: () =>
       leadsApi.list(session.accessToken!, {
         status,
+        q: searchTerm || undefined,
         limit: PAGE_SIZE,
         offset,
       }),
@@ -98,6 +106,7 @@ export function LeadsList() {
   const leads = page?.items ?? [];
   const total = page?.total ?? 0;
   const summary = summaryQuery.data;
+  const selectedLead = leads.find((lead) => lead.leadId === selectedId) ?? null;
   const lastOffset = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1) * PAGE_SIZE;
 
   if (page && offset > lastOffset && !leadsQuery.isPlaceholderData) {
@@ -109,6 +118,11 @@ export function LeadsList() {
 
   const changeFilter = (next: LeadFilter) => {
     setFilter(next);
+    setOffset(0);
+  };
+
+  const changeSearch = (value: string) => {
+    setSearch(value);
     setOffset(0);
   };
 
@@ -131,6 +145,26 @@ export function LeadsList() {
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
           {t("pageDescription")}
         </p>
+      </div>
+
+      <div className="relative max-w-md">
+        <label htmlFor="leads-search" className="sr-only">
+          {t("searchLabel")}
+        </label>
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <TextInput
+          id="leads-search"
+          type="search"
+          value={search}
+          maxLength={SEARCH_MAX_LENGTH}
+          autoComplete="off"
+          placeholder={t("searchPlaceholder")}
+          className="pl-9"
+          onChange={(event) => changeSearch(event.target.value)}
+        />
       </div>
 
       <TabBar
@@ -162,7 +196,13 @@ export function LeadsList() {
         </Card>
       ) : leads.length === 0 ? (
         <EmptyState
-          description={filter === "ALL" ? t("empty") : t("emptyFiltered")}
+          description={
+            searchTerm
+              ? t("emptySearch", { query: searchTerm })
+              : filter === "ALL"
+                ? t("empty")
+                : t("emptyFiltered")
+          }
           className="px-4 py-10"
         />
       ) : (
@@ -200,6 +240,7 @@ export function LeadsList() {
                     t={t}
                     isUpdating={isUpdating(lead)}
                     onStatusChange={changeStatus}
+                    onOpen={(entry) => setSelectedId(entry.leadId)}
                   />
                 ))}
               </tbody>
@@ -215,6 +256,7 @@ export function LeadsList() {
                 t={t}
                 isUpdating={isUpdating(lead)}
                 onStatusChange={changeStatus}
+                onOpen={(entry) => setSelectedId(entry.leadId)}
               />
             ))}
           </ul>
@@ -253,6 +295,17 @@ export function LeadsList() {
           </nav>
         </div>
       )}
+
+      {selectedLead ? (
+        <LeadDetailDialog
+          lead={selectedLead}
+          locale={locale}
+          intentLabel={t(INTENT_LABEL_KEY[selectedLead.intent])}
+          statusLabel={t(STATUS_LABEL_KEY[selectedLead.status])}
+          statusTone={STATUS_VARIANT[selectedLead.status]}
+          onClose={() => setSelectedId(null)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -263,7 +316,14 @@ type LeadItemProps = {
   t: Translate;
   isUpdating: boolean;
   onStatusChange: (lead: Lead, next: LeadStatus) => void;
+  onOpen: (lead: Lead) => void;
 };
+
+const INTERACTIVE_SELECTOR = "a,button,select,input,label";
+
+function isInteractiveTarget(target: EventTarget) {
+  return target instanceof Element && target.closest(INTERACTIVE_SELECTOR) !== null;
+}
 
 function formatCreatedAt(createdAt: string, locale: string) {
   return formatAppDateTime(createdAt, locale, {
@@ -328,11 +388,26 @@ function LeadCard({
   t,
   isUpdating,
   onStatusChange,
+  onOpen,
 }: LeadItemProps) {
   return (
-    <li className="rounded-2xl border border-border/70 bg-card p-4 shadow-sm">
+    <li
+      onClick={(event) => {
+        if (!isInteractiveTarget(event.target)) {
+          onOpen(lead);
+        }
+      }}
+      className="cursor-pointer rounded-2xl border border-border/70 bg-card p-4 shadow-sm"
+    >
       <div className="flex items-start justify-between gap-2">
-        <span className="min-w-0 font-medium break-words">{lead.name}</span>
+        <button
+          type="button"
+          aria-label={t("openDetail", { name: lead.name })}
+          onClick={() => onOpen(lead)}
+          className="min-w-0 cursor-pointer text-left font-medium break-words underline-offset-4 hover:underline pointer-coarse:min-h-11"
+        >
+          {lead.name}
+        </button>
         <Badge variant={STATUS_VARIANT[lead.status]} className="shrink-0">
           {t(STATUS_LABEL_KEY[lead.status])}
         </Badge>
@@ -371,11 +446,26 @@ function LeadRow({
   t,
   isUpdating,
   onStatusChange,
+  onOpen,
 }: LeadItemProps) {
   return (
-    <tr className="border-b border-border/50 align-top last:border-0">
+    <tr
+      onClick={(event) => {
+        if (!isInteractiveTarget(event.target)) {
+          onOpen(lead);
+        }
+      }}
+      className="cursor-pointer border-b border-border/50 align-top last:border-0 hover:bg-muted/40"
+    >
       <td className="px-4 py-3.5">
-        <span className="font-medium">{lead.name}</span>
+        <button
+          type="button"
+          aria-label={t("openDetail", { name: lead.name })}
+          onClick={() => onOpen(lead)}
+          className="cursor-pointer text-left font-medium underline-offset-4 hover:underline"
+        >
+          {lead.name}
+        </button>
         {lead.message ? (
           <p
             title={lead.message}

@@ -96,6 +96,12 @@
     "RestaurantsDirectory",
     "TaxInvoicing.emitter"
   ],
+  "page/admin/settings": [
+    "PlatformSettings"
+  ],
+  "page/admin/system": [
+    "PlatformSystem"
+  ],
   "page/admin/team": [
     "AdminStaff",
     "ConfirmActions.admin"

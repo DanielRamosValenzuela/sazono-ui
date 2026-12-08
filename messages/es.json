@@ -315,7 +315,18 @@
     "paginationLabel": "Paginación de leads",
     "paginationRange": "Mostrando {from}–{to} de {total}",
     "previous": "Anterior",
-    "next": "Siguiente"
+    "next": "Siguiente",
+    "searchLabel": "Buscar leads",
+    "searchPlaceholder": "Buscar por nombre, correo o restaurante",
+    "emptySearch": "No hay leads que coincidan con «{query}».",
+    "openDetail": "Ver el detalle de {name}",
+    "detailDescription": "Recibido el {date}",
+    "fieldPhone": "Teléfono",
+    "fieldMessage": "Mensaje",
+    "noMessage": "Esta persona no dejó mensaje.",
+    "actionEmail": "Escribir correo",
+    "actionCall": "Llamar",
+    "actionWhatsapp": "WhatsApp"
   },
   "QrPage": {
     "noTable_title": "Escanea el código QR de tu mesa",
@@ -2048,7 +2059,9 @@
     "logoutEverywhereHint": "Útil si perdiste un teléfono o dejaste tu cuenta abierta en otro equipo.",
     "logoutEverywhereError": "No pudimos cerrar tus otras sesiones. Revisa tu conexión e inténtalo de nuevo.",
     "sessionClosedElsewhere": "Tu sesión fue cerrada desde otro dispositivo. Inicia sesión de nuevo.",
-    "sessionReused": "Cerramos tu sesión por seguridad porque se usó desde otro lugar. Inicia sesión de nuevo."
+    "sessionReused": "Cerramos tu sesión por seguridad porque se usó desde otro lugar. Inicia sesión de nuevo.",
+    "navSettings": "Ajustes",
+    "navSystem": "Estado del sistema"
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -2073,7 +2086,8 @@
     "pendingStatements": "Estados de cuenta pendientes",
     "pendingStatementsLink": "Ir a facturación",
     "newLeads": "Contactos nuevos",
-    "newLeadsLink": "Ver contactos"
+    "newLeadsLink": "Ver contactos",
+    "pendingStatementsHint": "Emitidos sin cobrar de cualquier mes"
   },
   "RestaurantsDirectory": {
     "title": "Restaurantes",
@@ -2099,7 +2113,14 @@
     "createdCopy": "Copiar URL de login",
     "createdCopied": "URL copiada al portapapeles.",
     "createdOpen": "Ver restaurante",
-    "createdDismiss": "Cerrar aviso"
+    "createdDismiss": "Cerrar aviso",
+    "searchLabel": "Buscar restaurantes",
+    "searchPlaceholder": "Buscar por nombre o slug",
+    "filterLabel": "Filtrar por estado",
+    "filterAll": "Todos",
+    "emptyFilteredTitle": "Sin resultados",
+    "emptyFilteredDescription": "Ningún restaurante coincide con la búsqueda o el estado elegido. Prueba con otro nombre o cambia el filtro.",
+    "showing": "Mostrando {count} de {total}"
   },
   "RestaurantOverview": {
     "title": "Resumen del restaurante",
@@ -4653,6 +4674,210 @@
       "RECEIPT": "Comprobante de pago en papel",
       "CREDIT_NOTE": "Nota de crédito en papel",
       "Z_REPORT": "Z diario en papel"
+    }
+  },
+  "PlatformSettings": {
+    "pageTitle": "Ajustes de la plataforma",
+    "intro": "Aquí configuras valores que Sazono puede cambiar sin reiniciar el servidor, como los correos de aviso o la versión mínima de la app del personal. Los secretos (claves de API, contraseñas, tokens) y los valores de arranque se siguen definiendo en las variables de entorno del servidor y nunca se muestran ni se guardan aquí. Si un ajuste no tiene un valor guardado aquí, se usa el del entorno o, si tampoco existe, el valor por defecto.",
+    "tableMissing": "La tabla de ajustes aún no existe: aplica la migración; mientras tanto se usan las variables de entorno.",
+    "loadError": "No pudimos cargar los ajustes. Inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "empty": "Todavía no hay ajustes disponibles.",
+    "groups": {
+      "mail": "Correo",
+      "staffApp": "App del personal",
+      "realtime": "Tiempo real"
+    },
+    "valueEmpty": "Sin valor",
+    "valueOn": "Activado",
+    "valueOff": "Desactivado",
+    "sourceDb": "Configurado aquí",
+    "sourceEnv": "Desde el entorno",
+    "sourceDefault": "Valor por defecto",
+    "publicTag": "Visible para las apps (público)",
+    "editAria": "Editar {label}",
+    "edit": "Editar",
+    "resetAria": "Restaurar el valor por defecto de {label}",
+    "reset": "Restaurar por defecto",
+    "historyAria": "Ver el historial de {label}",
+    "history": "Historial",
+    "currentValue": "Valor actual",
+    "changedBy": "Último cambio por {name} el {date}",
+    "changedAt": "Último cambio el {date}",
+    "invalidInDb": "El valor guardado aquí ya no es válido y se está ignorando. Edítalo o restaura el valor por defecto.",
+    "editTitle": "Editar: {label}",
+    "resetTitle": "Restaurar por defecto: {label}",
+    "resetFromEnv": "Se borrará el valor guardado aquí y el ajuste volverá a leerse del entorno del servidor. Valor que quedará en uso: {value}.",
+    "resetFromDefault": "Se borrará el valor guardado aquí y el ajuste volverá a su valor por defecto. Valor que quedará en uso: {value}.",
+    "valueLabel": "Valor",
+    "optionInherit": "Usar el valor del entorno o por defecto ({value})",
+    "minVersionWarning": "Al subir la versión mínima, todas las tablets con una versión inferior quedarán bloqueadas hasta que actualicen la app.",
+    "minVersionConfirm": "Entiendo que las tablets con una versión inferior quedarán bloqueadas hasta actualizar.",
+    "reasonLabel": "Motivo del cambio",
+    "reasonPlaceholder": "Escribe al menos {min} caracteres",
+    "reasonHint": "{count} de {max} caracteres (mínimo {min})",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "resetConfirm": "Restaurar",
+    "saveSuccess": "Ajuste guardado.",
+    "resetSuccess": "Ajuste restaurado.",
+    "hintEmailList": "Una dirección por línea o separadas por comas (máximo {maxItems}).",
+    "hintInteger": "Número entero entre {min} y {max}.",
+    "hintUrlHttps": "Debe ser una dirección https, por ejemplo https://ejemplo.cl/app.",
+    "hintUrl": "Dirección web completa, por ejemplo https://ejemplo.cl.",
+    "hintMaxLength": "Hasta {maxLength} caracteres.",
+    "hintText": "Texto en una sola línea.",
+    "warnings": {
+      "MIN_VERSION_RAISED": "Subiste la versión mínima: las tablets con una versión inferior quedarán bloqueadas hasta actualizar.",
+      "UNSAFE_IN_PRODUCTION": "Este valor no es seguro para producción. Revísalo.",
+      "generic": "El cambio se guardó, pero el servidor dejó un aviso. Revisa el estado del sistema."
+    },
+    "errors": {
+      "conflict": "Otra persona cambió este ajuste mientras lo editabas. Recargamos los valores actuales: revísalos e inténtalo de nuevo.",
+      "generic": "No pudimos guardar el ajuste. Inténtalo de nuevo.",
+      "SETTING_REASON_REQUIRED": "Escribe un motivo para este cambio.",
+      "SETTING_UNKNOWN": "Este ajuste ya no existe. Recarga la página.",
+      "SETTING_DUPLICATE_KEY": "El mismo ajuste venía repetido en la solicitud. Recarga la página e inténtalo de nuevo.",
+      "PLATFORM_ADMIN_INACTIVE": "Tu cuenta de administrador de plataforma está desactivada y no puede cambiar ajustes."
+    },
+    "rules": {
+      "blank": "Este campo no puede quedar vacío.",
+      "https_required": "La dirección debe empezar con https://.",
+      "invalid_url": "Ingresa una dirección web válida.",
+      "max_items": "Máximo {maxItems} direcciones.",
+      "invalid_email": "Ingresa un correo válido, por ejemplo nombre@dominio.cl.",
+      "out_of_range": "Debe estar entre {min} y {max}.",
+      "not_integer": "Debe ser un número entero.",
+      "header_injection": "No puede contener saltos de línea.",
+      "invalid_characters": "Contiene caracteres no permitidos.",
+      "too_long": "Máximo {maxLength} caracteres.",
+      "invalid_type": "El valor no tiene el formato esperado.",
+      "generic": "El valor no es válido. Revísalo e inténtalo de nuevo."
+    },
+    "historyTitle": "Historial: {label}",
+    "historyDescription": "Últimos cambios registrados para este ajuste.",
+    "historyError": "No pudimos cargar el historial.",
+    "historyEmpty": "Todavía no hay cambios registrados para este ajuste.",
+    "historyReset": "Restaurado",
+    "historyUpdated": "Cambio",
+    "historySystem": "Sistema",
+    "historyArrow": "cambió a",
+    "historyReason": "Motivo: {reason}"
+  },
+  "PlatformSystem": {
+    "pageTitle": "Estado del sistema",
+    "pageDescription": "Revisa de un vistazo si el correo, la seguridad, los pagos y las demás integraciones están bien configurados. Solo se indica si cada punto está listo: nunca se muestran claves ni secretos.",
+    "generatedAt": "Actualizado el {date} · Entorno: {env}",
+    "refresh": "Actualizar",
+    "bannerWarnings": "{count, plural, one {# punto necesita atención} other {# puntos necesitan atención}}",
+    "bannerOk": "Todo lo que está configurado se ve en orden.",
+    "bannerOff": "{count, plural, one {# punto sin configurar} other {# puntos sin configurar}} (puede ser intencional).",
+    "loadError": "No pudimos cargar el estado del sistema. Inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "empty": "El servidor no entregó ninguna revisión.",
+    "unknownHint": "Revisa la configuración del servidor para este punto.",
+    "yes": "Sí",
+    "no": "No",
+    "groups": {
+      "mail": "Correo",
+      "security": "Seguridad",
+      "payments": "Pagos",
+      "push": "Notificaciones push",
+      "printing": "Impresión"
+    },
+    "levels": {
+      "ok": "Correcto",
+      "warning": "Revisar",
+      "off": "Sin configurar"
+    },
+    "details": {
+      "pending": "Pendientes",
+      "failed": "Fallidos",
+      "count": "Cantidad",
+      "source": "Origen"
+    },
+    "sources": {
+      "db": "Ajustes de la plataforma",
+      "env": "Entorno del servidor",
+      "admins": "Administradores de plataforma",
+      "default": "Valor por defecto",
+      "unknown": "Otro"
+    },
+    "checks": {
+      "mail": {
+        "apiKey": {
+          "title": "Clave del proveedor de correo",
+          "hint": "Define MAIL_API_KEY en el entorno del servidor."
+        },
+        "from": {
+          "title": "Remitente de los correos",
+          "hint": "Configúralo en Ajustes (Remitente de los correos) o con MAIL_FROM en el entorno."
+        },
+        "uiPublicUrl": {
+          "title": "URL pública de la app",
+          "hint": "Define UI_PUBLIC_URL en el entorno: los enlaces de los correos se arman con ella."
+        },
+        "enabled": {
+          "title": "Envío de correos activo",
+          "hint": "Se activa cuando están la clave, el remitente y la URL pública. Revisa esos tres puntos."
+        },
+        "worker": {
+          "title": "Envío en segundo plano",
+          "hint": "Revisa que MAIL_WORKER_ENABLED no esté en false en el entorno."
+        },
+        "outbox": {
+          "title": "Cola de correos",
+          "hint": "Hay correos fallidos o acumulados. Revisa el proveedor de correo y los registros del servidor."
+        },
+        "leadRecipients": {
+          "title": "Destinatarios de avisos de leads",
+          "hint": "Configúralos en Ajustes (Avisos de nuevos leads) o con LEAD_NOTIFY_EMAILS en el entorno."
+        }
+      },
+      "security": {
+        "production": {
+          "title": "Modo producción",
+          "hint": "NODE_ENV debe ser production en el servidor desplegado."
+        },
+        "jwtSecrets": {
+          "title": "Secretos de sesión (JWT)",
+          "hint": "Cambia JWT_ACCESS_TOKEN_SECRET y JWT_REFRESH_TOKEN_SECRET por valores largos y únicos en el entorno."
+        },
+        "proxySecret": {
+          "title": "Secreto compartido del proxy",
+          "hint": "Define el mismo valor en PROXY_SHARED_SECRET (servidor) y BACKEND_PROXY_SECRET (interfaz)."
+        },
+        "swagger": {
+          "title": "Documentación de la API (Swagger)",
+          "hint": "Desactívala en producción con SWAGGER_ENABLED=false."
+        }
+      },
+      "payments": {
+        "encryptionKey": {
+          "title": "Clave de cifrado de pagos",
+          "hint": "Define PAYMENTS_ENCRYPTION_KEY en el entorno antes de conectar cuentas de pago."
+        },
+        "mercadoPago": {
+          "title": "Mercado Pago",
+          "hint": "Revisa MERCADOPAGO_ENABLED y las variables MERCADOPAGO_ en el entorno."
+        },
+        "transbank": {
+          "title": "Transbank",
+          "hint": "Revisa TRANSBANK_ENABLED y las variables TRANSBANK_ en el entorno."
+        }
+      },
+      "push": {
+        "firebase": {
+          "title": "Notificaciones push (Firebase)",
+          "hint": "Define FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL y FIREBASE_PRIVATE_KEY en el entorno."
+        }
+      },
+      "printing": {
+        "pairingSecret": {
+          "title": "Secreto de emparejamiento de impresión",
+          "hint": "Define PRINTING_PAIRING_SECRET en el entorno del servidor."
+        }
+      }
     }
   }
 }

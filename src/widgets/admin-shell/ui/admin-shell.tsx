@@ -3,6 +3,7 @@
 import { useEffect, useState, type PropsWithChildren, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import {
+  Activity,
   BarChart3,
   BookOpenText,
   ChefHat,
@@ -19,6 +20,7 @@ import {
   Hash,
   KeyRound,
   Printer,
+  SlidersHorizontal,
   Smartphone,
   TriangleAlert,
   Receipt,
@@ -234,6 +236,16 @@ export function AdminShell({ children, area }: AdminShellProps) {
           href: "/admin/billing",
           labelKey: "navBilling",
           icon: <Receipt className="size-4" />,
+        },
+        {
+          href: "/admin/settings",
+          labelKey: "navSettings",
+          icon: <SlidersHorizontal className="size-4" />,
+        },
+        {
+          href: "/admin/system",
+          labelKey: "navSystem",
+          icon: <Activity className="size-4" />,
         },
       ]
     : session.isRestaurantAdmin

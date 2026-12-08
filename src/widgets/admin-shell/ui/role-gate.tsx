@@ -1,32 +1,35 @@
 "use client";
 
-import type { PropsWithChildren } from "react";
+import { useEffect, type PropsWithChildren } from "react";
 import { ShieldAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { Card } from "@/components/ui/card";
+import { resolveRoleGate, type RoleGateAllow } from "../lib/resolve-role-gate";
 
 type RoleGateProps = PropsWithChildren<{
-  allow: "platform" | "restaurantAdmin" | "reports";
+  allow: RoleGateAllow;
 }>;
 
 export function RoleGate({ allow, children }: RoleGateProps) {
   const t = useTranslations("AdminShell");
   const session = useAdminSession();
+  const router = useRouter();
+  const ready = session.isClientReady && Boolean(session.user);
+  const outcome = ready ? resolveRoleGate(allow, session) : null;
 
-  if (!session.isClientReady || !session.user) {
+  useEffect(() => {
+    if (outcome === "redirectPlatform") {
+      router.replace("/admin");
+    }
+  }, [outcome, router]);
+
+  if (outcome === null || outcome === "redirectPlatform") {
     return null;
   }
 
-  const isAllowed =
-    allow === "platform"
-      ? session.isPlatformAdmin
-      : allow === "reports"
-        ? session.canAccessReports
-        : session.isRestaurantAdmin;
-
-  if (!isAllowed) {
+  if (outcome === "denied") {
     return (
       <Card variant="plain" className="flex flex-col items-center gap-4 px-6 py-14 text-center">
         <span className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">

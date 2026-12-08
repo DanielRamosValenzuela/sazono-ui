@@ -315,7 +315,18 @@
     "paginationLabel": "Leads pagination",
     "paginationRange": "Showing {from}–{to} of {total}",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "searchLabel": "Search leads",
+    "searchPlaceholder": "Search by name, email or restaurant",
+    "emptySearch": "No leads match “{query}”.",
+    "openDetail": "View details for {name}",
+    "detailDescription": "Received on {date}",
+    "fieldPhone": "Phone",
+    "fieldMessage": "Message",
+    "noMessage": "This person did not leave a message.",
+    "actionEmail": "Send email",
+    "actionCall": "Call",
+    "actionWhatsapp": "WhatsApp"
   },
   "QrPage": {
     "noTable_title": "Scan the QR code on your table",
@@ -2048,7 +2059,9 @@
     "logoutEverywhereHint": "Useful if you lost a phone or left your account open on another device.",
     "logoutEverywhereError": "We could not sign out your other sessions. Check your connection and try again.",
     "sessionClosedElsewhere": "Your session was closed from another device. Please sign in again.",
-    "sessionReused": "We closed your session for security because it was used from somewhere else. Please sign in again."
+    "sessionReused": "We closed your session for security because it was used from somewhere else. Please sign in again.",
+    "navSettings": "Settings",
+    "navSystem": "System status"
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -2073,7 +2086,8 @@
     "pendingStatements": "Pending statements",
     "pendingStatementsLink": "Go to billing",
     "newLeads": "New leads",
-    "newLeadsLink": "View leads"
+    "newLeadsLink": "View leads",
+    "pendingStatementsHint": "Issued and unpaid, any month"
   },
   "RestaurantsDirectory": {
     "title": "Restaurants",
@@ -2099,7 +2113,14 @@
     "createdCopy": "Copy login URL",
     "createdCopied": "URL copied to the clipboard.",
     "createdOpen": "View restaurant",
-    "createdDismiss": "Dismiss notice"
+    "createdDismiss": "Dismiss notice",
+    "searchLabel": "Search restaurants",
+    "searchPlaceholder": "Search by name or slug",
+    "filterLabel": "Filter by status",
+    "filterAll": "All",
+    "emptyFilteredTitle": "No results",
+    "emptyFilteredDescription": "No restaurant matches the search or the selected status. Try another name or change the filter.",
+    "showing": "Showing {count} of {total}"
   },
   "RestaurantOverview": {
     "title": "Restaurant overview",
@@ -4653,6 +4674,210 @@
       "RECEIPT": "Payment receipt on paper",
       "CREDIT_NOTE": "Credit note on paper",
       "Z_REPORT": "Daily Z report on paper"
+    }
+  },
+  "PlatformSettings": {
+    "pageTitle": "Platform settings",
+    "intro": "Here you configure values Sazono can change without restarting the server, such as notification emails or the minimum staff app version. Secrets (API keys, passwords, tokens) and boot values are still defined in the server environment variables and are never shown or stored here. If a setting has no value saved here, the environment value is used or, when there is none, the default.",
+    "tableMissing": "The settings table does not exist yet: apply the migration. Until then, environment variables are used.",
+    "loadError": "We could not load the settings. Try again.",
+    "retry": "Retry",
+    "empty": "There are no settings available yet.",
+    "groups": {
+      "mail": "Email",
+      "staffApp": "Staff app",
+      "realtime": "Real time"
+    },
+    "valueEmpty": "No value",
+    "valueOn": "Enabled",
+    "valueOff": "Disabled",
+    "sourceDb": "Set here",
+    "sourceEnv": "From environment",
+    "sourceDefault": "Default",
+    "publicTag": "Visible to the apps (public)",
+    "editAria": "Edit {label}",
+    "edit": "Edit",
+    "resetAria": "Restore the default of {label}",
+    "reset": "Restore default",
+    "historyAria": "View the history of {label}",
+    "history": "History",
+    "currentValue": "Current value",
+    "changedBy": "Last changed by {name} on {date}",
+    "changedAt": "Last changed on {date}",
+    "invalidInDb": "The value saved here is no longer valid and is being ignored. Edit it or restore the default.",
+    "editTitle": "Edit: {label}",
+    "resetTitle": "Restore default: {label}",
+    "resetFromEnv": "The value saved here will be deleted and the setting will be read from the server environment again. Value that will be in use: {value}.",
+    "resetFromDefault": "The value saved here will be deleted and the setting will go back to its default. Value that will be in use: {value}.",
+    "valueLabel": "Value",
+    "optionInherit": "Use the environment or default value ({value})",
+    "minVersionWarning": "When you raise the minimum version, every tablet running an older version will be blocked until it updates the app.",
+    "minVersionConfirm": "I understand that tablets running an older version will be blocked until they update.",
+    "reasonLabel": "Reason for the change",
+    "reasonPlaceholder": "Write at least {min} characters",
+    "reasonHint": "{count} of {max} characters (minimum {min})",
+    "cancel": "Cancel",
+    "save": "Save",
+    "resetConfirm": "Restore",
+    "saveSuccess": "Setting saved.",
+    "resetSuccess": "Setting restored.",
+    "hintEmailList": "One address per line or separated by commas (maximum {maxItems}).",
+    "hintInteger": "Whole number between {min} and {max}.",
+    "hintUrlHttps": "Must be an https address, for example https://example.com/app.",
+    "hintUrl": "Full web address, for example https://example.com.",
+    "hintMaxLength": "Up to {maxLength} characters.",
+    "hintText": "Single-line text.",
+    "warnings": {
+      "MIN_VERSION_RAISED": "You raised the minimum version: tablets running an older version will be blocked until they update.",
+      "UNSAFE_IN_PRODUCTION": "This value is not safe for production. Please review it.",
+      "generic": "The change was saved, but the server left a warning. Check the system status."
+    },
+    "errors": {
+      "conflict": "Someone else changed this setting while you were editing it. We reloaded the current values: review them and try again.",
+      "generic": "We could not save the setting. Try again.",
+      "SETTING_REASON_REQUIRED": "Write a reason for this change.",
+      "SETTING_UNKNOWN": "This setting no longer exists. Reload the page.",
+      "SETTING_DUPLICATE_KEY": "The same setting came twice in the request. Reload the page and try again.",
+      "PLATFORM_ADMIN_INACTIVE": "Your platform administrator account is deactivated and cannot change settings."
+    },
+    "rules": {
+      "blank": "This field cannot be empty.",
+      "https_required": "The address must start with https://.",
+      "invalid_url": "Enter a valid web address.",
+      "max_items": "Maximum {maxItems} addresses.",
+      "invalid_email": "Enter a valid email, for example name@domain.com.",
+      "out_of_range": "Must be between {min} and {max}.",
+      "not_integer": "Must be a whole number.",
+      "header_injection": "It cannot contain line breaks.",
+      "invalid_characters": "It contains characters that are not allowed.",
+      "too_long": "Maximum {maxLength} characters.",
+      "invalid_type": "The value does not have the expected format.",
+      "generic": "The value is not valid. Review it and try again."
+    },
+    "historyTitle": "History: {label}",
+    "historyDescription": "Latest changes recorded for this setting.",
+    "historyError": "We could not load the history.",
+    "historyEmpty": "There are no recorded changes for this setting yet.",
+    "historyReset": "Restored",
+    "historyUpdated": "Change",
+    "historySystem": "System",
+    "historyArrow": "changed to",
+    "historyReason": "Reason: {reason}"
+  },
+  "PlatformSystem": {
+    "pageTitle": "System status",
+    "pageDescription": "Check at a glance whether email, security, payments and the other integrations are properly configured. It only tells you whether each item is ready: keys and secrets are never shown.",
+    "generatedAt": "Updated on {date} · Environment: {env}",
+    "refresh": "Refresh",
+    "bannerWarnings": "{count, plural, one {# item needs attention} other {# items need attention}}",
+    "bannerOk": "Everything that is configured looks fine.",
+    "bannerOff": "{count, plural, one {# item not configured} other {# items not configured}} (this may be intentional).",
+    "loadError": "We could not load the system status. Try again.",
+    "retry": "Retry",
+    "empty": "The server returned no checks.",
+    "unknownHint": "Review the server configuration for this item.",
+    "yes": "Yes",
+    "no": "No",
+    "groups": {
+      "mail": "Email",
+      "security": "Security",
+      "payments": "Payments",
+      "push": "Push notifications",
+      "printing": "Printing"
+    },
+    "levels": {
+      "ok": "OK",
+      "warning": "Needs review",
+      "off": "Not configured"
+    },
+    "details": {
+      "pending": "Pending",
+      "failed": "Failed",
+      "count": "Count",
+      "source": "Source"
+    },
+    "sources": {
+      "db": "Platform settings",
+      "env": "Server environment",
+      "admins": "Platform administrators",
+      "default": "Default",
+      "unknown": "Other"
+    },
+    "checks": {
+      "mail": {
+        "apiKey": {
+          "title": "Mail provider key",
+          "hint": "Set MAIL_API_KEY in the server environment."
+        },
+        "from": {
+          "title": "Email sender",
+          "hint": "Set it in Settings (Email sender) or with MAIL_FROM in the environment."
+        },
+        "uiPublicUrl": {
+          "title": "Public app URL",
+          "hint": "Set UI_PUBLIC_URL in the environment: the links in the emails are built with it."
+        },
+        "enabled": {
+          "title": "Email sending active",
+          "hint": "It turns on when the key, the sender and the public URL are set. Review those three items."
+        },
+        "worker": {
+          "title": "Background sending",
+          "hint": "Check that MAIL_WORKER_ENABLED is not set to false in the environment."
+        },
+        "outbox": {
+          "title": "Email queue",
+          "hint": "There are failed or piled-up emails. Check the mail provider and the server logs."
+        },
+        "leadRecipients": {
+          "title": "Lead notification recipients",
+          "hint": "Set them in Settings (New lead notifications) or with LEAD_NOTIFY_EMAILS in the environment."
+        }
+      },
+      "security": {
+        "production": {
+          "title": "Production mode",
+          "hint": "NODE_ENV must be production on the deployed server."
+        },
+        "jwtSecrets": {
+          "title": "Session secrets (JWT)",
+          "hint": "Replace JWT_ACCESS_TOKEN_SECRET and JWT_REFRESH_TOKEN_SECRET with long, unique values in the environment."
+        },
+        "proxySecret": {
+          "title": "Shared proxy secret",
+          "hint": "Set the same value in PROXY_SHARED_SECRET (server) and BACKEND_PROXY_SECRET (frontend)."
+        },
+        "swagger": {
+          "title": "API documentation (Swagger)",
+          "hint": "Turn it off in production with SWAGGER_ENABLED=false."
+        }
+      },
+      "payments": {
+        "encryptionKey": {
+          "title": "Payments encryption key",
+          "hint": "Set PAYMENTS_ENCRYPTION_KEY in the environment before connecting payment accounts."
+        },
+        "mercadoPago": {
+          "title": "Mercado Pago",
+          "hint": "Check MERCADOPAGO_ENABLED and the MERCADOPAGO_ variables in the environment."
+        },
+        "transbank": {
+          "title": "Transbank",
+          "hint": "Check TRANSBANK_ENABLED and the TRANSBANK_ variables in the environment."
+        }
+      },
+      "push": {
+        "firebase": {
+          "title": "Push notifications (Firebase)",
+          "hint": "Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY in the environment."
+        }
+      },
+      "printing": {
+        "pairingSecret": {
+          "title": "Printing pairing secret",
+          "hint": "Set PRINTING_PAIRING_SECRET in the server environment."
+        }
+      }
     }
   }
 }

@@ -127,6 +127,7 @@ export function PlatformOverview() {
           <StatCard
             label={t("pendingStatements")}
             value={String(totals?.pendingStatementsCount ?? "—")}
+            hint={t("pendingStatementsHint")}
             footer={
               <Link
                 href="/admin/billing"

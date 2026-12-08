@@ -9,6 +9,7 @@ import type {
 
 type ListLeadsParams = {
   status?: LeadStatus;
+  q?: string;
   limit: number;
   offset: number;
 };
@@ -20,7 +21,7 @@ export const leadsApi = {
       body: payload,
     });
   },
-  async list(token: string, { status, limit, offset }: ListLeadsParams) {
+  async list(token: string, { status, q, limit, offset }: ListLeadsParams) {
     const search = new URLSearchParams({
       limit: String(limit),
       offset: String(offset),
@@ -30,15 +31,27 @@ export const leadsApi = {
       search.set("status", status);
     }
 
+    const query = q?.trim();
+
+    if (query) {
+      search.set("q", query);
+    }
+
     const response = await apiRequest<LeadsPage | Lead[]>(
       `/leads?${search.toString()}`,
       { token },
     );
 
     if (Array.isArray(response)) {
-      const items = status
-        ? response.filter((lead) => lead.status === status)
-        : response;
+      const needle = query?.toLowerCase();
+      const items = response.filter(
+        (lead) =>
+          (!status || lead.status === status) &&
+          (!needle ||
+            [lead.name, lead.email, lead.businessName].some(
+              (field) => field?.toLowerCase().includes(needle)
+            ))
+      );
 
       return {
         items: items.slice(offset, offset + limit),
