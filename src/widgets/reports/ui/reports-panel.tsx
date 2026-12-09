@@ -77,8 +77,10 @@ import {
 } from "./report-tabs";
 import { TabBar, tabId } from "@/shared/ui/tab-bar";
 import { useReportFilterOptions } from "./use-report-filter-options";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 const TabFallback = () => <Skeleton className="h-96 w-full" />;
 
@@ -140,6 +142,7 @@ export function ReportsPanel() {
 }
 
 function ReportsContent() {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("Reports");
   const tViews = useTranslations("ReportsSavedViews");
   const locale = useLocale();
@@ -492,6 +495,12 @@ function ReportsContent() {
               </>
             ) : null}
 
+            {tab === "dailyZ" ? null : (
+              <LazyInfoTip label={t("businessDayTipLabel")} className="mb-1 pointer-coarse:mb-0">
+                {t("businessDayTip")}
+              </LazyInfoTip>
+            )}
+
             {tab === "dailyZ" || tab === "waste" ? null : (
               <ReportFilterBar
                 key={branch.branchId}
@@ -519,8 +528,16 @@ function ReportsContent() {
               <Button
                 variant="outline"
                 className="ml-auto h-11 max-sm:w-11 max-sm:px-0 pointer-fine:sm:h-9"
-                disabled={!enabled || !csvRangeOk || exportMutation.isPending}
-                title={csvRangeOk ? undefined : t("exportRangeTooLong")}
+                disabled={
+                  !enabled ||
+                  !csvRangeOk ||
+                  exportMutation.isPending ||
+                  viewAsLock.locked
+                }
+                title={
+                  viewAsLock.exportTitle ??
+                  (csvRangeOk ? undefined : t("exportRangeTooLong"))
+                }
                 aria-describedby={
                   csvRangeOk ? undefined : "reports-export-hint"
                 }

@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
+import { helpHref } from "@/features/help/model/help-url";
 import {
   getLastRestaurantSlug,
   restaurantLoginHref,
@@ -176,12 +177,18 @@ export function PlatformLoginScreen({
             </Button>
           </form>
 
-          <p className="mt-6 flex flex-col items-center text-center text-sm">
+          <p className="mt-6 flex flex-col items-center gap-2 pointer-coarse:gap-0 text-center text-sm">
             <Link
               href="/recuperar"
               className="inline-flex items-center font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:min-h-11"
             >
               {t("forgotPassword")}
+            </Link>
+            <Link
+              href={helpHref({ back: "/admin" })}
+              className="inline-flex items-center font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:min-h-11"
+            >
+              {t("helpLink")}
             </Link>
           </p>
 

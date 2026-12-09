@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { ApiError } from "@/shared/api/http-client";
 import { qrApi } from "@/shared/api/qr-api";
 import { Link } from "@/i18n/navigation";
+import { helpHref } from "@/features/help/model/help-url";
 import { formatMoney } from "@/shared/lib/format";
 import { isTransientApiError } from "@/shared/lib/transient-api-error";
 import type { MenuItemDetail } from "@/shared/types/menu";
@@ -510,6 +511,17 @@ export function QrExperience({ qrToken }: QrExperienceProps) {
             onCustomize={setModifierItem}
           />
         </main>
+        <footer className="px-5 pb-6 text-center">
+          <Link
+            href={helpHref({
+              audience: "diner",
+              back: `/qr?table=${encodeURIComponent(qrToken)}`,
+            })}
+            className="inline-flex min-h-11 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            {t("helpLink")}
+          </Link>
+        </footer>
       </div>
 
       {showCartBar ? (

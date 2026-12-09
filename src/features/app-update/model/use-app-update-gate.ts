@@ -5,12 +5,13 @@ import { useQuery } from "@tanstack/react-query";
 import { appConfigApi } from "@/shared/api/app-config-api";
 import { isAppUpdateRequired } from "./is-app-update-required";
 import { useClientReady } from "@/shared/lib/use-client-ready";
+import { isViewAsTab } from "@/shared/lib/view-as";
 import { readNativeAppVersion } from "./native-app-version";
 
 export function useAppUpdateGate() {
   const ready = useClientReady();
   const version = useMemo(
-    () => (ready ? readNativeAppVersion() : null),
+    () => (ready && !isViewAsTab() ? readNativeAppVersion() : null),
     [ready],
   );
 

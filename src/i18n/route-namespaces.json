@@ -6,10 +6,13 @@
     "Confirm",
     "ConfirmActions.staff.staff-logout",
     "Connectivity",
+    "HelpPanel",
     "KitchenBoard",
     "PlatformLoginScreen",
     "StaffAlerts",
-    "StaffLoginRequired"
+    "StaffLoginRequired",
+    "ViewAs.banner",
+    "ViewAs.gate"
   ],
   "layout/staff": [
     "AdminShell",
@@ -18,12 +21,15 @@
     "Confirm",
     "ConfirmActions.staff.staff-logout",
     "Connectivity",
+    "HelpPanel",
     "KitchenBoard",
     "PlatformLoginScreen",
     "PrintClient",
     "PrintErrors",
     "StaffAlerts",
-    "StaffLoginRequired"
+    "StaffLoginRequired",
+    "ViewAs.banner",
+    "ViewAs.gate"
   ],
   "page/admin": [
     "AdminBranch",
@@ -75,6 +81,14 @@
     "AdminPayments",
     "ConfirmActions.admin"
   ],
+  "page/admin/platform-team": [
+    "ConfirmActions.admin.platform-admin-activate",
+    "ConfirmActions.admin.platform-admin-deactivate",
+    "ConfirmActions.admin.platform-admin-demote",
+    "ConfirmActions.admin.platform-admin-promote",
+    "ConfirmActions.admin.platform-support-session-end",
+    "PlatformTeam"
+  ],
   "page/admin/reports": [
     "ApprovalPin",
     "BillPrint",
@@ -94,7 +108,8 @@
     "ConfirmActions.admin",
     "RestaurantDetail",
     "RestaurantsDirectory",
-    "TaxInvoicing.emitter"
+    "TaxInvoicing.emitter",
+    "ViewAs.dialog"
   ],
   "page/admin/settings": [
     "PlatformSettings"

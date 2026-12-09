@@ -152,18 +152,23 @@ export function SectionCard({
   title,
   description,
   actions,
+  tip,
   children,
 }: {
   title: string;
   description?: string;
   actions?: React.ReactNode;
+  tip?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <Card variant="plain" as="section" className="space-y-3 p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <div className="flex items-center gap-1">
+            <h2 className="text-lg font-semibold">{title}</h2>
+            {tip}
+          </div>
           {description ? (
             <p className="text-sm leading-6 text-muted-foreground">
               {description}

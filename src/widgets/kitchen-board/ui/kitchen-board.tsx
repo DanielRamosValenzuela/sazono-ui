@@ -74,6 +74,7 @@ import type { BranchRole } from "@/shared/types/auth";
 import type { PreparationStationType } from "@/shared/types/menu";
 import type { StationTicket, StationTicketStatus } from "@/shared/types/kitchen";
 import { SelectInput, TextArea } from "@/shared/ui/form-controls";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { useNewTicketAlert } from "../model/use-new-ticket-alert";
 import { useFillViewportHeight } from "../model/use-fill-viewport-height";
 import { SoldOutPanel } from "./sold-out-panel";
@@ -544,7 +545,7 @@ export function KitchenBoard() {
         </div>
 
         {stationsQuery.isError ? null : (
-          <div className="min-w-36 flex-1 sm:min-w-52 sm:flex-none">
+          <div data-tour="kitchen-station" className="min-w-36 flex-1 sm:min-w-52 sm:flex-none">
             <SelectInput
               aria-label={t("stationLabel")}
               value={selectedStationId}
@@ -562,6 +563,14 @@ export function KitchenBoard() {
         )}
 
         <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:ml-auto sm:w-auto">
+          <span data-tour="kitchen-hints" className="inline-flex items-center">
+            <LazyInfoTip label={t("infoTimerLabel")} side="bottom">
+              <p>{t("infoTimerText")}</p>
+            </LazyInfoTip>
+            <LazyInfoTip label={t("infoBadgesLabel")} side="bottom">
+              <p>{t("infoBadgesText")}</p>
+            </LazyInfoTip>
+          </span>
           <PrintStatusIndicator />
           <SoundToggle />
           {canReadKitchen && accessToken ? (
@@ -650,6 +659,7 @@ export function KitchenBoard() {
           </div>
           <div
             ref={gridRef}
+            data-tour="kitchen-board"
             aria-busy={ticketsQuery.isPlaceholderData}
             inert={ticketsQuery.isPlaceholderData}
             className={`grid grid-cols-[minmax(0,1fr)] gap-4 transition-opacity lg:grid-cols-[repeat(3,minmax(0,1fr))] lg:mb-0 lg:grid-rows-[minmax(0,1fr)] ${ticketsQuery.isPlaceholderData ? "pointer-events-none opacity-60" : ""}`}

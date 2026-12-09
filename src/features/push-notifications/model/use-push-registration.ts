@@ -13,6 +13,7 @@ import {
 import { registerDeviceToken } from "../lib/register-device-token";
 import { useAdminSessionStore } from "@/features/admin-session/model/admin-session.store";
 import { ApiError } from "@/shared/api/http-client";
+import { isViewAsTab } from "@/shared/lib/view-as";
 import { useRouter } from "@/i18n/navigation";
 import { requestOpenAlerts } from "@/features/staff-alerts/model/alerts-open-request";
 import { getPulseApplier } from "@/features/staff-alerts/model/pulse-topics";
@@ -78,7 +79,12 @@ export function usePushRegistration() {
     const currentStaffProfileId = staffProfileIdRef.current;
     const currentFcmToken = fcmTokenRef.current;
 
-    if (!currentAccessToken || !currentFcmToken || !currentStaffProfileId) {
+    if (
+      isViewAsTab() ||
+      !currentAccessToken ||
+      !currentFcmToken ||
+      !currentStaffProfileId
+    ) {
       return;
     }
 
@@ -153,7 +159,7 @@ export function usePushRegistration() {
   }, [accessToken, staffProfileId]);
 
   useEffect(() => {
-    if (!Capacitor.isNativePlatform() || !hasStaffProfile) {
+    if (!Capacitor.isNativePlatform() || !hasStaffProfile || isViewAsTab()) {
       return;
     }
 

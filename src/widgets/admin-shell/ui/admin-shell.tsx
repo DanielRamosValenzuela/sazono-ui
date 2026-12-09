@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useState, type PropsWithChildren, type ReactNode } from "react";
-import { useMutation } from "@tanstack/react-query";
+import {
+  Suspense,
+  useEffect,
+  useState,
+  type PropsWithChildren,
+  type ReactNode,
+} from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   BarChart3,
@@ -25,6 +31,7 @@ import {
   TriangleAlert,
   Receipt,
   ScrollText,
+  ShieldCheck,
   X,
   Store,
   UtensilsCrossed,
@@ -62,9 +69,15 @@ import { useSessionExpiryWatcher } from "@/features/admin-session/model/use-sess
 import { usePushRegistration } from "@/features/push-notifications/model/use-push-registration";
 import { useBranchPulse } from "@/features/staff-alerts/model/use-branch-pulse";
 import { AlertsBell } from "@/features/staff-alerts/ui/alerts-bell";
+import { HelpLauncher } from "@/features/help/ui/help-launcher";
+import { useViewAsMeta } from "@/shared/lib/use-view-as";
+import { viewAsInfoFromMeta } from "@/shared/lib/view-as";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { useRoleLabel } from "@/shared/lib/role-label";
+import { isProfilePending } from "../lib/is-profile-pending";
+import { platformNavFor } from "../lib/platform-nav";
 import { AdminShellLoading } from "./admin-shell-loading";
+import { ViewAsBanner, ViewAsEndGate } from "./lazy-view-as";
 import { PlatformLoginScreen } from "./platform-login-screen";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { SupportHelp } from "./support-help";
@@ -79,6 +92,16 @@ type NavItem = {
   attentionCount?: number;
 };
 
+const PLATFORM_NAV_ICONS: Record<string, ReactNode> = {
+  navOverview: <LayoutDashboard className="size-4" />,
+  navRestaurants: <Store className="size-4" />,
+  navLeads: <Inbox className="size-4" />,
+  navBilling: <Receipt className="size-4" />,
+  navSettings: <SlidersHorizontal className="size-4" />,
+  navSystem: <Activity className="size-4" />,
+  navPlatformTeam: <ShieldCheck className="size-4" />,
+};
+
 type AdminShellProps = PropsWithChildren<{
   area: "platform" | "staff";
 }>;
@@ -88,7 +111,10 @@ export function AdminShell({ children, area }: AdminShellProps) {
   const roleLabels = useRoleLabel();
   const tShared = useTranslations("Shared");
   const tStaffLoginRequired = useTranslations("StaffLoginRequired");
+  const tViewAs = useTranslations("ViewAs.banner");
   const session = useAdminSession();
+  const viewAsMeta = useViewAsMeta();
+  const queryClient = useQueryClient();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [logoutEverywhere, setLogoutEverywhere] = useState(false);
@@ -174,8 +200,16 @@ export function AdminShell({ children, area }: AdminShellProps) {
     );
   }
 
-  if (!session.isClientReady || redirectToFirstBranch) {
+  if (!session.isClientReady || redirectToFirstBranch || isProfilePending(session)) {
     return <AdminShellLoading />;
+  }
+
+  if (viewAsMeta?.endedAt) {
+    return (
+      <Suspense fallback={<AdminShellLoading />}>
+        <ViewAsEndGate meta={viewAsMeta} />
+      </Suspense>
+    );
   }
 
   if (!session.accessToken || !session.user) {
@@ -213,41 +247,24 @@ export function AdminShell({ children, area }: AdminShellProps) {
   }
 
   const user = session.user;
+  const viewAs = user.viewAs ?? viewAsInfoFromMeta(viewAsMeta);
+  const logoutLabel = viewAs ? tViewAs("exit") : t("logout");
+  const openUnlessViewAs = (open: () => void) =>
+    viewAs ? toast.info(t("viewAsReadOnly")) : open();
+  const requestLogout = () =>
+    viewAs
+      ? void import("@/features/view-as/model/exit-view-as").then((module) =>
+          module.exitViewAs(queryClient)
+        )
+      : setLogoutOpen(true);
 
   const adminNav: NavItem[] = session.isPlatformAdmin
-    ? [
-        {
-          href: "/admin",
-          labelKey: "navOverview",
-          icon: <LayoutDashboard className="size-4" />,
-          exact: true,
-        },
-        {
-          href: "/admin/restaurants",
-          labelKey: "navRestaurants",
-          icon: <Store className="size-4" />,
-        },
-        {
-          href: "/admin/leads",
-          labelKey: "navLeads",
-          icon: <Inbox className="size-4" />,
-        },
-        {
-          href: "/admin/billing",
-          labelKey: "navBilling",
-          icon: <Receipt className="size-4" />,
-        },
-        {
-          href: "/admin/settings",
-          labelKey: "navSettings",
-          icon: <SlidersHorizontal className="size-4" />,
-        },
-        {
-          href: "/admin/system",
-          labelKey: "navSystem",
-          icon: <Activity className="size-4" />,
-        },
-      ]
+    ? platformNavFor(session.isPlatformOwner).map((entry) => ({
+        href: entry.href,
+        labelKey: entry.labelKey,
+        exact: entry.exact,
+        icon: PLATFORM_NAV_ICONS[entry.labelKey],
+      }))
     : session.isRestaurantAdmin
       ? [
           {
@@ -401,7 +418,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
   };
 
   const primaryRole = session.isPlatformAdmin
-    ? roleLabels.label("PLATFORM_ADMIN")
+    ? roleLabels.label(session.isPlatformSupport ? "PLATFORM_SUPPORT" : "PLATFORM_ADMIN")
     : user.branchRoles.length > 0
       ? roleLabels.labels(user.branchRoles.map((branchRole) => branchRole.role))
       : t("noRoleYet");
@@ -464,7 +481,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                 variant="ghost"
                 size="icon-sm"
                 aria-label={t("changePassword")}
-                onClick={() => setChangePasswordOpen(true)}
+                onClick={() => openUnlessViewAs(() => setChangePasswordOpen(true))}
               >
                 <KeyRound className="size-4" />
               </Button>
@@ -473,7 +490,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                   variant="ghost"
                   size="icon-sm"
                   aria-label={t("changePin")}
-                  onClick={() => setChangePinOpen(true)}
+                  onClick={() => openUnlessViewAs(() => setChangePinOpen(true))}
                 >
                   <Hash className="size-4" />
                 </Button>
@@ -481,8 +498,8 @@ export function AdminShell({ children, area }: AdminShellProps) {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={t("logout")}
-                onClick={() => setLogoutOpen(true)}
+                aria-label={logoutLabel}
+                onClick={requestLogout}
               >
                 <LogOut className="size-4" />
               </Button>
@@ -537,6 +554,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
               </Button>
             ) : null}
             <AlertsBell />
+            <HelpLauncher user={user} />
             <div
               className={
                 "hidden flex-wrap items-center justify-end gap-2 lg:flex"
@@ -548,7 +566,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setChangePasswordOpen(true)}
+                  onClick={() => openUnlessViewAs(() => setChangePasswordOpen(true))}
                 >
                   <KeyRound className="size-4" />
                   {t("changePassword")}
@@ -558,22 +576,27 @@ export function AdminShell({ children, area }: AdminShellProps) {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setChangePinOpen(true)}
+                  onClick={() => openUnlessViewAs(() => setChangePinOpen(true))}
                 >
                   <Hash className="size-4" />
                   {t("changePin")}
                 </Button>
               ) : null}
               {collapseToHeader ? (
-                <Button variant="outline" size="sm" onClick={() => setLogoutOpen(true)}>
+                <Button variant="outline" size="sm" onClick={requestLogout}>
                   <LogOut className="size-4" />
-                  {t("logout")}
+                  {logoutLabel}
                 </Button>
               ) : null}
             </div>
             </div>
           </div>
           <OnlineStatusBanner />
+          {viewAs ? (
+            <Suspense fallback={null}>
+              <ViewAsBanner viewAs={viewAs} />
+            </Suspense>
+          ) : null}
         </header>
 
         <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
@@ -622,7 +645,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                 className="h-11"
                 onClick={() => {
                   setMenuOpen(false);
-                  setChangePasswordOpen(true);
+                  openUnlessViewAs(() => setChangePasswordOpen(true));
                 }}
               >
                 <KeyRound className="size-4" />
@@ -634,7 +657,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
                   className="h-11"
                   onClick={() => {
                     setMenuOpen(false);
-                    setChangePinOpen(true);
+                    openUnlessViewAs(() => setChangePinOpen(true));
                   }}
                 >
                   <Hash className="size-4" />
@@ -657,11 +680,11 @@ export function AdminShell({ children, area }: AdminShellProps) {
                   className="h-11"
                   onClick={() => {
                     setMenuOpen(false);
-                    setLogoutOpen(true);
+                    requestLogout();
                   }}
                 >
                   <LogOut className="size-4" />
-                  {t("logout")}
+                  {logoutLabel}
                 </Button>
               </div>
             </DialogContent>

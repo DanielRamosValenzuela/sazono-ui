@@ -31,7 +31,9 @@ import { TeamLoginLink } from "./team-login-link";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 import { Card } from "@/components/ui/card";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -60,6 +62,7 @@ export function TeamPanel() {
   const tStaffStatus = useTranslations("Shared.staffStatus");
   const queryClient = useQueryClient();
   const session = useAdminSession();
+  const viewAsLock = useViewAsLock();
   const adminBranches = session.adminBranches;
   const selectableBranches = session.selectableAdminBranches;
 
@@ -163,6 +166,7 @@ export function TeamPanel() {
               branchRoles: [{ branchId, role: values.role }],
             });
           })}
+          data-tour="team-add-form"
           className="self-start rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-8"
         >
           <h2 className="text-xl font-semibold">{t("formTitle")}</h2>
@@ -234,7 +238,15 @@ export function TeamPanel() {
             </FieldGroup>
 
             <FieldGroup>
-              <FieldLabel htmlFor="staff-role">{t("role")}</FieldLabel>
+              <div className="flex items-center gap-1">
+                <FieldLabel htmlFor="staff-role">{t("role")}</FieldLabel>
+                <LazyInfoTip
+                  label={t("roleTipLabel")}
+                  className="-my-0.5 pointer-coarse:-my-3"
+                >
+                  {t("roleTip")}
+                </LazyInfoTip>
+              </div>
               <SelectInput id="staff-role" {...form.register("role")}>
                 {ROLE_OPTIONS.map((role) => (
                   <option key={role} value={role}>
@@ -250,10 +262,12 @@ export function TeamPanel() {
             type="submit"
             size="lg"
             className="mt-7 w-full sm:w-auto"
+            title={viewAsLock.title}
             disabled={
               createStaffMutation.isPending ||
               selectableBranches.length === 0 ||
-              passwordTooShort
+              passwordTooShort ||
+              viewAsLock.locked
             }
           >
             {createStaffMutation.isPending ? (
@@ -271,6 +285,7 @@ export function TeamPanel() {
           aria-label={t("currentTitle")}
           variant="plain"
           as="section"
+          data-tour="team-list"
           className="p-6 sm:p-8"
         >
           <div className="flex items-center justify-between gap-3">

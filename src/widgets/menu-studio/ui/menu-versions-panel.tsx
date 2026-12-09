@@ -50,6 +50,7 @@ import {
   formatDateTime,
   textRules,
 } from "./studio-primitives";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 const MENU_LANGUAGES = ["es", "en"];
 
@@ -121,6 +122,7 @@ type NameDialogProps = {
 };
 
 export function NameDialog({ kind, menu, isPending, onClose, onSubmit }: NameDialogProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("MenuStudio");
   const [name, setName] = useState(
     kind === "duplicate"
@@ -171,9 +173,10 @@ export function NameDialog({ kind, menu, isPending, onClose, onSubmit }: NameDia
           <DialogFooter className="gap-3 sm:flex-row-reverse sm:justify-start">
             <Button
               type="submit"
+              title={viewAsLock.title}
               size="lg"
               className="w-full sm:w-auto"
-              disabled={!canSubmit}
+              disabled={!canSubmit || viewAsLock.locked}
             >
               {isPending ? <Spinner /> : null}
               {kind === "duplicate"
@@ -247,6 +250,7 @@ export function MenuVersionsPanel({
   onDelete,
   onOpenTransfer,
 }: MenuVersionsPanelProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("MenuStudio");
   const locale = useLocale();
   const form = useForm<MenuFormValues>({
@@ -502,8 +506,9 @@ export function MenuVersionsPanel({
 
           <Button
             type="submit"
+            title={viewAsLock.title}
             className="justify-self-start"
-            disabled={isCreating}
+            disabled={isCreating || viewAsLock.locked}
           >
             {isCreating ? (
               <>

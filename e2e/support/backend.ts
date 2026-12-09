@@ -1,4 +1,4 @@
-import type { Page, Request, Route } from "@playwright/test";
+import type { BrowserContext, Page, Request, Route } from "@playwright/test";
 
 export type MockReply = {
   status?: number;
@@ -17,7 +17,10 @@ export type RecordedCall = {
 
 const PREFIX = "/api/backend";
 
-export async function installBackend(page: Page, handlers: Record<string, MockHandler>) {
+export async function installBackend(
+  page: Page | BrowserContext,
+  handlers: Record<string, MockHandler>
+) {
   const calls: RecordedCall[] = [];
   const unmocked: RecordedCall[] = [];
 

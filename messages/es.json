@@ -16,6 +16,7 @@
       "BAR": "Barra",
       "CASHIER": "Cajero",
       "PLATFORM_ADMIN": "Administrador de plataforma",
+      "PLATFORM_SUPPORT": "Soporte de plataforma",
       "unknown": "Sin rol"
     },
     "staffStatus": {
@@ -292,6 +293,8 @@
   "AdminLeads": {
     "pageTitle": "Leads",
     "pageDescription": "Personas y restaurantes que pidieron contacto o demo desde la landing.",
+    "recipientsTipLabel": "Quién recibe el aviso de un lead nuevo",
+    "recipientsTipText": "Cada lead nuevo se avisa por correo a las direcciones de «Avisos de nuevos leads» en Ajustes (hasta 5). Si esa lista está vacía, el aviso llega a las cuentas activas del equipo de plataforma.",
     "columnName": "Nombre",
     "columnEmail": "Correo",
     "columnBusiness": "Restaurante",
@@ -557,7 +560,8 @@
     "menu_hiddenByScheduleItem": "{name}: desde {when}",
     "menu_hiddenByScheduleItemNoDate": "{name}",
     "menu_emptyBySchedule_title": "Ahora no hay platos disponibles",
-    "menu_emptyBySchedule_description": "Las categorías de arriba se habilitan más tarde. Vuelve a mirar en un rato."
+    "menu_emptyBySchedule_description": "Las categorías de arriba se habilitan más tarde. Vuelve a mirar en un rato.",
+    "helpLink": "¿Necesitas ayuda?"
   },
   "PaymentReturn": {
     "loadingTitle": "Confirmando tu pago",
@@ -1263,6 +1267,8 @@
     "splitCopyLink": "Copiar enlace de pago",
     "splitLinkCopied": "Enlace copiado.",
     "splitPeopleLabel": "¿Entre cuántas personas?",
+    "infoSplitLabel": "Cómo se divide la cuenta",
+    "infoSplitText": "Aquí divides por monto: en partes iguales o con montos propios que sumen el saldo pendiente. Si el comensal divide por productos desde su celular, esa división aparece aquí ya creada.",
     "splitEven": "Dividir en partes iguales",
     "splitAddParticipant": "Agregar otra persona",
     "splitBalanced": "Las partes suman el total pendiente.",
@@ -1537,6 +1543,10 @@
   },
   "KitchenBoard": {
     "printerOfflineBanner": "Impresora sin conexión",
+    "infoTimerLabel": "Qué significan los colores del tiempo",
+    "infoTimerText": "El tiempo corre desde que el pedido llegó a la estación. Desde 10 minutos el ticket se marca en ámbar y desde 20 en rojo; en Listo ya no cuenta.",
+    "infoBadgesLabel": "Qué significan las etiquetas y la impresora del ticket",
+    "infoBadgesText": "QR es un pedido del comensal desde su celular; Mesero, uno cargado por un mesero. El ícono de impresora muestra la comanda: verde impresa, ámbar pendiente y rojo si falló (ahí puedes tocar Reimprimir).",
     "reprint": "Reimprimir",
     "reprintQueued": "Reimpresión enviada a la cola.",
     "reprintError": "No se pudo reimprimir la comanda.",
@@ -1641,7 +1651,8 @@
     "restaurantPrompt": "¿Administras un restaurante?",
     "restaurantLink": "Ir al ingreso de restaurantes",
     "backHome": "Volver al inicio",
-    "forgotPassword": "¿Olvidaste tu contraseña?"
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "helpLink": "Ayuda para ingresar"
   },
   "RestaurantLoginScreen": {
     "subtitle": "Entra con tu cuenta de este restaurante.",
@@ -1660,7 +1671,8 @@
     "retry": "Reintentar",
     "findRestaurant": "Buscar mi restaurante",
     "changeRestaurant": "Cambiar de restaurante",
-    "forgotPassword": "¿Olvidaste tu contraseña?"
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "helpLink": "Ayuda para ingresar"
   },
   "StaffLoginRequired": {
     "title": "Inicia sesión para continuar",
@@ -1807,7 +1819,9 @@
     "openingHoursBadge": "Con horario",
     "openingHoursRiskyConfirm": "Con horario activo, los pedidos por QR se cerrarán automáticamente fuera de las franjas definidas.",
     "openingHoursEmpty": "Agrega al menos una franja o desactiva el horario.",
-    "openingHoursIncomplete": "Completa la hora de apertura y de cierre de cada franja."
+    "openingHoursIncomplete": "Completa la hora de apertura y de cierre de cada franja.",
+    "quotaTipLabel": "Sobre el cupo de sucursales",
+    "quotaTip": "Tu plan define cuántas sucursales puedes crear. Si llegas al límite, contacta a soporte para ampliarlo."
   },
   "AdminStaff": {
     "title": "Da de alta a tu equipo por sucursal",
@@ -1866,7 +1880,9 @@
       "pinConfirmTitle": "¿Restablecer el PIN?",
       "pinConfirmDescription": "{name} tendrá que crear un PIN nuevo la próxima vez que entre con su contraseña.",
       "pinResetDone": "PIN de {name} restablecido.",
-      "pinError": "No pudimos restablecer el PIN. Inténtalo de nuevo."
+      "pinError": "No pudimos restablecer el PIN. Inténtalo de nuevo.",
+      "pinTipLabel": "Qué es el PIN",
+      "pinTip": "El PIN son 4 números para entrar más rápido en un dispositivo. El PIN de un Administrador también aprueba descuentos y reembolsos sobre los topes de la sucursal."
     },
     "nameRequired": "Escribe el nombre y el apellido.",
     "noActiveBranch": "Necesitas al menos una sucursal activa para agregar personas.",
@@ -1887,7 +1903,9 @@
       "whatsapp": "Compartir por WhatsApp",
       "whatsappText": "Entra a {restaurant} en Sazono con tu correo y tu contraseña: {url}"
     },
-    "passwordTooShort": "La contraseña debe tener al menos {min} caracteres."
+    "passwordTooShort": "La contraseña debe tener al menos {min} caracteres.",
+    "roleTipLabel": "Cómo funcionan los roles",
+    "roleTip": "El rol vale solo en la sucursal que eliges. La misma persona puede tener otro rol en otra sucursal: súmalo después con «Editar»."
   },
   "AdminPayments": {
     "pageTitle": "Pagos",
@@ -1951,6 +1969,10 @@
     "notConnectedHintTransbank": "Todavía no has conectado tu código de comercio de Transbank. Sin conectarlo, tus clientes no podrán pagar con Webpay por código QR.",
     "childCommerceCodeHint": "Son 12 dígitos, sin espacios ni guiones.",
     "ownerOnlyNotice": "Solo el dueño del restaurante (administrador de todas las sucursales) puede conectar, pausar o desconectar cuentas de pago. Puedes ver el estado, pero no modificarlo.",
+    "statusTipLabel": "Qué es una pasarela preferida o pausada",
+    "statusTip": "«Preferida» es la pasarela que tus clientes ven primero al pagar por QR. Si la pausas, sigue conectada pero no se ofrece hasta que la reanudes.",
+    "environmentTipLabel": "Qué es el ambiente",
+    "environmentTip": "«Producción» cobra con dinero real. «Pruebas» sirve para ensayar la conexión y no cobra dinero real.",
     "integrity": {
       "title": "Salud de cobros",
       "description": "Revisa que los saldos de las cuentas, los reembolsos, los cobros de terminal y los intentos de pago cuadren entre sí.",
@@ -2022,6 +2044,7 @@
     "closeMenu": "Cerrar menú",
     "logout": "Cerrar sesión",
     "logoutSuccess": "Sesión cerrada. ¡Hasta pronto!",
+    "viewAsReadOnly": "En la vista de soporte no se puede hacer esto. Usa Salir de la vista para terminar.",
     "loginSuccess": "¡Hola de nuevo!",
     "loginError": "No pudimos iniciar sesión. Revisa el correo y la contraseña e inténtalo de nuevo.",
     "refreshError": "No pudimos actualizar tu información. Revisa tu conexión e inténtalo de nuevo.",
@@ -2037,7 +2060,7 @@
     "navTerminals": "Terminales de tarjeta",
     "changePassword": "Cambiar contraseña",
     "accountDisabled": "Tu cuenta fue desactivada. Habla con el administrador de tu restaurante.",
-    "helpLabel": "Ayuda",
+    "helpLabel": "Contactar a soporte",
     "navActivity": "Actividad",
     "inactiveBranchesTitle": "Tus sucursales están desactivadas",
     "inactiveBranchesDescription": "Las sucursales donde trabajas están desactivadas. Pide a un administrador que las reactive.",
@@ -2061,7 +2084,9 @@
     "sessionClosedElsewhere": "Tu sesión fue cerrada desde otro dispositivo. Inicia sesión de nuevo.",
     "sessionReused": "Cerramos tu sesión por seguridad porque se usó desde otro lugar. Inicia sesión de nuevo.",
     "navSettings": "Ajustes",
-    "navSystem": "Estado del sistema"
+    "navSystem": "Estado del sistema",
+    "navPlatformTeam": "Equipo de plataforma",
+    "helpOpen": "Abrir la ayuda"
   },
   "PlatformOverview": {
     "title": "Resumen de la plataforma",
@@ -2179,6 +2204,7 @@
   },
   "RestaurantDetail": {
     "backToList": "Volver a restaurantes",
+    "supportReadOnly": "Tu cuenta de soporte solo puede consultar este restaurante. Para cambiar datos, activar o desactivar, pide ayuda a un propietario de la plataforma.",
     "notFound": "No encontramos este restaurante.",
     "loadError": "No pudimos cargar el restaurante. Recarga la página para intentarlo de nuevo.",
     "editTitle": "Editar restaurante",
@@ -2232,6 +2258,10 @@
     "tabsLabel": "Vista de servicio",
     "viewFloor": "Salón",
     "viewCounter": "Mesa virtual",
+    "infoVirtualLabel": "¿Qué es una Mesa virtual?",
+    "infoVirtualText": "Es para clientes de paso que no se sientan en una mesa. Cada una tiene su número (#N) y su propia cuenta, y se cierra cuando está pagada y entregada.",
+    "infoGratuityLabel": "Cómo funciona la propina",
+    "infoGratuityText": "La propina se suma al total a cobrar y no puede ser mayor que el monto del pago. Los porcentajes los define la sucursal; sobre 30 % te pedimos confirmar.",
     "title": "Mesas virtuales",
     "description": "Clientes de paso sin mesa. Cada mesa virtual tiene su propia cuenta.",
     "newOrder": "Nueva mesa virtual",
@@ -2946,6 +2976,10 @@
     "kpiShowAll": "Ver todos los indicadores",
     "kpiShowLess": "Ver menos",
     "businessDayCaption": "Día de negocio de {from} a {to}: las ventas de madrugada cuentan en el día anterior.",
+    "businessDayTipLabel": "Qué es el día de negocio",
+    "businessDayTip": "«Hoy» y los demás períodos siguen el día de negocio de la sucursal, no el calendario: si empieza a las 04:00, las ventas de la madrugada cuentan en el día anterior. La hora la define el administrador en Sucursales.",
+    "filtersTipLabel": "Cómo se aplican los filtros",
+    "filtersTip": "Los filtros activos afectan al resumen de arriba y a la pestaña que estás viendo. Si una pestaña no admite un filtro, lo ignora.",
     "zStraddleNote": "Una cuenta pagada en partes que cruza la medianoche se asigna completa al día de su último pago; el efectivo esperado se calcula por la hora de cada pago.",
     "zPartialCollections": "Cobros de cuentas no cerradas",
     "zPartialCollectionsHint": "{count, plural, one {# cuenta} other {# cuentas}}",
@@ -2961,6 +2995,10 @@
     "branch": "Sucursal",
     "since": "abierta desde {time}",
     "expectedSoFar": "Efectivo esperado",
+    "infoMovementLabel": "Qué suma y qué resta el efectivo esperado",
+    "infoMovementText": "Es el fondo inicial más las ventas en efectivo y los ingresos, menos los egresos y los reembolsos en efectivo. Los ingresos y egresos los registras tú; los reembolsos se anotan solos.",
+    "infoRequiredLabel": "Caja obligatoria para cobrar en efectivo",
+    "infoRequiredText": "Cada sucursal decide si exige tu caja abierta para cobrar en efectivo; con otros medios de pago no hace falta. Si no la exige, el efectivo que cobres sin caja no entra en ningún arqueo.",
     "statusOpen": "Abierta",
     "statusForced": "Cierre forzado",
     "openingFloat": "Fondo inicial",
@@ -3083,6 +3121,8 @@
     "previewTotal": "Nuevo total: {amount}",
     "previewRemaining": "Pendiente de pago: {amount}",
     "maxHint": "Máximo permitido: {amount}",
+    "infoLimitLabel": "Cómo funciona el límite de descuento",
+    "infoLimitText": "Cada sucursal fija hasta cuánto se puede descontar sin aprobación. Si lo superas, un administrador debe aprobarlo con su PIN (si eres administrador, no lo necesitas).",
     "approvalTitle": "Requiere aprobación",
     "approvalDescription": "Este descuento supera el límite de la sucursal. Un administrador debe ingresar su PIN.",
     "approvalNoApprovers": "No hay administradores con PIN configurado en esta sucursal.",
@@ -3320,6 +3360,8 @@
     "printCodeHint": "De 1 a 4 letras o números. Déjalo vacío para que se asigne solo (01, 02...). Aplica a las comandas nuevas.",
     "printsOn": "Imprime en",
     "stationNoPrinter": "Sin impresora: esta estación solo se ve en el tablero de cocina.",
+    "routingTipLabel": "Cómo se reparten las comandas",
+    "routingTip": "Un pedido con productos de varias estaciones genera una comanda por estación, y cada una sale en las impresoras de esa estación. Una estación sin impresora solo se ve en el tablero de cocina.",
     "saveStation": "Guardar estación",
     "businessDay": {
       "title": "Día de negocio",
@@ -3422,7 +3464,9 @@
         "description": "El dispositivo ya está revocado. Se eliminará su registro de forma definitiva.",
         "confirm": "Quitar dispositivo"
       },
-      "regenerateCode": "Generar código nuevo"
+      "regenerateCode": "Generar código nuevo",
+      "pairTipLabel": "Cómo emparejar un dispositivo",
+      "pairTip": "Pulsa «Emparejar dispositivo», elige el equipo y genera un código. Ingrésalo en ese equipo, en la pantalla de cocina, opción «Esta pantalla imprime»; sirve una sola vez."
     },
     "named": {
       "printTest": "Imprimir prueba en {name}",
@@ -3559,7 +3603,9 @@
     "endOfList": "{count, plural, one {Mostrando # documento} other {Mostrando # documentos}}",
     "openBill": "Ver cuenta",
     "openBillAria": "Ver el detalle de la cuenta: {label}",
-    "lastErrorGeneric": "El documento no se pudo emitir. Reintenta o revisa los datos fiscales."
+    "lastErrorGeneric": "El documento no se pudo emitir. Reintenta o revisa los datos fiscales.",
+    "retryTipLabel": "Reintentar o volver a emitir",
+    "retryTip": "«Reintentar» programa un nuevo envío del documento al proveedor. «Volver a emitir» solo aparece en boletas rechazadas o muy antiguas para reintentarse solas; antes revisa en OpenFactura que no exista ya."
   },
   "ConfirmActions": {
     "money": {
@@ -3756,6 +3802,37 @@
         "discountPercent": "Umbral de descuento (%): pasará de {from} a {to}",
         "discountAmount": "Umbral de descuento (monto): pasará de {from} a {to}"
       },
+      "platform-admin-deactivate": {
+        "title": "Desactivar cuenta del equipo",
+        "description": "{name} dejará de poder entrar al panel de Sazono. Puedes volver a activarla cuando quieras.",
+        "confirm": "Desactivar",
+        "impact": "{email} no podrá iniciar sesión."
+      },
+      "platform-admin-activate": {
+        "title": "Activar cuenta del equipo",
+        "description": "{name} volverá a poder entrar al panel con el rol {role}.",
+        "confirm": "Activar"
+      },
+      "platform-admin-promote": {
+        "title": "Hacer propietario",
+        "description": "{name} pasará de Soporte a Propietario. Es un cambio de alto riesgo.",
+        "confirm": "Hacer propietario",
+        "impact": "Un propietario ve la facturación, cambia los ajustes de la plataforma y gestiona este equipo, incluidas las cuentas de otras personas.",
+        "typedWord": "PROPIETARIO"
+      },
+      "platform-admin-demote": {
+        "title": "Pasar a soporte",
+        "description": "{name} pasará de Propietario a Soporte.",
+        "confirm": "Pasar a soporte",
+        "impact": "Perderá el acceso a la facturación, a los ajustes y a este equipo. Seguirá viendo restaurantes, leads y el estado del sistema.",
+        "typedWord": "SOPORTE"
+      },
+      "platform-support-session-end": {
+        "title": "Terminar la sesión de «Ver como»",
+        "description": "Se cerrará la vista de solo lectura de {name} en {restaurant}.",
+        "confirm": "Terminar sesión",
+        "impact": "Pierde el acceso al restaurante enseguida. Queda registrado en la actividad del restaurante."
+      },
       "staff-save-risky": {
         "title": "Confirmar cambios de acceso",
         "description": "Una persona perderá el acceso para iniciar sesión, o recibirá permisos de administrador (dinero, equipo y configuración).",
@@ -3773,7 +3850,42 @@
     "optionalLabel": "Nota (opcional)",
     "optionalHint": "Por ejemplo, referencia de la transferencia",
     "reasonCounter": "{count} de {max} caracteres",
-    "typedHint": "Escribe {word} para confirmar"
+    "typedHint": "Escribe {word} para confirmar",
+    "viewAsReadOnly": "Estás en la vista de soporte, que es de solo lectura. Esta acción no se puede hacer aquí.",
+    "viewAsNoExport": "La vista de soporte no puede exportar ni descargar datos."
+  },
+  "ViewAs": {
+    "banner": {
+      "label": "Viendo {restaurant} como Soporte Sazono",
+      "readOnly": "solo lectura",
+      "expiresIn": "vence en {time}",
+      "exit": "Salir de la vista",
+      "forbidden": "Este dato no está disponible en la vista de soporte."
+    },
+    "gate": {
+      "title": "La vista terminó",
+      "descriptionExited": "Saliste de la vista de {restaurant} después de {minutes, plural, one {# minuto} other {# minutos}}.",
+      "descriptionEnded": "La vista de {restaurant} terminó después de {minutes, plural, one {# minuto} other {# minutos}}. Venció o fue cerrada desde Sazono.",
+      "close": "Cerrar esta pestaña",
+      "closeHint": "Si la pestaña no se cierra sola, ciérrala tú. Para volver a ver el restaurante, inicia otra vista desde Plataforma."
+    },
+    "dialog": {
+      "trigger": "Ver como este restaurante",
+      "title": "Ver {restaurant} como Soporte",
+      "description": "Se abrirá una pestaña nueva con lo que ve el equipo del restaurante.",
+      "pointReadOnly": "Es de solo lectura: no puedes cambiar nada ni exportar datos.",
+      "pointDuration": "Dura 30 minutos y se cierra sola.",
+      "pointAudited": "Queda registrada con tu nombre y el motivo, y el dueño del restaurante puede verla.",
+      "reasonLabel": "Motivo",
+      "reasonHint": "Por ejemplo: el dueño pidió ayuda con su carta",
+      "reasonCounter": "{count} de {max} caracteres (mínimo {min})",
+      "submit": "Abrir la vista",
+      "cancel": "Cancelar",
+      "error": "No se pudo iniciar la vista. Intenta de nuevo.",
+      "blockedTitle": "La vista está lista",
+      "blockedDescription": "Tu navegador bloqueó la pestaña nueva. Ábrela con este botón.",
+      "open": "Abrir la vista del restaurante"
+    }
   },
   "CardTerminals": {
     "charge": {
@@ -3797,6 +3909,8 @@
         "CANCELLED": "El cobro fue cancelado",
         "EXPIRED": "El cliente no pagó a tiempo"
       },
+      "infoStatesLabel": "Qué significan los estados del cobro con terminal",
+      "infoStatesText": "El cobro puede quedar aprobado, rechazado, cancelado o vencido (el cliente no pagó a tiempo). Si el terminal no confirma, verás «No sabemos si se cobró»: no cobres de nuevo hasta revisar el voucher.",
       "unknownTitle": "No sabemos si se cobró",
       "unknownBody": "El terminal no confirmó el resultado. No cobres de nuevo todavía: revisa el voucher o el terminal y dinos qué pasó.",
       "resolveLegend": "Resultado del cobro",
@@ -3907,7 +4021,9 @@
     "split": "Dividir la cuenta",
     "restaurantLogin": "Ingresar al restaurante",
     "recoverPassword": "Recuperar contraseña",
-    "resetPassword": "Nueva contraseña"
+    "resetPassword": "Nueva contraseña",
+    "help": "Centro de ayuda",
+    "helpDescription": "Guías para meseros, cocina, caja, administradores y comensales."
   },
   "ApiErrors": {
     "network": "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
@@ -4116,6 +4232,17 @@
       "SPLIT_PARTICIPANT_NOT_FOUND": "Este enlace de pago ya no es válido. Pide uno nuevo al personal.",
       "PAYMENT_ACCOUNT_NOT_FOUND": "No hay una cuenta conectada para esa pasarela.",
       "PLATFORM_STATEMENT_NOT_FOUND": "No hay un estado de cuenta emitido para ese período.",
+      "PLATFORM_OWNER_REQUIRED": "Esta acción es solo para propietarios de la plataforma. Pídele a una persona propietaria que la haga.",
+      "IMPERSONATION_READ_ONLY": "Estás viendo el restaurante en modo solo lectura, así que no se puede guardar ni cambiar nada. Cierra «Ver como» para volver a tu panel.",
+      "IMPERSONATION_FORBIDDEN": "Este dato no se muestra en el modo «Ver como» por seguridad. Si lo necesitas, pídeselo al restaurante.",
+      "SUPPORT_SESSION_NOT_FOUND": "No encontramos esa sesión de «Ver como». Ábrela de nuevo desde el detalle del restaurante.",
+      "SUPPORT_SESSION_ENDED": "La sesión de «Ver como» terminó o venció. Abre una nueva desde el detalle del restaurante.",
+      "SUPPORT_SESSION_LIMIT": "Ya tienes el máximo de 3 sesiones de «Ver como» abiertas. Cierra una antes de abrir otra.",
+      "PLATFORM_ADMIN_NOT_FOUND": "No encontramos esa cuenta del equipo. Actualiza la lista e inténtalo de nuevo.",
+      "PLATFORM_ADMIN_SELF_CHANGE": "No puedes cambiar tu propia cuenta. Pídeselo a otra persona propietaria.",
+      "PLATFORM_LAST_OWNER": "Debe quedar al menos un propietario activo. Haz propietaria a otra persona antes de este cambio.",
+      "PLATFORM_ADMIN_EMAIL_IN_USE": "Ese correo ya tiene una cuenta en el panel de plataforma. Usa otro correo.",
+      "PLATFORM_ADMIN_INACTIVE": "Tu cuenta del panel de plataforma está desactivada. Pídele a una persona propietaria que la active.",
       "PRINT_JOB_NOT_FOUND": "El trabajo de impresión ya no existe. Actualiza la pantalla.",
       "PRINT_DEVICE_NOT_FOUND": "El dispositivo de impresión ya no existe. Actualiza la pantalla.",
       "STAFF_USER_NOT_FOUND": "Ese usuario ya no existe en tu restaurante. Actualiza la lista.",
@@ -4683,6 +4810,10 @@
     "loadError": "No pudimos cargar los ajustes. Inténtalo de nuevo.",
     "retry": "Reintentar",
     "empty": "Todavía no hay ajustes disponibles.",
+    "sourceTipLabel": "Qué valor se usa",
+    "sourceTipText": "Manda el primero que exista: «{db}», luego «{env}» y al final «{fallback}». «{reset}» borra lo guardado aquí y vuelve al entorno o al valor por defecto.",
+    "reasonTipLabel": "Por qué se pide un motivo",
+    "reasonTipText": "Un ajuste sensible exige un motivo de {min} a {max} caracteres. Queda en el historial con tu nombre y la fecha.",
     "groups": {
       "mail": "Correo",
       "staffApp": "App del personal",
@@ -4764,9 +4895,104 @@
     "historyArrow": "cambió a",
     "historyReason": "Motivo: {reason}"
   },
+  "PlatformTeam": {
+    "title": "Equipo de plataforma",
+    "description": "Las personas que entran al panel de Sazono. Aquí creas cuentas de soporte, las desactivas o cambias su rol.",
+    "createCta": "Crear cuenta de soporte",
+    "adminsTitle": "Cuentas del panel",
+    "adminsDescription": "Un propietario puede hacerlo todo. Soporte solo consulta, para atender a los restaurantes.",
+    "tableLabel": "Cuentas del equipo de plataforma",
+    "roleInfoLabel": "Qué puede hacer cada rol",
+    "roleInfoOwner": "Propietario: acceso completo. Restaurantes, facturación, ajustes de la plataforma y este equipo.",
+    "roleInfoSupport": "Soporte: solo consulta. Ve restaurantes, leads y el estado del sistema, cambia el estado de un lead y puede usar «Ver como» para mirar un restaurante sin editar nada. No ve la facturación ni cambia ajustes.",
+    "columnName": "Nombre",
+    "columnEmail": "Correo",
+    "columnRole": "Rol",
+    "columnStatus": "Estado",
+    "columnCreated": "Creada",
+    "columnActions": "Acciones",
+    "roles": {
+      "OWNER": "Propietario",
+      "SUPPORT": "Soporte"
+    },
+    "you": "Tú",
+    "selfHint": "No puedes cambiar tu propia cuenta. Pídeselo a otra persona propietaria.",
+    "deactivate": "Desactivar",
+    "activate": "Activar",
+    "changeRole": "Cambiar rol",
+    "deactivateAria": "Desactivar a {name}",
+    "activateAria": "Activar a {name}",
+    "changeRoleAria": "Cambiar el rol de {name}",
+    "adminsEmpty": "Todavía no hay cuentas en el equipo.",
+    "adminsError": "No pudimos cargar el equipo. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "updateSuccess": "Cuenta actualizada.",
+    "updateError": "No pudimos actualizar la cuenta. Inténtalo de nuevo.",
+    "create": {
+      "title": "Crear cuenta de soporte",
+      "description": "La persona entrará al panel con este correo y esta contraseña. Podrá consultar, pero no ver la facturación ni cambiar ajustes.",
+      "email": "Correo",
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "password": "Contraseña inicial",
+      "passwordHint": "Compártela por un canal seguro. La persona puede cambiarla al entrar.",
+      "role": "Rol",
+      "roleHint": "Desde aquí solo se crean cuentas de soporte. Después un propietario puede subirla de rol.",
+      "rulesTitle": "La contraseña debe tener",
+      "ruleLength": "Entre {min} y {max} caracteres (obligatorio)",
+      "ruleMixed": "Letras y números (recomendado)",
+      "ruleStrong": "{length} caracteres o más, o un símbolo (recomendado)",
+      "strengthLabel": "Seguridad de la contraseña",
+      "strength": {
+        "empty": "Escribe una contraseña",
+        "weak": "Débil",
+        "fair": "Aceptable",
+        "strong": "Fuerte"
+      },
+      "submit": "Crear cuenta",
+      "cancel": "Cancelar",
+      "success": "Cuenta de soporte creada para {name}.",
+      "error": "No pudimos crear la cuenta. Inténtalo de nuevo."
+    },
+    "errors": {
+      "emailRequired": "Escribe el correo.",
+      "emailInvalid": "Ingresa un correo válido, por ejemplo nombre@dominio.cl.",
+      "firstNameRequired": "Escribe el nombre.",
+      "lastNameRequired": "Escribe el apellido.",
+      "nameTooLong": "Usa como máximo {max} caracteres.",
+      "passwordRequired": "Escribe una contraseña inicial.",
+      "passwordTooShort": "Usa al menos {min} caracteres.",
+      "passwordTooLong": "Usa como máximo {max} caracteres."
+    },
+    "sessionsTitle": "Sesiones de soporte recientes",
+    "sessionsDescription": "Quién entró con «Ver como» a un restaurante, con qué motivo y hasta cuándo. Se muestran las últimas {count}.",
+    "sessionsTableLabel": "Sesiones de soporte recientes",
+    "sessionsColumnOperator": "Persona",
+    "sessionsColumnRestaurant": "Restaurante",
+    "sessionsColumnReason": "Motivo",
+    "sessionsColumnStarted": "Inicio",
+    "sessionsColumnEnd": "Fin",
+    "sessionsEmptyTitle": "Todavía no hay sesiones",
+    "sessionsEmptyDescription": "Cuando alguien use «Ver como» en un restaurante, quedará registrado aquí con su motivo.",
+    "sessionsError": "No pudimos cargar las sesiones de soporte. Revisa tu conexión e inténtalo de nuevo.",
+    "sessionStatus": {
+      "ACTIVE": "Activa",
+      "ENDED": "Terminada",
+      "EXPIRED": "Vencida"
+    },
+    "sessionExpiresAt": "Vence {date}",
+    "sessionsTipLabel": "Qué es «Ver como»",
+    "sessionsTipText": "«Ver como» abre una vista de solo lectura de un restaurante durante 30 minutos. Cada sesión queda registrada aquí con la persona, el motivo y la hora, y el dueño del restaurante puede verla.",
+    "sessionEnd": "Terminar sesión",
+    "sessionEndAria": "Terminar la sesión de {name} en {restaurant}",
+    "sessionEndSuccess": "Sesión terminada.",
+    "sessionEndError": "No pudimos terminar la sesión. Inténtalo de nuevo."
+  },
   "PlatformSystem": {
     "pageTitle": "Estado del sistema",
     "pageDescription": "Revisa de un vistazo si el correo, la seguridad, los pagos y las demás integraciones están bien configurados. Solo se indica si cada punto está listo: nunca se muestran claves ni secretos.",
+    "levelsTipLabel": "Qué significa cada nivel",
+    "levelsTipText": "«{ok}»: el punto está listo. «{warning}»: algo necesita atención y conviene corregirlo. «{off}»: el punto no está activo, lo que puede ser intencional.",
     "generatedAt": "Actualizado el {date} · Entorno: {env}",
     "refresh": "Actualizar",
     "bannerWarnings": "{count, plural, one {# punto necesita atención} other {# puntos necesitan atención}}",
@@ -4878,6 +5104,84 @@
           "hint": "Define PRINTING_PAIRING_SECRET en el entorno del servidor."
         }
       }
+    }
+  },
+  "Help": {
+    "title": "Centro de ayuda",
+    "subtitle": "Guías cortas para cada rol. Elige tu perfil, busca una palabra o recorre los temas.",
+    "searchLabel": "Buscar en la ayuda",
+    "searchPlaceholder": "Busca, por ejemplo: cuenta, impresora, PIN",
+    "searchSubmit": "Buscar",
+    "audienceLabel": "Ver la ayuda para",
+    "audiences": {
+      "diner": "Comensal",
+      "waiter": "Mesero",
+      "kitchen": "Cocina y barra",
+      "cashier": "Caja",
+      "supervisor": "Supervisor",
+      "admin": "Administrador",
+      "platform": "Plataforma",
+      "support": "Soporte"
+    },
+    "categories": {
+      "getting-started": "Primeros pasos",
+      "daily-work": "Trabajo diario",
+      "orders-and-tables": "Pedidos y mesas",
+      "payments": "Pagos",
+      "cash": "Caja",
+      "menu": "Carta",
+      "team": "Equipo",
+      "printing": "Impresión",
+      "reports": "Reportes",
+      "account": "Acceso y perfil",
+      "platform": "Plataforma",
+      "troubleshooting": "Si algo falla"
+    },
+    "resultsCount": "{count, plural, one {# guía encontrada} other {# guías encontradas}}",
+    "loadError": "No pudimos cargar la ayuda. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "emptyTitle": "Todavía no hay guías para este perfil",
+    "emptyDescription": "Las estamos preparando. Si necesitas algo ahora, escríbenos y te ayudamos.",
+    "noResultsTitle": "No encontramos guías para «{query}»",
+    "noResultsDescription": "Prueba con otra palabra, cambia de perfil arriba o escríbenos.",
+    "clearSearch": "Ver todas las guías",
+    "contactSupport": "Contactar a soporte",
+    "contactFallback": "Si necesitas más ayuda, habla con la persona que administra tu restaurante.",
+    "articleNotFoundTitle": "No encontramos esta guía",
+    "articleNotFoundDescription": "Puede que haya cambiado o que sea de otro perfil.",
+    "backToList": "Ver todas las guías",
+    "openArticle": "Abrir esta guía",
+    "related": "Guías relacionadas",
+    "back": "Volver",
+    "backHome": "Volver al inicio",
+    "backAdmin": "Volver al panel",
+    "backStaff": "Volver a la app",
+    "tipLabel": "Consejo",
+    "warningLabel": "Importante"
+  },
+  "HelpPanel": {
+    "title": "Ayuda",
+    "searchLabel": "Buscar en la ayuda",
+    "searchPlaceholder": "¿Qué necesitas hacer?",
+    "searchSubmit": "Buscar",
+    "thisScreen": "Ayuda para esta pantalla",
+    "loading": "Cargando…",
+    "loadError": "No pudimos cargar la ayuda.",
+    "retry": "Reintentar",
+    "none": "Todavía no hay guías para esta pantalla.",
+    "tourStart": "Hacer el recorrido de esta pantalla",
+    "tourReplay": "Repetir el recorrido de esta pantalla",
+    "tourUnavailable": "El recorrido no está disponible en este momento.",
+    "tourError": "No pudimos iniciar el recorrido. Inténtalo de nuevo.",
+    "openCenter": "Abrir el centro de ayuda",
+    "contactSupport": "Contactar a soporte",
+    "tour": {
+      "next": "Siguiente",
+      "previous": "Anterior",
+      "done": "Listo",
+      "close": "Cerrar recorrido",
+      "skip": "Omitir recorrido",
+      "progress": "{current} de {total}"
     }
   }
 }

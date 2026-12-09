@@ -37,6 +37,7 @@ import { ConsolidatedBranchPicker } from "./consolidated-branch-picker";
 import { ConsolidatedBranchTable } from "./consolidated-branch-table";
 import { ConsolidatedStatus } from "./consolidated-status";
 import { Card } from "@/components/ui/card";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 const MAX_RANGE_DAYS = 92;
 
@@ -47,6 +48,7 @@ function isPeriodChoice(value: string): value is PeriodChoice {
 }
 
 export function ConsolidatedPanel() {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("Consolidated");
   const tReports = useTranslations("Reports");
   const locale = useLocale();
@@ -266,8 +268,12 @@ export function ConsolidatedPanel() {
             type="button"
             variant="outline"
             className="h-11 w-full sm:ml-auto sm:w-auto"
+            title={viewAsLock.exportTitle}
             disabled={
-              Boolean(rangeIssue) || !summary || csvMutation.isPending
+              Boolean(rangeIssue) ||
+              !summary ||
+              csvMutation.isPending ||
+              viewAsLock.locked
             }
             onClick={() => csvMutation.mutate()}
           >

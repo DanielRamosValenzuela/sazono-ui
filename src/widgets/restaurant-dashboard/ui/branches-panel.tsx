@@ -35,8 +35,10 @@ import {
 } from "@/shared/ui/form-controls";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 import {
   OpeningHoursEditor,
   openingHoursIssue,
@@ -68,6 +70,7 @@ function BranchForm({
   onSubmit,
   variant = "first",
 }: BranchFormProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("AdminBranch");
   const form = useForm<BranchFormValues>({
     defaultValues: {
@@ -107,9 +110,14 @@ function BranchForm({
       })}
       className="rounded-3xl border border-border/70 bg-card p-6 shadow-sm sm:p-8"
     >
-      <h2 className="text-xl font-semibold">
-        {variant === "first" ? t("title") : t("additionalTitle")}
-      </h2>
+      <div className="flex items-center gap-1">
+        <h2 className="text-xl font-semibold">
+          {variant === "first" ? t("title") : t("additionalTitle")}
+        </h2>
+        {variant === "additional" ? (
+          <LazyInfoTip label={t("quotaTipLabel")}>{t("quotaTip")}</LazyInfoTip>
+        ) : null}
+      </div>
       <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
         {variant === "first" ? t("description") : t("additionalDescription")}
       </p>
@@ -184,7 +192,8 @@ function BranchForm({
         type="submit"
         size="lg"
         className="mt-7 w-full sm:w-auto"
-        disabled={isPending}
+        title={viewAsLock.title}
+        disabled={isPending || viewAsLock.locked}
       >
         {isPending ? (
           <>

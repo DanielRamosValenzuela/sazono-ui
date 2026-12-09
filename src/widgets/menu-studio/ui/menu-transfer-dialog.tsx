@@ -37,6 +37,7 @@ import { downloadBlob } from "@/widgets/reports/ui/download-blob";
 import { MenuTransferReview } from "./menu-transfer-review";
 import { EmptyHint } from "./studio-primitives";
 import { useTransferFlow } from "./use-transfer-flow";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 const MAX_FILE_BYTES = 1048576;
 const NAME_MAX_LENGTH = 120;
@@ -105,6 +106,7 @@ function ExportPanel({
   selectedMenuId: string;
   onBusyChange: (key: TransferTab, busy: boolean) => void;
 }) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("MenuStudio");
   const menuLabel = useMenuLabel();
   const isNative = Capacitor.isNativePlatform();
@@ -173,7 +175,8 @@ function ExportPanel({
             variant={format === "json" ? "default" : "outline"}
             size="lg"
             className="sm:flex-1"
-            disabled={disabled}
+            title={viewAsLock.exportTitle}
+            disabled={disabled || viewAsLock.locked}
             onClick={() => void download(format)}
           >
             {pending === format ? <Spinner /> : <Download />}

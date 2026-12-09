@@ -25,6 +25,7 @@ import { formatReportDateTime } from "@/widgets/reports/ui/report-range";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { Card } from "@/components/ui/card";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 type TaxProviderCardProps = {
   token: string | null;
@@ -40,6 +41,7 @@ const KNOWN_ERRORS = [
 ] as const;
 
 export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("TaxInvoicing");
   const tc = useTranslations("ConfirmActions.money");
   const [envConfirmOpen, setEnvConfirmOpen] = useState(false);
@@ -275,8 +277,9 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
         <div className="flex flex-wrap gap-2">
           <Button
             type="submit"
+            title={viewAsLock.title}
             className="h-11 w-full sm:w-auto"
-            disabled={connectMutation.isPending || apiKey.trim().length < 8}
+            disabled={(connectMutation.isPending || apiKey.trim().length < 8) || viewAsLock.locked}
           >
             {connectMutation.isPending ? <Spinner /> : null}
             {connectMutation.isPending

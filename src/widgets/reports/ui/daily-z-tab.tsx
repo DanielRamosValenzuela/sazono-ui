@@ -18,6 +18,7 @@ import { downloadBlob } from "./download-blob";
 import { BodyCell, FootCell, HeadCell } from "./report-table";
 import { todayKey } from "./report-range";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 type DailyZTabProps = {
   token: string | null;
@@ -192,6 +193,7 @@ export function DailyZTab({
   enabled,
   startHour = 0,
 }: DailyZTabProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("Reports");
   const tDiscounts = useTranslations("Discounts");
   const [pickedDate, setDate] = useState<string | null>(null);
@@ -257,7 +259,13 @@ export function DailyZTab({
               })
             }
           />
-          <Button variant="outline" className="min-h-11 pointer-fine:min-h-0" disabled={!data} onClick={exportCsv}>
+          <Button
+            variant="outline"
+            className="min-h-11 pointer-fine:min-h-0"
+            title={viewAsLock.exportTitle}
+            disabled={!data || viewAsLock.locked}
+            onClick={exportCsv}
+          >
             <Download />
             {t("exportCsv")}
           </Button>

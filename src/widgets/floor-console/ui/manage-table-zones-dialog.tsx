@@ -28,6 +28,7 @@ import { floorApi } from "@/shared/api/floor-api";
 import type { FloorTable, TableZone } from "@/shared/types/floor";
 import { CheckboxRow, FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 type ManageTableZonesDialogProps = {
   accessToken: string;
@@ -42,6 +43,7 @@ export function ManageTableZonesDialog({
   tables,
   onClose,
 }: ManageTableZonesDialogProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("FloorConsole");
   const tc = useTranslations("ConfirmActions.floor.floor-zone-delete");
   const queryClient = useQueryClient();
@@ -221,10 +223,9 @@ export function ManageTableZonesDialog({
             />
             <Button
               type="submit"
+              title={viewAsLock.title}
               className="min-h-11"
-              disabled={
-                !newZoneName.trim() || createDuplicate || createZoneMutation.isPending
-              }
+              disabled={(!newZoneName.trim() || createDuplicate || createZoneMutation.isPending) || viewAsLock.locked}
             >
               {createZoneMutation.isPending ? <Spinner /> : <Plus className="size-4" />}
               {t("zoneCreateAction")}

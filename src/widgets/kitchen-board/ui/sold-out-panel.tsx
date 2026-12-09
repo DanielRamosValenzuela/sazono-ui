@@ -126,6 +126,7 @@ export function SoldOutPanel({
       <Button
         type="button"
         variant="outline"
+        data-tour="kitchen-sold-out"
         className="min-h-11 rounded-full px-4"
         onClick={() => setOpen(true)}
       >

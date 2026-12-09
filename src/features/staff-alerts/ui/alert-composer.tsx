@@ -15,6 +15,7 @@ import type { BranchRole } from "@/shared/types/auth";
 import { FieldLabel, TextArea } from "@/shared/ui/form-controls";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { cn } from "@/lib/utils";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 const MAX_LENGTH = 140;
 const ROLES: BranchRole[] = [
@@ -50,6 +51,7 @@ type AlertComposerProps = {
 };
 
 export function AlertComposer({ branchId, senderRoles }: AlertComposerProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("StaffAlerts");
   const roleLabel = useRoleLabel();
   const queryClient = useQueryClient();
@@ -200,8 +202,9 @@ export function AlertComposer({ branchId, senderRoles }: AlertComposerProps) {
       ) : null}
       <Button
         type="submit"
+        title={viewAsLock.title}
         className="h-11 w-full"
-        disabled={!canSend}
+        disabled={!canSend || viewAsLock.locked}
         aria-describedby={noRoles ? "staff-alert-no-roles" : undefined}
       >
         {mutation.isPending ? (

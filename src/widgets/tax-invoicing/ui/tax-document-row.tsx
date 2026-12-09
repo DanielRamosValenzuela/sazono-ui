@@ -18,6 +18,7 @@ import type { TaxDocument } from "@/shared/types/tax-documents";
 import { downloadBlob } from "@/widgets/reports/ui/download-blob";
 import { formatReportDateTime } from "@/widgets/reports/ui/report-range";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 type TaxDocumentRowProps = {
   doc: TaxDocument;
@@ -44,6 +45,7 @@ export function TaxDocumentRow({
   canRetry,
   onOpenBill,
 }: TaxDocumentRowProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("TaxInvoicing");
   const locale = useLocale();
   const detail = useServerDetailText();
@@ -194,7 +196,8 @@ export function TaxDocumentRow({
               size="sm"
               variant="outline"
               className="h-11 pointer-fine:sm:h-10"
-              disabled={pdfMutation.isPending}
+              title={viewAsLock.exportTitle}
+              disabled={pdfMutation.isPending || viewAsLock.locked}
               onClick={() => pdfMutation.mutate()}
             >
               {pdfMutation.isPending ? <Spinner /> : <FileText />}

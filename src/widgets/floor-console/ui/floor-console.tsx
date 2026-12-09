@@ -129,6 +129,7 @@ import {
   getMergeAvailability,
   useTableTransfer,
 } from "./table-transfer";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 interface CreateTableFormValues {
   code: string;
@@ -316,6 +317,7 @@ function isBillSettled(bill: CurrentBill | undefined) {
 }
 
 export function FloorConsole() {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("FloorConsole");
   const tAssign = useTranslations("ConfirmActions.floor.floor-assign-select");
   const tTake = useTranslations("ConfirmActions.floor.floor-take-table");
@@ -1124,7 +1126,10 @@ export function FloorConsole() {
           ) : (
           <>
           {visibleReadySummary.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-3xl border border-primary/20 bg-primary/6 p-3">
+            <div
+              data-tour="floor-ready"
+              className="flex flex-wrap items-center gap-2 rounded-3xl border border-primary/20 bg-primary/6 p-3"
+            >
               <Bell className="size-4 shrink-0 text-primary" />
               <span className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
                 {t("readyStripTitle")}
@@ -1186,7 +1191,12 @@ export function FloorConsole() {
               </details>
               <TileLegend t={t} className="mt-4 hidden md:flex" showLabel />
 
-              <div role="group" aria-label={t("tablesTitle")} className="mt-3 flex flex-wrap items-center gap-2">
+              <div
+                role="group"
+                data-tour="floor-filters"
+                aria-label={t("tablesTitle")}
+                className="mt-3 flex flex-wrap items-center gap-2"
+              >
                 {TABLE_FILTERS.filter(
                   (filter) => filter !== "pending" || canReadOpenBills,
                 ).map((filter) => (
@@ -1347,6 +1357,11 @@ export function FloorConsole() {
                       key={table.tableId}
                       type="button"
                       onClick={() => openTableDetail(table.tableId)}
+                      data-tour={
+                        table.tableId === tableGroups[0]?.tables[0]?.tableId
+                          ? "floor-table"
+                          : undefined
+                      }
                       aria-label={ariaLabel}
                       title={ariaLabel}
                       className={cn(
@@ -1512,8 +1527,9 @@ export function FloorConsole() {
 
                 <Button
                   type="submit"
+                  title={viewAsLock.title}
                   size="lg"
-                  disabled={!canCreateTables || createTableMutation.isPending}
+                  disabled={!canCreateTables || createTableMutation.isPending || viewAsLock.locked}
                 >
                   {createTableMutation.isPending ? (
                     <>
@@ -2284,6 +2300,7 @@ function BillAndCloseCard({
   onSubmit,
   t,
 }: BillAndCloseCardProps) {
+  const viewAsLock = useViewAsLock();
   return (
     <div className="space-y-4">
       {bill && canDiscount && bill.status !== "PAID" ? (
@@ -2371,8 +2388,9 @@ function BillAndCloseCard({
 
           <Button
             type="submit"
+            title={viewAsLock.title}
             size="lg"
-            disabled={!bill || !isSettled || isClosing}
+            disabled={!bill || !isSettled || isClosing || viewAsLock.locked}
           >
             {isClosing ? (
               <>

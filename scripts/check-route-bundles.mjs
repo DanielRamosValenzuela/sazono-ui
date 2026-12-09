@@ -48,6 +48,44 @@ const SOURCE_BOUNDARIES = [
     allowed: ["src/widgets/menu-studio/ui/lazy-dialogs.tsx"],
     hint: "importar MenuView desde ./lazy-dialogs",
   },
+  {
+    label: "info-tip",
+    specifier: /(^|\/)info-tip$/,
+    scope: "src/",
+    allowed: ["src/shared/ui/lazy-info-tip.tsx", "src/shared/ui/info-tip.test.ts", "src/shared/ui/lazy-info-tip.test.ts"],
+    hint: "usar LazyInfoTip de shared/ui/lazy-info-tip",
+  },
+  {
+    label: "driver.js",
+    specifier: /^driver\.js(\/.*)?$/,
+    scope: "src/",
+    allowed: ["src/features/help/ui/lazy-tour.ts"],
+    hint: "cargar driver.js solo desde src/features/help/ui/lazy-tour.ts",
+  },
+  {
+    label: "help-panel",
+    specifier: /(^|\/)help-panel$/,
+    scope: "src/",
+    allowed: ["src/features/help/ui/lazy-help-panel.ts"],
+    hint: "importar HelpPanel desde lazy-help-panel",
+  },
+  {
+    label: "view-as-banner",
+    specifier: /(^|\/)view-as-banner$/,
+    scope: "src/",
+    allowed: [
+      "src/widgets/admin-shell/ui/lazy-view-as.ts",
+      "src/widgets/admin-shell/ui/view-as-banner.test.ts",
+    ],
+    hint: "importar ViewAsBanner desde lazy-view-as",
+  },
+  {
+    label: "view-as-end-gate",
+    specifier: /(^|\/)view-as-end-gate$/,
+    scope: "src/",
+    allowed: ["src/widgets/admin-shell/ui/lazy-view-as.ts"],
+    hint: "importar ViewAsEndGate desde lazy-view-as",
+  },
 ];
 
 const STATIC_IMPORT =

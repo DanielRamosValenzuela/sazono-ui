@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { adminApi } from "@/shared/api/admin-api";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import type { StaffUser } from "@/shared/types/admin";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 
@@ -80,7 +81,15 @@ export function StaffCredentialsActions({
 
   return (
     <div>
-      <p className="text-sm font-medium">{t("title")}</p>
+      <div className="flex items-center gap-1">
+        <p className="text-sm font-medium">{t("title")}</p>
+        <LazyInfoTip
+          label={t("pinTipLabel")}
+          className="-my-0.5 pointer-coarse:-my-3"
+        >
+          {t("pinTip")}
+        </LazyInfoTip>
+      </div>
       <p className="mt-0.5 text-xs leading-6 text-muted-foreground">
         {t("hint")}
       </p>

@@ -46,6 +46,7 @@ import {
   ModifierTranslationInput,
 } from "./modifier-translation-input";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 type ModifierGroupsEditorProps = {
   branchId: string;
@@ -135,6 +136,7 @@ function GroupForm({
   onSubmit: (values: GroupFormValues, translatedName: string) => void;
   onCancel?: () => void;
 }) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("MenuStudio");
   const [name, setName] = useState(initial.name);
   const [selectionType, setSelectionType] = useState<ModifierSelectionType>(
@@ -353,9 +355,10 @@ function GroupForm({
       <div className="flex flex-wrap gap-2 sm:col-span-2">
         <Button
           type="submit"
+          title={viewAsLock.title}
           size="sm"
           className="min-h-11"
-          disabled={pending}
+          disabled={pending || viewAsLock.locked}
         >
           {pending ? <Spinner /> : null}
           {submitLabel}

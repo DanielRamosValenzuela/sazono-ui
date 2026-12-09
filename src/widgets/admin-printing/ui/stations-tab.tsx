@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { adminApi } from "@/shared/api/admin-api";
 import { printingApi } from "@/shared/api/printing-api";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import type { Printer, PrintStation } from "@/shared/types/printing";
 import {
   CheckboxRow,
@@ -53,6 +54,7 @@ export function StationsTab({ token, branchId }: TabProps) {
       <SectionCard
         title={t("stationsTitle")}
         description={t("stationsDescription")}
+        tip={<LazyInfoTip label={t("routingTipLabel")}>{t("routingTip")}</LazyInfoTip>}
       >
         <div className="space-y-2 rounded-2xl bg-muted/60 p-4 text-sm leading-6">
           <p className="font-medium">{t("numberFormat.title")}</p>

@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatMoney } from "@/shared/lib/format";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import {
   REPORT_FILTER_SUPPORT,
   type ReportFilterOptions,
@@ -288,6 +289,9 @@ export function ReportFilterBar({
           </Badge>
         ) : null}
       </Button>
+      <LazyInfoTip label={t("filtersTipLabel")} className="mb-1.5 pointer-coarse:mb-0">
+        {t("filtersTip")}
+      </LazyInfoTip>
 
       <SavedViewsMenu
         branchId={branchId}

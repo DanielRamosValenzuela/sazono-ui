@@ -23,6 +23,7 @@ import { ReportQueryState, ShareCell } from "./report-parts";
 import type { DateRange } from "./report-range";
 import { TableScroller, BodyCell, FootCell, HeadCell } from "./report-table";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 type SortKey = "amount" | "quantity";
 
@@ -237,6 +238,7 @@ export function HierarchyTab({
   isFiltered,
   onClearFilters,
 }: HierarchyTabProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("Reports");
   const locale = useLocale();
   const [groupBy, setGroupBy] = useState<HierarchyGroupBy>("category");
@@ -344,7 +346,8 @@ export function HierarchyTab({
         <Button
           variant="outline"
           className="ml-auto"
-          disabled={!ready || exportMutation.isPending}
+          title={viewAsLock.exportTitle}
+          disabled={!ready || exportMutation.isPending || viewAsLock.locked}
           onClick={() => exportMutation.mutate()}
         >
           {exportMutation.isPending ? <Spinner /> : <Download />}

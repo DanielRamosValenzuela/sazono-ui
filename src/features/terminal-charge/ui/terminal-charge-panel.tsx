@@ -23,6 +23,7 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { useServerDetailText } from "@/shared/lib/server-detail-text";
@@ -189,7 +190,12 @@ export function TerminalChargePanel({
     return (
       <div className="space-y-4">
         <FieldGroup>
-          <FieldLabel htmlFor="terminal-select">{t("terminal")}</FieldLabel>
+          <div className="flex items-center gap-1">
+            <FieldLabel htmlFor="terminal-select">{t("terminal")}</FieldLabel>
+            <LazyInfoTip label={t("infoStatesLabel")}>
+              <p>{t("infoStatesText")}</p>
+            </LazyInfoTip>
+          </div>
           <SelectInput
             id="terminal-select"
             value={terminalId}

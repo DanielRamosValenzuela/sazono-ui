@@ -13,6 +13,7 @@ import type {
   TaxDocumentType,
 } from "@/shared/types/tax-documents";
 import { FieldGroup, FieldLabel, SelectInput, TextInput } from "@/shared/ui/form-controls";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { dayBoundIso } from "@/widgets/admin-activity/ui/day-bounds";
 import { OrderDetailDialog } from "@/widgets/reports/ui/order-detail-dialog";
@@ -110,7 +111,10 @@ export function TaxDocumentsList({ token, branchId }: TaxDocumentsListProps) {
   return (
     <Card variant="plain" as="section" className="space-y-4 p-4 sm:p-6">
       <div>
-        <h2 className="text-lg font-semibold">{t("listTitle")}</h2>
+        <div className="flex items-center gap-1">
+          <h2 className="text-lg font-semibold">{t("listTitle")}</h2>
+          <LazyInfoTip label={t("retryTipLabel")}>{t("retryTip")}</LazyInfoTip>
+        </div>
         <p className="text-sm text-muted-foreground">{t("listDescription")}</p>
       </div>
 

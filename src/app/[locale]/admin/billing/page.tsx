@@ -18,7 +18,7 @@ export default async function AdminBillingPage({ params }: LocalePageProps) {
 
   return (
     <RouteMessages entry="page/admin/billing">
-      <RoleGate allow="platform">
+      <RoleGate allow="platformOwner">
         <MonthlyStatements />
       </RoleGate>
     </RouteMessages>

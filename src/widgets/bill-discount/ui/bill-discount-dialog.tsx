@@ -40,7 +40,9 @@ import {
   TextArea,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 const PIN_PATTERN = /^\d{4,6}$/;
 const AMOUNT_PATTERN = /^[1-9]\d{0,9}$/;
@@ -92,6 +94,7 @@ export function BillDiscountDialog({
   title,
   onClose,
 }: BillDiscountDialogProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("Discounts");
   const queryClient = useQueryClient();
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
@@ -468,7 +471,12 @@ export function BillDiscountDialog({
               submit();
             }}
           >
-            <h3 className="text-sm font-semibold">{t("newTitle")}</h3>
+            <div className="flex items-center gap-1">
+              <h3 className="text-sm font-semibold">{t("newTitle")}</h3>
+              <LazyInfoTip label={t("infoLimitLabel")}>
+                <p>{t("infoLimitText")}</p>
+              </LazyInfoTip>
+            </div>
 
             <FieldGroup>
               <FieldLabel htmlFor="discount-scope">{t("scopeLabel")}</FieldLabel>
@@ -673,8 +681,9 @@ export function BillDiscountDialog({
               </Button>
               <Button
                 type="submit"
+                title={viewAsLock.title}
                 className="min-h-11"
-                disabled={!canSubmit || createMutation.isPending}
+                disabled={!canSubmit || createMutation.isPending || viewAsLock.locked}
               >
                 {createMutation.isPending ? <Spinner /> : null}
                 {createMutation.isPending ? t("submitting") : t("submit")}

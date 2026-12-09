@@ -129,6 +129,7 @@ const COLLAPSE_CATEGORIES_THRESHOLD = 5;
 import { DietaryTagPicker } from "./dietary-tag-picker";
 import { DietaryTagBadges } from "@/shared/ui/dietary-tag-badges";
 import { sameTags, type DietaryTag } from "@/shared/lib/dietary-tags";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 const ITEM_TYPES: MenuItemType[] = [
   "FOOD",
@@ -275,6 +276,7 @@ export function MenuEditorPanel({
   onDeleteCategoryTranslation,
   onPublish,
 }: MenuEditorPanelProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("MenuStudio");
   const tPublish = useTranslations("ConfirmActions.menu.menu-publish");
   const availability = useMenuAvailability(accessToken);
@@ -605,6 +607,7 @@ export function MenuEditorPanel({
         {isDraft ? (
           <form
             noValidate
+            data-tour="menu-category-form"
             onSubmit={categoryForm.handleSubmit((values) => {
               onAddCategory(
                 menu.menuId,
@@ -671,7 +674,8 @@ export function MenuEditorPanel({
 
             <Button
               type="submit"
-              disabled={isAddingCategory}
+              title={viewAsLock.title}
+              disabled={isAddingCategory || viewAsLock.locked}
             >
               {isAddingCategory ? (
                 <>
@@ -811,6 +815,7 @@ function CategorySection({
   onDeleteItemTranslation,
   onDeleteCategoryTranslation,
 }: CategorySectionProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("MenuStudio");
   const locale = useLocale();
   const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false);
@@ -1050,8 +1055,9 @@ function CategorySection({
           <div className="flex flex-wrap gap-2">
             <Button
               type="submit"
+              title={viewAsLock.title}
               size="sm"
-              disabled={isUpdatingCategory || isUpsertingCategoryTranslation}
+              disabled={isUpdatingCategory || isUpsertingCategoryTranslation || viewAsLock.locked}
             >
               {isUpdatingCategory || isUpsertingCategoryTranslation ? (
                 <Spinner />
@@ -1425,7 +1431,8 @@ function CategorySection({
               <div className="flex flex-wrap gap-3">
                 <Button
                   type="submit"
-                  disabled={isAddingItem || !stations.length}
+                  title={viewAsLock.title}
+                  disabled={isAddingItem || !stations.length || viewAsLock.locked}
                 >
                   {isAddingItem ? (
                     <Spinner />
@@ -1447,6 +1454,7 @@ function CategorySection({
             <Button
               type="button"
               variant="outline"
+              data-tour="menu-add-item"
               onClick={() => setFormOpen(true)}
             >
               <PackagePlus className="size-4" />
@@ -1603,7 +1611,7 @@ function SortableItemCard({
       <DietaryTagBadges tags={item.dietaryTags} className="mt-2" />
       {availability ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-          <span className="flex items-center gap-3 text-sm">
+          <span data-tour="menu-availability" className="flex items-center gap-3 text-sm">
             <AvailabilitySwitch
               checked={item.isAvailable}
               disabled={availability.pendingIds.has(item.menuItemId)}
@@ -1698,6 +1706,7 @@ function EditItemDialog({
   onUpsertTranslation,
   onDeleteTranslation,
 }: EditItemDialogProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("MenuStudio");
   const imageInputRef = useRef<HTMLInputElement>(null);
   const tImage = useTranslations("ConfirmActions.menu.menu-item-image-remove");
@@ -2138,8 +2147,9 @@ function EditItemDialog({
           </Button>
           <Button
             type="submit"
+            title={viewAsLock.title}
             form="edit-item-form"
-            disabled={isUpdating || !stations.length}
+            disabled={isUpdating || !stations.length || viewAsLock.locked}
           >
             {isUpdating ? <Spinner /> : null}
             {isUpdating ? t("itemUpdateSubmitting") : t("itemUpdateSubmit")}

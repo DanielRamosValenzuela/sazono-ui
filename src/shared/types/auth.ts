@@ -26,7 +26,17 @@ export type AuthenticatedProfile = {
   restaurantSlug?: string | null;
   hasPin?: boolean;
   isRestaurantOwner?: boolean;
+  platformRole?: "OWNER" | "SUPPORT";
+  viewAs?: ViewAsInfo;
   branchRoles: StaffBranchRole[];
+};
+
+export type ViewAsInfo = {
+  sessionId: string;
+  restaurantName: string;
+  operatorFirstName: string;
+  expiresAt: string;
+  readOnly: true;
 };
 
 export type AuthResponse = {

@@ -46,7 +46,7 @@ export function RestaurantsDirectory() {
   const t = useTranslations("RestaurantsDirectory");
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const { accessToken, isClientReady } = useAdminSession();
+  const { accessToken, isClientReady, isPlatformSupport } = useAdminSession();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [created, setCreated] = useState<RestaurantBootstrapResponse | null>(
     null
@@ -102,16 +102,18 @@ export function RestaurantsDirectory() {
             {t("description")}
           </p>
         </div>
-        <Button
-          size="lg"
-          onClick={() => setIsFormOpen((open) => !open)}
-        >
-          {isFormOpen ? <X /> : <Plus />}
-          {isFormOpen ? t("closeForm") : t("registerCta")}
-        </Button>
+        {isPlatformSupport ? null : (
+          <Button
+            size="lg"
+            onClick={() => setIsFormOpen((open) => !open)}
+          >
+            {isFormOpen ? <X /> : <Plus />}
+            {isFormOpen ? t("closeForm") : t("registerCta")}
+          </Button>
+        )}
       </header>
 
-      {isFormOpen ? (
+      {isFormOpen && !isPlatformSupport ? (
         <RegisterRestaurantForm
           isPending={bootstrapMutation.isPending}
           onSubmit={(values) => bootstrapMutation.mutate(values)}
@@ -126,7 +128,7 @@ export function RestaurantsDirectory() {
         />
       ) : null}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div data-tour="restaurants-filters" className="flex flex-wrap items-center gap-3">
         <div className="relative w-full max-w-sm">
           <label htmlFor="restaurants-search" className="sr-only">
             {t("searchLabel")}
@@ -188,6 +190,7 @@ export function RestaurantsDirectory() {
             </p>
           ) : null}
           <ul
+            data-tour="restaurants-list"
             className={
               restaurantsQuery.isPlaceholderData
                 ? "grid grid-cols-1 gap-4 opacity-60 transition-opacity md:grid-cols-2"

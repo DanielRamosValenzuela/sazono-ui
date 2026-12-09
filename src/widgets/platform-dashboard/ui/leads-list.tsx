@@ -19,6 +19,7 @@ import type { Lead, LeadIntent, LeadStatus } from "@/shared/types/leads";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { SelectInput, TextInput } from "@/shared/ui/form-controls";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { TabBar } from "@/shared/ui/tab-bar";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatAppDateTime } from "@/shared/lib/format";
@@ -139,9 +140,14 @@ export function LeadsList() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-heading text-3xl font-bold tracking-tight">
-          {t("pageTitle")}
-        </h1>
+        <div className="flex items-center gap-2">
+          <h1 className="font-heading text-3xl font-bold tracking-tight">
+            {t("pageTitle")}
+          </h1>
+          <LazyInfoTip label={t("recipientsTipLabel")} side="bottom">
+            <p>{t("recipientsTipText")}</p>
+          </LazyInfoTip>
+        </div>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
           {t("pageDescription")}
         </p>

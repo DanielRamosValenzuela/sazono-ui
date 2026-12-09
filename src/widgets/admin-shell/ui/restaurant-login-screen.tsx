@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Link } from "@/i18n/navigation";
+import { helpHref } from "@/features/help/model/help-url";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import {
@@ -188,6 +189,15 @@ export function RestaurantLoginScreen({
               className="inline-flex items-center font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:min-h-11"
             >
               {t("changeRestaurant")}
+            </Link>
+            <Link
+              href={helpHref({
+                audience: "waiter",
+                back: `/r/${restaurantSlug}/login`,
+              })}
+              className="inline-flex items-center font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline pointer-coarse:min-h-11"
+            >
+              {t("helpLink")}
             </Link>
           </p>
         </div>

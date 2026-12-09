@@ -24,7 +24,9 @@ import {
 } from "@/shared/ui/form-controls";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { ViewAsButton } from "@/features/view-as/ui/view-as-button";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatAppDateTime } from "@/shared/lib/format";
 import { Card } from "@/components/ui/card";
@@ -78,6 +80,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
   const locale = useLocale();
   const queryClient = useQueryClient();
   const session = useAdminSession();
+  const isReadOnly = session.isPlatformSupport;
 
   const detailQuery = useQuery({
     queryKey: ["admin", "restaurants", "detail", restaurantId],
@@ -345,6 +348,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
           <Badge variant={isActive ? "success" : "neutral"}>
             {isActive ? tDirectory("statusActive") : tDirectory("statusInactive")}
           </Badge>
+          <ViewAsButton restaurantId={restaurantId} restaurantName={restaurant.name} />
         </div>
         <p className="mt-1.5 text-sm text-muted-foreground">
           {tDirectory("since", { date: createdAt })}
@@ -379,7 +383,10 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
             {t("editDescription")}
           </p>
 
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <fieldset
+            disabled={isReadOnly}
+            className="mt-6 grid min-w-0 gap-4 border-0 p-0 md:grid-cols-2"
+          >
             <FieldGroup>
               <FieldLabel htmlFor="detail-name">{tBootstrap("name")}</FieldLabel>
               <TextInput id="detail-name" required {...form.register("name")} />
@@ -558,29 +565,35 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 ))}
               </SelectInput>
             </FieldGroup>
-          </div>
+          </fieldset>
 
-          <Button
-            type="submit"
-            size="lg"
-            className="mt-7 w-full sm:w-auto"
-            disabled={
-              updateMutation.isPending ||
-              !form.formState.isDirty ||
-              rutInvalid ||
-              actecoInvalid ||
-              quotaBelowBranches
-            }
-          >
-            {updateMutation.isPending ? (
-              <>
-                <Spinner />
-                {t("saving")}
-              </>
-            ) : (
-              t("save")
-            )}
-          </Button>
+          {isReadOnly ? (
+            <InlineAlert tone="info" className="mt-7">
+              {t("supportReadOnly")}
+            </InlineAlert>
+          ) : (
+            <Button
+              type="submit"
+              size="lg"
+              className="mt-7 w-full sm:w-auto"
+              disabled={
+                updateMutation.isPending ||
+                !form.formState.isDirty ||
+                rutInvalid ||
+                actecoInvalid ||
+                quotaBelowBranches
+              }
+            >
+              {updateMutation.isPending ? (
+                <>
+                  <Spinner />
+                  {t("saving")}
+                </>
+              ) : (
+                t("save")
+              )}
+            </Button>
+          )}
         </form>
 
         <div className="space-y-6">
@@ -616,22 +629,24 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 ? t("statusActiveDescription")
                 : t("statusInactiveDescription")}
             </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              className="mt-5 w-full rounded-full"
-              disabled={statusMutation.isPending}
-              onClick={() => setStatusConfirmOpen(true)}
-            >
-              {statusMutation.isPending ? (
-                <Spinner />
-              ) : isActive ? (
-                t("deactivate")
-              ) : (
-                t("activate")
-              )}
-            </Button>
+            {isReadOnly ? null : (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className="mt-5 w-full rounded-full"
+                disabled={statusMutation.isPending}
+                onClick={() => setStatusConfirmOpen(true)}
+              >
+                {statusMutation.isPending ? (
+                  <Spinner />
+                ) : isActive ? (
+                  t("deactivate")
+                ) : (
+                  t("activate")
+                )}
+              </Button>
+            )}
           </Card>
 
           <Card variant="plain" as="section" className="p-6">

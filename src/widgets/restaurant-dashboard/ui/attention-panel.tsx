@@ -149,7 +149,12 @@ export function AttentionPanel({
   }
 
   return (
-    <div ref={containerRef} id={ATTENTION_PANEL_ID} className="scroll-mt-24">
+    <div
+      ref={containerRef}
+      id={ATTENTION_PANEL_ID}
+      data-tour="overview-attention"
+      className="scroll-mt-24"
+    >
       {content}
     </div>
   );

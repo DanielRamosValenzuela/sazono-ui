@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 export type ConfirmTone = "destructive" | "primary" | "warning";
 
@@ -57,6 +58,7 @@ export function ConfirmDialog({
   onConfirm,
 }: ConfirmDialogProps) {
   const t = useTranslations("Confirm");
+  const viewAsLock = useViewAsLock();
   const cancelRef = useRef<HTMLButtonElement>(null);
   const [reason, setReason] = useState("");
   const [typed, setTyped] = useState("");
@@ -134,11 +136,16 @@ export function ConfirmDialog({
             />
           </label>
         ) : null}
+        {viewAsLock.locked ? (
+          <p role="note" className="text-sm text-muted-foreground">
+            {viewAsLock.title}
+          </p>
+        ) : null}
         <DialogFooter className="flex-col-reverse gap-3 sm:flex-row-reverse sm:justify-start">
           <Button
             type="button"
             size="lg"
-            disabled={busy || !valid}
+            disabled={busy || !valid || viewAsLock.locked}
             onClick={handleConfirm}
             className={cn("w-full sm:w-auto", toneClass[tone])}
           >

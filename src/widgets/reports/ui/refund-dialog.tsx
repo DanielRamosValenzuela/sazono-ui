@@ -50,6 +50,7 @@ import { RefundItemsPicker } from "./refund-items-picker";
 import { RefundStatusPanel } from "./refund-status-panel";
 import { DetailGrid } from "./report-parts";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 const POLL_INTERVAL_MS = 3000;
 
@@ -148,6 +149,7 @@ function RefundForm({
   onClose,
   onPendingChange,
 }: RefundFormProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("Refunds");
   const tReports = useTranslations("Reports");
   const tPrint = useTranslations("BillPrint");
@@ -976,8 +978,9 @@ function RefundForm({
         </Button>
         <Button
           type="submit"
+          title={viewAsLock.title}
           className="h-11"
-          disabled={!canSubmit || mutation.isPending}
+          disabled={!canSubmit || mutation.isPending || viewAsLock.locked}
         >
           {mutation.isPending ? <Spinner /> : null}
           {mutation.isPending

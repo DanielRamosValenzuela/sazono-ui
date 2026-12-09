@@ -27,6 +27,7 @@ import type {
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 const MAX_CAPACITY = 24;
 
@@ -347,6 +348,7 @@ function TableEditRow({
   onCancel,
   onSave,
 }: TableEditRowProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("FloorConsole");
   const [code, setCode] = useState(table.code);
   const [name, setName] = useState(table.name);
@@ -434,9 +436,10 @@ function TableEditRow({
         <div className="flex flex-wrap gap-2 sm:col-span-3">
           <Button
             type="submit"
+            title={viewAsLock.title}
             size="sm"
             className="min-h-11"
-            disabled={!valid || isPending}
+            disabled={!valid || isPending || viewAsLock.locked}
           >
             {isPending ? <Spinner /> : <Check className="size-3.5" />}
             {t("manageTablesSave")}

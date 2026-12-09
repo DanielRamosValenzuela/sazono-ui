@@ -11,6 +11,7 @@ import { platformSettingsApi } from "@/shared/api/platform-settings-api";
 import type { SettingItem } from "@/shared/types/platform-settings";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import {
   SETTINGS_QUERY_KEY,
   groupSettings,
@@ -57,10 +58,22 @@ export function PlatformSettings() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="font-heading text-3xl font-bold tracking-tight">
-          {t("pageTitle")}
-        </h1>
+      <header data-tour="settings-intro">
+        <div className="flex items-center gap-2">
+          <h1 className="font-heading text-3xl font-bold tracking-tight">
+            {t("pageTitle")}
+          </h1>
+          <LazyInfoTip label={t("sourceTipLabel")} side="bottom">
+            <p>
+              {t("sourceTipText", {
+                db: t("sourceDb"),
+                env: t("sourceEnv"),
+                fallback: t("sourceDefault"),
+                reset: t("reset"),
+              })}
+            </p>
+          </LazyInfoTip>
+        </div>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
           {t("intro")}
         </p>

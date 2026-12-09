@@ -1,3 +1,5 @@
+import { isViewAsTab } from "@/shared/lib/view-as";
+
 const LAST_RESTAURANT_KEY = "sazono-last-restaurant-slug";
 
 export function getLastRestaurantSlug(): string | null {
@@ -9,6 +11,10 @@ export function getLastRestaurantSlug(): string | null {
 }
 
 export function rememberRestaurantSlug(slug: string) {
+  if (isViewAsTab()) {
+    return;
+  }
+
   try {
     window.localStorage.setItem(LAST_RESTAURANT_KEY, slug);
   } catch {

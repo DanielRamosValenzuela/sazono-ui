@@ -42,6 +42,7 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 
 type BillPayDialogProps = {
   accessToken: string;
@@ -520,7 +521,12 @@ export function BillPayDialog({
             ) : null}
 
             <FieldGroup>
-              <FieldLabel htmlFor="bill-pay-tip">{t("payTip")}</FieldLabel>
+              <div className="flex items-center gap-1">
+                <FieldLabel htmlFor="bill-pay-tip">{t("payTip")}</FieldLabel>
+                <LazyInfoTip label={t("infoGratuityLabel")}>
+                  <p>{t("infoGratuityText")}</p>
+                </LazyInfoTip>
+              </div>
               <TextInput
                 id="bill-pay-tip"
                 inputMode="numeric"

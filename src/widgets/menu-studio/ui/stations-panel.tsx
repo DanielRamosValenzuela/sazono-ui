@@ -43,6 +43,7 @@ import {
 } from "@/shared/ui/form-controls";
 import { EmptyHint, FieldError, textRules } from "./studio-primitives";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 const STATION_NAME_MAX_LENGTH = 80;
 
@@ -112,6 +113,7 @@ function StationEditForm({
   onSubmit: (values: StationFormValues) => void;
   onCancel: () => void;
 }) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("MenuStudio");
   const form = useForm<StationFormValues>({
     defaultValues: { name: station.name, stationType: station.stationType },
@@ -168,9 +170,10 @@ function StationEditForm({
       <div className="flex flex-wrap gap-2 sm:col-span-2">
         <Button
           type="submit"
+          title={viewAsLock.title}
           size="sm"
           className="min-h-11 pointer-fine:min-h-0"
-          disabled={isUpdating}
+          disabled={isUpdating || viewAsLock.locked}
         >
           {isUpdating ? <Spinner /> : null}
           {t("stationEditSave")}
@@ -200,6 +203,7 @@ export function StationsPanel({
   onCreate,
   onUpdate,
 }: StationsPanelProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("MenuStudio");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
@@ -406,8 +410,9 @@ export function StationsPanel({
 
           <Button
             type="submit"
+            title={viewAsLock.title}
             className="justify-self-start"
-            disabled={isCreating || isError}
+            disabled={isCreating || isError || viewAsLock.locked}
           >
             {isCreating ? (
               <>

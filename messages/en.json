@@ -16,6 +16,7 @@
       "BAR": "Bar",
       "CASHIER": "Cashier",
       "PLATFORM_ADMIN": "Platform admin",
+      "PLATFORM_SUPPORT": "Platform support",
       "unknown": "No role"
     },
     "staffStatus": {
@@ -292,6 +293,8 @@
   "AdminLeads": {
     "pageTitle": "Leads",
     "pageDescription": "People and restaurants that requested contact or a demo from the landing page.",
+    "recipientsTipLabel": "Who gets the notice for a new lead",
+    "recipientsTipText": "Each new lead is announced by email to the addresses in \"New lead notifications\" under Settings (up to 5). If that list is empty, the notice goes to the active accounts of the platform team.",
     "columnName": "Name",
     "columnEmail": "Email",
     "columnBusiness": "Restaurant",
@@ -557,7 +560,8 @@
     "menu_hiddenByScheduleItem": "{name}: from {when}",
     "menu_hiddenByScheduleItemNoDate": "{name}",
     "menu_emptyBySchedule_title": "No dishes available right now",
-    "menu_emptyBySchedule_description": "The categories above open up later. Check back in a while."
+    "menu_emptyBySchedule_description": "The categories above open up later. Check back in a while.",
+    "helpLink": "Need help?"
   },
   "PaymentReturn": {
     "loadingTitle": "Confirming your payment",
@@ -1263,6 +1267,8 @@
     "splitCopyLink": "Copy payment link",
     "splitLinkCopied": "Link copied.",
     "splitPeopleLabel": "Split between how many people?",
+    "infoSplitLabel": "How the bill is split",
+    "infoSplitText": "Here you split by amount: in equal parts or with your own amounts that add up to the pending balance. If the guest splits by items from their phone, that split shows up here already created.",
     "splitEven": "Split evenly",
     "splitAddParticipant": "Add another person",
     "splitBalanced": "The parts add up to the pending total.",
@@ -1537,6 +1543,10 @@
   },
   "KitchenBoard": {
     "printerOfflineBanner": "Printer offline",
+    "infoTimerLabel": "What the time colors mean",
+    "infoTimerText": "The time counts from when the order reached the station. From 10 minutes the ticket turns amber and from 20 it turns red; in Ready it stops counting.",
+    "infoBadgesLabel": "What the ticket labels and printer icon mean",
+    "infoBadgesText": "QR is an order the guest placed from their phone; Waiter is one entered by a waiter. The printer icon shows the kitchen ticket: green printed, amber pending and red if it failed (then you can tap Reprint).",
     "reprint": "Reprint",
     "reprintQueued": "Reprint sent to the queue.",
     "reprintError": "Could not reprint the ticket.",
@@ -1641,7 +1651,8 @@
     "restaurantPrompt": "Do you manage a restaurant?",
     "restaurantLink": "Go to the restaurant login",
     "backHome": "Back to home",
-    "forgotPassword": "Forgot your password?"
+    "forgotPassword": "Forgot your password?",
+    "helpLink": "Help signing in"
   },
   "RestaurantLoginScreen": {
     "subtitle": "Sign in with your account for this restaurant.",
@@ -1660,7 +1671,8 @@
     "retry": "Try again",
     "findRestaurant": "Find my restaurant",
     "changeRestaurant": "Switch restaurant",
-    "forgotPassword": "Forgot your password?"
+    "forgotPassword": "Forgot your password?",
+    "helpLink": "Help signing in"
   },
   "StaffLoginRequired": {
     "title": "Sign in to continue",
@@ -1807,7 +1819,9 @@
     "openingHoursBadge": "Scheduled",
     "openingHoursRiskyConfirm": "With a schedule on, QR ordering will close automatically outside the defined time ranges.",
     "openingHoursEmpty": "Add at least one time range or turn the schedule off.",
-    "openingHoursIncomplete": "Fill in the opening and closing time of every range."
+    "openingHoursIncomplete": "Fill in the opening and closing time of every range.",
+    "quotaTipLabel": "About the branch quota",
+    "quotaTip": "Your plan sets how many branches you can create. If you reach the limit, contact support to raise it."
   },
   "AdminStaff": {
     "title": "Add your team per branch",
@@ -1866,7 +1880,9 @@
       "pinConfirmTitle": "Reset the PIN?",
       "pinConfirmDescription": "{name} will have to create a new PIN the next time they sign in with their password.",
       "pinResetDone": "{name}'s PIN was reset.",
-      "pinError": "We could not reset the PIN. Try again."
+      "pinError": "We could not reset the PIN. Try again.",
+      "pinTipLabel": "What the PIN is",
+      "pinTip": "The PIN is 4 digits for signing in faster on a device. An Admin's PIN also approves discounts and refunds above the branch limits."
     },
     "nameRequired": "Enter the first and last name.",
     "noActiveBranch": "You need at least one active branch to add people.",
@@ -1887,7 +1903,9 @@
       "whatsapp": "Share via WhatsApp",
       "whatsappText": "Sign in to {restaurant} on Sazono with your email and password: {url}"
     },
-    "passwordTooShort": "The password must be at least {min} characters long."
+    "passwordTooShort": "The password must be at least {min} characters long.",
+    "roleTipLabel": "How roles work",
+    "roleTip": "A role applies only to the branch you pick. The same person can have another role in another branch: add it later with “Edit”."
   },
   "AdminPayments": {
     "pageTitle": "Payments",
@@ -1951,6 +1969,10 @@
     "notConnectedHintTransbank": "You have not connected your Transbank commerce code yet. Without it, your guests cannot pay with Webpay through the QR code.",
     "childCommerceCodeHint": "12 digits, no spaces or dashes.",
     "ownerOnlyNotice": "Only the restaurant owner (administrator of every branch) can connect, pause or disconnect payment accounts. You can see the status but not change it.",
+    "statusTipLabel": "What a preferred or paused gateway is",
+    "statusTip": "“Preferred” is the gateway your guests see first when paying by QR. If you pause it, it stays connected but isn't offered until you resume it.",
+    "environmentTipLabel": "What the environment is",
+    "environmentTip": "“Live” charges real money. “Sandbox” is for trying out the connection and does not charge real money.",
     "integrity": {
       "title": "Payments health",
       "description": "Checks that bill balances, refunds, terminal charges and payment attempts add up.",
@@ -2022,6 +2044,7 @@
     "closeMenu": "Close menu",
     "logout": "Sign out",
     "logoutSuccess": "Signed out. See you soon!",
+    "viewAsReadOnly": "This can't be done in the support view. Use Leave the view to finish.",
     "loginSuccess": "Welcome back!",
     "loginError": "We couldn't sign you in. Check your email and password and try again.",
     "refreshError": "We couldn't refresh your information. Check your connection and try again.",
@@ -2037,7 +2060,7 @@
     "navTerminals": "Card terminals",
     "changePassword": "Change password",
     "accountDisabled": "Your account was deactivated. Talk to your restaurant administrator.",
-    "helpLabel": "Help",
+    "helpLabel": "Contact support",
     "navActivity": "Activity",
     "inactiveBranchesTitle": "Your branches are deactivated",
     "inactiveBranchesDescription": "The branches where you work are deactivated. Ask an administrator to reactivate them.",
@@ -2061,7 +2084,9 @@
     "sessionClosedElsewhere": "Your session was closed from another device. Please sign in again.",
     "sessionReused": "We closed your session for security because it was used from somewhere else. Please sign in again.",
     "navSettings": "Settings",
-    "navSystem": "System status"
+    "navSystem": "System status",
+    "navPlatformTeam": "Platform team",
+    "helpOpen": "Open help"
   },
   "PlatformOverview": {
     "title": "Platform overview",
@@ -2179,6 +2204,7 @@
   },
   "RestaurantDetail": {
     "backToList": "Back to restaurants",
+    "supportReadOnly": "Your support account can only look at this restaurant. To change data or to activate or deactivate it, ask a platform owner for help.",
     "notFound": "We couldn't find this restaurant.",
     "loadError": "We couldn't load the restaurant. Refresh the page to try again.",
     "editTitle": "Edit restaurant",
@@ -2232,6 +2258,10 @@
     "tabsLabel": "Service view",
     "viewFloor": "Floor",
     "viewCounter": "Virtual table",
+    "infoVirtualLabel": "What is a virtual table?",
+    "infoVirtualText": "It is for walk-up guests who don't sit at a table. Each one has its own number (#N) and its own bill, and it is closed once it is paid and delivered.",
+    "infoGratuityLabel": "How the tip works",
+    "infoGratuityText": "The tip is added to the total to charge and cannot be larger than the payment amount. The branch sets the percentages; above 30% we ask you to confirm.",
     "title": "Virtual tables",
     "description": "Walk-up guests without a table. Each virtual table has its own bill.",
     "newOrder": "New virtual table",
@@ -2946,6 +2976,10 @@
     "kpiShowAll": "Show all metrics",
     "kpiShowLess": "Show less",
     "businessDayCaption": "Business day from {from} to {to}: late-night sales count toward the previous day.",
+    "businessDayTipLabel": "What the business day is",
+    "businessDayTip": "“Today” and the other periods follow the branch's business day, not the calendar: if it starts at 04:00, late-night sales count toward the previous day. The admin sets the hour in Branches.",
+    "filtersTipLabel": "How filters apply",
+    "filtersTip": "Active filters affect the summary above and the tab you are viewing. If a tab doesn't support a filter, it ignores it.",
     "zStraddleNote": "A bill paid in parts across midnight is assigned in full to the day of its last payment; expected cash is calculated by the time of each payment.",
     "zPartialCollections": "Collections on unclosed bills",
     "zPartialCollectionsHint": "{count, plural, one {# bill} other {# bills}}",
@@ -2961,6 +2995,10 @@
     "branch": "Branch",
     "since": "open since {time}",
     "expectedSoFar": "Expected cash",
+    "infoMovementLabel": "What adds to and subtracts from expected cash",
+    "infoMovementText": "It is the opening float plus cash sales and cash in, minus cash out and cash refunds. You record cash in and out yourself; refunds are recorded on their own.",
+    "infoRequiredLabel": "Register required for cash payments",
+    "infoRequiredText": "Each branch decides whether an open register is required to take cash payments; other payment methods don't need one. If it isn't required, cash you take without a register is not part of any cash count.",
     "statusOpen": "Open",
     "statusForced": "Forced close",
     "openingFloat": "Opening float",
@@ -3083,6 +3121,8 @@
     "previewTotal": "New total: {amount}",
     "previewRemaining": "Left to pay: {amount}",
     "maxHint": "Maximum allowed: {amount}",
+    "infoLimitLabel": "How the discount limit works",
+    "infoLimitText": "Each branch sets how much can be discounted without approval. If you go over it, an administrator must approve it with their PIN (administrators don't need approval).",
     "approvalTitle": "Approval required",
     "approvalDescription": "This discount is above the branch limit. An administrator must enter their PIN.",
     "approvalNoApprovers": "There are no administrators with a PIN in this branch.",
@@ -3320,6 +3360,8 @@
     "printCodeHint": "1 to 4 letters or numbers. Leave it empty to assign it automatically (01, 02...). Applies to new tickets.",
     "printsOn": "Prints on",
     "stationNoPrinter": "No printer: this station only shows on the kitchen board.",
+    "routingTipLabel": "How kitchen tickets are split",
+    "routingTip": "An order with products from several stations creates one kitchen ticket per station, and each prints on that station's printers. A station with no printer only shows on the kitchen board.",
     "saveStation": "Save station",
     "businessDay": {
       "title": "Business day",
@@ -3422,7 +3464,9 @@
         "description": "The device is already revoked. Its record will be permanently deleted.",
         "confirm": "Remove device"
       },
-      "regenerateCode": "Generate new code"
+      "regenerateCode": "Generate new code",
+      "pairTipLabel": "How to pair a device",
+      "pairTip": "Click “Pair device”, pick the device type and generate a code. Enter it on that device, in the kitchen screen, option “This screen prints”; it works only once."
     },
     "named": {
       "printTest": "Print test on {name}",
@@ -3559,7 +3603,9 @@
     "endOfList": "{count, plural, one {Showing # document} other {Showing # documents}}",
     "openBill": "View bill",
     "openBillAria": "View bill details: {label}",
-    "lastErrorGeneric": "The document could not be issued. Retry or check the tax details."
+    "lastErrorGeneric": "The document could not be issued. Retry or check the tax details.",
+    "retryTipLabel": "Retry or re-issue",
+    "retryTip": "“Retry” schedules a new submission of the document to the provider. “Re-issue” only appears on rejected receipts or ones too old to retry on their own; first check in OpenFactura that it doesn't already exist."
   },
   "ConfirmActions": {
     "money": {
@@ -3756,6 +3802,37 @@
         "discountPercent": "Discount threshold (%): will change from {from} to {to}",
         "discountAmount": "Discount threshold (amount): will change from {from} to {to}"
       },
+      "platform-admin-deactivate": {
+        "title": "Deactivate team account",
+        "description": "{name} will no longer be able to enter the Sazono panel. You can activate the account again at any time.",
+        "confirm": "Deactivate",
+        "impact": "{email} will not be able to sign in."
+      },
+      "platform-admin-activate": {
+        "title": "Activate team account",
+        "description": "{name} will be able to enter the panel again with the {role} role.",
+        "confirm": "Activate"
+      },
+      "platform-admin-promote": {
+        "title": "Make owner",
+        "description": "{name} will go from Support to Owner. This is a high-risk change.",
+        "confirm": "Make owner",
+        "impact": "An owner sees billing, changes the platform settings and manages this team, including the accounts of other people.",
+        "typedWord": "OWNER"
+      },
+      "platform-admin-demote": {
+        "title": "Change to support",
+        "description": "{name} will go from Owner to Support.",
+        "confirm": "Change to support",
+        "impact": "They will lose access to billing, settings and this team. They will still see restaurants, leads and the system status.",
+        "typedWord": "SUPPORT"
+      },
+      "platform-support-session-end": {
+        "title": "End the \"View as\" session",
+        "description": "The read-only view of {name} on {restaurant} will be closed.",
+        "confirm": "End session",
+        "impact": "They lose access to the restaurant right away. It is recorded in the restaurant's activity."
+      },
       "staff-save-risky": {
         "title": "Confirm access changes",
         "description": "A person will lose the ability to sign in, or will receive administrator permissions (money, team and settings).",
@@ -3773,7 +3850,42 @@
     "optionalLabel": "Note (optional)",
     "optionalHint": "For example, the transfer reference",
     "reasonCounter": "{count} of {max} characters",
-    "typedHint": "Type {word} to confirm"
+    "typedHint": "Type {word} to confirm",
+    "viewAsReadOnly": "You are in the support view, which is read-only. This action can't be done here.",
+    "viewAsNoExport": "The support view can't export or download data."
+  },
+  "ViewAs": {
+    "banner": {
+      "label": "Viewing {restaurant} as Sazono Support",
+      "readOnly": "read-only",
+      "expiresIn": "expires in {time}",
+      "exit": "Leave the view",
+      "forbidden": "This data isn't available in the support view."
+    },
+    "gate": {
+      "title": "The view has ended",
+      "descriptionExited": "You left the view of {restaurant} after {minutes, plural, one {# minute} other {# minutes}}.",
+      "descriptionEnded": "The view of {restaurant} ended after {minutes, plural, one {# minute} other {# minutes}}. It expired or was closed from Sazono.",
+      "close": "Close this tab",
+      "closeHint": "If the tab doesn't close by itself, close it yourself. To see the restaurant again, start another view from Platform."
+    },
+    "dialog": {
+      "trigger": "View as this restaurant",
+      "title": "View {restaurant} as Support",
+      "description": "A new tab will open showing what the restaurant's team sees.",
+      "pointReadOnly": "It is read-only: you can't change anything or export data.",
+      "pointDuration": "It lasts 30 minutes and closes by itself.",
+      "pointAudited": "It is recorded with your name and the reason, and the restaurant owner can see it.",
+      "reasonLabel": "Reason",
+      "reasonHint": "For example: the owner asked for help with their menu",
+      "reasonCounter": "{count} of {max} characters (minimum {min})",
+      "submit": "Open the view",
+      "cancel": "Cancel",
+      "error": "Couldn't start the view. Try again.",
+      "blockedTitle": "The view is ready",
+      "blockedDescription": "Your browser blocked the new tab. Open it with this button.",
+      "open": "Open the restaurant view"
+    }
   },
   "CardTerminals": {
     "charge": {
@@ -3797,6 +3909,8 @@
         "CANCELLED": "The charge was cancelled",
         "EXPIRED": "The customer did not pay in time"
       },
+      "infoStatesLabel": "What the terminal charge states mean",
+      "infoStatesText": "The charge can end up approved, declined, cancelled or expired (the customer did not pay in time). If the terminal does not confirm, you will see “We do not know if the card was charged”: do not charge again until you check the receipt.",
       "unknownTitle": "We do not know if the card was charged",
       "unknownBody": "The terminal did not confirm the result. Do not charge again yet: check the receipt or the terminal and tell us what happened.",
       "resolveLegend": "Charge result",
@@ -3907,7 +4021,9 @@
     "split": "Split the bill",
     "restaurantLogin": "Restaurant sign in",
     "recoverPassword": "Recover password",
-    "resetPassword": "New password"
+    "resetPassword": "New password",
+    "help": "Help center",
+    "helpDescription": "Guides for waiters, kitchen, cashiers, administrators and diners."
   },
   "ApiErrors": {
     "network": "We couldn't reach the server. Check your connection and try again.",
@@ -4116,6 +4232,17 @@
       "SPLIT_PARTICIPANT_NOT_FOUND": "This payment link is no longer valid. Ask the staff for a new one.",
       "PAYMENT_ACCOUNT_NOT_FOUND": "There is no connected account for that gateway.",
       "PLATFORM_STATEMENT_NOT_FOUND": "There is no issued statement for that period.",
+      "PLATFORM_OWNER_REQUIRED": "Only platform owners can do this. Ask an owner to do it for you.",
+      "IMPERSONATION_READ_ONLY": "You are viewing the restaurant in read-only mode, so nothing can be saved or changed. Close \"View as\" to go back to your panel.",
+      "IMPERSONATION_FORBIDDEN": "This data is hidden in \"View as\" mode for security. If you need it, ask the restaurant.",
+      "SUPPORT_SESSION_NOT_FOUND": "We could not find that \"View as\" session. Open it again from the restaurant detail.",
+      "SUPPORT_SESSION_ENDED": "The \"View as\" session ended or expired. Open a new one from the restaurant detail.",
+      "SUPPORT_SESSION_LIMIT": "You already have the maximum of 3 \"View as\" sessions open. Close one before opening another.",
+      "PLATFORM_ADMIN_NOT_FOUND": "We could not find that team account. Refresh the list and try again.",
+      "PLATFORM_ADMIN_SELF_CHANGE": "You cannot change your own account. Ask another owner to do it.",
+      "PLATFORM_LAST_OWNER": "At least one active owner must remain. Make someone else an owner before this change.",
+      "PLATFORM_ADMIN_EMAIL_IN_USE": "That email already has an account on the platform panel. Use a different email.",
+      "PLATFORM_ADMIN_INACTIVE": "Your platform panel account is deactivated. Ask an owner to activate it.",
       "PRINT_JOB_NOT_FOUND": "That print job no longer exists. Refresh the screen.",
       "PRINT_DEVICE_NOT_FOUND": "That print device no longer exists. Refresh the screen.",
       "STAFF_USER_NOT_FOUND": "That user no longer exists in your restaurant. Refresh the list.",
@@ -4683,6 +4810,10 @@
     "loadError": "We could not load the settings. Try again.",
     "retry": "Retry",
     "empty": "There are no settings available yet.",
+    "sourceTipLabel": "Which value is used",
+    "sourceTipText": "The first one that exists wins: \"{db}\", then \"{env}\" and finally \"{fallback}\". \"{reset}\" deletes what is saved here and goes back to the environment or the default value.",
+    "reasonTipLabel": "Why a reason is required",
+    "reasonTipText": "A sensitive setting requires a reason of {min} to {max} characters. It is kept in the history with your name and the date.",
     "groups": {
       "mail": "Email",
       "staffApp": "Staff app",
@@ -4764,9 +4895,104 @@
     "historyArrow": "changed to",
     "historyReason": "Reason: {reason}"
   },
+  "PlatformTeam": {
+    "title": "Platform team",
+    "description": "The people who sign in to the Sazono panel. Here you create support accounts, deactivate them or change their role.",
+    "createCta": "Create support account",
+    "adminsTitle": "Panel accounts",
+    "adminsDescription": "An owner can do everything. Support is view-only, to help restaurants.",
+    "tableLabel": "Platform team accounts",
+    "roleInfoLabel": "What each role can do",
+    "roleInfoOwner": "Owner: full access. Restaurants, billing, platform settings and this team.",
+    "roleInfoSupport": "Support: view-only. Sees restaurants, leads and the system status, changes the status of a lead and can use \"View as\" to look at a restaurant without editing anything. Does not see billing or change settings.",
+    "columnName": "Name",
+    "columnEmail": "Email",
+    "columnRole": "Role",
+    "columnStatus": "Status",
+    "columnCreated": "Created",
+    "columnActions": "Actions",
+    "roles": {
+      "OWNER": "Owner",
+      "SUPPORT": "Support"
+    },
+    "you": "You",
+    "selfHint": "You cannot change your own account. Ask another owner to do it.",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "changeRole": "Change role",
+    "deactivateAria": "Deactivate {name}",
+    "activateAria": "Activate {name}",
+    "changeRoleAria": "Change the role of {name}",
+    "adminsEmpty": "There are no accounts in the team yet.",
+    "adminsError": "We could not load the team. Check your connection and try again.",
+    "retry": "Retry",
+    "updateSuccess": "Account updated.",
+    "updateError": "We could not update the account. Please try again.",
+    "create": {
+      "title": "Create support account",
+      "description": "The person will enter the panel with this email and password. They will be able to look things up, but not see billing or change settings.",
+      "email": "Email",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "password": "Initial password",
+      "passwordHint": "Share it through a secure channel. The person can change it after signing in.",
+      "role": "Role",
+      "roleHint": "Only support accounts are created from here. An owner can promote the account later.",
+      "rulesTitle": "The password must have",
+      "ruleLength": "Between {min} and {max} characters (required)",
+      "ruleMixed": "Letters and numbers (recommended)",
+      "ruleStrong": "{length} characters or more, or a symbol (recommended)",
+      "strengthLabel": "Password strength",
+      "strength": {
+        "empty": "Type a password",
+        "weak": "Weak",
+        "fair": "Fair",
+        "strong": "Strong"
+      },
+      "submit": "Create account",
+      "cancel": "Cancel",
+      "success": "Support account created for {name}.",
+      "error": "We could not create the account. Please try again."
+    },
+    "errors": {
+      "emailRequired": "Enter the email.",
+      "emailInvalid": "Enter a valid email, for example name@domain.com.",
+      "firstNameRequired": "Enter the first name.",
+      "lastNameRequired": "Enter the last name.",
+      "nameTooLong": "Use at most {max} characters.",
+      "passwordRequired": "Enter an initial password.",
+      "passwordTooShort": "Use at least {min} characters.",
+      "passwordTooLong": "Use at most {max} characters."
+    },
+    "sessionsTitle": "Recent support sessions",
+    "sessionsDescription": "Who entered a restaurant with \"View as\", for what reason and until when. The latest {count} are shown.",
+    "sessionsTableLabel": "Recent support sessions",
+    "sessionsColumnOperator": "Person",
+    "sessionsColumnRestaurant": "Restaurant",
+    "sessionsColumnReason": "Reason",
+    "sessionsColumnStarted": "Started",
+    "sessionsColumnEnd": "Ended",
+    "sessionsEmptyTitle": "There are no sessions yet",
+    "sessionsEmptyDescription": "When someone uses \"View as\" on a restaurant, it will be recorded here with their reason.",
+    "sessionsError": "We could not load the support sessions. Check your connection and try again.",
+    "sessionStatus": {
+      "ACTIVE": "Active",
+      "ENDED": "Ended",
+      "EXPIRED": "Expired"
+    },
+    "sessionExpiresAt": "Expires {date}",
+    "sessionsTipLabel": "What \"View as\" is",
+    "sessionsTipText": "\"View as\" opens a read-only view of a restaurant for 30 minutes. Each session is recorded here with the person, the reason and the time, and the restaurant owner can see it.",
+    "sessionEnd": "End session",
+    "sessionEndAria": "End the session of {name} on {restaurant}",
+    "sessionEndSuccess": "Session ended.",
+    "sessionEndError": "We could not end the session. Please try again."
+  },
   "PlatformSystem": {
     "pageTitle": "System status",
     "pageDescription": "Check at a glance whether email, security, payments and the other integrations are properly configured. It only tells you whether each item is ready: keys and secrets are never shown.",
+    "levelsTipLabel": "What each level means",
+    "levelsTipText": "\"{ok}\": the item is ready. \"{warning}\": something needs attention and should be fixed. \"{off}\": the item is not active, which may be intentional.",
     "generatedAt": "Updated on {date} · Environment: {env}",
     "refresh": "Refresh",
     "bannerWarnings": "{count, plural, one {# item needs attention} other {# items need attention}}",
@@ -4878,6 +5104,84 @@
           "hint": "Set PRINTING_PAIRING_SECRET in the server environment."
         }
       }
+    }
+  },
+  "Help": {
+    "title": "Help center",
+    "subtitle": "Short guides for every role. Pick your profile, search a word or browse the topics.",
+    "searchLabel": "Search help",
+    "searchPlaceholder": "Search, for example: bill, printer, PIN",
+    "searchSubmit": "Search",
+    "audienceLabel": "Show help for",
+    "audiences": {
+      "diner": "Diner",
+      "waiter": "Waiter",
+      "kitchen": "Kitchen and bar",
+      "cashier": "Cashier",
+      "supervisor": "Supervisor",
+      "admin": "Administrator",
+      "platform": "Platform",
+      "support": "Support"
+    },
+    "categories": {
+      "getting-started": "Getting started",
+      "daily-work": "Daily work",
+      "orders-and-tables": "Orders and tables",
+      "payments": "Payments",
+      "cash": "Cash register",
+      "menu": "Menu",
+      "team": "Team",
+      "printing": "Printing",
+      "reports": "Reports",
+      "account": "Access and profile",
+      "platform": "Platform",
+      "troubleshooting": "When something fails"
+    },
+    "resultsCount": "{count, plural, one {# guide found} other {# guides found}}",
+    "loadError": "We couldn't load the help. Check your connection and try again.",
+    "retry": "Retry",
+    "emptyTitle": "There are no guides for this profile yet",
+    "emptyDescription": "We are preparing them. If you need something now, write to us and we will help.",
+    "noResultsTitle": "We found no guides for “{query}”",
+    "noResultsDescription": "Try another word, switch profile above or write to us.",
+    "clearSearch": "See all guides",
+    "contactSupport": "Contact support",
+    "contactFallback": "If you need more help, talk to the person who manages your restaurant.",
+    "articleNotFoundTitle": "We couldn't find this guide",
+    "articleNotFoundDescription": "It may have changed or it may belong to another profile.",
+    "backToList": "See all guides",
+    "openArticle": "Open this guide",
+    "related": "Related guides",
+    "back": "Back",
+    "backHome": "Back to home",
+    "backAdmin": "Back to the dashboard",
+    "backStaff": "Back to the app",
+    "tipLabel": "Tip",
+    "warningLabel": "Important"
+  },
+  "HelpPanel": {
+    "title": "Help",
+    "searchLabel": "Search help",
+    "searchPlaceholder": "What do you need to do?",
+    "searchSubmit": "Search",
+    "thisScreen": "Help for this screen",
+    "loading": "Loading…",
+    "loadError": "We couldn't load the help.",
+    "retry": "Retry",
+    "none": "There are no guides for this screen yet.",
+    "tourStart": "Take the tour of this screen",
+    "tourReplay": "Repeat the tour of this screen",
+    "tourUnavailable": "The tour is not available right now.",
+    "tourError": "We couldn't start the tour. Try again.",
+    "openCenter": "Open the help center",
+    "contactSupport": "Contact support",
+    "tour": {
+      "next": "Next",
+      "previous": "Previous",
+      "done": "Done",
+      "close": "Close tour",
+      "skip": "Skip tour",
+      "progress": "{current} of {total}"
     }
   }
 }

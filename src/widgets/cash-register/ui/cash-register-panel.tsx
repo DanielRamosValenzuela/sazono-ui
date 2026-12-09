@@ -28,6 +28,7 @@ import {
 import { digitsOnly, errorMessage, formatDateTime } from "./cash-helpers";
 import { CloseSheet, MovementSheet, Row } from "./cash-sheets";
 import { pollInterval } from "@/shared/lib/poll-interval";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { Card } from "@/components/ui/card";
 
@@ -193,16 +194,24 @@ export function CashRegisterPanel() {
           </Button>
         </InlineAlert>
       ) : current ? (
-        <Card variant="plain" as="section" className="space-y-4 p-5">
+        <Card
+          variant="plain"
+          as="section"
+          data-tour="caja-session"
+          className="space-y-4 p-5"
+        >
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-sm text-muted-foreground">
                 {current.registerLabel} ·{" "}
                 {t("since", { time: formatDateTime(current.openedAt, locale) })}
               </p>
-              <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">
-                {t("expectedSoFar")}
-              </p>
+              <div className="mt-1 flex items-center gap-1 text-xs uppercase tracking-wide text-muted-foreground">
+                <p>{t("expectedSoFar")}</p>
+                <LazyInfoTip label={t("infoMovementLabel")}>
+                  <p>{t("infoMovementText")}</p>
+                </LazyInfoTip>
+              </div>
               <p className="font-heading text-4xl font-bold">
                 {formatMoney(current.expectedCash)}
               </p>
@@ -241,6 +250,7 @@ export function CashRegisterPanel() {
             <Button
               size="lg"
               variant="outline"
+              data-tour="caja-movement"
               onClick={() => setMovementOpen(true)}
             >
               <ArrowUpFromLine />
@@ -248,6 +258,7 @@ export function CashRegisterPanel() {
             </Button>
             <Button
               size="lg"
+              data-tour="caja-close"
               onClick={() =>
                 setCloseTarget({ session: current, forced: false })
               }
@@ -302,10 +313,18 @@ export function CashRegisterPanel() {
           ) : null}
         </Card>
       ) : canOpen ? (
-        <Card variant="plain" as="section" className="space-y-4 p-5">
+        <Card
+          variant="plain"
+          as="section"
+          data-tour="caja-session"
+          className="space-y-4 p-5"
+        >
           <div className="flex items-center gap-2">
             <Wallet className="size-5 text-primary" />
             <h2 className="text-lg font-semibold">{t("openTitle")}</h2>
+            <LazyInfoTip label={t("infoRequiredLabel")}>
+              <p>{t("infoRequiredText")}</p>
+            </LazyInfoTip>
           </div>
           <p className="text-sm text-muted-foreground">{t("openHint")}</p>
           <FieldGroup>
@@ -332,6 +351,7 @@ export function CashRegisterPanel() {
           <Button
             size="lg"
             className="w-full"
+            data-tour="caja-open"
             disabled={openingFloat === "" || openMutation.isPending}
             onClick={() => openMutation.mutate()}
           >

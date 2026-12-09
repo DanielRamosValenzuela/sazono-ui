@@ -16,6 +16,7 @@ import { taxDocumentsApi } from "@/shared/api/tax-documents-api";
 import { Link } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { useAdminSessionStore } from "@/features/admin-session/model/admin-session.store";
+import { isViewAsTab } from "@/shared/lib/view-as";
 import { Card } from "@/components/ui/card";
 
 type StepState = "done" | "pending" | "unknown";
@@ -38,6 +39,10 @@ function readDismissed(branchId: string) {
 }
 
 function writeDismissed(branchId: string) {
+  if (isViewAsTab()) {
+    return;
+  }
+
   try {
     window.localStorage.setItem(DISMISS_KEY_PREFIX + branchId, "1");
   } catch {
@@ -219,6 +224,7 @@ export function SetupChecklist({ branchId }: { branchId: string }) {
       aria-label={t("title")}
       variant="plain"
       as="section"
+      data-tour="overview-checklist"
       className="p-5 sm:p-6"
     >
       <div className="flex items-start justify-between gap-3">

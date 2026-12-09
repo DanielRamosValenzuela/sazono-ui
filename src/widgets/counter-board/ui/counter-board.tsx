@@ -41,6 +41,7 @@ import { getCounterBoard } from "@/shared/api/counter-board-api";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { TextInput } from "@/shared/ui/form-controls";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { TabBar } from "@/shared/ui/tab-bar";
 import {
   AbandonSessionDialog,
@@ -94,17 +95,23 @@ export function FloorCounterToggle({
   const views: ServiceView[] = ["floor", "counter"];
 
   return (
-    <TabBar
-      variant="segmented"
-      tabs={views.map((view) => ({
-        id: view,
-        label: view === "floor" ? t("viewFloor") : t("viewCounter"),
-      }))}
-      value={value}
-      onChange={onChange}
-      label={t("tabsLabel")}
-      idPrefix="service-view"
-    />
+    <div data-tour="floor-service-view" className="flex items-center gap-1">
+      <TabBar
+        variant="segmented"
+        className="min-w-0 flex-1"
+        tabs={views.map((view) => ({
+          id: view,
+          label: view === "floor" ? t("viewFloor") : t("viewCounter"),
+        }))}
+        value={value}
+        onChange={onChange}
+        label={t("tabsLabel")}
+        idPrefix="service-view"
+      />
+      <LazyInfoTip label={t("infoVirtualLabel")} side="bottom">
+        <p>{t("infoVirtualText")}</p>
+      </LazyInfoTip>
+    </div>
   );
 }
 

@@ -40,6 +40,8 @@ import {
   usePrintingErrorMessage,
 } from "./printing-shared";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 const KINDS: PrintDeviceKind[] = ["ANDROID_APP", "BROWSER"];
 
@@ -144,6 +146,11 @@ export function DevicesTab({ token, branchId }: TabProps) {
     <SectionCard
       title={t("devices.title")}
       description={t("devices.description")}
+      tip={
+        <LazyInfoTip label={t("devices.pairTipLabel")}>
+          {t("devices.pairTip")}
+        </LazyInfoTip>
+      }
       actions={
         <Button
           type="button"
@@ -425,6 +432,7 @@ function CreateDeviceForm({
   printers: Printer[];
   onCreated: (result: PairingResult) => void;
 }) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("AdminPrinting");
   const queryClient = useQueryClient();
   const describeError = usePrintingErrorMessage();
@@ -525,8 +533,9 @@ function CreateDeviceForm({
       <div className="flex flex-col-reverse gap-3 sm:flex-row-reverse sm:justify-start">
         <Button
           type="submit"
+          title={viewAsLock.title}
           size="lg"
-          disabled={mutation.isPending}
+          disabled={mutation.isPending || viewAsLock.locked}
           className="w-full sm:w-auto"
         >
           {mutation.isPending ? <Spinner /> : null}

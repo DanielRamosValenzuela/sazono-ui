@@ -60,7 +60,7 @@ export function SettingRow({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-medium">{label}</h3>
-            <Badge variant={SOURCE_TONE[item.source]}>
+            <Badge variant={SOURCE_TONE[item.source]} data-tour="settings-source">
               {t(SOURCE_LABEL_KEY[item.source])}
             </Badge>
             {item.public ? <Badge variant="warning">{t("publicTag")}</Badge> : null}
@@ -75,6 +75,7 @@ export function SettingRow({
           <Button
             variant="outline"
             size="sm"
+            data-tour="settings-edit"
             disabled={disabled}
             aria-label={t("editAria", { label })}
             onClick={() => onEdit(item)}
@@ -97,6 +98,7 @@ export function SettingRow({
           <Button
             variant="ghost"
             size="sm"
+            data-tour="settings-history"
             disabled={disabled}
             aria-label={t("historyAria", { label })}
             onClick={() => onHistory(item)}

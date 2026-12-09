@@ -1,4 +1,8 @@
 import { publicEnv } from "@/shared/config/public-env";
+import { isViewAsTab, VIEW_AS_END_PATH } from "@/shared/lib/view-as";
+
+const VIEW_AS_READ_ONLY_MESSAGE =
+  "La vista de soporte es de solo lectura. No se puede modificar nada desde aquí.";
 
 const TIMEOUT_MESSAGE =
   "La conexión está lenta. Revisa que la acción no se haya aplicado antes de reintentar.";
@@ -33,6 +37,12 @@ export class ApiError extends Error {
 
     return this.status === 0 ? "NETWORK_ERROR" : null;
   }
+}
+
+export function viewAsReadOnlyError() {
+  return new ApiError(VIEW_AS_READ_ONLY_MESSAGE, 403, {
+    code: "IMPERSONATION_READ_ONLY",
+  });
 }
 
 export function isApiTimeout(error: unknown) {
@@ -210,6 +220,10 @@ async function sendRequest<T>(
   path: string,
   { token, body, method = "GET", signal, headers, timeoutMs }: RequestOptions
 ): Promise<T> {
+  if (method !== "GET" && path !== VIEW_AS_END_PATH && isViewAsTab()) {
+    throw viewAsReadOnlyError();
+  }
+
   const isFormData = body instanceof FormData;
   const controller = new AbortController();
   const limitMs = resolveTimeoutMs(timeoutMs, method, isFormData);

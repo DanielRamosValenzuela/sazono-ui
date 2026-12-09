@@ -17,6 +17,7 @@ const areas = {
       "PasswordRecovery",
     ],
   },
+  help: { include: ["AppError", "Shared", "Help"] },
   login: {
     include: [
       "AppError",

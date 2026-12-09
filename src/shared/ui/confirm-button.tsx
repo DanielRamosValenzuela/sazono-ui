@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 type ConfirmButtonProps = {
   confirmLabel: string;
@@ -17,6 +18,7 @@ export function ConfirmButton({
   variant,
   ...props
 }: ConfirmButtonProps) {
+  const viewAsLock = useViewAsLock();
   const [isArmed, setIsArmed] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -46,6 +48,8 @@ export function ConfirmButton({
     <Button
       {...props}
       variant={isArmed ? "destructive" : variant}
+      disabled={props.disabled || viewAsLock.locked}
+      title={viewAsLock.title ?? props.title}
       onClick={handleClick}
     >
       {isArmed ? confirmLabel : children}

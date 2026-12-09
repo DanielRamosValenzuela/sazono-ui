@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { authApi } from "@/shared/api/auth-api";
 import { ApiError } from "@/shared/api/http-client";
 import { getApiErrorCode } from "@/shared/lib/api-error-code";
+import { isViewAsTab, markViewAsEnded } from "@/shared/lib/view-as";
 import { useAdminSessionStore } from "./admin-session.store";
 
 const SESSION_REFRESH_MARGIN_MS = 60_000;
@@ -64,9 +65,18 @@ export function expireStoredSession(
     return;
   }
 
+  const viewAs = isViewAsTab();
+
+  if (viewAs) {
+    markViewAsEnded("expired");
+  }
+
   clearSession();
   queryClient.clear();
-  toast.error(message, { id: "session-expired" });
+
+  if (!viewAs) {
+    toast.error(message, { id: "session-expired" });
+  }
 }
 
 function startRefresh(

@@ -23,7 +23,7 @@ function formatMonthLabel(month: string, locale: string) {
 export function PlatformOverview() {
   const t = useTranslations("PlatformOverview");
   const locale = useLocale();
-  const { accessToken, isClientReady } = useAdminSession();
+  const { accessToken, isClientReady, isPlatformSupport } = useAdminSession();
 
   const metricsQuery = useQuery({
     queryKey: ["admin", "platform-metrics"],
@@ -61,6 +61,7 @@ export function PlatformOverview() {
       ) : null}
 
       <section
+        data-tour="platform-stats"
         aria-label={t("statsAria")}
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
@@ -109,50 +110,57 @@ export function PlatformOverview() {
           aria-label={t("businessAria")}
           className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
         >
-          <StatCard
-            label={t("lastMonthFee")}
-            value={
-              totals?.lastClosedMonthFee !== undefined
-                ? formatMoney(totals.lastClosedMonthFee)
-                : "—"
-            }
-            hint={
-              feePeriod
-                ? t("lastMonthFeeHint", { month: feePeriod })
-                : undefined
-            }
-            icon={<Percent />}
-            isLoading={metricsQuery.isLoading}
-          />
-          <StatCard
-            label={t("pendingStatements")}
-            value={String(totals?.pendingStatementsCount ?? "—")}
-            hint={t("pendingStatementsHint")}
-            footer={
-              <Link
-                href="/admin/billing"
-                className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
-              >
-                {t("pendingStatementsLink")}
-              </Link>
-            }
-            icon={<FileText />}
-            isLoading={metricsQuery.isLoading}
-          />
-          <StatCard
-            label={t("newLeads")}
-            value={String(totals?.newLeadsCount ?? "—")}
-            footer={
-              <Link
-                href="/admin/leads"
-                className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
-              >
-                {t("newLeadsLink")}
-              </Link>
-            }
-            icon={<Inbox />}
-            isLoading={metricsQuery.isLoading}
-          />
+          {isPlatformSupport ? null : (
+            <>
+              <StatCard
+                label={t("lastMonthFee")}
+                value={
+                  totals?.lastClosedMonthFee !== undefined
+                    ? formatMoney(totals.lastClosedMonthFee)
+                    : "—"
+                }
+                hint={
+                  feePeriod
+                    ? t("lastMonthFeeHint", { month: feePeriod })
+                    : undefined
+                }
+                icon={<Percent />}
+                isLoading={metricsQuery.isLoading}
+              />
+              <StatCard
+                label={t("pendingStatements")}
+                value={String(totals?.pendingStatementsCount ?? "—")}
+                hint={t("pendingStatementsHint")}
+                footer={
+                  <Link
+                    href="/admin/billing"
+                    className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t("pendingStatementsLink")}
+                  </Link>
+                }
+                icon={<FileText />}
+                isLoading={metricsQuery.isLoading}
+              />
+            </>
+          )}
+          <div data-tour="platform-leads">
+            <StatCard
+              label={t("newLeads")}
+              value={String(totals?.newLeadsCount ?? "—")}
+              footer={
+                <Link
+                  href="/admin/leads"
+                  className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {t("newLeadsLink")}
+                </Link>
+              }
+              icon={<Inbox />}
+              isLoading={metricsQuery.isLoading}
+              className="h-full"
+            />
+          </div>
         </section>
       ) : null}
 

@@ -51,6 +51,7 @@ export function TeamLoginLink() {
       aria-label={t("title")}
       variant="plain"
       as="section"
+      data-tour="team-login-link"
       className="p-6 sm:p-8"
     >
       <h2 className="text-xl font-semibold">{t("title")}</h2>

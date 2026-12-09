@@ -47,8 +47,10 @@ import {
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { PaymentIntegrityCard } from "./payment-integrity-card";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 import { formatAppDateTime } from "@/shared/lib/format";
 import { Card } from "@/components/ui/card";
 
@@ -110,6 +112,7 @@ function PaymentStatusError({ title, onRetry }: PaymentStatusErrorProps) {
 }
 
 export function PaymentsPanel() {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("AdminPayments");
   const tConfirm = useTranslations("ConfirmActions.admin");
   const queryClient = useQueryClient();
@@ -379,7 +382,10 @@ export function PaymentsPanel() {
             connectSlot={
               <Button
                 type="button"
-                disabled={connectMercadoPagoMutation.isPending}
+                title={viewAsLock.title}
+                disabled={
+                  connectMercadoPagoMutation.isPending || viewAsLock.locked
+                }
                 onClick={() => connectMercadoPagoMutation.mutate()}
               >
                 {connectMercadoPagoMutation.isPending ? <Spinner /> : null}
@@ -689,6 +695,11 @@ function PaymentProviderCard({
             <statusMeta.Icon className="size-3.5" />
             {statusMeta.label}
           </Badge>
+          {isActive ? (
+            <LazyInfoTip label={t("statusTipLabel")} side="bottom">
+              {t("statusTip")}
+            </LazyInfoTip>
+          ) : null}
         </div>
       </div>
 
@@ -701,8 +712,14 @@ function PaymentProviderCard({
       {isActive ? (
         <dl className="mt-6 grid gap-4 sm:grid-cols-2">
           <div>
-            <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <dt className="flex items-center gap-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               {t("environmentLabel")}
+              <LazyInfoTip
+                label={t("environmentTipLabel")}
+                className="-my-1 pointer-coarse:-my-3"
+              >
+                {t("environmentTip")}
+              </LazyInfoTip>
             </dt>
             <dd className="mt-1 text-sm font-medium">
               {account?.environment === "production"
@@ -825,6 +842,7 @@ function TransbankConnectForm({
   isSubmitting,
   onSubmit,
 }: TransbankConnectFormProps) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("AdminPayments");
   const tConfirm = useTranslations("ConfirmActions.admin");
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -891,7 +909,8 @@ function TransbankConnectForm({
 
       <Button
         type="submit"
-        disabled={isSubmitting || !isCodeValid}
+        title={viewAsLock.title}
+        disabled={isSubmitting || !isCodeValid || viewAsLock.locked}
       >
         {isSubmitting ? <Spinner /> : null}
         {isSubmitting ? t("connecting") : t("connectTransbankSubmit")}

@@ -1,11 +1,16 @@
 import { useCallback, useSyncExternalStore } from "react";
+import { isViewAsTab } from "./view-as";
 
 const STORAGE_KEY = "sazono-active-branch";
 const CHANGE_EVENT = "sazono-active-branch-change";
 
+function branchStorage() {
+  return isViewAsTab() ? window.sessionStorage : window.localStorage;
+}
+
 function readStoredBranchId() {
   try {
-    return window.localStorage.getItem(STORAGE_KEY);
+    return branchStorage().getItem(STORAGE_KEY);
   } catch {
     return null;
   }
@@ -27,7 +32,7 @@ export function useRememberedBranch(
 
   const setBranchId = useCallback((branchId: string) => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, branchId);
+      branchStorage().setItem(STORAGE_KEY, branchId);
     } catch {
       return;
     }

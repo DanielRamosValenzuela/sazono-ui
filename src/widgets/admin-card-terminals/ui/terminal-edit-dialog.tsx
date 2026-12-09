@@ -24,6 +24,7 @@ import {
   TextInput,
 } from "@/shared/ui/form-controls";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 type TerminalEditDialogProps = {
   terminal: CardTerminal | null;
@@ -65,6 +66,7 @@ function TerminalEditForm({
   onClose,
   onSaved,
 }: Omit<TerminalEditDialogProps, "terminal"> & { terminal: CardTerminal }) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("CardTerminals.admin");
   const isPoint = terminal.adapter === "MERCADO_PAGO_POINT";
   const wasTest = terminal.config.testMode !== false;
@@ -191,8 +193,9 @@ function TerminalEditForm({
       <div className="flex flex-col-reverse gap-3 sm:flex-row-reverse sm:justify-start">
         <Button
           type="submit"
+          title={viewAsLock.title}
           size="lg"
-          disabled={!valid || mutation.isPending}
+          disabled={!valid || mutation.isPending || viewAsLock.locked}
           className="w-full rounded-full sm:w-auto"
         >
           {mutation.isPending ? <Spinner /> : null}

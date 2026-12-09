@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { usePrintClientStore } from "../model/print-client.store";
 import { usePrintClientRunner } from "../model/use-print-client";
+import { isViewAsTab } from "@/shared/lib/view-as";
 
 function PrintToasts() {
   const t = useTranslations("PrintClient");
@@ -83,7 +84,7 @@ function PreviewDialog() {
   );
 }
 
-export function PrintClientRunner() {
+function ActivePrintClientRunner() {
   usePrintClientRunner();
 
   return (
@@ -92,4 +93,8 @@ export function PrintClientRunner() {
       <PreviewDialog />
     </>
   );
+}
+
+export function PrintClientRunner() {
+  return isViewAsTab() ? null : <ActivePrintClientRunner />;
 }

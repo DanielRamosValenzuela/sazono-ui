@@ -3,32 +3,19 @@
 import { LifeBuoy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { envValue } from "@/shared/config/env-value";
-
-const SUPPORT_CONTACT = envValue(process.env.NEXT_PUBLIC_SUPPORT_CONTACT) ?? "";
-
-function toSupportHref(contact: string) {
-  if (contact.includes("@")) {
-    return `mailto:${contact}`;
-  }
-
-  if (/^https?:\/\//.test(contact)) {
-    return contact;
-  }
-
-  return `https://wa.me/${contact.replace(/\D/g, "")}`;
-}
+import { getSupportHref } from "@/shared/lib/support-contact";
 
 export function SupportHelp({ className }: { className?: string }) {
   const t = useTranslations("AdminShell");
+  const href = getSupportHref();
 
-  if (!SUPPORT_CONTACT) {
+  if (!href) {
     return null;
   }
 
   return (
     <a
-      href={toSupportHref(SUPPORT_CONTACT)}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(

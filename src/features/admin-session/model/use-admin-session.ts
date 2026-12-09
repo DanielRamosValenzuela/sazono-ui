@@ -7,10 +7,12 @@ import { useTranslations } from "next-intl";
 import { authApi } from "@/shared/api/auth-api";
 import { ApiError } from "@/shared/api/http-client";
 import { getBranchAccessList, hasBranchPermission } from "@/shared/lib/branch-access";
+import { resolvePlatformRole } from "@/shared/lib/platform-role";
 import { deviceTokensApi } from "@/shared/api/device-tokens-api";
 import { sessionApi } from "@/shared/api/session-api";
 import type { AuthResponse } from "@/shared/types/auth";
 import { useClientReady } from "@/shared/lib/use-client-ready";
+import { isViewAsTab } from "@/shared/lib/view-as";
 import { getCurrentFcmToken } from "@/features/push-notifications/model/device-token-registry";
 import { useAdminSessionStore } from "./admin-session.store";
 import {
@@ -70,7 +72,7 @@ export function useAdminSession() {
   );
 
   useEffect(() => {
-    if (!isClientReady || !accessToken) {
+    if (!isClientReady || !accessToken || isViewAsTab()) {
       return;
     }
 
@@ -133,6 +135,7 @@ export function useAdminSession() {
   const user = currentUserQuery.data ?? storedUser;
 
   const isPlatformAdmin = user?.profileType === "platform_admin";
+  const platformRole = resolvePlatformRole(user);
   const adminBranches =
     user?.profileType === "staff"
       ? user.branchRoles.filter((branchRole) => branchRole.role === "ADMIN")
@@ -228,6 +231,8 @@ export function useAdminSession() {
     user,
     userError: currentUserQuery.isError ? currentUserQuery.error : null,
     isPlatformAdmin,
+    isPlatformOwner: platformRole === "OWNER",
+    isPlatformSupport: platformRole === "SUPPORT",
     isRestaurantAdmin: adminBranches.length > 0,
     isRestaurantOwner: user?.isRestaurantOwner !== false,
     hasNoBranchRoles:

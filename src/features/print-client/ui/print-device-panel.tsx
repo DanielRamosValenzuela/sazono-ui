@@ -28,6 +28,7 @@ import {
 } from "../model/use-print-client";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { Card } from "@/components/ui/card";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -39,6 +40,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function PairForm() {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("PrintClient");
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
@@ -130,8 +132,9 @@ function PairForm() {
         ) : null}
         <Button
           type="submit"
+          title={viewAsLock.title}
           className="h-11 w-full rounded-full"
-          disabled={!ready || mutation.isPending}
+          disabled={!ready || mutation.isPending || viewAsLock.locked}
         >
           {mutation.isPending ? (
             <Loader2 className="size-4 animate-spin" />

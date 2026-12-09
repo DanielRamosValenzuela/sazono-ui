@@ -181,7 +181,7 @@ export function RestaurantOverview() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-end gap-3">
+        <div data-tour="overview-filters" className="flex flex-wrap items-end gap-3">
           {session.selectableAdminBranches.length >= 2 ? (
             <Link
               href="/admin/consolidated"
@@ -414,6 +414,7 @@ export function RestaurantOverview() {
 
       <section
         aria-label={t("quickLinksAria")}
+        data-tour="overview-links"
         className="grid gap-4 md:grid-cols-3"
       >
         {quickLinks.map((link) => (

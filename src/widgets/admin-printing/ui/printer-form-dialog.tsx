@@ -43,6 +43,7 @@ import {
 } from "../model/printer-host";
 import { invalidatePrinting, usePrintingErrorMessage } from "./printing-shared";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 class StationsSaveError extends Error {}
 
@@ -110,6 +111,7 @@ function PrinterForm({
   tcpEnabled,
   billPrinting = false,
 }: Omit<PrinterFormDialogProps, "open">) {
+  const viewAsLock = useViewAsLock();
   const t = useTranslations("AdminPrinting");
   const queryClient = useQueryClient();
   const describeError = usePrintingErrorMessage();
@@ -684,8 +686,9 @@ function PrinterForm({
       <DialogFooter className="gap-3 sm:flex-row-reverse sm:justify-start">
         <Button
           type="submit"
+          title={viewAsLock.title}
           size="lg"
-          disabled={mutation.isPending}
+          disabled={mutation.isPending || viewAsLock.locked}
           className="w-full sm:w-auto"
         >
           {mutation.isPending ? <Spinner /> : null}

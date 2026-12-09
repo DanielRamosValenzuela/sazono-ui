@@ -794,7 +794,7 @@ export function MenuStudio() {
             </div>
           </div>
 
-          <div className="order-1 xl:order-2">
+          <div data-tour="menu-versions" className="order-1 xl:order-2">
             <MenuVersionsPanel
               branchId={selectedBranchId}
               menus={menus}

@@ -20,6 +20,7 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import type { SettingItem, SettingsList } from "@/shared/types/platform-settings";
 import { CheckboxRow, FieldHint, TextArea, TextInput } from "@/shared/ui/form-controls";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import {
   INHERIT_DRAFT,
   REASON_MAX,
@@ -220,9 +221,14 @@ export function SettingEditDialog({
 
           {item.requiresReason ? (
             <div className="grid gap-1.5">
-              <label htmlFor={`${fieldId}-reason`} className="text-sm font-medium">
-                {t("reasonLabel")}
-              </label>
+              <div className="flex items-center gap-1.5">
+                <label htmlFor={`${fieldId}-reason`} className="text-sm font-medium">
+                  {t("reasonLabel")}
+                </label>
+                <LazyInfoTip label={t("reasonTipLabel")} side="bottom">
+                  <p>{t("reasonTipText", { min: REASON_MIN, max: REASON_MAX })}</p>
+                </LazyInfoTip>
+              </div>
               <TextArea
                 id={`${fieldId}-reason`}
                 rows={3}

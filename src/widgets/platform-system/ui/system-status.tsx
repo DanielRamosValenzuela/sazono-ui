@@ -13,6 +13,7 @@ import { formatAppDateTime } from "@/shared/lib/format";
 import type { SystemCheck } from "@/shared/types/platform-settings";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { cn } from "@/lib/utils";
 import {
   groupChecks,
@@ -49,9 +50,20 @@ export function SystemStatus() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-heading text-3xl font-bold tracking-tight">
-            {t("pageTitle")}
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="font-heading text-3xl font-bold tracking-tight">
+              {t("pageTitle")}
+            </h1>
+            <LazyInfoTip label={t("levelsTipLabel")} side="bottom">
+              <p>
+                {t("levelsTipText", {
+                  ok: t("levels.ok"),
+                  warning: t("levels.warning"),
+                  off: t("levels.off"),
+                })}
+              </p>
+            </LazyInfoTip>
+          </div>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
             {t("pageDescription")}
           </p>

@@ -3,16 +3,25 @@ import { resolveRoleGate } from "./resolve-role-gate";
 
 const platform = {
   isPlatformAdmin: true,
+  isPlatformOwner: true,
+  isRestaurantAdmin: false,
+  canAccessReports: false,
+};
+const support = {
+  isPlatformAdmin: true,
+  isPlatformOwner: false,
   isRestaurantAdmin: false,
   canAccessReports: false,
 };
 const restaurantAdmin = {
   isPlatformAdmin: false,
+  isPlatformOwner: false,
   isRestaurantAdmin: true,
   canAccessReports: true,
 };
 const waiter = {
   isPlatformAdmin: false,
+  isPlatformOwner: false,
   isRestaurantAdmin: false,
   canAccessReports: false,
 };
@@ -36,5 +45,22 @@ describe("resolveRoleGate", () => {
   it("allows restaurant admins and report viewers where expected", () => {
     expect(resolveRoleGate("restaurantAdmin", restaurantAdmin)).toBe("allowed");
     expect(resolveRoleGate("reports", restaurantAdmin)).toBe("allowed");
+  });
+
+  it("lets owners into owner-only platform routes", () => {
+    expect(resolveRoleGate("platformOwner", platform)).toBe("allowed");
+  });
+
+  it("sends support back to /admin from owner-only platform routes", () => {
+    expect(resolveRoleGate("platformOwner", support)).toBe("redirectPlatform");
+  });
+
+  it("keeps support inside the shared platform routes", () => {
+    expect(resolveRoleGate("platform", support)).toBe("allowed");
+  });
+
+  it("denies restaurant staff on owner-only platform routes", () => {
+    expect(resolveRoleGate("platformOwner", restaurantAdmin)).toBe("denied");
+    expect(resolveRoleGate("platformOwner", waiter)).toBe("denied");
   });
 });

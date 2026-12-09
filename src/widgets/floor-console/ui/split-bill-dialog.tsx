@@ -35,6 +35,7 @@ import type { BillSplitParticipantStatus } from "@/shared/types/billing";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 
 const SPLIT_MAX_PARTICIPANTS = 20;
@@ -392,7 +393,12 @@ export function SplitBillDialog({
         ) : (
           <div className="space-y-4">
             <FieldGroup>
-              <FieldLabel htmlFor="split-people-count">{t("splitPeopleLabel")}</FieldLabel>
+              <div className="flex items-center gap-1">
+                <FieldLabel htmlFor="split-people-count">{t("splitPeopleLabel")}</FieldLabel>
+                <LazyInfoTip label={t("infoSplitLabel")}>
+                  <p>{t("infoSplitText")}</p>
+                </LazyInfoTip>
+              </div>
               <div className="flex gap-2">
                 <TextInput
                   id="split-people-count"

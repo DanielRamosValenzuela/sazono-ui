@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ApiError, setUnauthorizedHandler } from "@/shared/api/http-client";
 import { getApiErrorCode } from "@/shared/lib/api-error-code";
+import { getViewAsMeta } from "@/shared/lib/view-as";
 import { useAdminSessionStore } from "./admin-session.store";
 import {
   expireStoredSession,
@@ -58,31 +59,42 @@ export function useSessionExpiryWatcher() {
       void refreshStoredSession(expire);
     };
 
-    const unsubscribeQueries = queryClient.getQueryCache().subscribe((event) => {
-      if (
-        event.type === "updated" &&
-        event.action.type === "error" &&
-        event.action.error instanceof ApiError &&
-        event.action.error.status === 401
+    const handleError = (error: unknown) => {
+      if (error instanceof ApiError && error.status === 401) {
+        handleUnauthorized(error);
+      } else if (
+        getViewAsMeta() &&
+        getApiErrorCode(error) === "SUPPORT_SESSION_ENDED"
       ) {
-        handleUnauthorized(event.action.error);
+        expire(error);
+      }
+    };
+
+    const unsubscribeQueries = queryClient.getQueryCache().subscribe((event) => {
+      if (event.type === "updated" && event.action.type === "error") {
+        handleError(event.action.error);
       }
     });
 
     const unsubscribeMutations = queryClient
       .getMutationCache()
       .subscribe((event) => {
-        if (
-          event.type === "updated" &&
-          event.action.type === "error" &&
-          event.action.error instanceof ApiError &&
-          event.action.error.status === 401
-        ) {
-          handleUnauthorized(event.action.error);
+        if (event.type === "updated" && event.action.type === "error") {
+          handleError(event.action.error);
         }
       });
 
+    const viewAs = getViewAsMeta();
+    const viewAsTimer =
+      viewAs && !viewAs.endedAt
+        ? window.setTimeout(
+            () => expire(),
+            Math.max(0, Date.parse(viewAs.expiresAt) - Date.now())
+          )
+        : undefined;
+
     return () => {
+      window.clearTimeout(viewAsTimer);
       setUnauthorizedHandler(null);
       unsubscribeQueries();
       unsubscribeMutations();
