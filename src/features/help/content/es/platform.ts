@@ -29,19 +29,24 @@ const articles: HelpArticle[] = [
         type: "list",
         items: [
           "Ver el «Resumen», sin esas dos tarjetas.",
-          "Ver «Restaurantes» y el detalle de cada uno, sin editarlo.",
+          "Buscar en «Restaurantes» y abrir el detalle de cada uno, sin editarlo. El detalle incluye el equipo del restaurante con sus correos y bloqueos de acceso, el RUT, la comisión, el «Estado operativo» y los «Cambios hechos por Sazono».",
           "Ver los «Leads» y su detalle, sin cambiar su estado.",
+          "Ver los «Ajustes» y su «Historial», sin cambiarlos.",
           "Ver el «Estado del sistema».",
           "Usar «Ver como este restaurante».",
         ],
       },
       {
         type: "p",
-        text: "Soporte no ve «Facturación», «Ajustes» ni «Equipo de plataforma» en el menú. Tampoco puede registrar, editar, activar ni desactivar restaurantes.",
+        text: "Soporte no ve «Facturación» ni «Equipo de plataforma» en el menú. Tampoco puede registrar, editar, activar ni desactivar restaurantes, cambiar el estado de un lead ni cambiar un ajuste.",
+      },
+      {
+        type: "p",
+        text: "Soporte ve correos del equipo, RUT, comisión y ventas del restaurante porque sirven para atender al cliente. Esos datos son del restaurante: úsalos solo para ayudarlo y no los entregues a quien llama sin comprobar quién es.",
       },
       {
         type: "tip",
-        text: "Si necesitas algo que tu rol no permite, pídeselo a una persona con rol Propietario.",
+        text: "Si necesitas algo que tu rol no permite, pídeselo a una persona con rol Propietario. Para saber qué llevarle, lee «Qué ve soporte y cómo escalar a un propietario».",
       },
     ],
     keywords: [
@@ -56,7 +61,12 @@ const articles: HelpArticle[] = [
       "no veo ajustes",
       "no puedo editar",
     ],
-    related: ["platform.view-as-restaurant", "platform.find-restaurant"],
+    related: [
+      "platform.view-as-restaurant",
+      "platform.find-restaurant",
+      "platform.support-triage",
+      "platform.support-escalate",
+    ],
     routes: ["/admin"],
   },
   {
@@ -70,7 +80,8 @@ const articles: HelpArticle[] = [
         type: "steps",
         items: [
           "Abre «Restaurantes» en el menú.",
-          "Escribe en el buscador «Buscar por nombre o slug». El slug es la parte del enlace de login que identifica al restaurante.",
+          "Escribe en el buscador «Nombre, RUT, correo, sucursal o slug». Encuentra por nombre o razón social, por RUT (con o sin puntos), por el nombre de una sucursal o por el slug. El slug es la parte del enlace de login que identifica al restaurante.",
+          "Para buscar por correo escribe la dirección completa de alguien del equipo del restaurante: con un trozo del correo no aparece nada.",
           "Filtra con las pestañas «Todos», «Activo» o «Inactivo». Sobre la lista ves cuántos restaurantes se muestran.",
           "Pulsa la tarjeta del restaurante para abrir su detalle.",
         ],
@@ -80,8 +91,17 @@ const articles: HelpArticle[] = [
         text: "El detalle muestra la «URL de login exclusiva», que se copia con el botón «Copiar URL de login», el «Estado del restaurante», las «Sucursales» y el «Equipo del restaurante», con el rol de cada persona en cada sucursal. La «Comisión de plataforma» es de solo lectura.",
       },
       {
+        type: "list",
+        items: [
+          "«Estado operativo»: por cada sucursal activa, lo que necesita atención (impresoras, cobros con terminal sin resultado claro, cuenta de pago, boletas, mesas abiertas hace mucho, productos agotados), más el último pedido y el último pago.",
+          "«Cambios hechos por Sazono»: quién de Sazono cambió los datos del restaurante, cuándo, y el valor anterior y el nuevo.",
+          "«Comisión de Sazono»: lo cobrado en los últimos períodos emitidos. Es de solo lectura.",
+          "«Equipo del restaurante»: cada persona con su correo, su rol por sucursal, su último ingreso y, si no puede entrar, el motivo. Pulsa «Actualizar» para ver el estado de este momento.",
+        ],
+      },
+      {
         type: "p",
-        text: "Con el rol Soporte todo el detalle es de solo lectura, y un aviso lo explica. Para revisar lo que ve el restaurante, usa «Ver como este restaurante».",
+        text: "Con el rol Soporte todo el detalle es de solo lectura, y un aviso lo explica. Para revisar lo que ve el restaurante, usa «Ver como este restaurante». Para saber por dónde empezar con una llamada, lee «Atender una llamada: por dónde empezar».",
       },
       {
         type: "p",
@@ -99,8 +119,17 @@ const articles: HelpArticle[] = [
       "equipo del restaurante",
       "editar restaurante",
       "cupo de sucursales",
+      "buscar por rut",
+      "buscar por correo",
+      "buscar por sucursal",
+      "estado operativo",
+      "cambios hechos por sazono",
     ],
-    related: ["platform.view-as-restaurant", "platform.roles"],
+    related: [
+      "platform.view-as-restaurant",
+      "platform.roles",
+      "platform.support-triage",
+    ],
     routes: ["/admin/restaurants", "/admin/restaurants/[id]"],
     tour: "platform-restaurants",
   },
@@ -128,11 +157,16 @@ const articles: HelpArticle[] = [
         type: "list",
         items: [
           "Dura 30 minutos y no se puede extender. Para seguir, abre una vista nueva con un motivo nuevo.",
-          "No puedes cambiar nada. Los botones de guardar suelen aparecer desactivados y, si intentas algo, el sistema lo rechaza.",
+          "No puedes cambiar nada. Los botones de guardar suelen aparecer desactivados y, si intentas algo, el sistema lo rechaza. «Cobrar» también está desactivado: puedes ver la cuenta de una mesa, pero no cobrarla ni crear una.",
           "No puedes exportar ni descargar datos, como reportes o PDF.",
-          "Algunos datos se ocultan o se bloquean por seguridad, como los códigos QR de las mesas y los datos de las cuentas de pago. Si intentas abrir uno bloqueado, verás «Este dato no está disponible en la vista de soporte.»",
-          "Puedes tener hasta 3 vistas abiertas a la vez.",
+          "Los códigos QR y los enlaces de pago de las mesas se ocultan: verás «El QR y los enlaces se ocultan en la vista de soporte.» De las cuentas de pago no se ven los identificadores, pero sí el texto del error si la cuenta tiene un problema.",
+          "Otros datos se bloquean por seguridad. Si intentas abrir uno, verás «Este dato no está disponible en la vista de soporte.»",
+          "Puedes tener hasta 3 vistas abiertas a la vez. Si ya tienes 3 y abres otra, el diálogo muestra «Tus vistas abiertas» con un botón «Terminar» en cada una.",
         ],
+      },
+      {
+        type: "p",
+        text: "Útil para una llamada: en «Caja» ves las cajas de la sucursal, con las abiertas primero y su efectivo esperado; en «Sala y mesas» abres una cuenta y ves sus «Cobros con terminal»; en «Impresoras» y «Pagos» ves el estado de cada una.",
       },
       {
         type: "warning",
@@ -159,8 +193,15 @@ const articles: HelpArticle[] = [
       "salir de la vista",
       "banner",
       "auditoría",
+      "tus vistas abiertas",
+      "límite de 3 vistas",
+      "no puedo cobrar en la vista",
     ],
-    related: ["platform.find-restaurant", "platform.roles"],
+    related: [
+      "platform.find-restaurant",
+      "platform.roles",
+      "platform.support-triage",
+    ],
     routes: ["/admin/restaurants/[id]"],
   },
   {
@@ -175,7 +216,7 @@ const articles: HelpArticle[] = [
         items: [
           "Abre «Leads» en el menú.",
           "Filtra con las pestañas «Todos», «Nuevo», «Contactado» y «Cerrado». Cada una muestra su cantidad.",
-          "Busca con «Buscar por nombre, correo o restaurante».",
+          "Busca con «Buscar por nombre, correo, teléfono o restaurante». El teléfono se busca tal como se guardó: «912345678» no encuentra «+56 9 1234 5678».",
           "Pulsa el nombre de un lead para ver su detalle: correo, teléfono, restaurante, interés y el mensaje completo.",
           "Contacta con «Escribir correo», «Llamar» o «WhatsApp». Los dos últimos aparecen solo si el lead dejó un teléfono.",
           "Si eres propietario, cambia el estado con el selector de la fila: «Nuevo», «Contactado» o «Cerrado». Se guarda al elegirlo. Con el rol Soporte el estado se ve como etiqueta y no se puede cambiar.",
@@ -259,18 +300,15 @@ const articles: HelpArticle[] = [
   },
   {
     id: "platform.restaurant-status",
-    audience: ["platform"],
+    audience: ["platform", "support"],
     category: "platform",
-    title: "Cómo desactivar o reactivar un restaurante",
-    summary: "Suspende o devuelve el acceso de un restaurante y revisa qué pasa con su equipo.",
+    title: "Qué pasa si un restaurante está desactivado y cómo se reactiva",
+    summary:
+      "Qué ve el equipo de un restaurante desactivado, cómo confirmarlo en el detalle y quién puede reactivarlo.",
     body: [
       {
-        type: "steps",
-        items: [
-          "Abre el detalle del restaurante desde «Restaurantes».",
-          "En la tarjeta «Estado del restaurante» pulsa «Desactivar restaurante». Si ya está inactivo, el botón es «Activar restaurante».",
-          "Lee el aviso de confirmación y confirma.",
-        ],
+        type: "p",
+        text: "En el detalle del restaurante, la tarjeta «Estado del restaurante» dice si está activo o desactivado. La tarjeta «Cambios hechos por Sazono» muestra cuándo y quién cambió su estado.",
       },
       { type: "p", text: "Al desactivar un restaurante:" },
       {
@@ -286,8 +324,24 @@ const articles: HelpArticle[] = [
         text: "Quien intente entrar ve «Este restaurante está desactivado» y «Contacta a Sazono para reactivar el acceso». Al activarlo de nuevo, vuelve a estar disponible para su equipo y sus clientes.",
       },
       {
+        type: "p",
+        text: "Solo un propietario puede desactivar o reactivar un restaurante. Si eres propietario:",
+      },
+      {
+        type: "steps",
+        items: [
+          "Abre el detalle del restaurante desde «Restaurantes».",
+          "En la tarjeta «Estado del restaurante» pulsa «Desactivar restaurante». Si ya está inactivo, el botón es «Activar restaurante».",
+          "Lee el aviso de confirmación y confirma.",
+        ],
+      },
+      {
         type: "tip",
-        text: "Desactivar no borra el restaurante ni sus datos: solo cambia su estado. Solo los propietarios pueden hacerlo.",
+        text: "Desactivar no borra el restaurante ni sus datos: solo cambia su estado.",
+      },
+      {
+        type: "warning",
+        text: "Con el rol Soporte no ves los botones «Desactivar restaurante» ni «Activar restaurante». Si el restaurante pide que lo reactiven, no prometas una fecha ni cuentes el motivo de la desactivación sin confirmarlo: pásalo a un propietario con el nombre del restaurante.",
       },
     ],
     keywords: [
@@ -299,20 +353,22 @@ const articles: HelpArticle[] = [
       "inactivo",
       "activar restaurante",
       "este restaurante está desactivado",
+      "tu restaurante está suspendido",
+      "desde cuándo está desactivado",
     ],
-    related: ["platform.find-restaurant", "platform.billing-statements"],
+    related: ["platform.find-restaurant", "platform.support-escalate"],
     routes: ["/admin/restaurants/[id]"],
   },
   {
     id: "platform.settings-precedence",
-    audience: ["platform"],
+    audience: ["platform", "support"],
     category: "platform",
     title: "Qué son los Ajustes y cuál valor manda",
     summary: "De dónde sale el valor de cada ajuste: lo guardado aquí, el entorno o el defecto.",
     body: [
       {
         type: "p",
-        text: "«Ajustes» guarda valores que Sazono puede cambiar sin reiniciar el servidor, como los correos de aviso o la versión mínima de la app del personal.",
+        text: "«Ajustes» guarda valores que Sazono puede cambiar sin reiniciar el servidor, como los correos de aviso o la versión mínima de la app del personal. Con el rol Soporte los ves y puedes abrir el «Historial» de cada uno, pero solo un propietario los cambia.",
       },
       {
         type: "p",
@@ -328,7 +384,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "p",
-        text: "Un valor guardado aquí gana siempre sobre el entorno. Una lista de correos vacía guardada aquí también cuenta como valor. Con «Restaurar por defecto» se borra el valor guardado y el ajuste vuelve al entorno o al valor por defecto.",
+        text: "Un valor guardado aquí gana siempre sobre el entorno. Una lista de correos vacía guardada aquí también cuenta como valor. Con «Restaurar por defecto», que solo ve un propietario, se borra el valor guardado y el ajuste vuelve al entorno o al valor por defecto.",
       },
       {
         type: "p",
@@ -350,24 +406,21 @@ const articles: HelpArticle[] = [
       "valor por defecto",
       "secretos",
     ],
-    related: [
-      "platform.settings-list",
-      "platform.change-setting",
-      "platform.system-status",
-    ],
+    related: ["platform.settings-list", "platform.system-status"],
     routes: ["/admin/settings"],
     tour: "platform-settings",
   },
   {
     id: "platform.settings-list",
-    audience: ["platform"],
+    audience: ["platform", "support"],
     category: "platform",
     title: "Qué significa cada ajuste",
-    summary: "Los siete ajustes de la plataforma, qué hace cada uno y cuáles piden motivo.",
+    summary:
+      "Los siete ajustes de la plataforma, qué hace cada uno y cuáles piden motivo al cambiarlos.",
     body: [
       {
         type: "p",
-        text: "Los ajustes están en tres grupos: «Correo», «App del personal» y «Tiempo real».",
+        text: "Los ajustes están en tres grupos: «Correo», «App del personal» y «Tiempo real». Con el rol Soporte los ves en modo lectura.",
       },
       {
         type: "list",
@@ -393,11 +446,7 @@ const articles: HelpArticle[] = [
       "actualización en vivo",
       "qué hace cada ajuste",
     ],
-    related: [
-      "platform.settings-precedence",
-      "platform.change-setting",
-      "platform.staff-app-min-version",
-    ],
+    related: ["platform.settings-precedence", "platform.staff-app-min-version"],
     routes: ["/admin/settings"],
   },
   {
@@ -453,14 +502,22 @@ const articles: HelpArticle[] = [
   },
   {
     id: "platform.staff-app-min-version",
-    audience: ["platform"],
+    audience: ["platform", "support"],
     category: "platform",
-    title: "Cómo exigir una versión mínima de la app del personal",
-    summary: "Bloquea las tablets con una versión vieja y entiende la pantalla «Actualiza la app».",
+    title: "La versión mínima de la app del personal y la pantalla «Actualiza la app»",
+    summary: "Qué bloquea una versión vieja de la app, qué ajustes lo definen y cómo exigir una nueva.",
     body: [
       {
         type: "p",
         text: "Si la app Sazono Staff de Android tiene un código de versión menor al mínimo, muestra la pantalla «Actualiza la app» y no deja trabajar hasta actualizar. Solo afecta a la app de Android. 0 no bloquea a nadie.",
+      },
+      {
+        type: "p",
+        text: "Con el rol Soporte, abre «Ajustes», grupo «App del personal», y lee «Versión mínima de la app del personal», «Última versión publicada» y «Enlace de descarga de la app». Así sabes qué versión se exige y si el botón «Descargar actualización» tiene a dónde llevar. Si el enlace falta o el mínimo está mal, avisa a un propietario: solo él cambia los ajustes.",
+      },
+      {
+        type: "p",
+        text: "Si eres propietario, para exigir una versión mínima:",
       },
       {
         type: "steps",
@@ -477,7 +534,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "warning",
-        text: "Para desbloquear las tablets, pon la versión mínima en 0 y guarda. El servidor aplica el cambio en menos de 30 segundos; cada tablet lo nota cuando consulta la configuración o pulsa «Comprobar de nuevo».",
+        text: "Para desbloquear las tablets, un propietario pone la versión mínima en 0 y guarda. El servidor aplica el cambio en menos de 30 segundos; cada tablet lo nota cuando consulta la configuración o pulsa «Comprobar de nuevo».",
       },
     ],
     keywords: [
@@ -490,7 +547,7 @@ const articles: HelpArticle[] = [
       "desbloquear tablets",
       "descargar actualización",
     ],
-    related: ["platform.change-setting", "platform.settings-list"],
+    related: ["platform.settings-list", "platform.support-triage"],
     routes: ["/admin/settings"],
   },
   {
@@ -775,7 +832,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "p",
-        text: "Esta lista solo se lee: no tiene un botón para terminar una sesión. Si necesitas cortar un acceso de inmediato, desactiva la cuenta de la persona en «Equipo de plataforma»: sus sesiones de «Ver como» se cierran.",
+        text: "Las sesiones «Activa» traen el botón «Terminar sesión». Pide confirmación y corta de inmediato la vista de esa persona. Si necesitas cortar todos sus accesos, desactiva su cuenta en «Equipo de plataforma»: sus sesiones de «Ver como» también se cierran.",
       },
       {
         type: "tip",
@@ -793,6 +850,161 @@ const articles: HelpArticle[] = [
     ],
     related: ["platform.platform-team", "platform.view-as-restaurant"],
     routes: ["/admin/platform-team"],
+  },
+  {
+    id: "platform.support-triage",
+    audience: ["platform", "support"],
+    category: "platform",
+    title: "Atender una llamada: por dónde empezar",
+    summary:
+      "Qué mirar según lo que cuenta el restaurante, qué botón pedirle que pulse y qué nunca pedirle.",
+    body: [
+      {
+        type: "p",
+        text: "Soporte mira y explica: no cambia nada del restaurante. Cuando algo requiere un cambio, le dices a su administrador qué botón pulsar o lo escalas a un propietario.",
+      },
+      {
+        type: "warning",
+        text: "Antes de dar un correo, un RUT, una comisión o decir si una cuenta está bloqueada, comprueba que quien llama es del restaurante: cualquiera puede decir que es el dueño. Devuelve la llamada a un número que ya tengas registrado (por ejemplo, el de un lead) o escribe al correo que figura en la tarjeta de esa persona en «Equipo del restaurante», no a los datos que te dicta quien llama. Mientras no lo compruebes, explica los pasos en general, sin confirmar si una cuenta existe ni en qué estado está.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Busca el restaurante en «Restaurantes»: por nombre, RUT, sucursal, slug o el correo completo de quien llama. Abre su detalle.",
+          "Pregunta la sucursal, la pantalla y la hora en que pasó. Si la pantalla dijo «Algo salió mal», pide el «Código».",
+          "Revisa el «Estado operativo» y la tarjeta de la persona en «Equipo del restaurante». Pulsa «Actualizar» si el dato puede haber cambiado.",
+          "Si necesitas ver la pantalla, abre «Ver como este restaurante» con un motivo real.",
+          "Dile al administrador del restaurante qué botón pulsar. Si necesita algo que tu rol no permite, escálalo.",
+        ],
+      },
+      { type: "p", text: "Según lo que cuenta quien llama:" },
+      {
+        type: "list",
+        items: [
+          "«No puedo entrar»: en la tarjeta de la persona, «No puede ingresar por ahora» dice el motivo: cuenta desactivada, sin activar, sin roles o con roles solo en sucursales desactivadas. Si ves un bloqueo de PIN o de ingreso con correo, se quita solo a los 15 minutos; antes, el administrador del restaurante puede usar «Restablecer PIN» o «Restablecer contraseña» en «Equipo».",
+          "«No me llega el correo para cambiar mi contraseña»: en la tarjeta de la persona mira si el correo de recuperación está enviado, en cola o no pudo enviarse, y cuántas solicitudes lleva en la última hora (el máximo es 3). Si falló, revisa el grupo «Correo» en «Estado del sistema» y avisa a un propietario. Mientras, el administrador puede usar «Restablecer contraseña» en «Equipo».",
+          "«No imprime»: en «Estado operativo» busca «impresora sin conexión o con trabajos fallidos». Con «Ver como este restaurante», abre «Impresoras» y mira el estado de cada dispositivo. Reimprimir, reintentar o emparejar de nuevo lo hace un administrador del restaurante.",
+          "«No puedo cobrar» o «un pago no aparece»: en «Estado operativo» busca «cuenta de pago con problemas» (sale una vez para todo el restaurante) y «cobro con terminal sin resultado claro». Con «Ver como», «Pagos» muestra el estado de la cuenta y el texto del error; en «Sala y mesas», la cuenta muestra su saldo y sus «Cobros con terminal». Que el cliente no pague de nuevo hasta confirmar si el banco cobró.",
+          "«Las boletas no salen»: «Estado operativo» muestra «boletas con error o por revisar». El administrador las reintenta en «Facturación electrónica» con «Reintentar».",
+          "«La app me pide actualizar»: en «Ajustes» lee «Versión mínima de la app del personal». La tablet usa «Descargar actualización»; si no hay botón, falta el «Enlace de descarga de la app» y hay que escalarlo.",
+          "«Dice que mi restaurante está desactivado»: el detalle muestra el «Estado del restaurante» y «Cambios hechos por Sazono» dice cuándo cambió. Reactivarlo solo lo hace un propietario.",
+          "«Las ventas, la caja o una cuenta no cuadran»: con «Ver como», mira «Caja» (cajas de la sucursal y su efectivo esperado), «Reportes» y la cuenta en «Sala y mesas». Explica lo que ves; corregirlo lo hace el administrador del restaurante.",
+        ],
+      },
+      {
+        type: "warning",
+        text: "Nunca pidas ni aceptes por teléfono o mensaje contraseñas, PIN, códigos de emparejamiento, el enlace del correo de recuperación ni fotos de un QR. No pidas compartir pantalla: para eso está «Ver como». No prometas arreglos que tu rol no permite.",
+      },
+      {
+        type: "tip",
+        text: "Si no puedes resolverlo, escálalo con lo que se explica en «Qué ve soporte y cómo escalar a un propietario».",
+      },
+    ],
+    keywords: [
+      "atender una llamada",
+      "llamada de un restaurante",
+      "por dónde empiezo",
+      "qué hago si me llaman",
+      "soporte telefónico",
+      "no puedo entrar",
+      "no imprime",
+      "no llega el correo",
+      "no puedo cobrar",
+      "restaurante desactivado",
+      "verificar quién llama",
+      "comprobar identidad",
+      "ingeniería social",
+      "no pidas contraseñas",
+      "nunca pedir pin",
+    ],
+    related: [
+      "platform.support-escalate",
+      "platform.find-restaurant",
+      "platform.view-as-restaurant",
+      "platform.restaurant-status",
+    ],
+    routes: ["/admin", "/admin/restaurants", "/admin/restaurants/[id]"],
+  },
+  {
+    id: "platform.support-escalate",
+    audience: ["platform", "support"],
+    category: "platform",
+    title: "Qué ve soporte y cómo escalar a un propietario",
+    summary:
+      "Qué datos y acciones tiene el rol Soporte, qué solo hace un propietario y qué llevarle para que resuelva rápido.",
+    body: [
+      {
+        type: "p",
+        text: "Soporte consulta casi todo lo que hace falta para atender a un restaurante, pero no cambia nada. Cuando algo requiere un cambio, se escala a un propietario.",
+      },
+      { type: "p", text: "Soporte ve:" },
+      {
+        type: "list",
+        items: [
+          "En «Restaurantes»: los datos del restaurante, su RUT, su comisión, el «Estado operativo», los «Cambios hechos por Sazono» y el equipo con sus correos, su último ingreso y sus bloqueos de acceso.",
+          "En «Comisión de Sazono»: los últimos períodos emitidos de cada restaurante, con ventas netas, comisión y estado. No ve «Facturación» ni los estados de cuenta.",
+          "Con «Ver como este restaurante»: el panel del restaurante en solo lectura, con sus ventas, cuentas y reportes.",
+          "Los «Leads» y su resumen, los «Ajustes» con su «Historial» y el «Estado del sistema».",
+        ],
+      },
+      {
+        type: "p",
+        text: "Soporte nunca ve contraseñas ni PIN de nadie, QR ni enlaces de pago de las mesas, identificadores de las cuentas de pago, exportaciones ni PDF, «Facturación», «Equipo de plataforma» ni el historial de «Ver como» de otras personas.",
+      },
+      { type: "p", text: "Solo un propietario puede:" },
+      {
+        type: "list",
+        items: [
+          "Activar o desactivar un restaurante y editar sus datos, como el nombre, el RUT, el slug, el cupo de sucursales, la moneda o la zona horaria.",
+          "Cambiar el estado de un lead.",
+          "Cambiar los «Ajustes», como la versión mínima de la app del personal.",
+          "Trabajar en «Facturación» con los estados de cuenta.",
+          "Resolver un acceso de administrador perdido que no se recupera por correo: no hay un botón para eso, se escala.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Lo que se hace dentro del restaurante lo hace su administrador, no soporte: restablecer contraseñas y PIN en «Equipo», reimprimir y emparejar impresoras, reintentar boletas y revisar «Salud de cobros» en «Pagos». Explícale qué botón pulsar.",
+      },
+      { type: "p", text: "Al escalar, lleva:" },
+      {
+        type: "list",
+        items: [
+          "El restaurante (nombre y slug) y la sucursal.",
+          "Qué pasó y en qué pantalla, con la fecha y la hora aproximadas.",
+          "El «Código» de error si la pantalla lo muestra, y el mensaje tal como apareció.",
+          "Lo que ya revisaste: el «Estado operativo», la tarjeta de la persona y si abriste «Ver como» (y con qué motivo).",
+          "Qué necesita el restaurante: reactivarlo, cambiar un dato o un ajuste, o recuperar un acceso.",
+          "Cómo comprobaste que quien llamó es del restaurante.",
+        ],
+      },
+      {
+        type: "warning",
+        text: "No copies en el mensaje contraseñas, PIN, códigos de emparejamiento, enlaces de recuperación ni capturas con un QR. Con el nombre del restaurante y el código de error basta.",
+      },
+      {
+        type: "tip",
+        text: "Escribe el motivo de cada «Ver como» como si lo fuera a leer el dueño del restaurante: lo ve en su «Registro de actividad».",
+      },
+    ],
+    keywords: [
+      "escalar",
+      "pasar a un propietario",
+      "qué ve soporte",
+      "qué puede hacer soporte",
+      "qué datos llevar",
+      "no tengo permiso",
+      "no puedo cambiar",
+      "código de error",
+      "pedir ayuda a un propietario",
+      "acceso perdido",
+    ],
+    related: [
+      "platform.support-triage",
+      "platform.roles",
+      "platform.view-as-restaurant",
+      "platform.restaurant-status",
+    ],
   },
 ];
 

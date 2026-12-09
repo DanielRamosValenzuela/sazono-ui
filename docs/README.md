@@ -54,9 +54,9 @@ Llevan el prefijo `r5-` y la clave de la función (D01 a D19) o del pendiente en
 
 ## Documentos de la ronda 7 (sin número)
 
-- [r7-ayuda-y-guias.md](r7-ayuda-y-guias.md): ayuda dentro de la app (centro `/ayuda`, lanzador «?» del encabezado, avisos «i», recorridos con driver.js), cómo agregar artículos, recorridos y avisos, y su presupuesto de carga.
-- [r7-roles-de-plataforma-y-equipo-ui.md](r7-roles-de-plataforma-y-equipo-ui.md): roles `OWNER` y `SUPPORT` en la UI (menú, `RoleGate platformOwner`, pantallas de solo lectura para soporte) y la página `/admin/platform-team` (cuentas, contraseña inicial, cambio de rol y sesiones de soporte recientes).
-- [r7-ver-como-ui.md](r7-ver-como-ui.md): Ver como (sesión de soporte de solo lectura): flujo en pestaña nueva, dónde se guarda la sesión, las tres capas de solo lectura y cómo hacer que un botón nuevo respete la vista.
+- [r7-ayuda-y-guias.md](r7-ayuda-y-guias.md): ayuda dentro de la app (centro `/ayuda`, lanzador «?» del encabezado, avisos «i», recorridos con driver.js), cómo agregar artículos, recorridos y avisos, la guía de ayuda para soporte (triaje de llamadas, verificar a quien llama, escalar a un propietario), el mensaje prellenado de «Contactar a soporte» y su presupuesto de carga.
+- [r7-roles-de-plataforma-y-equipo-ui.md](r7-roles-de-plataforma-y-equipo-ui.md): roles `OWNER` y `SUPPORT` en la UI (menú, `RoleGate platformOwner`, pantallas de solo lectura para soporte, incluido el detalle del restaurante con diagnóstico de acceso, estado operativo, cambios y comisión) y la página `/admin/platform-team` (cuentas, contraseña inicial, cambio de rol y sesiones de soporte recientes).
+- [r7-ver-como-ui.md](r7-ver-como-ui.md): Ver como (sesión de soporte de solo lectura): flujo en pestaña nueva, dónde se guarda la sesión, las tres capas de solo lectura, qué se oculta o se deshabilita en la vista (QR, Cobrar, Caja, cobros con terminal), el límite de 3 vistas y cómo hacer que un botón nuevo respete la vista.
 
 ## Objetivo
 

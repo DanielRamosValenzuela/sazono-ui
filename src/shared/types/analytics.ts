@@ -22,6 +22,19 @@ export type RestaurantBranchSummary = {
   status: "ACTIVE" | "INACTIVE";
 };
 
+export type RestaurantStaffResetEmail = {
+  status: "PENDING" | "SENT" | "FAILED";
+  attempts: number;
+  createdAt: string;
+  sentAt: string | null;
+};
+
+export type RestaurantStaffPushDevice = {
+  platform: string;
+  soundEnabled: boolean;
+  lastSeenAt: string;
+};
+
 export type RestaurantStaffMember = {
   staffUserId: string;
   email: string | null;
@@ -33,6 +46,15 @@ export type RestaurantStaffMember = {
     branchName: string;
     role: string;
   }[];
+  isRestaurantOwner?: boolean;
+  hasPin?: boolean;
+  pinLockedUntil?: string | null;
+  approvalPinLockedUntil?: string | null;
+  emailLoginLockedSeconds?: number;
+  lastActiveAt?: string | null;
+  lastResetEmail?: RestaurantStaffResetEmail | null;
+  resetRequestsLastHour?: number;
+  pushDevices?: RestaurantStaffPushDevice[];
 };
 
 export type RestaurantDetail = {
@@ -156,6 +178,44 @@ export type AttentionItem = {
 
 export type BranchAttention = {
   items: AttentionItem[];
+};
+
+export type RestaurantAttention = {
+  branches: { branchId: string; name: string; items: AttentionItem[] }[];
+  lastOrderAt: string | null;
+  lastPaidAt: string | null;
+};
+
+export type RestaurantActivityChange = {
+  field: string;
+  before: string | number | null;
+  after: string | number | null;
+};
+
+export type RestaurantActivityItem = {
+  id: string;
+  createdAt: string;
+  operatorFirstName: string | null;
+  changes: RestaurantActivityChange[];
+};
+
+export type RestaurantActivity = {
+  items: RestaurantActivityItem[];
+};
+
+export type RestaurantFeeStatus = "ISSUED" | "PAID" | "WAIVED" | "VOID";
+
+export type RestaurantFeeSummaryItem = {
+  period: string;
+  netSales: string;
+  carryOver: string;
+  feeBps: number;
+  feeAmount: string;
+  status: RestaurantFeeStatus;
+};
+
+export type RestaurantFeeSummary = {
+  items: RestaurantFeeSummaryItem[];
 };
 
 export type BranchAnalyticsRange = {

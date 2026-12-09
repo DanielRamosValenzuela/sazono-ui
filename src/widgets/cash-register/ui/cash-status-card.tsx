@@ -13,8 +13,13 @@ import {
 } from "@/shared/lib/branch-access";
 import { formatMoney } from "@/shared/lib/format";
 import { pollInterval } from "@/shared/lib/poll-interval";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 export function CashStatusCard() {
+  return useViewAsLock().locked ? null : <OwnCashStatusCard />;
+}
+
+function OwnCashStatusCard() {
   const t = useTranslations("CashRegister");
   const session = useAdminSession();
   const token = session.accessToken;

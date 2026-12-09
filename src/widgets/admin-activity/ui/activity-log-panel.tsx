@@ -92,7 +92,7 @@ function JsonBlock({ label, value }: { label: string; value: unknown }) {
   );
 }
 
-function ActivityRow({
+export function ActivityRow({
   entry,
   actionLabel,
 }: {
@@ -105,7 +105,9 @@ function ActivityRow({
     entry.actorKind ?? (entry.actorName ? "STAFF" : "SYSTEM");
   const actorText =
     kind === "PLATFORM"
-      ? t("actorPlatform")
+      ? entry.actorName
+        ? t("actorPlatformNamed", { name: entry.actorName })
+        : t("actorPlatform")
       : kind === "STAFF"
         ? (entry.actorName ?? t("actorUnknown"))
         : t("system");

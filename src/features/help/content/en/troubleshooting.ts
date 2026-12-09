@@ -843,7 +843,7 @@ const articles: HelpArticle[] = [
       {
         type: "steps",
         items: [
-          "Say the restaurant, the branch and the screen where it happened.",
+          "Check that the message has the restaurant, the branch and the screen where it happened, with the language and the app version: the button fills them in on its own when the contact allows it. If they are missing, type them.",
           "Copy the message exactly as it appeared. If the screen says “Something went wrong” and shows a “Code”, include it.",
           "Add the date, the time and the bill or kitchen ticket number, if it applies.",
         ],

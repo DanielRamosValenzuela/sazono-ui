@@ -30,6 +30,7 @@ type SettingRowProps = {
   locale: string;
   labels: ValueLabels;
   disabled: boolean;
+  readOnly?: boolean;
   onEdit: (item: SettingItem) => void;
   onReset: (item: SettingItem) => void;
   onHistory: (item: SettingItem) => void;
@@ -40,6 +41,7 @@ export function SettingRow({
   locale,
   labels,
   disabled,
+  readOnly = false,
   onEdit,
   onReset,
   onHistory,
@@ -72,18 +74,20 @@ export function SettingRow({
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            data-tour="settings-edit"
-            disabled={disabled}
-            aria-label={t("editAria", { label })}
-            onClick={() => onEdit(item)}
-          >
-            <Pencil />
-            {t("edit")}
-          </Button>
-          {item.source === "db" ? (
+          {readOnly ? null : (
+            <Button
+              variant="outline"
+              size="sm"
+              data-tour="settings-edit"
+              disabled={disabled}
+              aria-label={t("editAria", { label })}
+              onClick={() => onEdit(item)}
+            >
+              <Pencil />
+              {t("edit")}
+            </Button>
+          )}
+          {!readOnly && item.source === "db" ? (
             <Button
               variant="outline"
               size="sm"
@@ -126,7 +130,7 @@ export function SettingRow({
 
       {item.invalidInDb ? (
         <InlineAlert tone="warning" className="py-2 text-xs">
-          {t("invalidInDb")}
+          {t(readOnly ? "invalidInDbReadOnly" : "invalidInDb")}
         </InlineAlert>
       ) : null}
     </li>

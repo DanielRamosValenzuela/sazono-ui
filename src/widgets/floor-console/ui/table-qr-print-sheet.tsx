@@ -8,6 +8,8 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isRedactedValue } from "@/shared/lib/redacted-value";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 import type { FloorTable } from "@/shared/types/floor";
 import {
   buildTableQrUrl,
@@ -36,6 +38,7 @@ export function TableQrPrintSheet({
   onClose,
 }: TableQrPrintSheetProps) {
   const t = useTranslations("FloorConsole");
+  const viewAsLock = useViewAsLock();
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -79,7 +82,8 @@ export function TableQrPrintSheet({
             <Button
               type="button"
               className="min-h-11 rounded-full"
-              disabled={tables.length === 0}
+              disabled={tables.length === 0 || viewAsLock.locked}
+              title={viewAsLock.title}
               onClick={() => window.print()}
             >
               <Printer className="size-4" />
@@ -127,7 +131,7 @@ export function TableQrPrintSheet({
   );
 }
 
-function QrPrintCard({
+export function QrPrintCard({
   table,
   branchName,
 }: {
@@ -135,7 +139,9 @@ function QrPrintCard({
   branchName: string;
 }) {
   const t = useTranslations("FloorConsole");
-  const url = buildTableQrUrl(table.qrToken);
+  const viewAsLock = useViewAsLock();
+  const hidden = viewAsLock.locked || isRedactedValue(table.qrToken);
+  const url = hidden ? "" : buildTableQrUrl(table.qrToken);
   const { data: dataUrl } = useQuery({
     queryKey: ["floor", "qr-print", url],
     enabled: Boolean(url),
@@ -154,19 +160,25 @@ function QrPrintCard({
         </p>
         <p className="text-xs opacity-70">{table.code}</p>
       </figcaption>
-      {dataUrl ? (
-        <Image
-          src={dataUrl}
-          alt={t("qrAlt", { table: table.name })}
-          width={600}
-          height={600}
-          unoptimized
-          className="aspect-square w-full max-w-[220px] print:max-w-[5.4cm]"
-        />
+      {hidden ? (
+        <p className="py-6 text-sm">{t("qrHiddenInSupport")}</p>
       ) : (
-        <Skeleton className="aspect-square w-full max-w-[220px]" />
+        <>
+          {dataUrl ? (
+            <Image
+              src={dataUrl}
+              alt={t("qrAlt", { table: table.name })}
+              width={600}
+              height={600}
+              unoptimized
+              className="aspect-square w-full max-w-[220px] print:max-w-[5.4cm]"
+            />
+          ) : (
+            <Skeleton className="aspect-square w-full max-w-[220px]" />
+          )}
+          <p className="text-sm font-semibold">{t("qrScanToOrder")}</p>
+        </>
       )}
-      <p className="text-sm font-semibold">{t("qrScanToOrder")}</p>
     </figure>
   );
 }

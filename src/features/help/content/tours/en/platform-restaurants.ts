@@ -9,7 +9,7 @@ const tour: HelpTour = {
       target: "restaurants-filters",
       title: "Search and filter",
       description:
-        "Type part of the name or the slug in \"Search by name or slug\". The \"All\", \"Active\" and \"Inactive\" tabs narrow the list by status.",
+        "Search by name, tax ID, branch or slug, or type the full email of someone on the team. The \"All\", \"Active\" and \"Inactive\" tabs narrow the list by status.",
     },
     {
       target: "restaurants-list",

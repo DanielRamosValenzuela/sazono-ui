@@ -16,6 +16,7 @@ import {
   hasBranchPermission,
 } from "@/shared/lib/branch-access";
 import { useRememberedBranch } from "@/shared/lib/use-remembered-branch";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 import { formatMoney } from "@/shared/lib/format";
 import type { BranchRole } from "@/shared/types/auth";
 import type { CashSession } from "@/shared/types/cash";
@@ -25,7 +26,12 @@ import {
   SelectInput,
   TextInput,
 } from "@/shared/ui/form-controls";
-import { digitsOnly, errorMessage, formatDateTime } from "./cash-helpers";
+import {
+  digitsOnly,
+  errorMessage,
+  formatDateTime,
+  openSessionsFirst,
+} from "./cash-helpers";
 import { CloseSheet, MovementSheet, Row } from "./cash-sheets";
 import { pollInterval } from "@/shared/lib/poll-interval";
 import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
@@ -71,6 +77,7 @@ export function CashRegisterPanel() {
   const locale = useLocale();
   const queryClient = useQueryClient();
   const session = useAdminSession();
+  const readOnlyView = useViewAsLock().locked;
   const token = session.accessToken;
   const branches = useMemo(
     () =>
@@ -99,7 +106,7 @@ export function CashRegisterPanel() {
 
   const currentQuery = useQuery({
     queryKey: ["cash", "current", branchId],
-    enabled,
+    enabled: enabled && !readOnlyView,
     refetchInterval: pollInterval(REFETCH_MS),
     queryFn: () => cashApi.current(token!, branchId),
   });
@@ -137,9 +144,10 @@ export function CashRegisterPanel() {
     return <p className="text-sm text-muted-foreground">{t("noAccess")}</p>;
   }
 
-  const history = (historyQuery.data?.sessions ?? []).filter(
+  const otherSessions = (historyQuery.data?.sessions ?? []).filter(
     (item) => item.id !== current?.id,
   );
+  const history = readOnlyView ? openSessionsFirst(otherSessions) : otherSessions;
 
   const historyBlocked =
     currentQuery.isLoading || (Boolean(current) && movementsQuery.isPending);
@@ -176,7 +184,11 @@ export function CashRegisterPanel() {
         </FieldGroup>
       ) : null}
 
-      {currentQuery.isLoading ? (
+      {readOnlyView ? (
+        <p className="rounded-2xl border border-border/70 bg-card p-4 text-sm text-muted-foreground">
+          {t("viewAsNote")}
+        </p>
+      ) : currentQuery.isLoading ? (
         <Skeleton className="h-96 w-full rounded-3xl" />
       ) : currentQuery.isError ? (
         <InlineAlert
@@ -367,7 +379,11 @@ export function CashRegisterPanel() {
 
       <section className="space-y-3" hidden={historyBlocked}>
         <h2 className="text-lg font-semibold">
-          {isManager ? t("historyAll") : t("historyMine")}
+          {readOnlyView
+            ? t("viewAsSessionsTitle")
+            : isManager
+              ? t("historyAll")
+              : t("historyMine")}
         </h2>
         {historyQuery.isLoading ? (
           <Skeleton className="h-24 w-full rounded-2xl" />
@@ -433,7 +449,7 @@ export function CashRegisterPanel() {
                       {item.closingNote}
                     </p>
                   ) : null}
-                  {item.status === "OPEN" && isManager ? (
+                  {item.status === "OPEN" && isManager && !readOnlyView ? (
                     <Button
                       variant="outline"
                       size="lg"

@@ -14,11 +14,12 @@ describe("platformNavFor", () => {
     ]);
   });
 
-  it("gives support only overview, restaurants, leads and system status", () => {
+  it("gives support overview, restaurants, leads, read-only settings and system status", () => {
     expect(platformNavFor(false).map((entry) => entry.labelKey)).toEqual([
       "navOverview",
       "navRestaurants",
       "navLeads",
+      "navSettings",
       "navSystem",
     ]);
   });

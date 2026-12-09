@@ -28,7 +28,8 @@ Infraestructura de ayuda: centro de ayuda público en `/ayuda`, lanzador «?» e
 | Panel (popover en escritorio, hoja inferior en táctil) | `src/features/help/ui/help-panel.tsx` |
 | Página `/ayuda` | `src/app/[locale]/ayuda/page.tsx` y `src/widgets/help-center` |
 | Aviso «i» reutilizable | `src/shared/ui/info-tip.tsx` |
-| Contacto de soporte (compartido con `SupportHelp`) | `src/shared/lib/support-contact.ts` |
+| Contacto de soporte (compartido con `SupportHelp`); `toSupportHref(contact, message?)` y `getSupportHref(message?)` agregan el mensaje prellenado | `src/shared/lib/support-contact.ts` |
+| Datos del mensaje prellenado (puro) y su hook | `src/features/help/model/support-context.ts` y `use-support-href.ts` |
 | Pruebas | `*.test.ts` junto a cada pieza y `e2e/help.spec.ts` |
 
 ## Audiencias
@@ -46,7 +47,7 @@ Infraestructura de ayuda: centro de ayuda público en `/ayuda`, lanzador «?» e
 | `profileType = platform_admin` con `platformRole` OWNER (o sin él) | `platform`, `support` |
 | `platformRole` SUPPORT | `support` |
 
-`platformRole?: "OWNER" | "SUPPORT"` es un campo opcional nuevo de `AuthenticatedProfile` (`src/shared/types/auth.ts`); el backend lo devolverá en `/auth/me`.
+`platformRole?: "OWNER" | "SUPPORT"` es un campo opcional nuevo de `AuthenticatedProfile` (`src/shared/types/auth.ts`); el backend lo devuelve en `/auth/me`. Una cuenta de soporte solo tiene la audiencia `support`: no ve los artículos que son solo de `platform` (facturación, equipo de plataforma, registrar restaurantes, cambiar ajustes, historial de sesiones).
 
 En `/ayuda` cualquiera puede cambiar entre las pestañas Comensal, Mesero, Cocina y barra, Caja, Supervisor y Administrador. Las pestañas Plataforma y Soporte solo existen para sesiones de plataforma que tengan esa audiencia. La pestaña inicial es la audiencia más alta de la sesión (plataforma, soporte, administrador, supervisor, caja, mesero, cocina, comensal). Es una comodidad, no un control de acceso: los paquetes son chunks estáticos, así que **no escribas secretos ni datos internos sensibles en los artículos**, ni siquiera en el paquete `platform`.
 
@@ -82,6 +83,23 @@ Reglas de redacción para el personal: 1 a 3 pasos, menos de unas 40 palabras po
 
 - Sin encabezados markdown (`#`) ni URLs sueltas dentro del texto. Un enlace es un bloque `link` con `href` que empieza por `/` (ruta interna) o `https://`.
 - Escribe a partir de preguntas reales, con las palabras de quien las hace.
+
+### Contenido para soporte (`platform.ts`)
+
+El paquete `platform` sirve a `platform` y `support`; cada artículo declara cuál ve. Lo que soporte puede leer hoy: `platform.roles`, `platform.find-restaurant`, `platform.view-as-restaurant`, `platform.leads-triage`, `platform.restaurant-status` (con las instrucciones de propietario separadas y un aviso de que soporte no reactiva), `platform.settings-precedence`, `platform.settings-list`, `platform.staff-app-min-version` (los tres con el texto de lectura), `platform.system-status`, `platform.system-status-security` y dos guías nuevas:
+
+- `platform.support-triage` («Atender una llamada: por dónde empezar»): una lista de síntoma a lugar (no entra, no llega el correo, no imprime, no cobra, boletas, la app pide actualizar, restaurante desactivado, caja que no cuadra), con qué mirar en el detalle o en «Ver como» y qué botón le toca pulsar al administrador del restaurante. Trae dos avisos que no se deben quitar: **comprobar a quien llama antes de dar correos, RUT, comisión o el estado de bloqueo de una cuenta** (devolver la llamada a un número que ya se tenga o escribir al correo de la tarjeta de la persona, nunca a los datos que dicta quien llama; sin comprobar, explicar solo pasos generales) y **qué nunca pedir** (contraseñas, PIN, códigos de emparejamiento, el enlace del correo de recuperación, fotos de un QR, compartir pantalla). Aparece como ayuda contextual en `/admin`, `/admin/restaurants` y `/admin/restaurants/[id]`.
+- `platform.support-escalate` («Qué ve soporte y cómo escalar a un propietario»): qué ve soporte, qué solo hace un propietario, qué hace el administrador del restaurante y la lista de lo que hay que llevar al escalar (restaurante y slug, sucursal, pantalla, fecha y hora, código de error, lo ya revisado, qué necesita, cómo se verificó a quien llamó). Sin rutas propias: se llega por búsqueda y por «relacionados».
+
+Reglas para tocar este contenido:
+
+- `related` se resuelve contra todo el paquete, **no** contra la audiencia. Un artículo visible para soporte no debe enlazar a uno solo de propietarios (por eso `platform.restaurant-status` y los de ajustes ya no apuntan a `billing-statements` ni a `change-setting`).
+- Si cambia una etiqueta de la pantalla que un artículo cita entre «», el artículo y el recorrido deben cambiar con ella (el buscador de restaurantes y el de leads cambiaron al ampliar la búsqueda).
+- `support-help.test.ts` fija qué artículos ve soporte y cuáles no, y que la guía de triaje conserve sus dos avisos y la de escalamiento su lista y el enlace a la de triaje, en es y en.
+
+### Mensaje prellenado al contactar a soporte
+
+El botón «Contactar a soporte» del panel «?» y del menú lateral (`SupportHelp`) abre el contacto configurado (`NEXT_PUBLIC_SUPPORT_CONTACT`) con un mensaje que ya trae el restaurante (slug), la sucursal activa, la pantalla (ruta sin parámetros), el idioma y la versión de la app (`supportMessageParams` en `support-context.ts`; un dato que falta se imprime «—»). Un contacto `mailto:` recibe `?body=`, `wa.me` recibe `?text=` y un enlace https cualquiera queda igual. Nunca lleva correos, ids, tokens ni códigos de error. La página pública `/ayuda` (sin sesión) no lo prellena. El texto es `AdminShell.supportMessage` (es y en), que viaja con `layout/admin` y `layout/staff`. El artículo `troubleshooting.who-to-contact` explica qué completar a mano.
 
 ### Prueba de integridad del contenido
 
@@ -195,11 +213,12 @@ El motor respeta `prefers-reduced-motion` (sin animación ni scroll suave), mues
 | Recorrido | Rutas | Audiencias | Anclajes (`data-tour`) |
 | --- | --- | --- | --- |
 | `platform-restaurants` | `/admin/restaurants` y `/admin` | `platform` y `support` | `restaurants-filters` (búsqueda y pestañas de estado) y `restaurants-list` en `restaurants-directory.tsx`; `platform-stats` y `platform-leads` en `platform-overview.tsx` |
-| `platform-settings` | `/admin/settings` | `platform` (soporte no entra a Ajustes) | `settings-intro` en `platform-settings.tsx`; `settings-source`, `settings-edit` y `settings-history` en `setting-row.tsx` |
+| `platform-settings` | `/admin/settings` | `platform` (soporte ve la pantalla en solo lectura, pero el recorrido enseña a editar, así que no se le ofrece) | `settings-intro` en `platform-settings.tsx`; `settings-source`, `settings-edit` y `settings-history` en `setting-row.tsx` |
 
 - Una misma entrada de contenido sirve a varias rutas y audiencias: el registro tiene una entrada por ruta y audiencia, todas con el mismo `id` y el mismo `load` (así el «hecho» se guarda por recorrido). Los pasos cuyo anclaje no está en la pantalla se omiten: en `/admin/restaurants` se ven los dos primeros pasos y en `/admin` los dos últimos.
 - Los anclajes de las filas de Ajustes se repiten en cada fila; driver.js usa el primero.
-- «Ver como este restaurante» se explica en el paso de la lista, porque el botón vive en el detalle (`/admin/restaurants/[restaurantId]`), que no tiene recorrido propio.
+- «Ver como este restaurante» se explica en el paso de la lista, porque el botón vive en el detalle (`/admin/restaurants/[restaurantId]`), que no tiene recorrido propio. No se construyó un recorrido del detalle (más anclajes que mantener): lo cubren los artículos `platform.find-restaurant`, `platform.support-triage` y `platform.view-as-restaurant`.
+- El primer paso del recorrido cita las claves de búsqueda vigentes (nombre, RUT, sucursal, slug y correo completo); si cambia el buscador (`RestaurantsDirectory.searchPlaceholder`), se cambia el texto del paso en `content/tours/{es,en}/platform-restaurants.ts`.
 - `src/features/help/model/platform-tours.test.ts` comprueba qué recorrido sale en cada ruta y audiencia, que cada paso tenga su anclaje en el código de los widgets y que es y en tengan los mismos anclajes.
 
 ### Recorridos de administrador y personal
@@ -271,3 +290,7 @@ Cierre de R7 (build final, `check:bundles --strict` en verde): el JS compartido 
 ## No construido a propósito
 
 Tours automáticos, ayuda emergente al cargar, FAB flotante, «¿Te sirvió?» con tabla en el backend, «Novedades», lista de configuración para el administrador, atajo de teclado `?`, búsqueda con librería, modo demo, y caché sin conexión de `/ayuda` (el service worker solo guarda el shell). Quedan como siguientes pasos y están descritos en el informe de investigación de R7.
+
+## Presupuestos tras las mejoras de soporte
+
+Tras las mejoras de soporte (tarjetas de diagnóstico, estado operativo, historial y comisión en el detalle de restaurante) se volvió a calibrar con `--init`. `/admin/restaurants/[restaurantId]` subió unos 3 KB gzip por la tarjeta de personas con los indicadores de acceso. `/qr/receipt` subió unos 9 KB sin cambios en su código ni en sus dependencias: Turbopack volvió a repartir los módulos de Base UI (botón y utilidades) en un fragmento propio de la ruta, igual que ya hacen `/ayuda`, `/pago/retorno` y las pantallas de ingreso. Es reparto de fragmentos y no código nuevo; queda como punto a revisar si el recibo del comensal se vuelve crítico en redes lentas. `TerminalChargesBlock` se carga de forma diferida (`lazy-dialogs.ts`) y `check-route-bundles.mjs` impide importarlo de forma estática.

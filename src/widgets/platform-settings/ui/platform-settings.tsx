@@ -27,6 +27,7 @@ export function PlatformSettings() {
   const t = useTranslations("PlatformSettings");
   const locale = useLocale();
   const session = useAdminSession();
+  const readOnly = session.isPlatformSupport;
   const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
   const [historyKey, setHistoryKey] = useState<string | null>(null);
 
@@ -65,7 +66,7 @@ export function PlatformSettings() {
           </h1>
           <LazyInfoTip label={t("sourceTipLabel")} side="bottom">
             <p>
-              {t("sourceTipText", {
+              {t(readOnly ? "sourceTipTextReadOnly" : "sourceTipText", {
                 db: t("sourceDb"),
                 env: t("sourceEnv"),
                 fallback: t("sourceDefault"),
@@ -75,7 +76,7 @@ export function PlatformSettings() {
           </LazyInfoTip>
         </div>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-          {t("intro")}
+          {t(readOnly ? "introReadOnly" : "intro")}
         </p>
       </header>
 
@@ -124,6 +125,7 @@ export function PlatformSettings() {
                   locale={locale}
                   labels={labels}
                   disabled={tableMissing}
+                  readOnly={readOnly}
                   onEdit={startEdit("edit")}
                   onReset={startEdit("reset")}
                   onHistory={(entry) => setHistoryKey(entry.key)}
@@ -134,7 +136,7 @@ export function PlatformSettings() {
         ))
       )}
 
-      {editTarget && editItem ? (
+      {!readOnly && editTarget && editItem ? (
         <SettingEditDialog
           key={`${editItem.key}:${editTarget.mode}`}
           item={editItem}

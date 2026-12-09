@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { Capacitor } from "@capacitor/core";
 import { useMutation } from "@tanstack/react-query";
 import { Eye } from "lucide-react";
@@ -28,6 +29,12 @@ import {
   removeViewAsHandoff,
   writeViewAsHandoff,
 } from "../model/handoff";
+import { isSessionLimitError } from "../model/session-limit";
+
+const OpenSessionsList = dynamic(
+  () => import("./open-sessions-list").then((module) => module.OpenSessionsList),
+  { ssr: false }
+);
 
 export const VIEW_AS_REASON_MIN = 10;
 export const VIEW_AS_REASON_MAX = 500;
@@ -184,6 +191,9 @@ export function ViewAsButton({ restaurantId, restaurantName }: ViewAsButtonProps
                 <InlineAlert>
                   {apiErrorMessage(startMutation.error, t("error"))}
                 </InlineAlert>
+              ) : null}
+              {isSessionLimitError(startMutation.error) ? (
+                <OpenSessionsList accessToken={accessToken ?? ""} />
               ) : null}
               <DialogFooter className="flex-col-reverse gap-3 sm:flex-row-reverse sm:justify-start">
                 <Button

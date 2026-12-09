@@ -18,7 +18,7 @@ export default async function AdminSettingsPage({ params }: LocalePageProps) {
 
   return (
     <RouteMessages entry="page/admin/settings">
-      <RoleGate allow="platformOwner">
+      <RoleGate allow="platform">
         <PlatformSettings />
       </RoleGate>
     </RouteMessages>

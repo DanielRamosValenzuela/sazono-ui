@@ -15,7 +15,6 @@ import { BookOpen, LifeBuoy, PlayCircle, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { getSupportHref } from "@/shared/lib/support-contact";
 import type { AuthenticatedProfile } from "@/shared/types/auth";
 import { BottomSheet } from "@/shared/ui/bottom-sheet";
 import { TextInput } from "@/shared/ui/form-controls";
@@ -23,6 +22,7 @@ import { deriveAudiences } from "../model/audience";
 import { loadHelpArticles, toHelpLocale } from "../model/content-loader";
 import { getContextualArticles } from "../model/contextual";
 import { useTourOutcome } from "../model/help-state";
+import { useSupportHref } from "../model/use-support-href";
 import { helpHref } from "../model/help-url";
 import { getTourForRoute } from "../model/tour-registry";
 import type { HelpTourEntry } from "../model/tour-types";
@@ -126,7 +126,7 @@ function HelpPanelBody({ user, titleId, onClose }: HelpPanelBodyProps) {
     [articles.data, pathname],
   );
   const tour = getTourForRoute(pathname, audiences);
-  const supportHref = getSupportHref();
+  const supportHref = useSupportHref(user);
 
   const search = (event: FormEvent) => {
     event.preventDefault();

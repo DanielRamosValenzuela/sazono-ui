@@ -16,7 +16,10 @@ import type {
   BranchAnalyticsSummary,
   BranchAttention,
   PlatformMetrics,
+  RestaurantActivity,
+  RestaurantAttention,
   RestaurantDetail,
+  RestaurantFeeSummary,
   RestaurantStatus,
   RestaurantSummary,
   UpdateRestaurantRequest,
@@ -64,6 +67,24 @@ export const adminApi = {
     return apiRequest<RestaurantDetail>(`/restaurants/${restaurantId}`, {
       token,
     });
+  },
+  getRestaurantAttention(token: string, restaurantId: string) {
+    return apiRequest<RestaurantAttention>(
+      `/restaurants/${encodeURIComponent(restaurantId)}/attention`,
+      { token }
+    );
+  },
+  getRestaurantActivity(token: string, restaurantId: string, limit = 10) {
+    return apiRequest<RestaurantActivity>(
+      `/restaurants/${encodeURIComponent(restaurantId)}/activity?limit=${limit}`,
+      { token }
+    );
+  },
+  getRestaurantFeeSummary(token: string, restaurantId: string) {
+    return apiRequest<RestaurantFeeSummary>(
+      `/restaurants/${encodeURIComponent(restaurantId)}/fee-summary`,
+      { token }
+    );
   },
   updateRestaurant(
     token: string,

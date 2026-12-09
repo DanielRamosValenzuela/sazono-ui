@@ -10,6 +10,7 @@ const loadSplitBillDialog = () => import("./split-bill-dialog");
 const loadBillDiscountDialog = () => import("@/widgets/bill-discount");
 const loadMoveSessionDialog = () => import("./move-session-dialog");
 const loadMergeSessionDialog = () => import("./merge-session-dialog");
+const loadTerminalChargesBlock = () => import("./terminal-charges-block");
 
 export const AddOrderSheet = dynamic(
   () => loadAddOrderSheet().then((module) => module.AddOrderSheet),
@@ -69,3 +70,8 @@ export function preloadFloorDialogs() {
   }
   preloadBillPayDialog();
 }
+
+export const TerminalChargesBlock = dynamic(
+  () => loadTerminalChargesBlock().then((module) => module.TerminalChargesBlock),
+  { ssr: false }
+);

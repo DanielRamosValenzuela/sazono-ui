@@ -3,11 +3,13 @@
 import { LifeBuoy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { getSupportHref } from "@/shared/lib/support-contact";
+import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
+import { useSupportHref } from "@/features/help/model/use-support-href";
 
 export function SupportHelp({ className }: { className?: string }) {
   const t = useTranslations("AdminShell");
-  const href = getSupportHref();
+  const { user } = useAdminSession();
+  const href = useSupportHref(user);
 
   if (!href) {
     return null;

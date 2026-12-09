@@ -475,6 +475,8 @@ export interface OrderDetailResponse {
     discount?: string;
     consumption?: string;
     excludedItemsTotal: string;
+    subtotal?: string;
+    tax?: string;
     billTotal: string;
     remaining: string;
     paid: string;

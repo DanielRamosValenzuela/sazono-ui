@@ -107,6 +107,7 @@ import {
   ManageTablesDialog,
   OpenTableDialog,
   SplitBillDialog,
+  TerminalChargesBlock,
   preloadFloorDialogs,
 } from "./lazy-dialogs";
 import {
@@ -129,6 +130,7 @@ import {
   getMergeAvailability,
   useTableTransfer,
 } from "./table-transfer";
+import { isRedactedValue } from "@/shared/lib/redacted-value";
 import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 
 interface CreateTableFormValues {
@@ -1221,6 +1223,8 @@ export function FloorConsole() {
                       type="button"
                       variant="outline"
                       size="sm"
+                      title={viewAsLock.title}
+                      disabled={viewAsLock.locked}
                       onClick={() => setQrPrintTableId(null)}
                     >
                       <QrCode className="size-3.5" />
@@ -1995,10 +1999,12 @@ interface TableQrCardProps {
   onPrint: () => void;
 }
 
-function TableQrCard({ t, table, onPrint }: TableQrCardProps) {
+export function TableQrCard({ t, table, onPrint }: TableQrCardProps) {
+  const viewAsLock = useViewAsLock();
+  const hidden = viewAsLock.locked || isRedactedValue(table?.qrToken);
   const qrUrl = useMemo(
-    () => (table ? buildTableQrUrl(table.qrToken) : ""),
-    [table],
+    () => (table && !hidden ? buildTableQrUrl(table.qrToken) : ""),
+    [table, hidden],
   );
   const { data: qrDataUrl } = useQuery({
     queryKey: ["floor", "qr-preview", qrUrl],
@@ -2057,22 +2063,24 @@ function TableQrCard({ t, table, onPrint }: TableQrCardProps) {
       <CardContent>
         {table ? (
           <div className="grid min-w-0 gap-5">
-            <div className="mx-auto w-full max-w-[240px] rounded-4xl border border-primary/12 bg-primary/8 p-4">
-              {qrDataUrl ? (
-                <Image
-                  src={qrDataUrl}
-                  alt={t("qrAlt", { table: table.name })}
-                  width={240}
-                  height={240}
-                  unoptimized
-                  className="mx-auto aspect-square w-full rounded-2xl bg-white object-contain p-1"
-                />
-              ) : (
-                <Skeleton className="aspect-square w-full rounded-2xl">
-                  <span className="sr-only">{t("qrGenerating")}</span>
-                </Skeleton>
-              )}
-            </div>
+            {hidden ? null : (
+              <div className="mx-auto w-full max-w-[240px] rounded-4xl border border-primary/12 bg-primary/8 p-4">
+                {qrDataUrl ? (
+                  <Image
+                    src={qrDataUrl}
+                    alt={t("qrAlt", { table: table.name })}
+                    width={240}
+                    height={240}
+                    unoptimized
+                    className="mx-auto aspect-square w-full rounded-2xl bg-white object-contain p-1"
+                  />
+                ) : (
+                  <Skeleton className="aspect-square w-full rounded-2xl">
+                    <span className="sr-only">{t("qrGenerating")}</span>
+                  </Skeleton>
+                )}
+              </div>
+            )}
 
             <div className="min-w-0 space-y-4">
               <div>
@@ -2081,67 +2089,71 @@ function TableQrCard({ t, table, onPrint }: TableQrCardProps) {
                   <Badge variant="secondary">{table.name}</Badge>
                 </div>
                 <p className="mt-3 text-sm leading-7 text-muted-foreground">
-                  {t("qrHelper")}
+                  {t(hidden ? "qrHiddenInSupport" : "qrHelper")}
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-3">
-                <Button
-                  type="button"
-                  className="min-h-11"
-                  onClick={() => {
-                    void downloadQr();
-                  }}
-                  disabled={!qrUrl}
-                >
-                  <Download className="size-4" />
-                  {t("qrDownload")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-11"
-                  onClick={onPrint}
-                  disabled={!qrUrl}
-                >
-                  <Printer className="size-4" />
-                  {t("qrPrint")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="min-h-11"
-                  onClick={() => {
-                    void copyQrUrl().then(() => toast.success(t("qrUrlCopied")));
-                  }}
-                  disabled={!qrUrl}
-                >
-                  <Copy className="size-4" />
-                  {t("copyUrl")}
-                </Button>
-              </div>
+              {hidden ? null : (
+                <>
+                  <div className="flex flex-wrap gap-3">
+                    <Button
+                      type="button"
+                      className="min-h-11"
+                      onClick={() => {
+                        void downloadQr();
+                      }}
+                      disabled={!qrUrl}
+                    >
+                      <Download className="size-4" />
+                      {t("qrDownload")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-11"
+                      onClick={onPrint}
+                      disabled={!qrUrl}
+                    >
+                      <Printer className="size-4" />
+                      {t("qrPrint")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="min-h-11"
+                      onClick={() => {
+                        void copyQrUrl().then(() => toast.success(t("qrUrlCopied")));
+                      }}
+                      disabled={!qrUrl}
+                    >
+                      <Copy className="size-4" />
+                      {t("copyUrl")}
+                    </Button>
+                  </div>
 
-              <details className="rounded-2xl border border-border/70 bg-background/40 p-3">
-                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                  {t("qrTechDetails")}
-                </summary>
-                <div className="mt-3 space-y-3">
-                  <SessionDetailRow label={t("qrTokenLabel")} value={table.qrToken} />
-                  <SessionDetailRow label={t("qrUrlLabel")} value={qrUrl || t("qrGenerating")} />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="min-h-11 rounded-full"
-                    onClick={() => {
-                      void copyQrToken().then(() => toast.success(t("qrTokenCopied")));
-                    }}
-                    disabled={!table.qrToken}
-                  >
-                    <Copy className="size-4" />
-                    {t("copyToken")}
-                  </Button>
-                </div>
-              </details>
+                  <details className="rounded-2xl border border-border/70 bg-background/40 p-3">
+                    <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                      {t("qrTechDetails")}
+                    </summary>
+                    <div className="mt-3 space-y-3">
+                      <SessionDetailRow label={t("qrTokenLabel")} value={table.qrToken} />
+                      <SessionDetailRow label={t("qrUrlLabel")} value={qrUrl || t("qrGenerating")} />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="min-h-11 rounded-full"
+                        onClick={() => {
+                          void copyQrToken().then(() => toast.success(t("qrTokenCopied")));
+                        }}
+                        disabled={!table.qrToken}
+                      >
+                        <Copy className="size-4" />
+                        {t("copyToken")}
+                      </Button>
+                    </div>
+                  </details>
+                </>
+              )}
             </div>
           </div>
         ) : (
@@ -2165,7 +2177,7 @@ interface BillSummaryProps {
   t: ReturnType<typeof useTranslations<"FloorConsole">>;
 }
 
-function BillSummary({
+export function BillSummary({
   bill,
   billError,
   canPay,
@@ -2177,6 +2189,8 @@ function BillSummary({
   onPayClick,
   t,
 }: BillSummaryProps) {
+  const viewAsLock = useViewAsLock();
+
   return (
     <div className="space-y-3">
       {isLoadingBill ? <Skeleton className="h-28 w-full rounded-[1.25rem]" /> : null}
@@ -2235,6 +2249,8 @@ function BillSummary({
             <Button
               type="button"
               className="min-h-11 w-full rounded-full"
+              title={viewAsLock.title}
+              disabled={viewAsLock.locked}
               onClick={onPayClick}
             >
               <Wallet className="size-4" />
@@ -2242,7 +2258,7 @@ function BillSummary({
             </Button>
           ) : null}
 
-          {canPrint ? (
+          {canPrint && !viewAsLock.locked ? (
             <BillPrintButtons
               token={token}
               branchId={branchId}
@@ -2251,6 +2267,10 @@ function BillSummary({
               hasPayments={Number(bill.totalAmount) - Number(bill.remainingAmount) > 0}
               show="both"
             />
+          ) : null}
+
+          {viewAsLock.locked ? (
+            <TerminalChargesBlock token={token} branchId={branchId} billId={bill.billId} />
           ) : null}
         </div>
       ) : null}

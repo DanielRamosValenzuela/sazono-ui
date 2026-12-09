@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Copy, MapPin, Power } from "lucide-react";
+import { ArrowLeft, Copy, MapPin, Power, RefreshCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -30,6 +30,13 @@ import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatAppDateTime } from "@/shared/lib/format";
 import { Card } from "@/components/ui/card";
+import { restaurantAccessBlockers } from "../lib/access-blockers";
+import {
+  RestaurantActivityCard,
+  RestaurantAttentionCard,
+  RestaurantFeeCard,
+} from "./lazy-restaurant-cards";
+import { RestaurantMemberCard } from "./restaurant-member-card";
 
 const CURRENCY_OPTIONS = ["CLP", "USD", "EUR", "MXN", "COP", "PEN", "ARS", "UYU"] as const;
 
@@ -69,14 +76,12 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
   const tBootstrap = useTranslations("AdminBootstrap");
   const tDirectory = useTranslations("RestaurantsDirectory");
   const tTax = useTranslations("TaxInvoicing.emitter");
-  const tRoles = useTranslations("Shared.roles");
   const tConfirm = useTranslations("ConfirmActions.admin");
   const [confirmPayload, setConfirmPayload] =
     useState<UpdateRestaurantRequest | null>(null);
   const [riskLines, setRiskLines] = useState<string[]>([]);
   const [statusConfirmOpen, setStatusConfirmOpen] = useState(false);
   const [quotaError, setQuotaError] = useState<string | null>(null);
-  const tStaffStatus = useTranslations("Shared.staffStatus");
   const locale = useLocale();
   const queryClient = useQueryClient();
   const session = useAdminSession();
@@ -270,6 +275,10 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
   }
 
   const isActive = restaurant.status === "ACTIVE";
+  const restaurantBlockers = restaurantAccessBlockers(
+    restaurant.status,
+    restaurant.branches
+  );
   const createdAt = formatAppDateTime(restaurant.createdAt, locale, {
     dateStyle: "long",
   });
@@ -686,56 +695,67 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
         </div>
       </div>
 
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <RestaurantAttentionCard
+          accessToken={session.accessToken ?? ""}
+          restaurantId={restaurantId}
+        />
+        <RestaurantActivityCard
+          accessToken={session.accessToken ?? ""}
+          restaurantId={restaurantId}
+        />
+        <RestaurantFeeCard
+          accessToken={session.accessToken ?? ""}
+          restaurantId={restaurantId}
+          currency={restaurant.currency}
+        />
+      </div>
+
       <Card variant="plain" as="section" className="p-6 sm:p-8">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold">{t("membersTitle")}</h2>
-          <Badge variant="secondary">
-            {t("membersCount", { count: restaurant.staff.length })}
-          </Badge>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <h2 className="text-xl font-semibold">{t("membersTitle")}</h2>
+            <Badge variant="secondary">
+              {t("membersCount", { count: restaurant.staff.length })}
+            </Badge>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label={t("refreshAria")}
+            disabled={detailQuery.isFetching}
+            onClick={() => void detailQuery.refetch()}
+          >
+            <RefreshCw
+              className={detailQuery.isFetching ? "animate-spin" : undefined}
+              aria-hidden="true"
+            />
+            {t("refresh")}
+          </Button>
         </div>
+
+        {restaurantBlockers.length > 0 ? (
+          <InlineAlert tone="warning" className="mt-4">
+            <p className="font-medium">{t("access.restaurantBlockedTitle")}</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4">
+              {restaurantBlockers.map((blocker) => (
+                <li key={blocker}>{t(`access.restaurantBlockers.${blocker}`)}</li>
+              ))}
+            </ul>
+          </InlineAlert>
+        ) : null}
 
         {restaurant.staff.length === 0 ? (
           <EmptyState description={t("membersEmpty")} className="mt-4 px-4 py-8" />
         ) : (
           <ul className="mt-6 grid gap-4 lg:grid-cols-2">
             {restaurant.staff.map((member) => (
-              <li
+              <RestaurantMemberCard
                 key={member.staffUserId}
-                className="rounded-2xl border border-border/70 bg-background/60 p-4"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground uppercase">
-                      {member.firstName.charAt(0)}
-                      {member.lastName.charAt(0)}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">
-                        {member.firstName} {member.lastName}
-                      </p>
-                      <p className="truncate text-sm text-muted-foreground">
-                        {member.email ?? t("hiddenEmail")}
-                      </p>
-                    </div>
-                  </div>
-                  <Badge variant={member.status === "ACTIVE" ? "success" : "neutral"}>
-                    {tStaffStatus(member.status)}
-                  </Badge>
-                </div>
-
-                {member.branchRoles.length > 0 ? (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {member.branchRoles.map((branchRole) => (
-                      <Badge
-                        key={`${member.staffUserId}-${branchRole.branchId}-${branchRole.role}`}
-                        variant="secondary"
-                      >
-                        {branchRole.branchName} · {tRoles(branchRole.role)}
-                      </Badge>
-                    ))}
-                  </div>
-                ) : null}
-              </li>
+                member={member}
+                branches={restaurant.branches}
+              />
             ))}
           </ul>
         )}

@@ -56,3 +56,42 @@ describe("adminApi.listRestaurants", () => {
     expect(page.items).toHaveLength(2);
   });
 });
+
+describe("adminApi restaurant insights", () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  it("reads the operating status of one restaurant with the bearer token", async () => {
+    const body = { branches: [], lastOrderAt: null, lastPaidAt: null };
+    fetchMock.mockResolvedValue(jsonResponse(body));
+
+    expect(await adminApi.getRestaurantAttention("tok", "r 1")).toEqual(body);
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/backend/restaurants/r%201/attention");
+    expect(init.method).toBe("GET");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+  });
+
+  it("reads the change history with the default and with an explicit limit", async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse({ items: [] })));
+
+    await adminApi.getRestaurantActivity("tok", "r1");
+    await adminApi.getRestaurantActivity("tok", "r1", 25);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/backend/restaurants/r1/activity?limit=10");
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/backend/restaurants/r1/activity?limit=25");
+  });
+
+  it("reads the fee summary of one restaurant", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ items: [] }));
+
+    expect(await adminApi.getRestaurantFeeSummary("tok", "r1")).toEqual({ items: [] });
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/backend/restaurants/r1/fee-summary");
+    expect(fetchMock.mock.calls[0][1].method).toBe("GET");
+  });
+});

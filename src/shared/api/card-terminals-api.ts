@@ -66,6 +66,12 @@ export const cardTerminalsApi = {
       { token },
     );
   },
+  chargesForBill(token: string, branchId: string, billId: string) {
+    return apiRequest<TerminalCharge[]>(
+      `${charges(branchId)}?billId=${billId}`,
+      { token },
+    );
+  },
   cancelCharge(token: string, branchId: string, chargeId: string) {
     return apiRequest<TerminalCharge>(
       `${charges(branchId)}/${chargeId}/cancel`,

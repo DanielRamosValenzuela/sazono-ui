@@ -842,7 +842,7 @@ const articles: HelpArticle[] = [
       {
         type: "steps",
         items: [
-          "Indica el restaurante, la sucursal y la pantalla donde ocurrió.",
+          "Revisa que el mensaje traiga el restaurante, la sucursal y la pantalla donde ocurrió, con el idioma y la versión de la app: el botón los completa solo cuando el contacto lo permite. Si faltan, escríbelos.",
           "Copia el mensaje tal como apareció. Si la pantalla dice «Algo salió mal» y muestra un «Código», inclúyelo.",
           "Agrega la fecha, la hora y el número de cuenta o de comanda, si aplica.",
         ],

@@ -56,6 +56,16 @@ const SOURCE_BOUNDARIES = [
     hint: "usar LazyInfoTip de shared/ui/lazy-info-tip",
   },
   {
+    label: "terminal-charges-block",
+    specifier: /(^|\/)terminal-charges-block$/,
+    scope: "src/",
+    allowed: [
+      "src/widgets/floor-console/ui/lazy-dialogs.ts",
+      "src/widgets/floor-console/ui/terminal-charges-block.test.ts",
+    ],
+    hint: "importar TerminalChargesBlock desde ./lazy-dialogs",
+  },
+  {
     label: "driver.js",
     specifier: /^driver\.js(\/.*)?$/,
     scope: "src/",

@@ -9,7 +9,7 @@ const tour: HelpTour = {
       target: "restaurants-filters",
       title: "Busca y filtra",
       description:
-        "Escribe parte del nombre o del slug en «Buscar por nombre o slug». Las pestañas «Todos», «Activo» e «Inactivo» acotan la lista por estado.",
+        "Busca por nombre, RUT, sucursal o slug, o escribe el correo completo de alguien del equipo. Las pestañas «Todos», «Activo» e «Inactivo» acotan la lista por estado.",
     },
     {
       target: "restaurants-list",

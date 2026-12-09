@@ -107,6 +107,7 @@
     "AdminBootstrap",
     "ConfirmActions.admin",
     "RestaurantDetail",
+    "RestaurantOverview.attention",
     "RestaurantsDirectory",
     "TaxInvoicing.emitter",
     "ViewAs.dialog"

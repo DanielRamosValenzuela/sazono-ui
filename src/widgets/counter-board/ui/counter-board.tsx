@@ -39,6 +39,7 @@ import type {
 } from "@/shared/types/floor";
 import { getCounterBoard } from "@/shared/api/counter-board-api";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { TextInput } from "@/shared/ui/form-controls";
 import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
@@ -828,6 +829,7 @@ function CounterCard({
   onAbandon,
 }: CounterCardProps) {
   const t = useTranslations("CounterBoard");
+  const viewAsLock = useViewAsLock();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
 
@@ -955,6 +957,8 @@ function CounterCard({
             <Button
               type="button"
               className="min-h-11"
+              title={viewAsLock.title}
+              disabled={viewAsLock.locked}
               onClick={onPay}
             >
               <Wallet className="size-4" />

@@ -31,6 +31,8 @@ import {
 } from "@/features/split-share/ui/participant-qr";
 import { paymentsApi } from "@/shared/api/payments-api";
 import { formatMoney } from "@/shared/lib/format";
+import { isRedactedValue } from "@/shared/lib/redacted-value";
+import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 import type { BillSplitParticipantStatus } from "@/shared/types/billing";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { FieldGroup, FieldLabel, TextInput } from "@/shared/ui/form-controls";
@@ -84,6 +86,7 @@ export function SplitBillDialog({
   const tStatus = useTranslations("Shared.billSplitParticipantStatus");
   const locale = useLocale();
   const queryClient = useQueryClient();
+  const viewAsLock = useViewAsLock();
 
   const currentSplitQuery = useQuery({
     queryKey: ["payments", "bill-split", billId],
@@ -184,6 +187,13 @@ export function SplitBillDialog({
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   const activeSplit = currentSplitQuery.data;
+  const linksHidden =
+    viewAsLock.locked ||
+    Boolean(
+      activeSplit?.participants.some((participant) =>
+        isRedactedValue(participant.participantToken),
+      ),
+    );
   const isLoading = currentSplitQuery.isPending;
   const paidCount = activeSplit
     ? activeSplit.participants.filter((p) => p.status === "PAID").length
@@ -285,7 +295,13 @@ export function SplitBillDialog({
               <Badge variant="outline">{t("splitCreatedByDiner")}</Badge>
             ) : null}
             <p className="text-sm text-muted-foreground">
-              {t(createdHere ? "splitCreatedHint" : "splitActiveHint")}
+              {t(
+                linksHidden
+                  ? "qrHiddenInSupport"
+                  : createdHere
+                    ? "splitCreatedHint"
+                    : "splitActiveHint",
+              )}
             </p>
             {splitOutOfSync ? (
               <p
@@ -329,20 +345,22 @@ export function SplitBillDialog({
                         <Badge variant={statusTone(participant.status)}>
                           {tStatus(participant.status)}
                         </Badge>
-                        <Button
-                          type="button"
-                          size="icon-sm"
-                          variant="outline"
-                          className="size-11 pointer-fine:sm:size-9"
-                          aria-label={t("splitShowQr", { name })}
-                          aria-pressed={isQrOpen}
-                          onClick={() =>
-                            setQrParticipantId(isQrOpen ? null : participant.participantId)
-                          }
-                        >
-                          <QrCode className="size-4" />
-                        </Button>
-                        {canShare ? (
+                        {linksHidden ? null : (
+                          <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="outline"
+                            className="size-11 pointer-fine:sm:size-9"
+                            aria-label={t("splitShowQr", { name })}
+                            aria-pressed={isQrOpen}
+                            onClick={() =>
+                              setQrParticipantId(isQrOpen ? null : participant.participantId)
+                            }
+                          >
+                            <QrCode className="size-4" />
+                          </Button>
+                        )}
+                        {canShare && !linksHidden ? (
                           <Button
                             type="button"
                             size="icon-sm"
@@ -354,19 +372,21 @@ export function SplitBillDialog({
                             <Share2 className="size-4" />
                           </Button>
                         ) : null}
-                        <Button
-                          type="button"
-                          size="icon-sm"
-                          variant="outline"
-                          className="size-11 pointer-fine:sm:size-9"
-                          aria-label={t("splitCopyLink")}
-                          onClick={() => copyParticipantLink(participant.participantToken)}
-                        >
-                          <Copy className="size-4" />
-                        </Button>
+                        {linksHidden ? null : (
+                          <Button
+                            type="button"
+                            size="icon-sm"
+                            variant="outline"
+                            className="size-11 pointer-fine:sm:size-9"
+                            aria-label={t("splitCopyLink")}
+                            onClick={() => copyParticipantLink(participant.participantToken)}
+                          >
+                            <Copy className="size-4" />
+                          </Button>
+                        )}
                       </div>
                     </div>
-                    {isQrOpen ? (
+                    {isQrOpen && !linksHidden ? (
                       <div className="mt-3 flex flex-col items-center gap-1.5">
                         <ParticipantQr
                           url={buildParticipantUrl(locale, participant.participantToken)}
@@ -526,7 +546,8 @@ export function SplitBillDialog({
               type="button"
               size="lg"
               className="w-full"
-              disabled={!canSubmit || createSplitMutation.isPending}
+              title={viewAsLock.title}
+              disabled={!canSubmit || createSplitMutation.isPending || viewAsLock.locked}
               onClick={() => createSplitMutation.mutate()}
             >
               {createSplitMutation.isPending ? <Spinner /> : null}

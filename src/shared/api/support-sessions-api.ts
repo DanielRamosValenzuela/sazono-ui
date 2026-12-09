@@ -1,5 +1,8 @@
 import { apiRequest } from "@/shared/api/http-client";
 import { VIEW_AS_END_PATH } from "@/shared/lib/view-as";
+import type { SupportSessionsList } from "@/shared/types/platform-team";
+
+const MY_SESSIONS_LIMIT = 50;
 
 export type StartSupportSessionRequest = {
   restaurantId: string;
@@ -24,6 +27,12 @@ export const supportSessionsApi = {
     return apiRequest<StartSupportSessionResponse>(
       "/platform/support-sessions",
       { method: "POST", token, body }
+    );
+  },
+  listMine(token: string) {
+    return apiRequest<SupportSessionsList>(
+      `/platform/support-sessions/mine?limit=${MY_SESSIONS_LIMIT}`,
+      { token }
     );
   },
   end(token: string, sessionId: string) {

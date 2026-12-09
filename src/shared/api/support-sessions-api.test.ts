@@ -69,3 +69,26 @@ describe("supportSessionsApi.end", () => {
     expect((error as ApiError).code).toBe("PLATFORM_OWNER_REQUIRED");
   });
 });
+
+describe("supportSessionsApi.listMine", () => {
+  const fetchMock = vi.fn();
+
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+  });
+
+  it("asks only for the caller's own sessions and never sends an operator filter", async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ items: [] }));
+
+    expect(await supportSessionsApi.listMine("tok")).toEqual({ items: [] });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    const parsed = new URL(url, "http://localhost");
+    expect(parsed.pathname).toBe("/api/backend/platform/support-sessions/mine");
+    expect([...parsed.searchParams.keys()]).toEqual(["limit"]);
+    expect(parsed.searchParams.get("limit")).toBe("50");
+    expect(init.method).toBe("GET");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+  });
+});

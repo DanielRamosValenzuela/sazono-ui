@@ -29,19 +29,24 @@ const articles: HelpArticle[] = [
         type: "list",
         items: [
           "See the “Overview”, without those two cards.",
-          "See “Restaurants” and the detail of each one, without editing it.",
+          "Search “Restaurants” and open the detail of each one, without editing it. The detail includes the restaurant team with their emails and sign-in blocks, the tax ID, the fee, the “Operating status” and the “Changes made by Sazono”.",
           "See the “Leads” and their detail, without changing their status.",
+          "See the “Settings” and their “History”, without changing them.",
           "See the “System status”.",
           "Use “View as this restaurant”.",
         ],
       },
       {
         type: "p",
-        text: "Support does not see “Billing”, “Settings” or “Platform team” in the menu. It also cannot register, edit, activate or deactivate restaurants.",
+        text: "Support does not see “Billing” or “Platform team” in the menu. It also cannot register, edit, activate or deactivate restaurants, change a lead's status or change a setting.",
+      },
+      {
+        type: "p",
+        text: "Support sees team emails, tax IDs, the fee and the restaurant's sales because they help serve the customer. That data belongs to the restaurant: use it only to help them and do not give it to a caller without checking who they are.",
       },
       {
         type: "tip",
-        text: "If you need something your role does not allow, ask a person with the Owner role.",
+        text: "If you need something your role does not allow, ask a person with the Owner role. To know what to bring them, read “What support sees and how to escalate to an owner”.",
       },
     ],
     keywords: [
@@ -54,7 +59,12 @@ const articles: HelpArticle[] = [
       "can't see settings",
       "can't edit",
     ],
-    related: ["platform.view-as-restaurant", "platform.find-restaurant"],
+    related: [
+      "platform.view-as-restaurant",
+      "platform.find-restaurant",
+      "platform.support-triage",
+      "platform.support-escalate",
+    ],
     routes: ["/admin"],
   },
   {
@@ -68,7 +78,8 @@ const articles: HelpArticle[] = [
         type: "steps",
         items: [
           "Open “Restaurants” in the menu.",
-          "Type in the search box “Search by name or slug”. The slug is the part of the login link that identifies the restaurant.",
+          "Type in the search box “Name, tax ID, email, branch or slug”. It finds restaurants by name or legal name, by tax ID (RUT, with or without dots), by the name of a branch or by the slug. The slug is the part of the login link that identifies the restaurant.",
+          "To search by email, type the full address of someone on the restaurant team: part of an email finds nothing.",
           "Filter with the “All”, “Active” or “Inactive” tabs. Above the list you see how many restaurants are shown.",
           "Select the restaurant card to open its detail.",
         ],
@@ -78,8 +89,17 @@ const articles: HelpArticle[] = [
         text: "The detail shows the “Exclusive login URL”, which you copy with the “Copy login URL” button, the “Restaurant status”, the “Branches” and the “Restaurant team”, with each person's role in each branch. The “Platform fee” is read only.",
       },
       {
+        type: "list",
+        items: [
+          "“Operating status”: for each active branch, what needs attention (printers, terminal charges with unknown result, payment account, tax documents, tables open for too long, sold-out items), plus the latest order and the latest payment.",
+          "“Changes made by Sazono”: who at Sazono changed the restaurant's data, when, and the previous and new values.",
+          "“Sazono fee”: what was charged in the latest issued periods. Read only.",
+          "“Restaurant team”: each person with their email, their role per branch, their last sign-in and, if they cannot sign in, the reason. Select “Refresh” to see the state right now.",
+        ],
+      },
+      {
         type: "p",
-        text: "With the Support role the whole detail is read only, and a notice explains it. To check what the restaurant sees, use “View as this restaurant”.",
+        text: "With the Support role the whole detail is read only, and a notice explains it. To check what the restaurant sees, use “View as this restaurant”. To know where to start with a call, read “Taking a call: where to start”.",
       },
       {
         type: "p",
@@ -96,8 +116,17 @@ const articles: HelpArticle[] = [
       "restaurant team",
       "edit restaurant",
       "branch quota",
+      "search by tax id",
+      "search by email",
+      "search by branch",
+      "operating status",
+      "changes made by sazono",
     ],
-    related: ["platform.view-as-restaurant", "platform.roles"],
+    related: [
+      "platform.view-as-restaurant",
+      "platform.roles",
+      "platform.support-triage",
+    ],
     routes: ["/admin/restaurants", "/admin/restaurants/[id]"],
     tour: "platform-restaurants",
   },
@@ -125,11 +154,16 @@ const articles: HelpArticle[] = [
         type: "list",
         items: [
           "It lasts 30 minutes and cannot be extended. To keep going, open a new view with a new reason.",
-          "You cannot change anything. Save buttons are usually disabled and, if you try something, the system rejects it.",
+          "You cannot change anything. Save buttons are usually disabled and, if you try something, the system rejects it. “Charge” is disabled too: you can see a table's bill, but you cannot charge it or create one.",
           "You cannot export or download data, such as reports or PDFs.",
-          "Some data is hidden or blocked for security, such as table QR codes and payment account details. If you try to open something blocked, you will see “This data isn't available in the support view.”",
-          "You can have up to 3 views open at the same time.",
+          "Table QR codes and payment links are hidden: you will see “The QR and the links are hidden in the support view.” For payment accounts the identifiers are not shown, but the error text is if the account has a problem.",
+          "Other data is blocked for security. If you try to open something blocked, you will see “This data isn't available in the support view.”",
+          "You can have up to 3 views open at the same time. If you already have 3 and open another one, the dialog shows “Your open views” with an “End” button on each.",
         ],
+      },
+      {
+        type: "p",
+        text: "Useful for a call: in “Cash register” you see the branch registers, open ones first, with their expected cash; in “Floor & tables” you open a bill and see its “Card terminal charges”; in “Printers” and “Payments” you see the status of each one.",
       },
       {
         type: "warning",
@@ -156,8 +190,15 @@ const articles: HelpArticle[] = [
       "leave the view",
       "banner",
       "audit",
+      "your open views",
+      "limit of 3 views",
+      "cannot charge in the view",
     ],
-    related: ["platform.find-restaurant", "platform.roles"],
+    related: [
+      "platform.find-restaurant",
+      "platform.roles",
+      "platform.support-triage",
+    ],
     routes: ["/admin/restaurants/[id]"],
   },
   {
@@ -172,7 +213,7 @@ const articles: HelpArticle[] = [
         items: [
           "Open “Leads” in the menu.",
           "Filter with the “All”, “New”, “Contacted” and “Closed” tabs. Each one shows its count.",
-          "Search with “Search by name, email or restaurant”.",
+          "Search with “Search by name, email, phone or restaurant”. The phone is searched as it was saved: “912345678” does not find “+56 9 1234 5678”.",
           "Select a lead's name to see its detail: email, phone, restaurant, interest and the full message.",
           "Reach out with “Send email”, “Call” or “WhatsApp”. The last two only appear if the lead left a phone number.",
           "If you are an owner, change the status with the selector in the row: “New”, “Contacted” or “Closed”. It saves as soon as you pick it. With the Support role the status shows as a label and cannot be changed.",
@@ -256,20 +297,17 @@ const articles: HelpArticle[] = [
   },
   {
     id: "platform.restaurant-status",
-    audience: ["platform"],
+    audience: ["platform", "support"],
     category: "platform",
-    title: "How to deactivate or reactivate a restaurant",
-    summary: "Suspend or restore a restaurant's access and see what happens to its team.",
+    title: "What happens when a restaurant is deactivated and how it is reactivated",
+    summary:
+      "What the team of a deactivated restaurant sees, how to confirm it in the detail and who can reactivate it.",
     body: [
       {
-        type: "steps",
-        items: [
-          "Open the restaurant's detail from “Restaurants”.",
-          "In the “Restaurant status” card select “Deactivate restaurant”. If it is already inactive, the button is “Activate restaurant”.",
-          "Read the confirmation notice and confirm.",
-        ],
+        type: "p",
+        text: "In the restaurant's detail, the “Restaurant status” card says whether it is active or deactivated. The “Changes made by Sazono” card shows when and who changed its status.",
       },
-      { type: "p", text: "When you deactivate a restaurant:" },
+      { type: "p", text: "When a restaurant is deactivated:" },
       {
         type: "list",
         items: [
@@ -280,11 +318,27 @@ const articles: HelpArticle[] = [
       },
       {
         type: "p",
-        text: "Anyone who tries to sign in sees “This restaurant is deactivated” and “Contact Sazono to reactivate access”. When you activate it again, it is available again for its team and guests.",
+        text: "Anyone who tries to sign in sees “This restaurant is deactivated” and “Contact Sazono to reactivate access”. When it is activated again, it is available again for its team and guests.",
+      },
+      {
+        type: "p",
+        text: "Only an owner can deactivate or reactivate a restaurant. If you are an owner:",
+      },
+      {
+        type: "steps",
+        items: [
+          "Open the restaurant's detail from “Restaurants”.",
+          "In the “Restaurant status” card select “Deactivate restaurant”. If it is already inactive, the button is “Activate restaurant”.",
+          "Read the confirmation notice and confirm.",
+        ],
       },
       {
         type: "tip",
-        text: "Deactivating does not delete the restaurant or its data: it only changes its status. Only owners can do it.",
+        text: "Deactivating does not delete the restaurant or its data: it only changes its status.",
+      },
+      {
+        type: "warning",
+        text: "With the Support role you do not see the “Deactivate restaurant” or “Activate restaurant” buttons. If the restaurant asks to be reactivated, do not promise a date or explain why it was deactivated without confirming it: pass it to an owner with the restaurant's name.",
       },
     ],
     keywords: [
@@ -296,20 +350,22 @@ const articles: HelpArticle[] = [
       "inactive",
       "activate restaurant",
       "this restaurant is deactivated",
+      "your restaurant is suspended",
+      "since when is it deactivated",
     ],
-    related: ["platform.find-restaurant", "platform.billing-statements"],
+    related: ["platform.find-restaurant", "platform.support-escalate"],
     routes: ["/admin/restaurants/[id]"],
   },
   {
     id: "platform.settings-precedence",
-    audience: ["platform"],
+    audience: ["platform", "support"],
     category: "platform",
     title: "What Settings are and which value wins",
     summary: "Where each setting's value comes from: saved here, the environment or the default.",
     body: [
       {
         type: "p",
-        text: "“Settings” stores values that Sazono can change without restarting the server, such as the notification emails or the minimum staff app version.",
+        text: "“Settings” stores values that Sazono can change without restarting the server, such as the notification emails or the minimum staff app version. With the Support role you see them and can open the “History” of each one, but only an owner changes them.",
       },
       {
         type: "p",
@@ -325,7 +381,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "p",
-        text: "A value saved here always wins over the environment. An empty email list saved here also counts as a value. “Restore default” deletes the saved value and the setting goes back to the environment or to the default.",
+        text: "A value saved here always wins over the environment. An empty email list saved here also counts as a value. “Restore default”, which only an owner sees, deletes the saved value and the setting goes back to the environment or to the default.",
       },
       {
         type: "p",
@@ -347,24 +403,21 @@ const articles: HelpArticle[] = [
       "default value",
       "secrets",
     ],
-    related: [
-      "platform.settings-list",
-      "platform.change-setting",
-      "platform.system-status",
-    ],
+    related: ["platform.settings-list", "platform.system-status"],
     routes: ["/admin/settings"],
     tour: "platform-settings",
   },
   {
     id: "platform.settings-list",
-    audience: ["platform"],
+    audience: ["platform", "support"],
     category: "platform",
     title: "What each setting means",
-    summary: "The seven platform settings, what each one does and which ones ask for a reason.",
+    summary:
+      "The seven platform settings, what each one does and which ones ask for a reason when changed.",
     body: [
       {
         type: "p",
-        text: "The settings are in three groups: “Email”, “Staff app” and “Real time”.",
+        text: "The settings are in three groups: “Email”, “Staff app” and “Real time”. With the Support role you see them in read-only mode.",
       },
       {
         type: "list",
@@ -390,11 +443,7 @@ const articles: HelpArticle[] = [
       "live updates",
       "what does each setting do",
     ],
-    related: [
-      "platform.settings-precedence",
-      "platform.change-setting",
-      "platform.staff-app-min-version",
-    ],
+    related: ["platform.settings-precedence", "platform.staff-app-min-version"],
     routes: ["/admin/settings"],
   },
   {
@@ -450,14 +499,23 @@ const articles: HelpArticle[] = [
   },
   {
     id: "platform.staff-app-min-version",
-    audience: ["platform"],
+    audience: ["platform", "support"],
     category: "platform",
-    title: "How to require a minimum staff app version",
-    summary: "Block tablets running an old version and understand the “Update the app” screen.",
+    title: "The minimum staff app version and the “Update the app” screen",
+    summary:
+      "What an old app version blocks, which settings define it and how to require a new one.",
     body: [
       {
         type: "p",
         text: "If the Android Sazono Staff app has a version code below the minimum, it shows the “Update the app” screen and does not let anyone work until it is updated. It only affects the Android app. 0 blocks nobody.",
+      },
+      {
+        type: "p",
+        text: "With the Support role, open “Settings”, “Staff app” group, and read “Minimum staff app version”, “Latest published version” and “Staff app download link”. That tells you which version is required and whether the “Download update” button has somewhere to send people. If the link is missing or the minimum is wrong, tell an owner: only an owner changes settings.",
+      },
+      {
+        type: "p",
+        text: "If you are an owner, to require a minimum version:",
       },
       {
         type: "steps",
@@ -474,7 +532,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "warning",
-        text: "To unblock the tablets, set the minimum version to 0 and save. The server applies the change in under 30 seconds; each tablet notices it when it fetches the configuration or selects “Check again”.",
+        text: "To unblock the tablets, an owner sets the minimum version to 0 and saves. The server applies the change in under 30 seconds; each tablet notices it when it fetches the configuration or selects “Check again”.",
       },
     ],
     keywords: [
@@ -487,7 +545,7 @@ const articles: HelpArticle[] = [
       "unblock tablets",
       "download update",
     ],
-    related: ["platform.change-setting", "platform.settings-list"],
+    related: ["platform.settings-list", "platform.support-triage"],
     routes: ["/admin/settings"],
   },
   {
@@ -772,7 +830,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "p",
-        text: "This list is read only: it has no button to end a session. If you need to cut off access right away, deactivate the person's account in “Platform team”: their “View as” sessions end.",
+        text: "“Active” sessions have an “End session” button. It asks for confirmation and cuts that person's view off right away. If you need to cut off all their access, deactivate their account in “Platform team”: their “View as” sessions end too.",
       },
       {
         type: "tip",
@@ -790,6 +848,161 @@ const articles: HelpArticle[] = [
     ],
     related: ["platform.platform-team", "platform.view-as-restaurant"],
     routes: ["/admin/platform-team"],
+  },
+  {
+    id: "platform.support-triage",
+    audience: ["platform", "support"],
+    category: "platform",
+    title: "Taking a call: where to start",
+    summary:
+      "What to check depending on what the restaurant says, which button to ask them to press and what never to ask for.",
+    body: [
+      {
+        type: "p",
+        text: "Support looks and explains: it does not change anything in the restaurant. When something needs a change, you tell their administrator which button to press or you escalate it to an owner.",
+      },
+      {
+        type: "warning",
+        text: "Before giving out an email, a tax ID, a fee or saying whether an account is locked, check that the caller belongs to the restaurant: anyone can say they are the owner. Call back a number you already have on record (for example, a lead's) or write to the email shown on that person's card in “Restaurant team”, not to details the caller dictates. Until you have checked, explain the steps in general terms, without confirming whether an account exists or what state it is in.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Find the restaurant in “Restaurants”: by name, tax ID, branch, slug or the caller's full email. Open its detail.",
+          "Ask for the branch, the screen and the time it happened. If the screen said “Something went wrong”, ask for the “Code”.",
+          "Check the “Operating status” and the person's card in “Restaurant team”. Select “Refresh” if the data may have changed.",
+          "If you need to see the screen, open “View as this restaurant” with a real reason.",
+          "Tell the restaurant's administrator which button to press. If they need something your role does not allow, escalate it.",
+        ],
+      },
+      { type: "p", text: "Depending on what the caller says:" },
+      {
+        type: "list",
+        items: [
+          "“I can't sign in”: on the person's card, “Cannot sign in right now” gives the reason: deactivated account, not yet activated, no roles or roles only in deactivated branches. If you see a PIN or email sign-in block, it clears by itself after 15 minutes; before that, the restaurant's administrator can use “Reset PIN” or “Reset password” in “Team”.",
+          "“The email to change my password does not arrive”: on the person's card check whether the recovery email is sent, queued or could not be sent, and how many requests they have made in the last hour (the maximum is 3). If it failed, check the “Email” group in “System status” and tell an owner. Meanwhile, the administrator can use “Reset password” in “Team”.",
+          "“It does not print”: in “Operating status” look for “printer offline or with failed jobs”. With “View as this restaurant”, open “Printers” and check each device's status. Reprinting, retrying or pairing again is done by a restaurant administrator.",
+          "“I can't charge” or “a payment does not show”: in “Operating status” look for “payment account with problems” (it appears once for the whole restaurant) and “terminal charge with unknown result”. With “View as”, “Payments” shows the account status and the error text; in “Floor & tables”, the bill shows its balance and its “Card terminal charges”. The guest should not pay again until it is confirmed whether the bank charged.",
+          "“The tax documents do not come out”: “Operating status” shows “tax document failed or needs review”. The administrator retries them in “Electronic invoicing” with “Retry”.",
+          "“The app asks me to update”: in “Settings” read “Minimum staff app version”. The tablet uses “Download update”; if there is no button, the “Staff app download link” is missing and it must be escalated.",
+          "“It says my restaurant is deactivated”: the detail shows the “Restaurant status” and “Changes made by Sazono” says when it changed. Only an owner can reactivate it.",
+          "“Sales, the register or a bill do not add up”: with “View as”, look at “Cash register” (branch registers and their expected cash), “Reports” and the bill in “Floor & tables”. Explain what you see; fixing it is up to the restaurant's administrator.",
+        ],
+      },
+      {
+        type: "warning",
+        text: "Never ask for or accept, by phone or message, passwords, PINs, pairing codes, the recovery email link or photos of a QR. Do not ask them to share their screen: that is what “View as” is for. Do not promise fixes your role does not allow.",
+      },
+      {
+        type: "tip",
+        text: "If you cannot solve it, escalate it with what is explained in “What support sees and how to escalate to an owner”.",
+      },
+    ],
+    keywords: [
+      "take a call",
+      "call from a restaurant",
+      "where do I start",
+      "what do I do if they call me",
+      "phone support",
+      "can't sign in",
+      "does not print",
+      "email does not arrive",
+      "can't charge",
+      "deactivated restaurant",
+      "verify the caller",
+      "check identity",
+      "social engineering",
+      "never ask for passwords",
+      "never ask for a pin",
+    ],
+    related: [
+      "platform.support-escalate",
+      "platform.find-restaurant",
+      "platform.view-as-restaurant",
+      "platform.restaurant-status",
+    ],
+    routes: ["/admin", "/admin/restaurants", "/admin/restaurants/[id]"],
+  },
+  {
+    id: "platform.support-escalate",
+    audience: ["platform", "support"],
+    category: "platform",
+    title: "What support sees and how to escalate to an owner",
+    summary:
+      "What data and actions the Support role has, what only an owner can do and what to bring so it gets solved fast.",
+    body: [
+      {
+        type: "p",
+        text: "Support can look at almost everything needed to help a restaurant, but it does not change anything. When something needs a change, it is escalated to an owner.",
+      },
+      { type: "p", text: "Support sees:" },
+      {
+        type: "list",
+        items: [
+          "In “Restaurants”: the restaurant's data, its tax ID, its fee, the “Operating status”, the “Changes made by Sazono” and the team with their emails, last sign-in and sign-in blocks.",
+          "In “Sazono fee”: the latest issued periods of each restaurant, with net sales, fee and status. It does not see “Billing” or the statements.",
+          "With “View as this restaurant”: the restaurant's panel in read-only mode, with its sales, bills and reports.",
+          "The “Leads” and their summary, the “Settings” with their “History” and the “System status”.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Support never sees anyone's passwords or PINs, table QR codes or payment links, payment account identifiers, exports or PDFs, “Billing”, “Platform team” or other people's “View as” history.",
+      },
+      { type: "p", text: "Only an owner can:" },
+      {
+        type: "list",
+        items: [
+          "Activate or deactivate a restaurant and edit its data, such as the name, tax ID, slug, branch quota, currency or time zone.",
+          "Change a lead's status.",
+          "Change the “Settings”, such as the minimum staff app version.",
+          "Work in “Billing” with the statements.",
+          "Fix a lost administrator access that cannot be recovered by email: there is no button for that, it is escalated.",
+        ],
+      },
+      {
+        type: "p",
+        text: "What happens inside the restaurant is done by its administrator, not by support: resetting passwords and PINs in “Team”, reprinting and pairing printers, retrying tax documents and checking “Payments health” in “Payments”. Explain which button to press.",
+      },
+      { type: "p", text: "When you escalate, bring:" },
+      {
+        type: "list",
+        items: [
+          "The restaurant (name and slug) and the branch.",
+          "What happened and on which screen, with the approximate date and time.",
+          "The error “Code” if the screen shows one, and the message as it appeared.",
+          "What you already checked: the “Operating status”, the person's card and whether you opened “View as” (and with what reason).",
+          "What the restaurant needs: reactivating it, changing a data field or a setting, or recovering an access.",
+          "How you checked that the caller belongs to the restaurant.",
+        ],
+      },
+      {
+        type: "warning",
+        text: "Do not copy passwords, PINs, pairing codes, recovery links or screenshots with a QR into the message. The restaurant's name and the error code are enough.",
+      },
+      {
+        type: "tip",
+        text: "Write the reason of each “View as” as if the restaurant owner were going to read it: they see it in their “Activity log”.",
+      },
+    ],
+    keywords: [
+      "escalate",
+      "pass to an owner",
+      "what support sees",
+      "what support can do",
+      "what data to bring",
+      "no permission",
+      "can't change",
+      "error code",
+      "ask an owner for help",
+      "lost access",
+    ],
+    related: [
+      "platform.support-triage",
+      "platform.roles",
+      "platform.view-as-restaurant",
+      "platform.restaurant-status",
+    ],
   },
 ];
 

@@ -128,25 +128,34 @@ export function RestaurantsDirectory() {
         />
       ) : null}
 
-      <div data-tour="restaurants-filters" className="flex flex-wrap items-center gap-3">
-        <div className="relative w-full max-w-sm">
-          <label htmlFor="restaurants-search" className="sr-only">
-            {t("searchLabel")}
-          </label>
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          />
-          <TextInput
-            id="restaurants-search"
-            type="search"
-            value={search}
-            maxLength={SEARCH_MAX_LENGTH}
-            autoComplete="off"
-            placeholder={t("searchPlaceholder")}
-            className="pl-9"
-            onChange={(event) => setSearch(event.target.value)}
-          />
+      <div data-tour="restaurants-filters" className="flex flex-wrap items-start gap-3">
+        <div className="w-full max-w-sm">
+          <div className="relative">
+            <label htmlFor="restaurants-search" className="sr-only">
+              {t("searchLabel")}
+            </label>
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <TextInput
+              id="restaurants-search"
+              type="search"
+              value={search}
+              maxLength={SEARCH_MAX_LENGTH}
+              autoComplete="off"
+              placeholder={t("searchPlaceholder")}
+              aria-describedby="restaurants-search-hint"
+              className="pl-9"
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </div>
+          <p
+            id="restaurants-search-hint"
+            className="mt-1.5 text-xs text-muted-foreground"
+          >
+            {t("searchHint")}
+          </p>
         </div>
         <TabBar
           label={t("filterLabel")}
@@ -302,7 +311,7 @@ type RestaurantCardProps = {
   locale: string;
 };
 
-function RestaurantCard({ restaurant, locale }: RestaurantCardProps) {
+export function RestaurantCard({ restaurant, locale }: RestaurantCardProps) {
   const t = useTranslations("RestaurantsDirectory");
   const createdAt = formatAppDateTime(restaurant.createdAt, locale, {
     dateStyle: "medium",
@@ -323,6 +332,9 @@ function RestaurantCard({ restaurant, locale }: RestaurantCardProps) {
               {restaurant.legalName}
             </p>
           ) : null}
+          <p className="truncate font-mono text-xs text-muted-foreground">
+            {restaurant.slug}
+          </p>
         </div>
         <Badge variant={restaurant.status === "ACTIVE" ? "success" : "neutral"}>
           {restaurant.status === "ACTIVE" ? t("statusActive") : t("statusInactive")}

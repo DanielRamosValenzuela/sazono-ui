@@ -27,6 +27,7 @@ import type {
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { BillTaxDocuments } from "@/widgets/tax-invoicing/ui/bill-tax-documents";
 import { RefundDialog } from "./refund-dialog";
+import { OrderTotalsGrid } from "./order-totals-grid";
 import { DetailGrid, RefundedItemsList } from "./report-parts";
 import { formatReportDateTime } from "./report-range";
 import { InlineAlert } from "@/shared/ui/inline-alert";
@@ -546,36 +547,7 @@ export function OrderDetailDialog({
                     )}
                   </Badge>
                 </div>
-                <DetailGrid
-                  className="rounded-2xl border border-border/70 bg-muted/40 p-4 sm:grid-cols-3"
-                  items={[
-                    [t("orderDetail.itemsTotal"), formatMoney(detail.totals.itemsTotal)],
-                    [
-                      t("orderDetail.excludedTotal"),
-                      formatMoney(detail.totals.excludedItemsTotal),
-                    ],
-                    ...(Number(detail.totals.discount ?? 0) > 0
-                      ? ([
-                          [
-                            t("orderDetail.discount"),
-                            `- ${formatMoney(detail.totals.discount ?? 0)}`,
-                          ],
-                        ] as Array<[string, string]>)
-                      : []),
-                    [t("orderDetail.billTotal"), formatMoney(detail.totals.billTotal)],
-                    [t("orderDetail.paid"), formatMoney(detail.totals.paid)],
-                    [t("colTip"), formatMoney(detail.totals.tip)],
-                    [t("orderDetail.collected"), formatMoney(detail.totals.collected)],
-                    [t("orderDetail.remaining"), formatMoney(detail.totals.remaining)],
-                    [t("orderDetail.difference"), formatMoney(detail.totals.difference)],
-                    [t("colRefunded"), formatMoney(detail.totals.refunded)],
-                    [
-                      t("orderDetail.refundedTip"),
-                      formatMoney(detail.totals.refundedTip),
-                    ],
-                    [t("colNet"), formatMoney(detail.totals.net)],
-                  ]}
-                />
+                <OrderTotalsGrid totals={detail.totals} />
               </section>
             </>
           ) : null}
