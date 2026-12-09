@@ -4904,7 +4904,7 @@
     "tableLabel": "Cuentas del equipo de plataforma",
     "roleInfoLabel": "Qué puede hacer cada rol",
     "roleInfoOwner": "Propietario: acceso completo. Restaurantes, facturación, ajustes de la plataforma y este equipo.",
-    "roleInfoSupport": "Soporte: solo consulta. Ve restaurantes, leads y el estado del sistema, cambia el estado de un lead y puede usar «Ver como» para mirar un restaurante sin editar nada. No ve la facturación ni cambia ajustes.",
+    "roleInfoSupport": "Soporte: solo consulta. Ve restaurantes, leads y el estado del sistema, sin cambiar el estado de los leads, y puede usar «Ver como» para mirar un restaurante sin editar nada. No ve la facturación ni cambia ajustes.",
     "columnName": "Nombre",
     "columnEmail": "Correo",
     "columnRole": "Rol",

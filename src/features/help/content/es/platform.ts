@@ -21,7 +21,7 @@ const articles: HelpArticle[] = [
           "Trabajar en «Facturación» con los estados de cuenta mensuales.",
           "Cambiar los «Ajustes» y ver el «Estado del sistema».",
           "Administrar el «Equipo de plataforma».",
-          "Revisar los «Leads» y usar «Ver como este restaurante».",
+          "Revisar los «Leads», cambiar su estado y usar «Ver como este restaurante».",
         ],
       },
       { type: "p", text: "Con el rol Soporte puedes:" },
@@ -30,7 +30,7 @@ const articles: HelpArticle[] = [
         items: [
           "Ver el «Resumen», sin esas dos tarjetas.",
           "Ver «Restaurantes» y el detalle de cada uno, sin editarlo.",
-          "Ver los «Leads» y cambiar su estado.",
+          "Ver los «Leads» y su detalle, sin cambiar su estado.",
           "Ver el «Estado del sistema».",
           "Usar «Ver como este restaurante».",
         ],
@@ -178,7 +178,7 @@ const articles: HelpArticle[] = [
           "Busca con «Buscar por nombre, correo o restaurante».",
           "Pulsa el nombre de un lead para ver su detalle: correo, teléfono, restaurante, interés y el mensaje completo.",
           "Contacta con «Escribir correo», «Llamar» o «WhatsApp». Los dos últimos aparecen solo si el lead dejó un teléfono.",
-          "Cambia el estado con el selector de la fila: «Nuevo», «Contactado» o «Cerrado». Se guarda al elegirlo.",
+          "Si eres propietario, cambia el estado con el selector de la fila: «Nuevo», «Contactado» o «Cerrado». Se guarda al elegirlo. Con el rol Soporte el estado se ve como etiqueta y no se puede cambiar.",
         ],
       },
       {

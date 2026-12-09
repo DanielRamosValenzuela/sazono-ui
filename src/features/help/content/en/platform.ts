@@ -21,7 +21,7 @@ const articles: HelpArticle[] = [
           "Work in “Billing” with the monthly statements.",
           "Change the “Settings” and see the “System status”.",
           "Manage the “Platform team”.",
-          "Review the “Leads” and use “View as this restaurant”.",
+          "Review the “Leads”, change their status and use “View as this restaurant”.",
         ],
       },
       { type: "p", text: "With the Support role you can:" },
@@ -30,7 +30,7 @@ const articles: HelpArticle[] = [
         items: [
           "See the “Overview”, without those two cards.",
           "See “Restaurants” and the detail of each one, without editing it.",
-          "See the “Leads” and change their status.",
+          "See the “Leads” and their detail, without changing their status.",
           "See the “System status”.",
           "Use “View as this restaurant”.",
         ],
@@ -175,7 +175,7 @@ const articles: HelpArticle[] = [
           "Search with “Search by name, email or restaurant”.",
           "Select a lead's name to see its detail: email, phone, restaurant, interest and the full message.",
           "Reach out with “Send email”, “Call” or “WhatsApp”. The last two only appear if the lead left a phone number.",
-          "Change the status with the selector in the row: “New”, “Contacted” or “Closed”. It saves as soon as you pick it.",
+          "If you are an owner, change the status with the selector in the row: “New”, “Contacted” or “Closed”. It saves as soon as you pick it. With the Support role the status shows as a label and cannot be changed.",
         ],
       },
       {

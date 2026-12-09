@@ -27,7 +27,7 @@ const tour: HelpTour = {
       target: "platform-leads",
       title: "New leads",
       description:
-        "Counts the leads that came in from the landing page. \"View leads\" opens the leads list so you can change their status.",
+        "Counts the leads that came in from the landing page. \"View leads\" opens the leads list so you can review them and, if you are an owner, change their status.",
     },
   ],
 };

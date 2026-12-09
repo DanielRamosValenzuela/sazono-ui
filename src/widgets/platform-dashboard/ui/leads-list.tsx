@@ -61,6 +61,7 @@ export function LeadsList() {
   const t = useTranslations("AdminLeads");
   const locale = useLocale();
   const session = useAdminSession();
+  const canEditStatus = !session.isPlatformSupport;
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<LeadFilter>("ALL");
   const [offset, setOffset] = useState(0);
@@ -244,6 +245,7 @@ export function LeadsList() {
                     lead={lead}
                     locale={locale}
                     t={t}
+                    canEdit={canEditStatus}
                     isUpdating={isUpdating(lead)}
                     onStatusChange={changeStatus}
                     onOpen={(entry) => setSelectedId(entry.leadId)}
@@ -260,6 +262,7 @@ export function LeadsList() {
                 lead={lead}
                 locale={locale}
                 t={t}
+                canEdit={canEditStatus}
                 isUpdating={isUpdating(lead)}
                 onStatusChange={changeStatus}
                 onOpen={(entry) => setSelectedId(entry.leadId)}
@@ -320,6 +323,7 @@ type LeadItemProps = {
   lead: Lead;
   locale: string;
   t: Translate;
+  canEdit: boolean;
   isUpdating: boolean;
   onStatusChange: (lead: Lead, next: LeadStatus) => void;
   onOpen: (lead: Lead) => void;
@@ -388,10 +392,11 @@ function LeadContact({ lead }: { lead: Lead }) {
   );
 }
 
-function LeadCard({
+export function LeadCard({
   lead,
   locale,
   t,
+  canEdit,
   isUpdating,
   onStatusChange,
   onOpen,
@@ -435,21 +440,24 @@ function LeadCard({
         <Badge variant="outline">{t(INTENT_LABEL_KEY[lead.intent])}</Badge>
         <span>{formatCreatedAt(lead.createdAt, locale)}</span>
       </div>
-      <StatusSelect
-        lead={lead}
-        t={t}
-        isUpdating={isUpdating}
-        onStatusChange={onStatusChange}
-        className="mt-3"
-      />
+      {canEdit ? (
+        <StatusSelect
+          lead={lead}
+          t={t}
+          isUpdating={isUpdating}
+          onStatusChange={onStatusChange}
+          className="mt-3"
+        />
+      ) : null}
     </li>
   );
 }
 
-function LeadRow({
+export function LeadRow({
   lead,
   locale,
   t,
+  canEdit,
   isUpdating,
   onStatusChange,
   onOpen,
@@ -494,13 +502,19 @@ function LeadRow({
         {formatCreatedAt(lead.createdAt, locale)}
       </td>
       <td className="px-4 py-3.5">
-        <StatusSelect
-          lead={lead}
-          t={t}
-          isUpdating={isUpdating}
-          onStatusChange={onStatusChange}
-          className="min-w-36"
-        />
+        {canEdit ? (
+          <StatusSelect
+            lead={lead}
+            t={t}
+            isUpdating={isUpdating}
+            onStatusChange={onStatusChange}
+            className="min-w-36"
+          />
+        ) : (
+          <Badge variant={STATUS_VARIANT[lead.status]}>
+            {t(STATUS_LABEL_KEY[lead.status])}
+          </Badge>
+        )}
       </td>
     </tr>
   );

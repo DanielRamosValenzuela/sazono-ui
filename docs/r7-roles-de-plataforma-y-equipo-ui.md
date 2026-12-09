@@ -7,7 +7,7 @@ Interfaz de los dos roles del panel de Sazono (`OWNER` y `SUPPORT`) y de la pág
 | Rol | Qué ve y hace |
 | --- | --- |
 | `OWNER` (propietario) | Todo: resumen, restaurantes (editar, activar, desactivar, cupo de sucursales, registrar), leads, facturación, ajustes, estado del sistema y el equipo de plataforma. |
-| `SUPPORT` (soporte) | Solo consulta: resumen sin KPIs financieros, restaurantes (solo lectura), leads (puede cambiar el estado) y estado del sistema. Puede usar «Ver como». No ve facturación, ajustes ni el equipo. |
+| `SUPPORT` (soporte) | Solo consulta: resumen sin KPIs financieros, restaurantes (solo lectura), leads (solo los ve; no cambia el estado) y estado del sistema. Puede usar «Ver como». No ve facturación, ajustes ni el equipo. |
 
 `useAdminSession()` expone `isPlatformOwner` e `isPlatformSupport`, derivados de `user.platformRole` con `resolvePlatformRole` (`src/shared/lib/platform-role.ts`). Un `platform_admin` sin `platformRole` cuenta como `OWNER`: los tokens anteriores a la migración no traen el claim y el servidor los trata igual. Un perfil de restaurante nunca es ninguno de los dos.
 
@@ -25,7 +25,7 @@ El servidor es quien manda: un `SUPPORT` que llame a una escritura recibe `403 P
 - **Resumen** (`platform-overview.tsx`): oculta las tarjetas «Cuota del último mes» y «Estados de cuenta pendientes» (vienen del módulo de facturación). Deja la de leads nuevos.
 - **Restaurantes** (`restaurants-directory.tsx`): sin el botón «Registrar restaurante» ni su formulario.
 - **Detalle** (`restaurant-detail.tsx`): los campos van dentro de un `<fieldset disabled>`, no hay botón Guardar (un aviso explica por qué) y no hay botón Activar o Desactivar. El botón «Ver como» no lo toca este cambio.
-- **Leads**: sin cambios. El servidor deja a soporte cambiar el estado de un lead.
+- **Leads**: soporte ve la lista y el detalle, pero el estado se muestra como etiqueta y no como selector (`leads-list.tsx`, `isPlatformSupport`). El servidor responde 403 `PLATFORM_OWNER_REQUIRED` a `PATCH /leads/:leadId` si soporte lo intenta.
 
 ## Equipo de plataforma (`/admin/platform-team`)
 

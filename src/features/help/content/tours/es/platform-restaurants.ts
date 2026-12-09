@@ -27,7 +27,7 @@ const tour: HelpTour = {
       target: "platform-leads",
       title: "Contactos nuevos",
       description:
-        "Cuenta los contactos que llegaron desde la landing. «Ver contactos» abre la lista de leads para cambiar su estado.",
+        "Cuenta los contactos que llegaron desde la landing. «Ver contactos» abre la lista de leads para revisarlos y, si eres propietario, cambiar su estado.",
     },
   ],
 };

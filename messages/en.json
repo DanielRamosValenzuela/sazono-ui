@@ -4904,7 +4904,7 @@
     "tableLabel": "Platform team accounts",
     "roleInfoLabel": "What each role can do",
     "roleInfoOwner": "Owner: full access. Restaurants, billing, platform settings and this team.",
-    "roleInfoSupport": "Support: view-only. Sees restaurants, leads and the system status, changes the status of a lead and can use \"View as\" to look at a restaurant without editing anything. Does not see billing or change settings.",
+    "roleInfoSupport": "Support: view-only. Sees restaurants, leads and the system status, without changing the status of leads, and can use \"View as\" to look at a restaurant without editing anything. Does not see billing or change settings.",
     "columnName": "Name",
     "columnEmail": "Email",
     "columnRole": "Role",
