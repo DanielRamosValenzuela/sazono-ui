@@ -1,14 +1,17 @@
 const MIN_PHONE_DIGITS = 8;
 const CHILE_COUNTRY_CODE = "56";
 
+const CHILE_NATIONAL_NUMBER = /^[2-9]\d{8}$/;
+
 export function whatsappUrl(phone: string | null | undefined) {
-  let digits = (phone ?? "").replace(/\D/g, "");
+  const raw = (phone ?? "").trim();
+  let digits = raw.replace(/\D/g, "");
 
   if (digits.startsWith("00")) {
     digits = digits.slice(2);
   }
 
-  if (digits.length === 9 && digits.startsWith("9")) {
+  if (!raw.startsWith("+") && CHILE_NATIONAL_NUMBER.test(digits)) {
     digits = `${CHILE_COUNTRY_CODE}${digits}`;
   }
 

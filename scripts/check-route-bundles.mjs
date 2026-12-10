@@ -96,6 +96,16 @@ const SOURCE_BOUNDARIES = [
     allowed: ["src/widgets/admin-shell/ui/lazy-view-as.ts"],
     hint: "importar ViewAsEndGate desde lazy-view-as",
   },
+  {
+    label: "staff-access-reset-dialog",
+    specifier: /(^|\/)staff-access-reset-dialog$/,
+    scope: "src/",
+    allowed: [
+      "src/widgets/platform-dashboard/ui/lazy-staff-access-reset-dialog.ts",
+      "src/widgets/platform-dashboard/ui/staff-access-reset-dialog.test.ts",
+    ],
+    hint: "importar StaffAccessResetDialog desde lazy-staff-access-reset-dialog",
+  },
 ];
 
 const STATIC_IMPORT =

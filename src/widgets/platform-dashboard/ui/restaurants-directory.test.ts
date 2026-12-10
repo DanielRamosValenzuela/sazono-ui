@@ -35,8 +35,8 @@ describe("restaurants directory", () => {
 
   it("tells the agent what the search box understands, in both languages", () => {
     for (const [messages, words] of [
-      [es, ["RUT", "correo", "sucursal"]],
-      [en, ["tax ID", "email", "branch"]],
+      [es, ["RUT", "correo", "teléfono", "sucursal"]],
+      [en, ["tax ID", "email", "phone", "branch"]],
     ] as const) {
       const text = [
         messages.RestaurantsDirectory.searchLabel,

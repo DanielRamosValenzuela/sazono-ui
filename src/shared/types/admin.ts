@@ -4,6 +4,7 @@ export type RestaurantBootstrapRequest = {
   restaurant: {
     name: string;
     legalName?: string;
+    contactPhone?: string;
     defaultLanguage: string;
     timezone: string;
     currency: string;

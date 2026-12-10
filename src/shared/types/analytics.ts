@@ -13,6 +13,7 @@ export type RestaurantSummary = {
   createdAt: string;
   branchCount: number;
   staffCount: number;
+  contactPhone?: string | null;
 };
 
 export type RestaurantBranchSummary = {
@@ -62,6 +63,7 @@ export type RestaurantDetail = {
   name: string;
   legalName: string | null;
   taxId?: string | null;
+  contactPhone?: string | null;
   businessActivity?: string | null;
   legalAddress?: string | null;
   legalCommune?: string | null;
@@ -84,6 +86,7 @@ export type UpdateRestaurantRequest = {
   name?: string;
   legalName?: string | null;
   taxId?: string | null;
+  contactPhone?: string | null;
   businessActivity?: string | null;
   legalAddress?: string | null;
   legalCommune?: string | null;

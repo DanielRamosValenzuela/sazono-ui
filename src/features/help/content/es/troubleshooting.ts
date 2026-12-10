@@ -308,6 +308,7 @@ const articles: HelpArticle[] = [
           "«La recuperación por correo no está disponible por ahora»: pide a un administrador de tu restaurante que use «Restablecer contraseña» en «Equipo».",
           "Si eres administrador y restableces la contraseña de alguien: abre a la persona en «Equipo», pulsa «Restablecer contraseña» y copia la «Contraseña temporal». Se muestra una sola vez. Que la persona la cambie apenas entre, con «Cambiar contraseña».",
           "Si «Equipo» dice que la cuenta también pertenece a otro restaurante, la persona debe usar el correo con «¿Olvidaste tu contraseña?».",
+          "Si ya no tienes acceso a ese correo y no hay otro administrador que pueda restablecer tu contraseña, contacta a soporte de Sazono. Un propietario de Sazono puede restablecer tu acceso, pero antes comprobará quién eres por un canal que ya conocía, por ejemplo devolviendo la llamada a un número registrado. Te dará una contraseña temporal: cámbiala apenas entres. Nunca dictes tu contraseña actual.",
         ],
       },
       {
@@ -581,6 +582,7 @@ const articles: HelpArticle[] = [
         items: [
           "La pantalla dice lo mismo aunque el correo no exista: «Si el correo corresponde a una cuenta activa…». Si la cuenta o el restaurante están desactivados, no se envía nada.",
           "Si aparece «La recuperación por correo no está disponible por ahora», pide a un administrador de tu restaurante que use «Restablecer contraseña» en «Equipo».",
+          "Si ya no tienes acceso a ese correo y no hay otro administrador, contacta a soporte de Sazono: un propietario puede restablecer tu acceso después de comprobar quién eres por un canal que ya conocía. Te dará una contraseña temporal que debes cambiar apenas entres.",
         ],
       },
     ],

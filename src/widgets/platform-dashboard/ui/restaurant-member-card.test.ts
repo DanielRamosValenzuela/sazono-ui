@@ -1,11 +1,24 @@
 import { createElement } from "react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   RestaurantBranchSummary,
   RestaurantStaffMember,
 } from "@/shared/types/analytics";
+import type { AuthenticatedProfile } from "@/shared/types/auth";
 import { renderWithIntl } from "@/test/render-intl";
 import { RestaurantMemberCard } from "./restaurant-member-card";
+
+const session = vi.hoisted(() => ({
+  state: { accessToken: null, user: null } as {
+    accessToken: string | null;
+    user: unknown;
+  },
+}));
+
+vi.mock("@/features/admin-session/model/admin-session.store", () => ({
+  useAdminSessionStore: (select: (state: typeof session.state) => unknown) =>
+    select(session.state),
+}));
 
 const branches: RestaurantBranchSummary[] = [
   { branchId: "b-centro", name: "Centro", address: null, status: "ACTIVE" },
@@ -30,14 +43,85 @@ const base: RestaurantStaffMember = {
   pushDevices: [],
 };
 
+const RESTAURANT_ID = "9a0c0000-0000-4000-8000-000000000009";
+
 function render(patch: Partial<RestaurantStaffMember> = {}) {
   return renderWithIntl(
     createElement(RestaurantMemberCard, {
+      restaurantId: RESTAURANT_ID,
       member: { ...base, ...patch },
       branches,
     }),
   );
 }
+
+function platformProfile(platformRole?: "OWNER" | "SUPPORT"): AuthenticatedProfile {
+  return {
+    authIdentityId: "a",
+    profileType: "platform_admin",
+    profileId: "p",
+    email: "camila@sazono.cl",
+    firstName: "Camila",
+    lastName: "Rojas",
+    restaurantId: null,
+    platformRole,
+    branchRoles: [],
+  };
+}
+
+function signInAs(user: AuthenticatedProfile | null) {
+  session.state = { accessToken: user ? "token" : null, user };
+}
+
+describe("emergency access reset button", () => {
+  beforeEach(() => {
+    session.state = { accessToken: null, user: null };
+  });
+
+  it("shows on every active person card for a platform owner", () => {
+    signInAs(platformProfile("OWNER"));
+    const html = render();
+
+    expect(html).toContain("Restablecer acceso");
+    expect(html).toContain('aria-label="Restablecer acceso de Ana Diaz"');
+  });
+
+  it("treats a platform account without a role claim as an owner, like the server", () => {
+    signInAs(platformProfile(undefined));
+
+    expect(render()).toContain("Restablecer acceso");
+  });
+
+  it("is hidden for support, who cannot open it", () => {
+    signInAs(platformProfile("SUPPORT"));
+
+    expect(render()).not.toContain("Restablecer acceso");
+  });
+
+  it("is hidden without a session and for a restaurant profile", () => {
+    signInAs(null);
+    expect(render()).not.toContain("Restablecer acceso");
+
+    signInAs({ ...platformProfile("OWNER"), profileType: "staff", restaurantId: "r" });
+    expect(render()).not.toContain("Restablecer acceso");
+  });
+
+  it("is hidden for people who are invited, disabled or have no email on the account", () => {
+    signInAs(platformProfile("OWNER"));
+
+    expect(render({ status: "INVITED", lastActiveAt: null })).not.toContain(
+      "Restablecer acceso",
+    );
+    expect(render({ status: "DISABLED" })).not.toContain("Restablecer acceso");
+    expect(render({ email: null })).not.toContain("Restablecer acceso");
+  });
+
+  it("does not mount the dialog until the button is pressed", () => {
+    signInAs(platformProfile("OWNER"));
+
+    expect(render()).not.toContain("comprueba quién es la persona");
+  });
+});
 
 describe("restaurant member card", () => {
   it("marks the main administrator", () => {
@@ -201,7 +285,11 @@ describe("restaurant member card", () => {
       branchRoles: base.branchRoles,
     };
     const html = renderWithIntl(
-      createElement(RestaurantMemberCard, { member: legacy, branches }),
+      createElement(RestaurantMemberCard, {
+        restaurantId: RESTAURANT_ID,
+        member: legacy,
+        branches,
+      }),
     );
 
     expect(html).toContain("Ana Diaz");

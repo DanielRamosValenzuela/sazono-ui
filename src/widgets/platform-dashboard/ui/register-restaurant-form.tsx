@@ -1,9 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import {
+  CONTACT_PHONE_MAX_LENGTH,
+  isValidContactPhone,
+} from "@/shared/lib/contact-phone";
 import {
   FieldGroup,
   FieldHint,
@@ -35,6 +39,7 @@ type RegisterRestaurantFormProps = {
 type RegisterFormValues = {
   restaurantName: string;
   legalName: string;
+  contactPhone: string;
   branchQuota: number;
   defaultLanguage: string;
   timezone: string;
@@ -54,6 +59,7 @@ export function RegisterRestaurantForm({
     defaultValues: {
       restaurantName: "",
       legalName: "",
+      contactPhone: "",
       branchQuota: 1,
       defaultLanguage: "es",
       timezone: "America/Santiago",
@@ -64,6 +70,8 @@ export function RegisterRestaurantForm({
       adminLastName: "",
     },
   });
+  const contactPhoneValue = useWatch({ control: form.control, name: "contactPhone" });
+  const contactPhoneInvalid = !isValidContactPhone(contactPhoneValue);
 
   return (
     <form
@@ -72,6 +80,7 @@ export function RegisterRestaurantForm({
           restaurant: {
             name: values.restaurantName,
             legalName: values.legalName || undefined,
+            contactPhone: values.contactPhone.trim() || undefined,
             branchQuota: Number(values.branchQuota),
             defaultLanguage: values.defaultLanguage,
             timezone: values.timezone,
@@ -111,6 +120,28 @@ export function RegisterRestaurantForm({
               {t("legalName")}
             </FieldLabel>
             <TextInput id="restaurant-legal-name" {...form.register("legalName")} />
+          </FieldGroup>
+
+          <FieldGroup className="md:col-span-2">
+            <FieldLabel htmlFor="restaurant-contact-phone">
+              {t("contactPhone")}
+            </FieldLabel>
+            <TextInput
+              id="restaurant-contact-phone"
+              type="tel"
+              autoComplete="off"
+              maxLength={CONTACT_PHONE_MAX_LENGTH}
+              placeholder="+56 9 1234 5678"
+              aria-invalid={contactPhoneInvalid}
+              {...form.register("contactPhone")}
+            />
+            {contactPhoneInvalid ? (
+              <p role="alert" className="text-xs text-destructive">
+                {t("contactPhoneInvalid")}
+              </p>
+            ) : (
+              <FieldHint>{t("contactPhoneHint")}</FieldHint>
+            )}
           </FieldGroup>
 
           <FieldGroup>
@@ -213,7 +244,7 @@ export function RegisterRestaurantForm({
         type="submit"
         size="lg"
         className="mt-8 w-full sm:w-auto"
-        disabled={isPending}
+        disabled={isPending || contactPhoneInvalid}
       >
         {isPending ? (
           <>

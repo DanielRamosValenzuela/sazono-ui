@@ -22,6 +22,7 @@ const articles: HelpArticle[] = [
           "Change the “Settings” and see the “System status”.",
           "Manage the “Platform team”.",
           "Review the “Leads”, change their status and use “View as this restaurant”.",
+          "Reset the access of a restaurant's person who cannot recover it any normal way, with “Reset access”.",
         ],
       },
       { type: "p", text: "With the Support role you can:" },
@@ -38,7 +39,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "p",
-        text: "Support does not see “Billing” or “Platform team” in the menu. It also cannot register, edit, activate or deactivate restaurants, change a lead's status or change a setting.",
+        text: "Support does not see “Billing” or “Platform team” in the menu. It also cannot register, edit, activate or deactivate restaurants, change a lead's status, change a setting or reset the access of a restaurant's person.",
       },
       {
         type: "p",
@@ -78,7 +79,7 @@ const articles: HelpArticle[] = [
         type: "steps",
         items: [
           "Open “Restaurants” in the menu.",
-          "Type in the search box “Name, tax ID, email, branch or slug”. It finds restaurants by name or legal name, by tax ID (RUT, with or without dots), by the name of a branch or by the slug. The slug is the part of the login link that identifies the restaurant.",
+          "Type in the search box “Name, tax ID, email, phone, branch or slug”. It finds restaurants by name or legal name, by tax ID (RUT, with or without dots), by the full contact phone (Chilean or with the +country code), by the name of a branch or by the slug. The slug is the part of the login link that identifies the restaurant.",
           "To search by email, type the full address of someone on the restaurant team: part of an email finds nothing.",
           "Filter with the “All”, “Active” or “Inactive” tabs. Above the list you see how many restaurants are shown.",
           "Select the restaurant card to open its detail.",
@@ -259,7 +260,7 @@ const articles: HelpArticle[] = [
         type: "steps",
         items: [
           "Open “Restaurants” and select “Register restaurant”.",
-          "Under “Restaurant details” fill in “Display name”, “Legal name” (optional), “Branch quota”, “Main language”, “Currency” and “Time zone”.",
+          "Under “Restaurant details” fill in “Display name”, “Legal name” (optional), “Contact phone” (optional), “Branch quota”, “Main language”, “Currency” and “Time zone”.",
           "Under “First administrator account” fill in “First admin's email”, “First name”, “Last name” and a “Temporary password” of at least 8 characters.",
           "Select “Create restaurant”.",
           "In the notice that appears, copy the “Exclusive login URL” with the “Copy login URL” button and share it with the restaurant.",
@@ -850,6 +851,68 @@ const articles: HelpArticle[] = [
     routes: ["/admin/platform-team"],
   },
   {
+    id: "platform.emergency-access-reset",
+    audience: ["platform"],
+    category: "team",
+    title: "Reset the access of a restaurant's person (emergency)",
+    summary:
+      "When to use “Reset access”, how to check who is asking and what to hand over.",
+    body: [
+      {
+        type: "p",
+        text: "“Reset access” gives a person a new temporary password when they cannot sign in any normal way: there is no other administrator who can reset it and they no longer have the recovery email. Only owners see the button, on the card of each active person in “Restaurant team”.",
+      },
+      {
+        type: "warning",
+        text: "This is the same as handing over the account: whoever gets the password signs in as that person. Before you start, check who they are outside the app: call back a number already on the restaurant's record or contract, or confirm with the business owner. A message or a call coming from the very details you want to replace is not enough.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Open the restaurant in “Restaurants” and find the person in “Restaurant team”.",
+          "Select “Reset access” on their card.",
+          "Write the “Reason” (10 to 500 characters): how you checked their identity and why normal recovery did not work.",
+          "Type the person's email as confirmation and select “Reset access”.",
+          "Select “Copy password”. The temporary password is shown only once.",
+          "Share it through a secure channel and ask them to change it as soon as they sign in, with “Change password”.",
+        ],
+      },
+      {
+        type: "list",
+        items: [
+          "All the person's sessions are closed and the lock from failed sign-in attempts is cleared.",
+          "The temporary password stays valid until the person changes it: the system does not force a change.",
+          "We try to send a notice to the account's email, without the password (it is not sent if system email is off).",
+          "It is recorded with your name and the reason, and the restaurant owner sees it in their “Activity log”.",
+        ],
+      },
+      {
+        type: "p",
+        text: "If it fails: “The account also belongs to another restaurant or to the platform team” cannot be reset from here, the person must use “Forgot your password?” with their email. “The account is not active” can only be solved by a restaurant administrator activating the person in “Team”; it cannot be done from the platform. If the email does not match, check that it is the account's. The limit is 5 resets per minute.",
+      },
+      {
+        type: "tip",
+        text: "Try the normal ways first: if another administrator of the restaurant can use “Reset password” in “Team”, or the person still receives their email and can use “Forgot your password?”, this is not needed.",
+      },
+    ],
+    keywords: [
+      "reset access",
+      "lost access",
+      "lost their email",
+      "temporary password",
+      "recover account",
+      "administrator without access",
+      "verify identity",
+      "last resort",
+    ],
+    related: [
+      "platform.support-escalate",
+      "platform.support-triage",
+      "platform.roles",
+    ],
+    routes: ["/admin/restaurants/[id]"],
+  },
+  {
     id: "platform.support-triage",
     audience: ["platform", "support"],
     category: "platform",
@@ -863,7 +926,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "warning",
-        text: "Before giving out an email, a tax ID, a fee or saying whether an account is locked, check that the caller belongs to the restaurant: anyone can say they are the owner. Call back a number you already have on record (for example, a lead's) or write to the email shown on that person's card in “Restaurant team”, not to details the caller dictates. Until you have checked, explain the steps in general terms, without confirming whether an account exists or what state it is in.",
+        text: "Before giving out an email, a tax ID, a fee or saying whether an account is locked, check that the caller belongs to the restaurant: anyone can say they are the owner. Call back a number you already have on record (for example, a lead's or the contact phone on the restaurant's card, when there is one) or write to the email shown on that person's card in “Restaurant team”, not to details the caller dictates. Until you have checked, explain the steps in general terms, without confirming whether an account exists or what state it is in.",
       },
       {
         type: "steps",
@@ -881,6 +944,7 @@ const articles: HelpArticle[] = [
         items: [
           "“I can't sign in”: on the person's card, “Cannot sign in right now” gives the reason: deactivated account, not yet activated, no roles or roles only in deactivated branches. If you see a PIN or email sign-in block, it clears by itself after 15 minutes; before that, the restaurant's administrator can use “Reset PIN” or “Reset password” in “Team”.",
           "“The email to change my password does not arrive”: on the person's card check whether the recovery email is sent, queued or could not be sent, and how many requests they have made in the last hour (the maximum is 3). If it failed, check the “Email” group in “System status” and tell an owner. Meanwhile, the administrator can use “Reset password” in “Team”.",
+          "“I can't recover my access” (an administrator with no other administrator to reset it and no access to their email): support cannot reset it, it is escalated to an owner. Do not ask for or dictate passwords. The owner only does it after checking who the person is through a channel they already knew, for example calling back a number that was already on record, never the one the caller dictates.",
           "“It does not print”: in “Operating status” look for “printer offline or with failed jobs”. With “View as this restaurant”, open “Printers” and check each device's status. Reprinting, retrying or pairing again is done by a restaurant administrator.",
           "“I can't charge” or “a payment does not show”: in “Operating status” look for “payment account with problems” (it appears once for the whole restaurant) and “terminal charge with unknown result”. With “View as”, “Payments” shows the account status and the error text; in “Floor & tables”, the bill shows its balance and its “Card terminal charges”. The guest should not pay again until it is confirmed whether the bank charged.",
           "“The tax documents do not come out”: “Operating status” shows “tax document failed or needs review”. The administrator retries them in “Electronic invoicing” with “Retry”.",
@@ -957,7 +1021,7 @@ const articles: HelpArticle[] = [
           "Change a lead's status.",
           "Change the “Settings”, such as the minimum staff app version.",
           "Work in “Billing” with the statements.",
-          "Fix a lost administrator access that cannot be recovered by email: there is no button for that, it is escalated.",
+          "Reset the access of an administrator who cannot recover it by email or through another administrator, with “Reset access” on their card. They do it only after checking who the person is through a known channel; support cannot.",
         ],
       },
       {

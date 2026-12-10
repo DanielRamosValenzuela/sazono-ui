@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { adminApi } from "@/shared/api/admin-api";
 import { formatAppDateTime } from "@/shared/lib/format";
+import { isRedactedValue } from "@/shared/lib/redacted-value";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { InsightCard } from "./insight-card";
 
@@ -33,6 +34,10 @@ export function RestaurantActivityCard({
   const value = (field: string, raw: string | number | null) => {
     if (raw === null || raw === "") {
       return t("activity.emptyValue");
+    }
+
+    if (isRedactedValue(String(raw))) {
+      return t("activity.hiddenValue");
     }
 
     if (field === "status") {

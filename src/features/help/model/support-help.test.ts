@@ -26,7 +26,25 @@ const OWNER_ONLY_ARTICLES = [
   "platform.platform-team",
   "platform.team-change-role",
   "platform.support-sessions-log",
+  "platform.emergency-access-reset",
 ];
+
+const ESCALATES_LOST_ACCESS: Record<HelpLocale, RegExp> = {
+  es: /«No puedo recuperar mi acceso»[\s\S]*soporte no puede restablecerlo, se escala a un propietario[\s\S]*canal que ya conocía/,
+  en: /“I can't recover my access”[\s\S]*support cannot reset it, it is escalated to an owner[\s\S]*channel they already knew/,
+};
+
+function textOf(article: HelpArticle) {
+  return article.body
+    .flatMap((block) => {
+      if (block.type === "steps" || block.type === "list") {
+        return block.items;
+      }
+
+      return block.type === "link" ? [block.label] : [block.text];
+    })
+    .join("\n");
+}
 
 async function supportArticles(locale: HelpLocale): Promise<HelpArticle[]> {
   return filterByAudience(await loadHelpPack(locale, "platform"), ["support"]);
@@ -71,5 +89,33 @@ describe("help content for the support role", () => {
       expect(escalate!.related).toContain("platform.support-triage");
     });
 
+    it(`${locale}: the triage guide sends a lost administrator access to an owner after checking identity by a known channel`, async () => {
+      const triage = (await supportArticles(locale)).find(
+        (article) => article.id === "platform.support-triage",
+      );
+
+      expect(textOf(triage!)).toMatch(ESCALATES_LOST_ACCESS[locale]);
+    });
+
+    it(`${locale}: support never gets a link to the owner-only emergency reset guide`, async () => {
+      for (const article of await supportArticles(locale)) {
+        expect(article.related ?? [], article.id).not.toContain(
+          "platform.emergency-access-reset",
+        );
+      }
+    });
+
+    it(`${locale}: the owner guide warns about verifying identity and explains the steps, only for the platform audience`, async () => {
+      const pack = await loadHelpPack(locale, "platform");
+      const owner = filterByAudience(pack, ["platform"]).find(
+        (article) => article.id === "platform.emergency-access-reset",
+      );
+
+      expect(owner).toBeDefined();
+      expect(owner!.audience).toEqual(["platform"]);
+      expect(blocksOf(owner!, "warning").length).toBeGreaterThanOrEqual(1);
+      expect(blocksOf(owner!, "steps").length).toBeGreaterThanOrEqual(1);
+      expect(owner!.routes).toContain("/admin/restaurants/[id]");
+    });
   }
 });

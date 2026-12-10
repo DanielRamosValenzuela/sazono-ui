@@ -36,6 +36,17 @@ export type RestaurantsPage = {
   total: number;
 };
 
+export type PlatformStaffAccessResetRequest = {
+  reason: string;
+  confirmEmail: string;
+};
+
+export type PlatformStaffAccessResetResult = {
+  staffUserId: string;
+  email: string;
+  temporaryPassword: string;
+};
+
 export const RESTAURANTS_PAGE_LIMIT = 200;
 
 export const adminApi = {
@@ -112,6 +123,17 @@ export const adminApi = {
     return apiRequest<StaffPasswordResetResult>(
       `/staff/${staffUserId}/password`,
       { method: "POST", token, body: {} }
+    );
+  },
+  resetStaffAccessAsPlatform(
+    token: string,
+    restaurantId: string,
+    staffUserId: string,
+    payload: PlatformStaffAccessResetRequest
+  ) {
+    return apiRequest<PlatformStaffAccessResetResult>(
+      `/restaurants/${encodeURIComponent(restaurantId)}/staff/${encodeURIComponent(staffUserId)}/password-reset`,
+      { method: "POST", token, body: payload }
     );
   },
   resetStaffPin(token: string, staffUserId: string) {

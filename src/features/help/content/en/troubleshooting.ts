@@ -308,6 +308,7 @@ const articles: HelpArticle[] = [
           "“Email recovery is not available right now”: ask an administrator of your restaurant to use “Reset password” in “Team”.",
           "If you are an administrator and you reset someone's password: open the person in “Team”, press “Reset password” and copy the “Temporary password”. It is shown only once. The person should change it as soon as they sign in, with “Change password”.",
           "If “Team” says the account also belongs to another restaurant, the person must use the email link with “Forgot your password?”.",
+          "If you no longer have access to that email and no other administrator can reset your password, contact Sazono support. A Sazono owner can reset your access, but first they will check who you are through a channel they already knew, for example calling back a number on record. They will give you a temporary password: change it as soon as you sign in. Never read out your current password.",
         ],
       },
       {
@@ -581,6 +582,7 @@ const articles: HelpArticle[] = [
         items: [
           "The screen says the same thing even if the email does not exist: “If the email belongs to an active account…”. If the account or the restaurant is deactivated, nothing is sent.",
           "If “Email recovery is not available right now” appears, ask an administrator of your restaurant to use “Reset password” in “Team”.",
+          "If you no longer have access to that email and there is no other administrator, contact Sazono support: an owner can reset your access after checking who you are through a channel they already knew. They will give you a temporary password that you must change as soon as you sign in.",
         ],
       },
     ],

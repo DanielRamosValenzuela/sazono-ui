@@ -1,10 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Star } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
+import { KeyRound, Star } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useAdminSessionStore } from "@/features/admin-session/model/admin-session.store";
 import { formatAppDateTime } from "@/shared/lib/format";
+import { resolvePlatformRole } from "@/shared/lib/platform-role";
 import type {
   RestaurantBranchSummary,
   RestaurantStaffMember,
@@ -12,6 +15,8 @@ import type {
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { memberAccessBlockers } from "../lib/access-blockers";
 import { mailtoUrl } from "../lib/lead-contact";
+import { canResetStaffAccess } from "../lib/staff-access-reset";
+import { StaffAccessResetDialog } from "./lazy-staff-access-reset-dialog";
 
 const RESET_REQUESTS_HOURLY_MAX = 3;
 const DATE_TIME = { dateStyle: "medium", timeStyle: "short" } as const;
@@ -34,11 +39,13 @@ function Chip({ variant, children }: ChipProps) {
 }
 
 type RestaurantMemberCardProps = {
+  restaurantId: string;
   member: RestaurantStaffMember;
   branches: RestaurantBranchSummary[];
 };
 
 export function RestaurantMemberCard({
+  restaurantId,
   member,
   branches,
 }: RestaurantMemberCardProps) {
@@ -46,6 +53,12 @@ export function RestaurantMemberCard({
   const tRoles = useTranslations("Shared.roles");
   const tStaffStatus = useTranslations("Shared.staffStatus");
   const locale = useLocale();
+  const resetTriggerRef = useRef<HTMLButtonElement>(null);
+  const [resetOpen, setResetOpen] = useState(false);
+  const isPlatformOwner = useAdminSessionStore(
+    (state) => resolvePlatformRole(state.user) === "OWNER"
+  );
+  const canReset = canResetStaffAccess(isPlatformOwner, member);
   const dateTime = (value: string) => formatAppDateTime(value, locale, DATE_TIME);
   const time = (value: string) => formatAppDateTime(value, locale, TIME);
   const blockers = memberAccessBlockers(member, branches);
@@ -201,6 +214,34 @@ export function RestaurantMemberCard({
           </ul>
         ) : null}
       </div>
+
+      {canReset ? (
+        <div className="mt-3 border-t border-border/60 pt-3">
+          <Button
+            ref={resetTriggerRef}
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label={t("accessReset.triggerAria", {
+              name: `${member.firstName} ${member.lastName}`,
+            })}
+            onClick={() => setResetOpen(true)}
+          >
+            <KeyRound aria-hidden="true" />
+            {t("accessReset.trigger")}
+          </Button>
+        </div>
+      ) : null}
+      {canReset && resetOpen ? (
+        <StaffAccessResetDialog
+          restaurantId={restaurantId}
+          member={member}
+          onClose={() => {
+            setResetOpen(false);
+            resetTriggerRef.current?.focus();
+          }}
+        />
+      ) : null}
     </li>
   );
 }

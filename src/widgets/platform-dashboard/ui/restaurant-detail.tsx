@@ -12,6 +12,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { adminApi } from "@/shared/api/admin-api";
 import { isValidRut } from "@/shared/lib/chilean-rut";
+import {
+  CONTACT_PHONE_MAX_LENGTH,
+  isValidContactPhone,
+} from "@/shared/lib/contact-phone";
 import { ApiError } from "@/shared/api/http-client";
 import type { UpdateRestaurantRequest } from "@/shared/types/analytics";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
@@ -36,6 +40,7 @@ import {
   RestaurantAttentionCard,
   RestaurantFeeCard,
 } from "./lazy-restaurant-cards";
+import { RestaurantContactCard } from "./restaurant-contact-card";
 import { RestaurantMemberCard } from "./restaurant-member-card";
 
 const CURRENCY_OPTIONS = ["CLP", "USD", "EUR", "MXN", "COP", "PEN", "ARS", "UYU"] as const;
@@ -55,6 +60,7 @@ type EditFormValues = {
   name: string;
   legalName: string;
   taxId: string;
+  contactPhone: string;
   businessActivity: string;
   legalAddress: string;
   legalCommune: string;
@@ -102,6 +108,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
       name: "",
       legalName: "",
       taxId: "",
+      contactPhone: "",
       businessActivity: "",
       legalAddress: "",
       legalCommune: "",
@@ -116,6 +123,8 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
   });
   const { reset } = form;
   const taxIdValue = useWatch({ control: form.control, name: "taxId" });
+  const contactPhoneValue = useWatch({ control: form.control, name: "contactPhone" });
+  const contactPhoneInvalid = !isValidContactPhone(contactPhoneValue);
   const actecoValue = useWatch({ control: form.control, name: "economicActivityCode" });
   const actecoInvalid =
     actecoValue.trim() !== "" && !/^[1-9][0-9]{0,5}$/.test(actecoValue.trim());
@@ -135,6 +144,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
         name: restaurant.name,
         legalName: restaurant.legalName ?? "",
         taxId: restaurant.taxId ?? "",
+        contactPhone: restaurant.contactPhone ?? "",
         businessActivity: restaurant.businessActivity ?? "",
         legalAddress: restaurant.legalAddress ?? "",
         legalCommune: restaurant.legalCommune ?? "",
@@ -362,6 +372,10 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
         <p className="mt-1.5 text-sm text-muted-foreground">
           {tDirectory("since", { date: createdAt })}
         </p>
+        <RestaurantContactCard
+          phone={restaurant.contactPhone}
+          canEdit={!isReadOnly}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
@@ -371,6 +385,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
               name: values.name,
               legalName: values.legalName || null,
               taxId: values.taxId.trim() || null,
+              contactPhone: values.contactPhone.trim() || null,
               businessActivity: values.businessActivity.trim() || null,
               legalAddress: values.legalAddress.trim() || null,
               legalCommune: values.legalCommune.trim() || null,
@@ -406,6 +421,28 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 {tBootstrap("legalName")}
               </FieldLabel>
               <TextInput id="detail-legal-name" {...form.register("legalName")} />
+            </FieldGroup>
+
+            <FieldGroup className="md:col-span-2">
+              <FieldLabel htmlFor="detail-contact-phone">
+                {tBootstrap("contactPhone")}
+              </FieldLabel>
+              <TextInput
+                id="detail-contact-phone"
+                type="tel"
+                autoComplete="off"
+                maxLength={CONTACT_PHONE_MAX_LENGTH}
+                placeholder="+56 9 1234 5678"
+                aria-invalid={contactPhoneInvalid}
+                {...form.register("contactPhone")}
+              />
+              {contactPhoneInvalid ? (
+                <p role="alert" className="text-xs text-destructive">
+                  {tBootstrap("contactPhoneInvalid")}
+                </p>
+              ) : (
+                <FieldHint>{t("contactPhoneHint")}</FieldHint>
+              )}
             </FieldGroup>
 
             <FieldGroup>
@@ -589,6 +626,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 updateMutation.isPending ||
                 !form.formState.isDirty ||
                 rutInvalid ||
+                contactPhoneInvalid ||
                 actecoInvalid ||
                 quotaBelowBranches
               }
@@ -753,6 +791,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
             {restaurant.staff.map((member) => (
               <RestaurantMemberCard
                 key={member.staffUserId}
+                restaurantId={restaurantId}
                 member={member}
                 branches={restaurant.branches}
               />

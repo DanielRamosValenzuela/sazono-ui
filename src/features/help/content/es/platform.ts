@@ -22,6 +22,7 @@ const articles: HelpArticle[] = [
           "Cambiar los «Ajustes» y ver el «Estado del sistema».",
           "Administrar el «Equipo de plataforma».",
           "Revisar los «Leads», cambiar su estado y usar «Ver como este restaurante».",
+          "Restablecer el acceso de una persona de un restaurante que no puede recuperarlo por ningún camino normal, con «Restablecer acceso».",
         ],
       },
       { type: "p", text: "Con el rol Soporte puedes:" },
@@ -38,7 +39,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "p",
-        text: "Soporte no ve «Facturación» ni «Equipo de plataforma» en el menú. Tampoco puede registrar, editar, activar ni desactivar restaurantes, cambiar el estado de un lead ni cambiar un ajuste.",
+        text: "Soporte no ve «Facturación» ni «Equipo de plataforma» en el menú. Tampoco puede registrar, editar, activar ni desactivar restaurantes, cambiar el estado de un lead, cambiar un ajuste ni restablecer el acceso de una persona de un restaurante.",
       },
       {
         type: "p",
@@ -80,7 +81,7 @@ const articles: HelpArticle[] = [
         type: "steps",
         items: [
           "Abre «Restaurantes» en el menú.",
-          "Escribe en el buscador «Nombre, RUT, correo, sucursal o slug». Encuentra por nombre o razón social, por RUT (con o sin puntos), por el nombre de una sucursal o por el slug. El slug es la parte del enlace de login que identifica al restaurante.",
+          "Escribe en el buscador «Nombre, RUT, correo, teléfono, sucursal o slug». Encuentra por nombre o razón social, por RUT (con o sin puntos), por el teléfono de contacto completo (chileno o con el +país), por el nombre de una sucursal o por el slug. El slug es la parte del enlace de login que identifica al restaurante.",
           "Para buscar por correo escribe la dirección completa de alguien del equipo del restaurante: con un trozo del correo no aparece nada.",
           "Filtra con las pestañas «Todos», «Activo» o «Inactivo». Sobre la lista ves cuántos restaurantes se muestran.",
           "Pulsa la tarjeta del restaurante para abrir su detalle.",
@@ -262,7 +263,7 @@ const articles: HelpArticle[] = [
         type: "steps",
         items: [
           "Abre «Restaurantes» y pulsa «Registrar restaurante».",
-          "En «Datos del restaurante» completa «Nombre comercial», «Razón social» (opcional), «Cupo de sucursales», «Idioma principal», «Moneda» y «Zona horaria».",
+          "En «Datos del restaurante» completa «Nombre comercial», «Razón social» (opcional), «Teléfono de contacto» (opcional), «Cupo de sucursales», «Idioma principal», «Moneda» y «Zona horaria».",
           "En «Cuenta del primer administrador» completa «Correo del primer administrador», «Nombre», «Apellido» y una «Contraseña temporal» de al menos 8 caracteres.",
           "Pulsa «Crear restaurante».",
           "En el aviso que aparece, copia la «URL de login exclusiva» con el botón «Copiar URL de login» y compártela con el restaurante.",
@@ -852,6 +853,69 @@ const articles: HelpArticle[] = [
     routes: ["/admin/platform-team"],
   },
   {
+    id: "platform.emergency-access-reset",
+    audience: ["platform"],
+    category: "team",
+    title: "Restablecer el acceso de una persona de un restaurante (emergencia)",
+    summary:
+      "Cuándo usar «Restablecer acceso», cómo comprobar quién lo pide y qué entregar.",
+    body: [
+      {
+        type: "p",
+        text: "«Restablecer acceso» le da a una persona una clave temporal nueva cuando no puede entrar por ningún camino normal: no hay otro administrador que pueda restablecerla y ya no tiene el correo de recuperación. Solo los propietarios ven el botón, en la tarjeta de cada persona activa de «Equipo del restaurante».",
+      },
+      {
+        type: "warning",
+        text: "Esto equivale a entregar la cuenta: quien reciba la clave entra como esa persona. Antes de empezar, comprueba quién es fuera de la aplicación: devuelve la llamada a un número que ya figure en el registro del restaurante o en su contrato, o confirma con el dueño del negocio. Un mensaje o una llamada que llegan desde los datos que se quieren reemplazar no bastan.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Abre el restaurante en «Restaurantes» y busca a la persona en «Equipo del restaurante».",
+          "Pulsa «Restablecer acceso» en su tarjeta.",
+          "Escribe el «Motivo» (de 10 a 500 caracteres): cómo comprobaste su identidad y por qué no sirvió la recuperación normal.",
+          "Escribe el correo de la persona como confirmación y pulsa «Restablecer acceso».",
+          "Pulsa «Copiar clave». La clave temporal se muestra una sola vez.",
+          "Compártela por un canal seguro y pídele que la cambie apenas entre, con «Cambiar contraseña».",
+        ],
+      },
+      {
+        type: "list",
+        items: [
+          "Se cierran todas las sesiones de la persona y se quita el bloqueo por intentos fallidos.",
+          "La clave temporal sigue valiendo hasta que la persona la cambie: el sistema no la obliga a cambiarla.",
+          "Se intenta enviar un aviso al correo de la cuenta, sin la clave (no sale si el correo del sistema está apagado).",
+          "Queda registrado con tu nombre y el motivo, y el dueño del restaurante lo ve en su «Registro de actividad».",
+        ],
+      },
+      {
+        type: "p",
+        text: "Si falla: «La cuenta también pertenece a otro restaurante o al equipo de la plataforma» no se puede restablecer desde aquí, la persona debe usar «¿Olvidaste tu contraseña?» con su correo. «La cuenta no está activa» solo la resuelve un administrador del restaurante activando a la persona en «Equipo»; desde la plataforma no se puede. Si el correo no coincide, revisa que sea el de la cuenta. El límite es de 5 restablecimientos por minuto.",
+      },
+      {
+        type: "tip",
+        text: "Primero prueba lo normal: si otro administrador del restaurante puede usar «Restablecer contraseña» en «Equipo», o la persona todavía recibe su correo y puede usar «¿Olvidaste tu contraseña?», no hace falta esto.",
+      },
+    ],
+    keywords: [
+      "restablecer acceso",
+      "acceso perdido",
+      "perdió su correo",
+      "clave temporal",
+      "contraseña temporal",
+      "recuperar cuenta",
+      "administrador sin acceso",
+      "verificar identidad",
+      "último recurso",
+    ],
+    related: [
+      "platform.support-escalate",
+      "platform.support-triage",
+      "platform.roles",
+    ],
+    routes: ["/admin/restaurants/[id]"],
+  },
+  {
     id: "platform.support-triage",
     audience: ["platform", "support"],
     category: "platform",
@@ -865,7 +929,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "warning",
-        text: "Antes de dar un correo, un RUT, una comisión o decir si una cuenta está bloqueada, comprueba que quien llama es del restaurante: cualquiera puede decir que es el dueño. Devuelve la llamada a un número que ya tengas registrado (por ejemplo, el de un lead) o escribe al correo que figura en la tarjeta de esa persona en «Equipo del restaurante», no a los datos que te dicta quien llama. Mientras no lo compruebes, explica los pasos en general, sin confirmar si una cuenta existe ni en qué estado está.",
+        text: "Antes de dar un correo, un RUT, una comisión o decir si una cuenta está bloqueada, comprueba que quien llama es del restaurante: cualquiera puede decir que es el dueño. Devuelve la llamada a un número que ya tengas registrado (por ejemplo, el de un lead o el teléfono de contacto de la tarjeta del restaurante, cuando existe) o escribe al correo que figura en la tarjeta de esa persona en «Equipo del restaurante», no a los datos que te dicta quien llama. Mientras no lo compruebes, explica los pasos en general, sin confirmar si una cuenta existe ni en qué estado está.",
       },
       {
         type: "steps",
@@ -883,6 +947,7 @@ const articles: HelpArticle[] = [
         items: [
           "«No puedo entrar»: en la tarjeta de la persona, «No puede ingresar por ahora» dice el motivo: cuenta desactivada, sin activar, sin roles o con roles solo en sucursales desactivadas. Si ves un bloqueo de PIN o de ingreso con correo, se quita solo a los 15 minutos; antes, el administrador del restaurante puede usar «Restablecer PIN» o «Restablecer contraseña» en «Equipo».",
           "«No me llega el correo para cambiar mi contraseña»: en la tarjeta de la persona mira si el correo de recuperación está enviado, en cola o no pudo enviarse, y cuántas solicitudes lleva en la última hora (el máximo es 3). Si falló, revisa el grupo «Correo» en «Estado del sistema» y avisa a un propietario. Mientras, el administrador puede usar «Restablecer contraseña» en «Equipo».",
+          "«No puedo recuperar mi acceso» (un administrador sin otro administrador que lo restablezca y sin acceso a su correo): soporte no puede restablecerlo, se escala a un propietario. No le pidas ni le dictes contraseñas. El propietario solo lo hace después de comprobar quién es la persona por un canal que ya conocía, por ejemplo devolviendo la llamada a un número que ya estaba registrado, nunca al que dicta quien llama.",
           "«No imprime»: en «Estado operativo» busca «impresora sin conexión o con trabajos fallidos». Con «Ver como este restaurante», abre «Impresoras» y mira el estado de cada dispositivo. Reimprimir, reintentar o emparejar de nuevo lo hace un administrador del restaurante.",
           "«No puedo cobrar» o «un pago no aparece»: en «Estado operativo» busca «cuenta de pago con problemas» (sale una vez para todo el restaurante) y «cobro con terminal sin resultado claro». Con «Ver como», «Pagos» muestra el estado de la cuenta y el texto del error; en «Sala y mesas», la cuenta muestra su saldo y sus «Cobros con terminal». Que el cliente no pague de nuevo hasta confirmar si el banco cobró.",
           "«Las boletas no salen»: «Estado operativo» muestra «boletas con error o por revisar». El administrador las reintenta en «Facturación electrónica» con «Reintentar».",
@@ -959,7 +1024,7 @@ const articles: HelpArticle[] = [
           "Cambiar el estado de un lead.",
           "Cambiar los «Ajustes», como la versión mínima de la app del personal.",
           "Trabajar en «Facturación» con los estados de cuenta.",
-          "Resolver un acceso de administrador perdido que no se recupera por correo: no hay un botón para eso, se escala.",
+          "Restablecer el acceso de un administrador que no lo recupera por correo ni con otro administrador, con «Restablecer acceso» en su tarjeta. Lo hace solo tras comprobar quién es por un canal ya conocido; soporte no puede.",
         ],
       },
       {

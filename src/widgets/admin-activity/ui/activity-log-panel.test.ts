@@ -56,6 +56,34 @@ describe("activity row for platform actors", () => {
   });
 });
 
+describe("emergency access reset rows", () => {
+  const resetEntry: AuditLogEntry = {
+    ...supportEntry,
+    action: "PLATFORM_STAFF_PASSWORD_RESET",
+    entityType: "StaffUser",
+    after: { method: "TEMPORARY_PASSWORD" },
+    reason: "La administradora perdió su correo; verificada por videollamada",
+  };
+
+  it("shows the operator first name next to the Sazono team and the reason", () => {
+    const html = render(resetEntry, es.AdminActivity.actions.PLATFORM_STAFF_PASSWORD_RESET);
+
+    expect(html).toContain("Sazono restableció el acceso de una persona del equipo");
+    expect(html).toContain("Camila (Equipo Sazono)");
+    expect(html).toContain("La administradora perdió su correo; verificada por videollamada");
+  });
+
+  it.each([
+    ["es", es],
+    ["en", en],
+  ])("has a label in %s", (_locale, messages) => {
+    const actions = messages.AdminActivity.actions as Record<string, string>;
+
+    expect(actions.PLATFORM_STAFF_PASSWORD_RESET).toBeTruthy();
+    expect(actions.PLATFORM_STAFF_PASSWORD_RESET).not.toBe("PLATFORM_STAFF_PASSWORD_RESET");
+  });
+});
+
 describe("support session action labels", () => {
   it.each([
     ["es", es],
