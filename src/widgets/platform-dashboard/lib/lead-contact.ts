@@ -24,6 +24,19 @@ export function telUrl(phone: string | null | undefined) {
   return value.replace(/\+/g, "").length > 0 ? `tel:${value}` : null;
 }
 
-export function mailtoUrl(email: string) {
-  return `mailto:${email.trim()}`;
+const MAX_EMAIL_LENGTH = 254;
+const EMAIL_PATTERN =
+  /^([\p{L}\p{N}._+-]+)@([\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+)$/u;
+
+function encodeMailtoPart(value: string) {
+  return encodeURIComponent(value).replace(/%2B/g, "+");
+}
+
+export function mailtoUrl(email: string | null | undefined) {
+  const value = (email ?? "").trim();
+  const match = value.length <= MAX_EMAIL_LENGTH ? EMAIL_PATTERN.exec(value) : null;
+
+  return match
+    ? `mailto:${encodeMailtoPart(match[1])}@${encodeMailtoPart(match[2])}`
+    : null;
 }

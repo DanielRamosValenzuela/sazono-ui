@@ -25,6 +25,7 @@ import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { formatAppDateTime } from "@/shared/lib/format";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { Card } from "@/components/ui/card";
+import { mailtoUrl, telUrl } from "../lib/lead-contact";
 import { LeadDetailDialog } from "./lead-detail-dialog";
 
 const PAGE_SIZE = 20;
@@ -372,21 +373,30 @@ function StatusSelect({
 }
 
 function LeadContact({ lead }: { lead: Lead }) {
+  const mail = mailtoUrl(lead.email);
+  const tel = telUrl(lead.phone);
+
   return (
     <>
-      <a
-        href={`mailto:${lead.email}`}
-        className="flex items-center break-all underline-offset-4 hover:underline pointer-coarse:min-h-11"
-      >
-        {lead.email}
-      </a>
-      {lead.phone ? (
+      {mail ? (
         <a
-          href={`tel:${lead.phone}`}
+          href={mail}
+          className="flex items-center break-all underline-offset-4 hover:underline pointer-coarse:min-h-11"
+        >
+          {lead.email}
+        </a>
+      ) : (
+        <span className="flex items-center break-all">{lead.email}</span>
+      )}
+      {lead.phone && tel ? (
+        <a
+          href={tel}
           className="flex items-center text-xs underline-offset-4 hover:underline pointer-coarse:min-h-11"
         >
           {lead.phone}
         </a>
+      ) : lead.phone ? (
+        <span className="flex items-center text-xs">{lead.phone}</span>
       ) : null}
     </>
   );

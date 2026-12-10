@@ -59,6 +59,7 @@ export function RestaurantMemberCard({
     (state) => resolvePlatformRole(state.user) === "OWNER"
   );
   const canReset = canResetStaffAccess(isPlatformOwner, member);
+  const mail = mailtoUrl(member.email);
   const dateTime = (value: string) => formatAppDateTime(value, locale, DATE_TIME);
   const time = (value: string) => formatAppDateTime(value, locale, TIME);
   const blockers = memberAccessBlockers(member, branches);
@@ -95,14 +96,16 @@ export function RestaurantMemberCard({
               {member.firstName} {member.lastName}
             </p>
             <p className="truncate text-sm text-muted-foreground">
-              {member.email ? (
+              {member.email && mail ? (
                 <a
-                  href={mailtoUrl(member.email)}
+                  href={mail}
                   aria-label={t("access.emailAria", { email: member.email })}
                   className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {member.email}
                 </a>
+              ) : member.email ? (
+                member.email
               ) : (
                 t("hiddenEmail")
               )}

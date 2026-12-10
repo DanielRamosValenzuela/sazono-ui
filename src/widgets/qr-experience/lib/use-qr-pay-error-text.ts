@@ -14,6 +14,10 @@ export function useQrPayErrorText() {
       return t("pay_inProgressToast");
     }
 
+    if (code === "PAYMENT_TEMPORARILY_BLOCKED") {
+      return t("pay_blockedToast");
+    }
+
     if (code === "TIP_TOO_HIGH") {
       return t("pay_tipTooHighToast");
     }

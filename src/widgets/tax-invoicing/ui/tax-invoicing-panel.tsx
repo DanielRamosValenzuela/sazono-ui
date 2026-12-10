@@ -59,6 +59,7 @@ export function TaxInvoicingPanel() {
             key={`provider-${branch.branchId}`}
             token={session.accessToken}
             branchId={branch.branchId}
+            canManage={session.isRestaurantOwner}
           />
           <TaxDocumentsList
             key={`docs-${branch.branchId}`}

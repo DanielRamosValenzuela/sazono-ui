@@ -623,7 +623,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "tip",
-        text: "If you are Admin, your PIN also approves whatever goes over the branch limits: discounts, a cashier's refunds above their daily cap and doubtful card-terminal charges. Without a PIN you do not appear among the approvers.",
+        text: "If you are Admin, your PIN also approves whatever goes over the branch limits: discounts, a cashier's refunds (all of them if the branch has no daily limit; if it has one, those above it) and doubtful card-terminal charges. Without a PIN you do not appear among the approvers.",
       },
       {
         type: "warning",

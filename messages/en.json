@@ -377,6 +377,7 @@
     "cart_submit": "Send order",
     "cart_continue": "Keep browsing the menu",
     "cart_submitError": "We couldn't send your order. Please try again in a moment.",
+    "cart_pendingLimit": "This table has too many unpaid orders. Pay for them or ask the staff for help before sending another.",
     "order_disabledNotice": "This branch does not take orders by QR. Please order with your waiter.",
     "order_createdToast": "We got your order!",
     "pay_title": "Almost there",
@@ -428,6 +429,7 @@
     "cart_submitTimeout": "The connection is slow. Check your orders to make sure the order was not already sent before trying again.",
     "pay_offlineUnavailableToast": "This venue does not accept QR payments yet. Ask the staff for the bill.",
     "pay_inProgressToast": "A payment is already in progress. Wait a few seconds and try again.",
+    "pay_blockedToast": "We detected several rejected payments in a row. For security, wait a few minutes or ask the staff for help.",
     "pay_billChangedToast": "The bill changed while you were paying. Check the updated balance.",
     "pay_activeChargeToast": "The staff is collecting this bill right now. Wait a few seconds and try again.",
     "pay_tipTooHighToast": "The tip cannot exceed the amount being paid.",
@@ -1762,10 +1764,10 @@
     "autoDeliverHint": "When off, the waiter has to mark each order as delivered by hand.",
     "tableAssignmentEnabled": "Formal table-to-waiter assignment",
     "tableAssignmentHint": "When off, any waiter with access can operate any table (current behavior). Turn it on if you want each table locked to a specific waiter during service. Floor zones are managed from the Floor screen, with or without this option.",
-    "refundLimitEnabled": "Limit each cashier's daily refunds",
-    "refundLimitAmount": "Daily limit per cashier (CLP)",
-    "refundLimitOff": "No limit: cashiers can refund cash collected today without approval.",
-    "refundLimitHint": "Above this amount accumulated in a day, the cashier needs an admin's PIN. Whole number from 0 to 9,999,999,999.",
+    "refundLimitEnabled": "Let cashiers refund without a PIN up to a daily limit",
+    "refundLimitAmount": "Daily limit per cashier without a PIN (CLP)",
+    "refundLimitOff": "No limit set: every cashier refund asks for an admin's PIN.",
+    "refundLimitHint": "With a limit, the cashier refunds without a PIN up to that amount accumulated in a day and needs an admin's PIN above it. With no limit (or 0), every refund asks for the PIN. Whole number from 0 to 9,999,999,999.",
     "refundLimitInvalid": "Enter a whole amount between 0 and 9,999,999,999.",
     "refundTipDefault": "Refund the tip by default",
     "refundTipDefaultHint": "Only sets the default checkbox when refunding. The tip is voluntary and is not returned unless the person refunding confirms it.",
@@ -1947,6 +1949,7 @@
     "connectButton": "Connect Mercado Pago",
     "connecting": "Connecting...",
     "connectError": "We couldn't generate the connection link. Please try again.",
+    "connectUrlInvalid": "The connection link does not point to Mercado Pago, so we did not open it. Try again and, if it keeps happening, contact support.",
     "connectDialogTitle": "Connect Mercado Pago",
     "connectDialogDescription": "We will connect the Mercado Pago account you are currently signed in to in this browser. If it is not the restaurant's account, sign out of Mercado Pago (or use an incognito window) before continuing.",
     "connectDialogSandboxHint": "You are in test mode: connect a test seller account, not your real account.",
@@ -2566,6 +2569,7 @@
     "detailHint": "Required, at least {min} characters. It is kept in the audit log.",
     "approvalTitle": "Needs an admin's approval",
     "approvalDescription": "Your daily limit is {limit} and you have already refunded {dayRefunded}. This refund would bring you to {requiredTotal}.",
+    "approvalAlwaysDescription": "In this branch every cashier refund needs an administrator's PIN.",
     "approvalNoApprovers": "No admins with a PIN are available. Ask an admin to set up their PIN.",
     "approverLabel": "Admin",
     "approverPlaceholder": "Choose who approves",
@@ -2647,7 +2651,8 @@
     "cancelOrdersConfirmDescription": "{count, plural, one {# active order of this bill will be cancelled, even if it is not the one you refunded, and the kitchen will stop preparing it.} other {# active orders of this bill will be cancelled, even if they are not the ones you refunded, and the kitchen will stop preparing them.}}",
     "cancelOrdersConfirm": "Cancel and notify kitchen",
     "dailyLimitRemaining": "You have {remaining} left of your daily refund limit. Used today: {used} of {limit}.",
-    "dailyLimitExceeded": "This refund exceeds what is left of your daily limit ({remaining}): it will need an administrator PIN."
+    "dailyLimitExceeded": "This refund exceeds what is left of your daily limit ({remaining}): it will need an administrator PIN.",
+    "dailyLimitAlways": "In this branch every cashier refund needs an administrator's PIN."
   },
   "Reports": {
     "tabDailyZ": "Daily Z",
@@ -3685,6 +3690,7 @@
     "productionWarning": "Production requires your company to be enabled as a receipt issuer with the SII and to have the OpenFactura plan. The API key's RUT must match the restaurant's RUT.",
     "apiKeyLabel": "OpenFactura API key",
     "apiKeyHint": "Stored encrypted and never shown again.",
+    "ownerOnlyNotice": "Only the restaurant owner (administrator of all branches) can connect or disconnect electronic invoicing.",
     "apiKeySavedPlaceholder": "Paste a new key to replace it",
     "verifyAndSave": "Test connection and save",
     "replaceKey": "Test and replace key",
@@ -3973,6 +3979,7 @@
         "qr": "QR ordering: will change from {from} to {to}",
         "cash": "Require open cash register: will change from {from} to {to}",
         "refund": "Cashier refund limit: will change from {from} to {to}",
+        "refundNone": "no limit (always asks for a PIN)",
         "discountPercent": "Discount threshold (%): will change from {from} to {to}",
         "discountAmount": "Discount threshold (amount): will change from {from} to {to}"
       },
@@ -5271,6 +5278,18 @@
         "swagger": {
           "title": "API documentation (Swagger)",
           "hint": "Turn it off in production with SWAGGER_ENABLED=false."
+        },
+        "qrGateway": {
+          "title": "QR payments require the gateway",
+          "hint": "PAYMENTS_QR_GATEWAY_REQUIRED must not be false in production: with that value QR payments are approved without charging."
+        },
+        "simulatedTerminals": {
+          "title": "Simulated card terminals",
+          "hint": "Remove CARD_TERMINALS_ALLOW_SIMULATED or set it to false in production: it allows charges that move no money."
+        },
+        "pointTestToken": {
+          "title": "Terminal test token",
+          "hint": "Remove MERCADOPAGO_POINT_TEST_ACCESS_TOKEN from the production environment."
         }
       },
       "payments": {

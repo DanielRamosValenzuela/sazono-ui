@@ -101,6 +101,12 @@ export function CartSheet({
         return;
       }
 
+      if (errorCode === "QR_PENDING_ORDERS_LIMIT") {
+        setConfirmOpen(false);
+        toast.error(t("cart_pendingLimit"));
+        return;
+      }
+
       if (
         error instanceof ApiError &&
         [400, 404, 409].includes(error.status)

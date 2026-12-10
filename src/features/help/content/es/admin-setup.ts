@@ -625,7 +625,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "tip",
-        text: "Si eres Administrador, tu PIN también aprueba lo que supera los límites de la sucursal: descuentos, reembolsos de un cajero sobre su tope diario y cobros dudosos de un terminal de tarjeta. Sin PIN no apareces entre los aprobadores.",
+        text: "Si eres Administrador, tu PIN también aprueba lo que supera los límites de la sucursal: descuentos, reembolsos de un cajero (todos, si la sucursal no definió un tope diario; si lo definió, los que lo superan) y cobros dudosos de un terminal de tarjeta. Sin PIN no apareces entre los aprobadores.",
       },
       {
         type: "warning",

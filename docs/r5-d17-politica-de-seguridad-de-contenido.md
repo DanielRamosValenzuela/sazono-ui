@@ -36,9 +36,9 @@ No se incluye `upgrade-insecure-requests`: la app Android en desarrollo carga `h
 | vacío o inválido | `enforce` en producción, `report-only` en desarrollo |
 | `enforce` | Cabecera `Content-Security-Policy` (bloquea) |
 | `report-only` | Cabecera `Content-Security-Policy-Report-Only` (solo avisa) |
-| `off` | Sin cabecera; las páginas vuelven a prerenderizarse (estáticas) |
+| `off` | Sin cabecera; las páginas vuelven a prerenderizarse (estáticas). Solo fuera de producción: con `NODE_ENV=production` se ignora y cae a `enforce` (ver `r8-endurecimiento-de-seguridad-ui.md`) |
 
-Si algo fallara en producción (por ejemplo el pago con tarjeta): Vercel > Settings > Environment Variables > `CSP_MODE=report-only` (o `off`) > Redeploy, o Instant Rollback del despliegue anterior. `CSP_MODE=off` debe estar presente en el build para que las páginas vuelvan a ser estáticas, porque el layout solo lee `headers()` cuando la CSP está activa.
+Si algo fallara en producción (por ejemplo el pago con tarjeta): Vercel > Settings > Environment Variables > `CSP_MODE=report-only` > Redeploy, o Instant Rollback del despliegue anterior. Desde la ronda 8, `CSP_MODE=off` ya no apaga la CSP en producción (se trata como `enforce`); `report-only` sigue siendo la reversa permitida. Fuera de producción, `CSP_MODE=off` debe estar presente en el build para que las páginas vuelvan a ser estáticas, porque el layout solo lee `headers()` cuando la CSP está activa.
 
 ## Por qué todas las páginas son dinámicas con la CSP activa
 

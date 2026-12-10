@@ -58,6 +58,10 @@ Llevan el prefijo `r5-` y la clave de la función (D01 a D19) o del pendiente en
 - [r7-roles-de-plataforma-y-equipo-ui.md](r7-roles-de-plataforma-y-equipo-ui.md): roles `OWNER` y `SUPPORT` en la UI (menú, `RoleGate platformOwner`, pantallas de solo lectura para soporte, incluido el detalle del restaurante con diagnóstico de acceso, estado operativo, cambios y comisión) y la página `/admin/platform-team` (cuentas, contraseña inicial, cambio de rol y sesiones de soporte recientes).
 - [r7-ver-como-ui.md](r7-ver-como-ui.md): Ver como (sesión de soporte de solo lectura): flujo en pestaña nueva, dónde se guarda la sesión, las tres capas de solo lectura, qué se oculta o se deshabilita en la vista (QR, Cobrar, Caja, cobros con terminal), el límite de 3 vistas y cómo hacer que un botón nuevo respete la vista.
 
+## Documentos de la ronda 8 (sin número)
+
+- [r8-endurecimiento-de-seguridad-ui.md](r8-endurecimiento-de-seguridad-ui.md): endurecimiento tras la auditoría: proxy `/api/backend` (rutas, cabeceras, secreto), `API_BASE_URL` https, CSP sin apagado en producción, enlace de Mercado Pago validado, enlaces `mailto:`, caducidad del último pedido en el QR y reembolsos del cajero sin tope (siempre PIN).
+
 ## Objetivo
 
 Estos documentos existen para que una IA que trabaje en el frontend tenga suficiente contexto de producto y arquitectura sin cargar detalles internos del backend que no necesita para avanzar.

@@ -377,6 +377,7 @@
     "cart_submit": "Enviar pedido",
     "cart_continue": "Seguir mirando la carta",
     "cart_submitError": "No pudimos enviar tu pedido. Inténtalo de nuevo en un momento.",
+    "cart_pendingLimit": "Esta mesa tiene demasiados pedidos sin pagar. Págalos o pide ayuda al personal antes de enviar otro.",
     "order_disabledNotice": "Esta sucursal no recibe pedidos por QR. Pídele tu pedido al mesero.",
     "order_createdToast": "¡Recibimos tu pedido!",
     "pay_title": "Ya casi está",
@@ -428,6 +429,7 @@
     "cart_submitTimeout": "La conexión está lenta. Revisa en tus pedidos que el pedido no se haya enviado antes de reintentar.",
     "pay_offlineUnavailableToast": "Este local aún no recibe pagos por QR. Pide la cuenta al personal.",
     "pay_inProgressToast": "Ya hay un pago en curso. Espera unos segundos e inténtalo de nuevo.",
+    "pay_blockedToast": "Detectamos varios pagos rechazados seguidos. Por seguridad, espera unos minutos o pide ayuda al personal.",
     "pay_billChangedToast": "La cuenta cambió mientras pagabas. Revisa el saldo actualizado.",
     "pay_activeChargeToast": "El personal está cobrando esta cuenta ahora. Espera unos segundos e inténtalo de nuevo.",
     "pay_tipTooHighToast": "La propina no puede superar el monto a pagar.",
@@ -1762,10 +1764,10 @@
     "autoDeliverHint": "Sin activar, el mesero debe marcar cada pedido como entregado a mano.",
     "tableAssignmentEnabled": "Asignación formal de mesas a un mesero",
     "tableAssignmentHint": "Sin activar, cualquier mesero con acceso puede operar cualquier mesa (comportamiento actual). Actívalo si quieres que cada mesa quede asignada a un mesero específico durante el servicio. Las zonas del salón se gestionan desde la pantalla Salón, con o sin esta opción.",
-    "refundLimitEnabled": "Limitar los reembolsos diarios de cada cajero",
-    "refundLimitAmount": "Tope diario por cajero (CLP)",
-    "refundLimitOff": "Sin tope: el cajero puede reembolsar efectivo cobrado hoy sin aprobación.",
-    "refundLimitHint": "Sobre este monto acumulado en el día, el cajero necesita el PIN de un administrador. Entero de 0 a 9.999.999.999.",
+    "refundLimitEnabled": "Permitir reembolsos del cajero sin PIN hasta un tope diario",
+    "refundLimitAmount": "Tope diario sin PIN por cajero (CLP)",
+    "refundLimitOff": "Sin tope definido: cada reembolso del cajero pide el PIN de un administrador.",
+    "refundLimitHint": "Con tope, el cajero reembolsa sin PIN hasta ese monto acumulado en el día y, sobre él, necesita el PIN de un administrador. Sin tope (o con 0), cada reembolso pide el PIN. Entero de 0 a 9.999.999.999.",
     "refundLimitInvalid": "Ingresa un monto entero entre 0 y 9.999.999.999.",
     "refundTipDefault": "Reembolsar la propina por defecto",
     "refundTipDefaultHint": "Solo marca la casilla por defecto al reembolsar. La propina es voluntaria y no se devuelve a menos que quien reembolsa lo confirme.",
@@ -1947,6 +1949,7 @@
     "connectButton": "Conectar Mercado Pago",
     "connecting": "Conectando...",
     "connectError": "No pudimos generar el enlace de conexión. Inténtalo de nuevo.",
+    "connectUrlInvalid": "El enlace de conexión no apunta a Mercado Pago, así que no lo abrimos. Inténtalo de nuevo y, si se repite, avisa a soporte.",
     "connectDialogTitle": "Conectar Mercado Pago",
     "connectDialogDescription": "Se conectará la cuenta de Mercado Pago con la que tengas sesión abierta en este navegador. Si no es la cuenta del restaurante, cierra sesión en Mercado Pago (o usa una ventana de incógnito) antes de continuar.",
     "connectDialogSandboxHint": "Estás en modo de pruebas: conecta una cuenta de vendedor de prueba, no tu cuenta real.",
@@ -2566,6 +2569,7 @@
     "detailHint": "Obligatorio, mínimo {min} caracteres. Queda en el registro de auditoría.",
     "approvalTitle": "Requiere aprobación de un administrador",
     "approvalDescription": "Tu tope diario es {limit} y ya reembolsaste {dayRefunded}. Con este reembolso llegarías a {requiredTotal}.",
+    "approvalAlwaysDescription": "En esta sucursal cada reembolso de un cajero necesita el PIN de un administrador.",
     "approvalNoApprovers": "No hay administradores con PIN disponibles. Pídele a un administrador que configure su PIN.",
     "approverLabel": "Administrador",
     "approverPlaceholder": "Elige quién aprueba",
@@ -2647,7 +2651,8 @@
     "cancelOrdersConfirmDescription": "{count, plural, one {Se anulará # pedido activo de esta cuenta, aunque no sea el que reembolsaste, y cocina dejará de prepararlo.} other {Se anularán # pedidos activos de esta cuenta, aunque no sean los que reembolsaste, y cocina dejará de prepararlos.}}",
     "cancelOrdersConfirm": "Anular y avisar a cocina",
     "dailyLimitRemaining": "Te quedan {remaining} de tu tope diario de reembolsos. Usado hoy: {used} de {limit}.",
-    "dailyLimitExceeded": "Este reembolso supera lo que te queda del tope diario ({remaining}): necesitará el PIN de un administrador."
+    "dailyLimitExceeded": "Este reembolso supera lo que te queda del tope diario ({remaining}): necesitará el PIN de un administrador.",
+    "dailyLimitAlways": "En esta sucursal cada reembolso de un cajero necesita el PIN de un administrador."
   },
   "Reports": {
     "tabDailyZ": "Z diario",
@@ -3685,6 +3690,7 @@
     "productionWarning": "Producción requiere que tu empresa esté habilitada como emisor de boletas en el SII y tener contratado el plan con OpenFactura. El RUT de la API key debe coincidir con el RUT del restaurante.",
     "apiKeyLabel": "API key de OpenFactura",
     "apiKeyHint": "Se guarda cifrada y no se vuelve a mostrar.",
+    "ownerOnlyNotice": "Solo el dueño del restaurante (administrador de todas las sucursales) puede conectar o desconectar la facturación electrónica.",
     "apiKeySavedPlaceholder": "Pega una nueva key para reemplazarla",
     "verifyAndSave": "Probar conexión y guardar",
     "replaceKey": "Probar y reemplazar key",
@@ -3973,6 +3979,7 @@
         "qr": "Pedidos por QR: pasará de {from} a {to}",
         "cash": "Exigir caja abierta: pasará de {from} a {to}",
         "refund": "Límite de reembolso del cajero: pasará de {from} a {to}",
+        "refundNone": "sin tope (siempre pide PIN)",
         "discountPercent": "Umbral de descuento (%): pasará de {from} a {to}",
         "discountAmount": "Umbral de descuento (monto): pasará de {from} a {to}"
       },
@@ -5271,6 +5278,18 @@
         "swagger": {
           "title": "Documentación de la API (Swagger)",
           "hint": "Desactívala en producción con SWAGGER_ENABLED=false."
+        },
+        "qrGateway": {
+          "title": "Cobro QR con pasarela obligatoria",
+          "hint": "PAYMENTS_QR_GATEWAY_REQUIRED no puede ser false en producción: con ese valor los pagos QR se aprueban sin cobrar."
+        },
+        "simulatedTerminals": {
+          "title": "Terminales de tarjeta simulados",
+          "hint": "Quita CARD_TERMINALS_ALLOW_SIMULATED o ponlo en false en producción: permite cobros que no mueven dinero."
+        },
+        "pointTestToken": {
+          "title": "Token de prueba de terminales",
+          "hint": "Elimina MERCADOPAGO_POINT_TEST_ACCESS_TOKEN del entorno de producción."
         }
       },
       "payments": {

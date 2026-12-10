@@ -47,6 +47,6 @@ export default defineConfig({
         url: `${baseURL}/es`,
         timeout: 60_000,
         reuseExistingServer: false,
-        env: { API_BASE_URL: "http://127.0.0.1:1/api/v1" },
+        env: { API_BASE_URL: "https://127.0.0.1:1/api/v1" },
       },
 });

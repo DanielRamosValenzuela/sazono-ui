@@ -625,7 +625,7 @@ const articles: HelpArticle[] = [
         type: "list",
         items: [
           "Administrator: can refund any paid payment.",
-          "Cashier: only cash collected today. If the branch set a daily limit, above that amount they need an administrator's PIN.",
+          "Cashier: only cash collected today. Every refund asks for an administrator's PIN, unless the branch sets a daily limit: up to that amount accumulated in a day they refund without a PIN and above it they need one.",
           "Supervisor and waiter: cannot refund.",
         ],
       },
@@ -678,7 +678,7 @@ const articles: HelpArticle[] = [
         items: [
           "In the Administration menu, open “Branches” and press “Edit branch” on the branch you want to adjust.",
           "In “Cash drawer and refunds”, turn on “Require an open cash session” so cash can only be taken, moved or refunded with an open register.",
-          "Turn on “Limit each cashier's daily refunds” and type the “Daily limit per cashier (CLP)”. Above that amount accumulated in a day, the cashier needs an administrator's PIN. Without this option there is no limit.",
+          "Turn on “Let cashiers refund without a PIN up to a daily limit” and type the “Daily limit per cashier without a PIN (CLP)”. Up to that amount accumulated in a day, the cashier refunds without a PIN; above it, they need an administrator's PIN. Without this option (no limit set) every cashier refund asks for an administrator's PIN.",
           "In “Discounts”, set “Discount without PIN up to (%)” or “($)”. Above that discount accumulated on a bill, an administrator's PIN is requested. Leave it empty to not use the threshold. A full courtesy always asks for it.",
           "Press “Save changes”. If you changed the cash register, refunds or discounts, confirm the “Confirm branch changes” notice.",
         ],

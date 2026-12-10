@@ -1,5 +1,12 @@
 import { NextRequest } from "next/server";
 import { serverEnv } from "@/shared/config/server-env";
+import {
+  isBlockedContentType,
+  proxyJsonError,
+  proxyResponseHeaders,
+  resolveProxyPath,
+  warnMissingProxySecret,
+} from "@/shared/lib/backend-proxy";
 import { extractClientIp } from "@/shared/lib/client-ip";
 
 const UPSTREAM_TIMEOUT_MS = 60_000;
@@ -15,19 +22,22 @@ type RouteContext = {
   }>;
 };
 
-const FORWARDED_RESPONSE_HEADERS = [
-  "content-type",
-  "retry-after",
-  "etag",
-  "cache-control",
-];
 const PUBLIC_MENU_PATH = /^qr\/tables\/[^/]+\/menu$/;
 const PUBLIC_MENU_CACHE_CONTROL = "public, s-maxage=30, stale-while-revalidate=60";
 
 async function forwardRequest(request: NextRequest, context: RouteContext) {
-  const { path } = await context.params;
+  const { path: segments } = await context.params;
+  const upstreamPath = resolveProxyPath(segments);
+
+  if (upstreamPath === null) {
+    return proxyJsonError(400, {
+      code: "INVALID_PROXY_PATH",
+      message: "Ruta no válida.",
+    });
+  }
+
   const search = request.nextUrl.search;
-  const targetUrl = `${serverEnv.apiBaseUrl}/${path.join("/")}${search}`;
+  const targetUrl = `${serverEnv.apiBaseUrl}/${upstreamPath}${search}`;
 
   const contentType = request.headers.get("content-type");
   const authorization = request.headers.get("authorization");
@@ -36,9 +46,10 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
   const ifNoneMatch =
     request.method === "GET" ? request.headers.get("if-none-match") : null;
   const proxySecret = serverEnv.proxySecret;
+  warnMissingProxySecret(proxySecret);
   const clientIp = proxySecret ? extractClientIp(request.headers) : undefined;
   const isReadOnly = request.method === "GET" || request.method === "HEAD";
-  const isLongPoll = path.join("/") === LONG_POLL_PATH;
+  const isLongPoll = upstreamPath === LONG_POLL_PATH;
   const timeout = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
   const signal = isLongPoll
     ? request.signal
@@ -80,43 +91,38 @@ async function forwardRequest(request: NextRequest, context: RouteContext) {
     }
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError") {
-      return Response.json(
-        { message: "El servidor tardó demasiado en responder." },
-        { status: 504 }
-      );
+      return proxyJsonError(504, {
+        message: "El servidor tardó demasiado en responder.",
+      });
     }
 
-    return Response.json(
-      {
-        code: "UPSTREAM_UNREACHABLE",
-        message: "No se pudo conectar con el servidor.",
-      },
-      { status: 502 }
-    );
+    return proxyJsonError(502, {
+      code: "UPSTREAM_UNREACHABLE",
+      message: "No se pudo conectar con el servidor.",
+    });
   }
 
-  const responseHeaders: Record<string, string> = {};
+  if (isBlockedContentType(response.headers.get("content-type"))) {
+    response.body?.cancel().catch(() => undefined);
+
+    return proxyJsonError(502, {
+      code: "UPSTREAM_INVALID_RESPONSE",
+      message: "El servidor devolvió una respuesta no válida.",
+    });
+  }
+
   const cacheable =
     request.method === "GET" &&
     response.ok &&
     !authorization &&
-    PUBLIC_MENU_PATH.test(path.join("/"));
-
-  for (const name of FORWARDED_RESPONSE_HEADERS) {
-    const value = response.headers.get(name);
-
-    if (value) {
-      responseHeaders[name] = value;
-    }
-  }
-
-  if (cacheable) {
-    responseHeaders["cache-control"] = PUBLIC_MENU_CACHE_CONTROL;
-  }
+    PUBLIC_MENU_PATH.test(upstreamPath);
 
   return new Response(response.status === 304 ? null : response.body, {
     status: response.status,
-    headers: responseHeaders,
+    headers: proxyResponseHeaders(
+      response.headers,
+      cacheable ? PUBLIC_MENU_CACHE_CONTROL : undefined
+    ),
   });
 }
 

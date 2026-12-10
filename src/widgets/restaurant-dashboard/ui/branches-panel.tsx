@@ -38,6 +38,7 @@ import { useAdminSession } from "@/features/admin-session/model/use-admin-sessio
 import { LazyInfoTip } from "@/shared/ui/lazy-info-tip";
 import { InlineAlert } from "@/shared/ui/inline-alert";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { isRefundLimitLoosened } from "@/shared/lib/refund-limit";
 import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 import {
   OpeningHoursEditor,
@@ -733,11 +734,13 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
     }
     const refundBefore = num(before?.cashierRefundLimit);
     const refundAfter = num(after.cashierRefundLimit);
-    if (loosened(refundBefore, refundAfter)) {
+    if (isRefundLimitLoosened(refundBefore, refundAfter)) {
+      const showRefund = (value: number | null) =>
+        value === null ? tConfirm("branch-save-risky.refundNone") : String(value);
       lines.push(
         tConfirm("branch-save-risky.refund", {
-          from: show(refundBefore),
-          to: show(refundAfter),
+          from: showRefund(refundBefore),
+          to: showRefund(refundAfter),
         })
       );
     }

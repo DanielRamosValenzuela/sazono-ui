@@ -68,4 +68,57 @@ describe("mailtoUrl", () => {
   it("trims the address", () => {
     expect(mailtoUrl(" ana@example.com ")).toBe("mailto:ana@example.com");
   });
+
+  it("keeps common address characters", () => {
+    expect(mailtoUrl("ana.perez+ventas@mail.example.co.cl")).toBe(
+      "mailto:ana.perez+ventas@mail.example.co.cl"
+    );
+    expect(mailtoUrl("a_b-c@sub-domain.example.com")).toBe(
+      "mailto:a_b-c@sub-domain.example.com"
+    );
+  });
+
+  it("percent-encodes non-ascii letters", () => {
+    expect(mailtoUrl("josé@example.com")).toBe("mailto:jos%C3%A9@example.com");
+  });
+
+  it("does not build a link when extra mailto parameters are smuggled in", () => {
+    for (const value of [
+      "ana@example.com?cc=boss@example.com",
+      "ana@example.com?bcc=x@y.com&subject=hi",
+      "ana@example.com&cc=x@y.com",
+      "ana@example.com cc=x@y.com",
+      "ana@example.com,other@example.com",
+      "ana@example.com;other@example.com",
+      "ana@example.com%0Abcc=x@y.com",
+      "ana%40example.com",
+      "ana@example.com#frag",
+      "<ana@example.com>",
+      '"ana"@example.com',
+    ]) {
+      expect(mailtoUrl(value), value).toBeNull();
+    }
+  });
+
+  it("does not build a link for values that are not an address", () => {
+    for (const value of [
+      "",
+      "   ",
+      "ana",
+      "ana@",
+      "@example.com",
+      "ana@example",
+      "ana@@example.com",
+      "ana@exa mple.com",
+      "ana@.example.com",
+      "javascript:alert(1)",
+      "mailto:ana@example.com",
+      `${"a".repeat(250)}@example.com`,
+    ]) {
+      expect(mailtoUrl(value), value).toBeNull();
+    }
+
+    expect(mailtoUrl(null)).toBeNull();
+    expect(mailtoUrl(undefined)).toBeNull();
+  });
 });

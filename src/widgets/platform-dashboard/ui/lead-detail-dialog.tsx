@@ -36,6 +36,7 @@ export function LeadDetailDialog({
   onClose,
 }: LeadDetailDialogProps) {
   const t = useTranslations("AdminLeads");
+  const mail = mailtoUrl(lead.email);
   const tel = telUrl(lead.phone);
   const whatsapp = whatsappUrl(lead.phone);
   const actionClass = cn(
@@ -67,12 +68,16 @@ export function LeadDetailDialog({
 
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <DetailField label={t("columnEmail")}>
-            <a
-              href={mailtoUrl(lead.email)}
-              className="break-all underline-offset-4 hover:underline"
-            >
-              {lead.email}
-            </a>
+            {mail ? (
+              <a
+                href={mail}
+                className="break-all underline-offset-4 hover:underline"
+              >
+                {lead.email}
+              </a>
+            ) : (
+              <span className="break-all">{lead.email}</span>
+            )}
           </DetailField>
           <DetailField label={t("fieldPhone")}>
             {lead.phone && tel ? (
@@ -114,10 +119,12 @@ export function LeadDetailDialog({
         </section>
 
         <div className="flex flex-wrap gap-2">
-          <a href={mailtoUrl(lead.email)} className={actionClass}>
-            <Mail />
-            {t("actionEmail")}
-          </a>
+          {mail ? (
+            <a href={mail} className={actionClass}>
+              <Mail />
+              {t("actionEmail")}
+            </a>
+          ) : null}
           {tel ? (
             <a href={tel} className={actionClass}>
               <Phone />

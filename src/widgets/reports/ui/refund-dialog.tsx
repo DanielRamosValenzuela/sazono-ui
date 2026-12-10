@@ -776,15 +776,17 @@ function RefundForm({
           )}
           aria-live="polite"
         >
-          {overDailyLimit
-            ? t("dailyLimitExceeded", {
-                remaining: formatMoney(dailyLimit.remaining),
-              })
-            : t("dailyLimitRemaining", {
-                remaining: formatMoney(dailyLimit.remaining),
-                used: formatMoney(dailyLimit.used),
-                limit: formatMoney(dailyLimit.limit),
-              })}
+          {Number(dailyLimit.limit) === 0
+            ? t("dailyLimitAlways")
+            : overDailyLimit
+              ? t("dailyLimitExceeded", {
+                  remaining: formatMoney(dailyLimit.remaining),
+                })
+              : t("dailyLimitRemaining", {
+                  remaining: formatMoney(dailyLimit.remaining),
+                  used: formatMoney(dailyLimit.used),
+                  limit: formatMoney(dailyLimit.limit),
+                })}
         </p>
       ) : null}
 
@@ -863,11 +865,13 @@ function RefundForm({
             {t("approvalTitle")}
           </legend>
           <p className="text-sm">
-            {t("approvalDescription", {
-              limit: formatMoney(approval.limit),
-              dayRefunded: formatMoney(approval.dayRefunded),
-              requiredTotal: formatMoney(approval.requiredTotal),
-            })}
+            {Number(approval.limit) === 0
+              ? t("approvalAlwaysDescription")
+              : t("approvalDescription", {
+                  limit: formatMoney(approval.limit),
+                  dayRefunded: formatMoney(approval.dayRefunded),
+                  requiredTotal: formatMoney(approval.requiredTotal),
+                })}
           </p>
           {approval.approvers.length === 0 ? (
             <p className="text-sm text-destructive">

@@ -459,7 +459,7 @@ const articles: HelpArticle[] = [
         type: "list",
         items: [
           "Descuentos que, sumados en la cuenta, superan el límite de la sucursal. Lo define tu administrador y por defecto es 10 % de la cuenta. Dejar la cuenta en cero (cortesía total) siempre pide PIN.",
-          "Reembolsos que pasan tu tope diario, si tu sucursal tiene uno.",
+          "Reembolsos: todos, si tu sucursal no definió un tope diario; si lo definió, solo los que pasan tu tope.",
           "Cobros con terminal dudosos, cuando no sabemos si se cobró.",
         ],
       },
@@ -521,7 +521,7 @@ const articles: HelpArticle[] = [
         type: "list",
         items: [
           "Solo puedes reembolsar efectivo cobrado hoy. Para otros medios o días anteriores, pídelo a un administrador.",
-          "Si tu sucursal tiene un tope diario, un reembolso que lo supere pide el PIN de un administrador. La pantalla te muestra cuánto te queda.",
+          "Si tu sucursal no definió un tope diario, cada reembolso pide el PIN de un administrador. Si lo definió, solo lo pide el reembolso que lo supere, y la pantalla te muestra cuánto te queda.",
           "Si «Exigir caja abierta» está activo, necesitas tu caja abierta. El reembolso en efectivo queda en tu caja como «Reembolsos en efectivo».",
           "Reembolsar devuelve el dinero, pero no reabre la cuenta: sigue pagada.",
           "Para dar un comprobante al cliente, toca «Imprimir comprobante de reembolso».",

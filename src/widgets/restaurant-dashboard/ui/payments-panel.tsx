@@ -52,6 +52,7 @@ import { PaymentIntegrityCard } from "./payment-integrity-card";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
 import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 import { formatAppDateTime } from "@/shared/lib/format";
+import { safeMercadoPagoUrl } from "@/shared/lib/mercado-pago-url";
 import { Card } from "@/components/ui/card";
 
 const MERCADO_PAGO_QUERY_KEY = ["admin", "payment-accounts", "mercado-pago"];
@@ -527,9 +528,22 @@ export function PaymentsPanel() {
             <Button
               type="button"
               onClick={() => {
-                if (pendingAuthorization) {
-                  window.location.href = pendingAuthorization.authorizationUrl;
+                if (!pendingAuthorization) {
+                  return;
                 }
+
+                const href = safeMercadoPagoUrl(
+                  pendingAuthorization.authorizationUrl
+                );
+
+                if (!href) {
+                  setPendingAuthorization(null);
+                  toast.error(t("connectUrlInvalid"));
+
+                  return;
+                }
+
+                window.location.href = href;
               }}
             >
               {t("connectDialogContinue")}

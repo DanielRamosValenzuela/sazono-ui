@@ -30,6 +30,7 @@ import { useViewAsLock } from "@/shared/lib/use-view-as-lock";
 type TaxProviderCardProps = {
   token: string | null;
   branchId: string;
+  canManage: boolean;
 };
 
 const KNOWN_ERRORS = [
@@ -40,7 +41,11 @@ const KNOWN_ERRORS = [
   "TAX_PROVIDER_ENVIRONMENT_HAS_PENDING_DOCUMENTS",
 ] as const;
 
-export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
+export function TaxProviderCard({
+  token,
+  branchId,
+  canManage,
+}: TaxProviderCardProps) {
   const viewAsLock = useViewAsLock();
   const t = useTranslations("TaxInvoicing");
   const tc = useTranslations("ConfirmActions.money");
@@ -215,11 +220,21 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
         </InlineAlert>
       ) : null}
 
+      {canManage ? null : (
+        <InlineAlert tone="warning" className="rounded-xl px-3 py-2 text-sm">
+          {t("ownerOnlyNotice")}
+        </InlineAlert>
+      )}
+
       <form
         className="space-y-4"
         onSubmit={(event) => {
           event.preventDefault();
           setFormError(null);
+
+          if (!canManage) {
+            return;
+          }
 
           if (envChanged) {
             setEnvConfirmOpen(true);
@@ -279,7 +294,7 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
             type="submit"
             title={viewAsLock.title}
             className="h-11 w-full sm:w-auto"
-            disabled={(connectMutation.isPending || apiKey.trim().length < 8) || viewAsLock.locked}
+            disabled={(connectMutation.isPending || apiKey.trim().length < 8) || viewAsLock.locked || !canManage}
           >
             {connectMutation.isPending ? <Spinner /> : null}
             {connectMutation.isPending
@@ -294,7 +309,7 @@ export function TaxProviderCard({ token, branchId }: TaxProviderCardProps) {
               variant="outline"
               className="h-11 w-full rounded-full sm:w-auto"
               confirmLabel={t("disconnectConfirm")}
-              disabled={disconnectMutation.isPending}
+              disabled={disconnectMutation.isPending || !canManage}
               onConfirm={() => disconnectMutation.mutate()}
             >
               {t("disconnect")}

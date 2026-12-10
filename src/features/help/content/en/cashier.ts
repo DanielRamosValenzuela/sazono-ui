@@ -460,7 +460,7 @@ const articles: HelpArticle[] = [
         type: "list",
         items: [
           "Discounts that, added up on the bill, go over the branch limit. Your administrator sets it and by default it is 10% of the bill. Taking the bill down to zero (a full courtesy) always asks for a PIN.",
-          "Refunds that go over your daily limit, if your branch has one.",
+          "Refunds: all of them if your branch has no daily limit; if it has one, only those that go over your limit.",
           "Uncertain terminal charges, when we do not know if the card was charged.",
         ],
       },
@@ -522,7 +522,7 @@ const articles: HelpArticle[] = [
         type: "list",
         items: [
           "You can only refund cash collected today. For other methods or earlier days, ask an administrator.",
-          "If your branch has a daily limit, a refund over it needs an administrator's PIN. The screen shows how much you have left.",
+          "If your branch has no daily limit, every refund asks for an administrator's PIN. If it has one, only a refund over it does, and the screen shows how much you have left.",
           "If “Require an open cash session” is on, you need your register open. The cash refund stays in your register as “Cash refunds”.",
           "A refund returns the money but does not reopen the bill: it stays paid.",
           "To give the customer a slip, tap “Print refund receipt”.",

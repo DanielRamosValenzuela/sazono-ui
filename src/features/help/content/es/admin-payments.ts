@@ -624,7 +624,7 @@ const articles: HelpArticle[] = [
         type: "list",
         items: [
           "Administrador: puede reembolsar cualquier pago cobrado.",
-          "Cajero: solo efectivo cobrado hoy. Si la sucursal definió un tope diario, sobre ese monto necesita el PIN de un administrador.",
+          "Cajero: solo efectivo cobrado hoy. Cada reembolso pide el PIN de un administrador, salvo que la sucursal defina un tope diario: hasta ese monto acumulado en el día reembolsa sin PIN y, sobre él, lo necesita.",
           "Supervisor y mesero: no pueden reembolsar.",
         ],
       },
@@ -678,7 +678,7 @@ const articles: HelpArticle[] = [
         items: [
           "En el menú Administración, entra a «Sucursales» y pulsa «Editar sucursal» en la sucursal que quieras ajustar.",
           "En «Caja y reembolsos», activa «Exigir caja abierta» para cobrar efectivo, mover efectivo y devolver efectivo solo con una caja abierta.",
-          "Activa «Limitar los reembolsos diarios de cada cajero» y escribe el «Tope diario por cajero (CLP)». Sobre ese monto acumulado en el día, el cajero necesita el PIN de un administrador. Sin esta opción no hay tope.",
+          "Activa «Permitir reembolsos del cajero sin PIN hasta un tope diario» y escribe el «Tope diario sin PIN por cajero (CLP)». Hasta ese monto acumulado en el día, el cajero reembolsa sin PIN; sobre él, necesita el PIN de un administrador. Sin esta opción (sin tope definido) cada reembolso del cajero pide el PIN de un administrador.",
           "En «Descuentos», define «Descuento sin PIN hasta (%)» o «($)». Sobre ese descuento acumulado en la cuenta se pide el PIN de un administrador. Déjalo vacío para no usar el umbral. Una cortesía total siempre lo pide.",
           "Pulsa «Guardar cambios». Si cambiaste caja, reembolsos o descuentos, confirma el aviso «Confirmar cambios de sucursal».",
         ],

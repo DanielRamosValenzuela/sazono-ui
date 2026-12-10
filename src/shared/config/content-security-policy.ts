@@ -18,6 +18,10 @@ export function resolveCspMode(
 ): CspMode {
   const value = envValue(raw)?.toLowerCase();
 
+  if (value === "off" && nodeEnv === "production") {
+    return "enforce";
+  }
+
   if (value === "enforce" || value === "report-only" || value === "off") {
     return value;
   }
