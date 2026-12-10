@@ -1,0 +1,4 @@
+Contact: https://sazono-ui.vercel.app/es
+Preferred-Languages: es, en
+Expires: 2027-12-10T00:00:00.000Z
+Canonical: https://sazono-ui.vercel.app/.well-known/security.txt
