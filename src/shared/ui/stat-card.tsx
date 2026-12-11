@@ -60,7 +60,7 @@ export function StatCard({
       ) : (
         <p
           className={cn(
-            "font-heading font-bold tracking-tight tabular-nums",
+            "reveal font-heading font-bold tracking-tight tabular-nums",
             sizing.value
           )}
         >
@@ -69,11 +69,11 @@ export function StatCard({
       )}
 
       {hint && !isLoading ? (
-        <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>
+        <p className="reveal mt-1.5 text-xs text-muted-foreground">{hint}</p>
       ) : null}
 
       {footer !== undefined && !isLoading ? (
-        <div className="mt-1.5 min-h-4 text-xs text-muted-foreground">
+        <div className="reveal mt-1.5 min-h-4 text-xs text-muted-foreground">
           {footer}
         </div>
       ) : null}

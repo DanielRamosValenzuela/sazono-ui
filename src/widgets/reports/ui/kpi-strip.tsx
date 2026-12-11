@@ -195,7 +195,7 @@ export function KpiCards({
         aria-label={t("statsAria")}
         aria-busy={isPlaceholderData}
         className={cn(
-          "grid grid-cols-2 gap-3 transition-opacity sm:gap-4 xl:grid-cols-3",
+          "stagger grid grid-cols-2 gap-3 transition-opacity sm:gap-4 xl:grid-cols-3",
           isPlaceholderData && "opacity-60",
         )}
       >

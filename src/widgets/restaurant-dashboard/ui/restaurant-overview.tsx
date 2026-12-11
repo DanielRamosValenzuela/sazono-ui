@@ -279,7 +279,7 @@ export function RestaurantOverview() {
 
       <section
         aria-label={t("statsAria")}
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         <StatCard
           label={t("occupiedTables")}

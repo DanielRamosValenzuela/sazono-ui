@@ -251,6 +251,41 @@ main:focus {
   animation: page-enter 200ms var(--ease-soft) backwards;
 }
 
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.reveal,
+#main-content [data-slot="card"]:not([class*="animate-"]),
+.stagger > * {
+  animation: reveal 180ms var(--ease-soft) backwards;
+}
+
+.stagger > :nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.stagger > :nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.stagger > :nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.stagger > :nth-child(5) {
+  animation-delay: 160ms;
+}
+
+.stagger > :nth-child(n + 6) {
+  animation-delay: 200ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
