@@ -1,4 +1,5 @@
 import { publicEnv } from "@/shared/config/public-env";
+import { trackRequest } from "@/shared/lib/slow-requests";
 import { isViewAsTab, VIEW_AS_END_PATH } from "@/shared/lib/view-as";
 
 const VIEW_AS_READ_ONLY_MESSAGE =
@@ -217,6 +218,22 @@ export async function apiDownload(path: string, token: string) {
 }
 
 async function sendRequest<T>(
+  path: string,
+  options: RequestOptions
+): Promise<T> {
+  const untrack =
+    options.timeoutMs === undefined && !(options.body instanceof FormData)
+      ? trackRequest()
+      : null;
+
+  try {
+    return await performRequest<T>(path, options);
+  } finally {
+    untrack?.();
+  }
+}
+
+async function performRequest<T>(
   path: string,
   { token, body, method = "GET", signal, headers, timeoutMs }: RequestOptions
 ): Promise<T> {

@@ -1,8 +1,6 @@
 {
   "Shared": {
     "localeLabel": "Language",
-    "locale_es": "Spanish",
-    "locale_en": "English",
     "themeLight": "Switch to light mode",
     "themeDark": "Switch to dark mode",
     "close": "Close",
@@ -4465,7 +4463,8 @@
   },
   "Connectivity": {
     "offline": "No connection: you will not be able to send changes until it is back.",
-    "restored": "Connection restored"
+    "restored": "Connection restored",
+    "slow": "The server is waking up and may take up to a minute. Thanks for waiting."
   },
   "MenuAvailability": {
     "enabledToast": "{name} is available again.",
@@ -5443,6 +5442,9 @@
     "signOutAllError": "We couldn't close your sessions. Check your connection and try again.",
     "preferencesTitle": "Preferences",
     "language": "Language",
-    "theme": "Theme"
+    "theme": "Theme",
+    "theme_system": "Automatic (follows your device)",
+    "theme_light": "Light",
+    "theme_dark": "Dark"
   }
 }

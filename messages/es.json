@@ -1,8 +1,6 @@
 {
   "Shared": {
     "localeLabel": "Idioma",
-    "locale_es": "Español",
-    "locale_en": "Inglés",
     "themeLight": "Cambiar a modo claro",
     "themeDark": "Cambiar a modo oscuro",
     "close": "Cerrar",
@@ -4465,7 +4463,8 @@
   },
   "Connectivity": {
     "offline": "Sin conexión: no podrás enviar cambios hasta que vuelva.",
-    "restored": "Conexión restablecida"
+    "restored": "Conexión restablecida",
+    "slow": "El servidor está despertando y puede tardar hasta un minuto. Gracias por esperar."
   },
   "MenuAvailability": {
     "enabledToast": "{name} vuelve a estar disponible.",
@@ -5443,6 +5442,9 @@
     "signOutAllError": "No pudimos cerrar tus sesiones. Revisa tu conexión e inténtalo de nuevo.",
     "preferencesTitle": "Preferencias",
     "language": "Idioma",
-    "theme": "Tema"
+    "theme": "Tema",
+    "theme_system": "Automático (según tu dispositivo)",
+    "theme_light": "Claro",
+    "theme_dark": "Oscuro"
   }
 }

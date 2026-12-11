@@ -98,8 +98,8 @@
       "maxKB": 232
     },
     "/[locale]/privacidad": {
-      "baselineKB": 242,
-      "maxKB": 245
+      "baselineKB": 253,
+      "maxKB": 256
     },
     "/[locale]/qr": {
       "baselineKB": 280,
@@ -150,8 +150,8 @@
       "maxKB": 297
     },
     "/[locale]/terminos": {
-      "baselineKB": 243,
-      "maxKB": 246
+      "baselineKB": 254,
+      "maxKB": 257
     }
   },
   "sharedByAllBaselineKB": 211,

@@ -6,10 +6,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminSession } from "@/features/admin-session/model/use-admin-session";
 import { useRoleLabel } from "@/shared/lib/role-label";
 import { InlineAlert } from "@/shared/ui/inline-alert";
+import { FieldGroup, FieldLabel } from "@/shared/ui/form-controls";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";
-import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import { ProfileDetailsCard } from "./profile-details-card";
 import { ProfileSecurityCard } from "./profile-security-card";
+import { ThemeSelect } from "./theme-select";
 
 export function ProfilePage() {
   const t = useTranslations("Profile");
@@ -64,14 +65,14 @@ export function ProfilePage() {
           <Card variant="plain" className="rounded-3xl border border-border/70 bg-card p-5 sm:p-6">
             <h2 className="font-heading text-lg font-semibold">{t("preferencesTitle")}</h2>
             <div className="mt-4 space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-medium">{t("language")}</span>
-                <LocaleSwitcher />
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-medium">{t("theme")}</span>
-                <ThemeToggle />
-              </div>
+              <FieldGroup>
+                <FieldLabel htmlFor="profile-language">{t("language")}</FieldLabel>
+                <LocaleSwitcher variant="field" id="profile-language" />
+              </FieldGroup>
+              <FieldGroup>
+                <FieldLabel htmlFor="profile-theme">{t("theme")}</FieldLabel>
+                <ThemeSelect id="profile-theme" />
+              </FieldGroup>
             </div>
           </Card>
         </div>

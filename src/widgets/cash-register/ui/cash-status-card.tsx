@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Wallet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCashGate } from "@/features/cash-gate/model/use-cash-gate";
@@ -50,13 +51,17 @@ function OwnCashStatusCard() {
         <Wallet className="size-5 text-primary" />
         <span>
           <span className="block text-sm font-semibold">{t("cardTitle")}</span>
-          <span className="block text-xs text-muted-foreground">
-            {current
-              ? t("cardOpen", { label: current.registerLabel })
-              : gate.requireOpen
-                ? t("cardClosedRequired")
-                : t("cardClosed")}
-          </span>
+          {query.isPending ? (
+            <Skeleton className="mt-1 h-3 w-28" />
+          ) : (
+            <span className="block text-xs text-muted-foreground">
+              {current
+                ? t("cardOpen", { label: current.registerLabel })
+                : gate.requireOpen
+                  ? t("cardClosedRequired")
+                  : t("cardClosed")}
+            </span>
+          )}
         </span>
       </span>
       {current ? (
