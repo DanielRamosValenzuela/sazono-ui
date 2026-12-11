@@ -22,6 +22,8 @@ export type AuthenticatedProfile = {
   email: string;
   firstName: string;
   lastName: string;
+  avatarUrl?: string | null;
+  phone?: string | null;
   restaurantId: string | null;
   restaurantSlug?: string | null;
   hasPin?: boolean;

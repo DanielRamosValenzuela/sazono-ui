@@ -81,6 +81,9 @@
     "AdminPayments",
     "ConfirmActions.admin"
   ],
+  "page/admin/perfil": [
+    "Profile"
+  ],
   "page/admin/platform-team": [
     "ConfirmActions.admin.platform-admin-activate",
     "ConfirmActions.admin.platform-admin-deactivate",
@@ -168,6 +171,9 @@
     "MenuStudio",
     "MenuStudioPage",
     "QrPage"
+  ],
+  "page/staff/perfil": [
+    "Profile"
   ],
   "page/staff/printing": []
 }

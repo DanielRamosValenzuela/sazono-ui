@@ -53,6 +53,12 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    files: ["src/shared/ui/user-avatar.tsx"],
+    rules: {
+      "@next/next/no-img-element": "off",
+    },
+  },
   globalIgnores([
     ".next/**",
     "out/**",

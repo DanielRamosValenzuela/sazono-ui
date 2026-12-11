@@ -49,6 +49,10 @@
       "baselineKB": 294,
       "maxKB": 297
     },
+    "/[locale]/admin/perfil": {
+      "baselineKB": 289,
+      "maxKB": 292
+    },
     "/[locale]/admin/platform-team": {
       "baselineKB": 292,
       "maxKB": 295
@@ -136,6 +140,10 @@
     "/[locale]/staff/menu": {
       "baselineKB": 344,
       "maxKB": 347
+    },
+    "/[locale]/staff/perfil": {
+      "baselineKB": 294,
+      "maxKB": 297
     },
     "/[locale]/staff/printing": {
       "baselineKB": 294,

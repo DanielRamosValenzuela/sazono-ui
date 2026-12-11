@@ -19,6 +19,32 @@ export const authApi = {
       token,
     });
   },
+  updateProfile(
+    token: string,
+    payload: { firstName: string; lastName: string; phone: string | null }
+  ) {
+    return apiRequest<AuthenticatedProfile>("/auth/me", {
+      method: "PATCH",
+      token,
+      body: payload,
+    });
+  },
+  uploadAvatar(token: string, file: File) {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    return apiRequest<AuthenticatedProfile>("/auth/me/avatar", {
+      method: "POST",
+      token,
+      body: formData,
+    });
+  },
+  removeAvatar(token: string) {
+    return apiRequest<AuthenticatedProfile>("/auth/me/avatar", {
+      method: "DELETE",
+      token,
+    });
+  },
   refresh(refreshToken: string) {
     return apiRequest<AuthResponse>("/auth/refresh", {
       method: "POST",

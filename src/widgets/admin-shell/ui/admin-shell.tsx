@@ -23,8 +23,6 @@ import {
   ClipboardList,
   Menu,
   FileText,
-  Hash,
-  KeyRound,
   Printer,
   SlidersHorizontal,
   Smartphone,
@@ -57,8 +55,6 @@ import {
   getLastRestaurantSlug,
   restaurantLoginHref,
 } from "@/features/admin-session/model/last-restaurant";
-import { ChangePasswordDialog } from "@/features/admin-session/ui/change-password-dialog";
-import { ChangePinDialog } from "@/features/admin-session/ui/change-pin-dialog";
 import { useBranchAttention } from "@/features/branch-attention/model/use-branch-attention";
 import {
   ATTENTION_PANEL_ID,
@@ -73,6 +69,7 @@ import { HelpLauncher } from "@/features/help/ui/help-launcher";
 import { useViewAsMeta } from "@/shared/lib/use-view-as";
 import { viewAsInfoFromMeta } from "@/shared/lib/view-as";
 import { apiErrorMessage } from "@/shared/lib/api-error-message";
+import { UserAvatar } from "@/shared/ui/user-avatar";
 import { useRoleLabel } from "@/shared/lib/role-label";
 import { isProfilePending } from "../lib/is-profile-pending";
 import { platformNavFor } from "../lib/platform-nav";
@@ -118,8 +115,6 @@ export function AdminShell({ children, area }: AdminShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [logoutEverywhere, setLogoutEverywhere] = useState(false);
-  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
-  const [changePinOpen, setChangePinOpen] = useState(false);
   const tLogout = useTranslations("ConfirmActions.staff.staff-logout");
   const router = useRouter();
   const pathname = usePathname();
@@ -249,8 +244,43 @@ export function AdminShell({ children, area }: AdminShellProps) {
   const user = session.user;
   const viewAs = user.viewAs ?? viewAsInfoFromMeta(viewAsMeta);
   const logoutLabel = viewAs ? tViewAs("exit") : t("logout");
-  const openUnlessViewAs = (open: () => void) =>
-    viewAs ? toast.info(t("viewAsReadOnly")) : open();
+  const profileHref = area === "staff" ? "/staff/perfil" : "/admin/perfil";
+  const onProfile = pathname.endsWith("/perfil");
+  const profileCard = (className: string, onNavigate?: () => void) => {
+    const body = (
+      <>
+        <UserAvatar
+          firstName={user.firstName}
+          lastName={user.lastName}
+          avatarUrl={user.avatarUrl}
+        />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">
+            {user.firstName} {user.lastName}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">{primaryRole}</p>
+        </div>
+      </>
+    );
+
+    return viewAs ? (
+      <div className={className}>{body}</div>
+    ) : (
+      <Link
+        href={profileHref}
+        aria-label={t("profileLink")}
+        aria-current={onProfile ? "page" : undefined}
+        onClick={onNavigate}
+        className={cn(
+          className,
+          "transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
+          onProfile && "bg-muted"
+        )}
+      >
+        {body}
+      </Link>
+    );
+  };
   const requestLogout = () =>
     viewAs
       ? void import("@/features/view-as/model/exit-view-as").then((module) =>
@@ -464,37 +494,8 @@ export function AdminShell({ children, area }: AdminShellProps) {
 
           <div className="border-t border-sidebar-border p-4">
             <SupportHelp className="mb-2" />
-            <div className="flex items-center gap-3 rounded-2xl px-2 py-2">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground uppercase">
-                {user.firstName.charAt(0)}
-                {user.lastName.charAt(0)}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">
-                  {user.firstName} {user.lastName}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {primaryRole}
-                </p>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label={t("changePassword")}
-                onClick={() => openUnlessViewAs(() => setChangePasswordOpen(true))}
-              >
-                <KeyRound className="size-4" />
-              </Button>
-              {user.profileType === "staff" ? (
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t("changePin")}
-                  onClick={() => openUnlessViewAs(() => setChangePinOpen(true))}
-                >
-                  <Hash className="size-4" />
-                </Button>
-              ) : null}
+            <div className="flex items-center gap-1">
+              {profileCard("flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-2")}
               <Button
                 variant="ghost"
                 size="icon-sm"
@@ -562,25 +563,21 @@ export function AdminShell({ children, area }: AdminShellProps) {
             >
               <LocaleSwitcher />
               <ThemeToggle />
-              {collapseToHeader ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => openUnlessViewAs(() => setChangePasswordOpen(true))}
+              {collapseToHeader && !viewAs ? (
+                <Link
+                  href={profileHref}
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                  aria-current={onProfile ? "page" : undefined}
                 >
-                  <KeyRound className="size-4" />
-                  {t("changePassword")}
-                </Button>
-              ) : null}
-              {collapseToHeader && user.profileType === "staff" ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => openUnlessViewAs(() => setChangePinOpen(true))}
-                >
-                  <Hash className="size-4" />
-                  {t("changePin")}
-                </Button>
+                  <UserAvatar
+                    size="sm"
+                    className="size-5 text-[0.6rem]"
+                    firstName={user.firstName}
+                    lastName={user.lastName}
+                    avatarUrl={user.avatarUrl}
+                  />
+                  {t("navProfile")}
+                </Link>
               ) : null}
               {collapseToHeader ? (
                 <Button variant="outline" size="sm" onClick={requestLogout}>
@@ -640,41 +637,11 @@ export function AdminShell({ children, area }: AdminShellProps) {
                 <LocaleSwitcher />
                 <ThemeToggle className="size-11" />
               </div>
-              <Button
-                variant="outline"
-                className="h-11"
-                onClick={() => {
-                  setMenuOpen(false);
-                  openUnlessViewAs(() => setChangePasswordOpen(true));
-                }}
-              >
-                <KeyRound className="size-4" />
-                {t("changePassword")}
-              </Button>
-              {user.profileType === "staff" ? (
-                <Button
-                  variant="outline"
-                  className="h-11"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    openUnlessViewAs(() => setChangePinOpen(true));
-                  }}
-                >
-                  <Hash className="size-4" />
-                  {t("changePin")}
-                </Button>
-              ) : null}
-              <div className="flex shrink-0 items-center gap-3 border-t border-border pt-4">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground uppercase">
-                  {user.firstName.charAt(0)}
-                  {user.lastName.charAt(0)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">
-                    {user.firstName} {user.lastName}
-                  </p>
-                  <p className="truncate text-xs text-muted-foreground">{primaryRole}</p>
-                </div>
+              <div className="flex shrink-0 items-center gap-2 border-t border-border pt-4">
+                {profileCard(
+                  "flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-2",
+                  () => setMenuOpen(false)
+                )}
                 <Button
                   variant="outline"
                   className="h-11"
@@ -699,17 +666,6 @@ export function AdminShell({ children, area }: AdminShellProps) {
           {children}
         </main>
       </div>
-      <ChangePasswordDialog
-        open={changePasswordOpen}
-        onOpenChange={setChangePasswordOpen}
-        accessToken={session.accessToken}
-      />
-      <ChangePinDialog
-        open={changePinOpen}
-        onOpenChange={setChangePinOpen}
-        accessToken={session.accessToken}
-        profileId={user.profileId}
-      />
       <ConfirmDialog
         open={logoutOpen}
         onOpenChange={(open) => {
