@@ -32,7 +32,7 @@ export function InfoTip({
         <Popover.Positioner side={side} sideOffset={6} collisionPadding={8} className="z-50">
           <Popover.Popup
             aria-label={label}
-            className="max-w-72 rounded-xl border border-border bg-popover p-3 text-sm leading-6 text-popover-foreground shadow-lg outline-none"
+            className="max-w-72 rounded-xl border border-border bg-popover p-3 text-sm leading-6 text-popover-foreground shadow-lg outline-none origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-(--ease-soft) data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0"
           >
             {children}
           </Popover.Popup>
