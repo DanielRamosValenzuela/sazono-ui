@@ -15,6 +15,7 @@ import {
   ChefHat,
   CreditCard,
   Flame,
+  HandCoins,
   Inbox,
   Layers,
   LayoutDashboard,
@@ -288,6 +289,23 @@ export function AdminShell({ children, area }: AdminShellProps) {
         )
       : setLogoutOpen(true);
 
+  const tipsNav: NavItem = {
+    href: "/admin/propinas",
+    labelKey: "navTips",
+    icon: <HandCoins className="size-4" />,
+  };
+  const myTipsNav: NavItem[] =
+    user.profileType === "staff" &&
+    user.branchRoles.some((branchRole) => branchRole.role !== "ADMIN")
+      ? [
+          {
+            href: "/staff/propinas",
+            labelKey: "navMyTips",
+            icon: <HandCoins className="size-4" />,
+          },
+        ]
+      : [];
+
   const adminNav: NavItem[] = session.isPlatformAdmin
     ? platformNavFor(session.isPlatformOwner).map((entry) => ({
         href: entry.href,
@@ -343,6 +361,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
             labelKey: "navTerminals",
             icon: <Smartphone className="size-4" />,
           },
+          tipsNav,
           {
             href: "/admin/actividad",
             labelKey: "navActivity",
@@ -358,6 +377,7 @@ export function AdminShell({ children, area }: AdminShellProps) {
               exact: true,
               attentionCount: attentionTotal,
             },
+            tipsNav,
           ]
         : [];
 
@@ -418,6 +438,11 @@ export function AdminShell({ children, area }: AdminShellProps) {
       : [];
 
   const collapseToHeader = adminNav.length === 0 && operationsNav.length <= 1;
+  const headerNav =
+    collapseToHeader && myTipsNav.length > 0
+      ? [...operationsNav, ...myTipsNav]
+      : [];
+  operationsNav.push(...myTipsNav);
 
   const openAttention = () => {
     if (pathname === "/admin") {
@@ -563,6 +588,17 @@ export function AdminShell({ children, area }: AdminShellProps) {
             >
               <LocaleSwitcher />
               <ThemeToggle />
+              {headerNav.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={buttonVariants({ variant: "outline", size: "sm" })}
+                  aria-current={pathname === item.href ? "page" : undefined}
+                >
+                  {item.icon}
+                  {t(item.labelKey)}
+                </Link>
+              ))}
               {collapseToHeader && !viewAs ? (
                 <Link
                   href={profileHref}

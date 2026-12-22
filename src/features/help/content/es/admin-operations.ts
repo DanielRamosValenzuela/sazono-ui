@@ -797,6 +797,52 @@ const articles: HelpArticle[] = [
     ],
     routes: ["/admin", "/staff"],
   },
+  {
+    id: "admin-operations.tips",
+    audience: ["admin"],
+    category: "team",
+    title: "Propinas: entregas y acuerdo del equipo",
+    summary: "Registra lo que se entrega a cada persona y carga el acuerdo de reparto que el equipo haya conversado.",
+    body: [
+      {
+        type: "p",
+        text: "Las propinas son de quienes atienden: se entregan completas y el local no decide ni impone el reparto. Sin acuerdo, cada persona conserva las suyas.",
+      },
+      {
+        type: "p",
+        text: "En «Propinas», pestaña «Pendientes», registras cada entrega. En «Historial» puedes anularla con un motivo.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Para un fondo común, abre «Reglas y acuerdo».",
+          "Elige qué entra al fondo, cómo se reparte y quiénes participan.",
+          "Toca «Proponer acuerdo».",
+          "Pide a cada integrante que lo acepte desde «Mis propinas», con su propia cuenta.",
+        ],
+      },
+      {
+        type: "warning",
+        text: "El acuerdo rige cuando todos aceptan. Si alguien lo rechaza o se retira, se cierra. Quien ingrese después no participa hasta aceptar una nueva versión. Lo que entró al fondo se queda en la versión que lo juntó, también si la terminas o la reemplazas.",
+      },
+      {
+        type: "p",
+        text: "«Atribuir por zona» sirve cuando una mesa no tiene mesero identificado y su zona tiene un solo mesero asignado.",
+      },
+      { type: "link", href: "/admin/propinas", label: "Ir a Propinas" },
+    ],
+    keywords: [
+      "propinas",
+      "acuerdo de propinas",
+      "fondo común",
+      "pozo",
+      "reparto",
+      "porcentajes",
+      "atribuir por zona",
+      "entregar propinas",
+    ],
+    routes: ["/admin/propinas"],
+  },
 ];
 
 export default articles;

@@ -9,6 +9,7 @@ const AUDIT_ACTIONS_ADDED_BY_THE_BACKEND = [
   "MENU_ITEM_DELETED",
   "ORDER_CANCELLED",
   "PLATFORM_STAFF_PASSWORD_RESET",
+  "STAFF_PASSWORD_CHANGED",
 ] as const;
 
 describe("activity log action labels", () => {

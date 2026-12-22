@@ -90,6 +90,11 @@
     "ConfirmActions.admin.platform-support-session-end",
     "PlatformTeam"
   ],
+  "page/admin/propinas": [
+    "Reports.methods",
+    "Tips",
+    "TipsAdmin"
+  ],
   "page/admin/reports": [
     "ApprovalPin",
     "BillPrint",
@@ -175,5 +180,10 @@
     "ChangePin",
     "Profile"
   ],
-  "page/staff/printing": []
+  "page/staff/printing": [],
+  "page/staff/propinas": [
+    "MyTips",
+    "Reports.methods",
+    "Tips"
+  ]
 }

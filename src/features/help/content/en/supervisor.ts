@@ -482,8 +482,8 @@ const articles: HelpArticle[] = [
         text: "Tips collected by card or other electronic methods must be paid to the waiter within the period the screen shows (today, 7 business days). “Past deadline” means that period has already passed.",
       },
       {
-        type: "warning",
-        text: "Sazono does not yet record whether a tip was actually paid. “Past deadline” only says the period passed, not that the tip is still unpaid.",
+        type: "tip",
+        text: "Deliveries are recorded in “Tips”. What you have recorded as handed over no longer counts as pending or past deadline.",
       },
       {
         type: "p",
@@ -633,6 +633,47 @@ const articles: HelpArticle[] = [
       "supervisor.daily-z",
     ],
     routes: ["/admin/reports", "/admin"],
+  },
+  {
+    id: "supervisor.tips-delivery",
+    audience: ["supervisor"],
+    category: "cash",
+    title: "How to record a tip delivery",
+    summary: "See what is still owed to each person or to the team pool, record the delivery and void it if you made a mistake.",
+    body: [
+      {
+        type: "p",
+        text: "Tips belong to the people who serve and are handed over in full. In “Tips”, tab “Pending”, you see what is owed per person and one team pool for each agreement version with money pending, even if it has ended.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Tap “Record delivery” on the person, or “Share out the pool”.",
+          "For the pool, keep ticked only those who worked the period and check what each one gets. If you leave a member out, you must write the reason.",
+          "Choose how it is handed over: cash from your register, cash outside the register or bank transfer.",
+          "Confirm with “Confirm delivery of…” and hand over the money.",
+        ],
+      },
+      {
+        type: "p",
+        text: "“Cash from the register” needs your register open with enough cash. In “History” you can void a delivery with a reason: it is not deleted and the tips are pending again.",
+      },
+      {
+        type: "warning",
+        text: "In Chile, tips not paid in cash must be handed over within 7 business days. Sazono shows the deadline and flags it once it has passed.",
+      },
+      { type: "link", href: "/admin/propinas", label: "Go to Tips" },
+    ],
+    keywords: [
+      "tips",
+      "hand over tips",
+      "team pool",
+      "tip sharing",
+      "void delivery",
+      "pay tips",
+    ],
+    related: ["supervisor.tips-payout"],
+    routes: ["/admin/propinas"],
   },
 ];
 

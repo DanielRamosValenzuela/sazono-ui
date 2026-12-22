@@ -57,7 +57,7 @@ vi.mock("../content/es/troubleshooting", () => {
 describe("packsForAudiences", () => {
   it("selects only the packs that serve the audiences, plus troubleshooting", () => {
     expect(packsForAudiences(["diner"])).toEqual(["diner", "troubleshooting"]);
-    expect(packsForAudiences(["kitchen"])).toEqual(["kitchen", "troubleshooting"]);
+    expect(packsForAudiences(["kitchen"])).toEqual(["waiter", "kitchen", "troubleshooting"]);
     expect(packsForAudiences(["admin"])).toEqual([
       "admin-setup",
       "admin-operations",

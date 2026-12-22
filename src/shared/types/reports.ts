@@ -613,7 +613,11 @@ export interface SalesByTimeResponse {
   heatmap: SalesByTimeHeatmap | null;
 }
 
-export type TipPayoutStatus = "NO_CARD_TIPS" | "PENDING" | "OVERDUE";
+export type TipPayoutStatus =
+  | "NO_CARD_TIPS"
+  | "PENDING"
+  | "OVERDUE"
+  | "DELIVERED";
 
 export interface TipWaiterRow {
   staffId: string | null;

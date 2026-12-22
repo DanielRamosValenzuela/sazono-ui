@@ -707,6 +707,50 @@ const articles: HelpArticle[] = [
     related: ["waiter.tablet-basics", "waiter.floor-map"],
     routes: ["/r/[slug]/login"],
   },
+  {
+    id: "waiter.my-tips",
+    audience: ["waiter", "cashier", "kitchen", "supervisor"],
+    category: "account",
+    title: "Mis propinas",
+    summary: "Revisa lo que falta entregarte, confirma lo que recibiste y decide sobre el fondo común del equipo.",
+    body: [
+      {
+        type: "p",
+        text: "En «Mis propinas» ves solo tus datos: lo pendiente, con el detalle de cada pago (fecha, medio, total, consumo y propina), y las entregas que te registraron.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Toca «Ver detalle» en una entrega para revisar qué pagos cubre y cuánto es tu parte.",
+          "Cuando tengas el dinero, toca «Confirmar que la recibí» y luego otra vez para confirmar. Las entregas en que no recibes monto no se confirman.",
+          "Toca «Ver más» para revisar entregas anteriores.",
+        ],
+      },
+      {
+        type: "p",
+        text: "El fondo común es un acuerdo del equipo, no una regla del local. Solo participas si tocas «Acepto» desde tu cuenta, y puedes usar «Retirarme del acuerdo» cuando quieras.",
+      },
+      {
+        type: "warning",
+        text: "Al retirarte, el acuerdo termina para todos. Lo que ya entró al fondo sigue siendo de esa versión y se reparte entre sus integrantes, tú incluido, según quiénes trabajaron el periodo.",
+      },
+      {
+        type: "p",
+        text: "Si un administrador te puso la contraseña, cámbiala en «Mi perfil» antes de aceptar un acuerdo.",
+      },
+      { type: "link", href: "/staff/propinas", label: "Ir a Mis propinas" },
+    ],
+    keywords: [
+      "mis propinas",
+      "propinas pendientes",
+      "confirmar recibo",
+      "fondo común",
+      "pozo",
+      "acuerdo",
+      "retirarme",
+    ],
+    routes: ["/staff/propinas"],
+  },
 ];
 
 export default articles;

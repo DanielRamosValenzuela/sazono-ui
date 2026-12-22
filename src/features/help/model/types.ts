@@ -66,7 +66,7 @@ export type HelpPackId = (typeof HELP_PACKS)[number];
 
 export const HELP_PACK_AUDIENCES: Record<HelpPackId, HelpAudience[]> = {
   diner: ["diner"],
-  waiter: ["waiter"],
+  waiter: ["waiter", "cashier", "kitchen", "supervisor"],
   kitchen: ["kitchen"],
   cashier: ["cashier"],
   supervisor: ["supervisor"],

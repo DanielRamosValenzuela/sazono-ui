@@ -796,6 +796,51 @@ const articles: HelpArticle[] = [
     ],
     routes: ["/admin", "/staff"],
   },
+  {
+    id: "admin-operations.tips",
+    audience: ["admin"],
+    category: "team",
+    title: "Tips: deliveries and the team agreement",
+    summary: "Record what is handed to each person and enter the sharing agreement the team has discussed.",
+    body: [
+      {
+        type: "p",
+        text: "Tips belong to the people who serve: they are handed over in full and the business does not decide or impose the split. Without an agreement, everyone keeps their own.",
+      },
+      {
+        type: "p",
+        text: "In “Tips”, tab “Pending”, you record each delivery. In “History” you can void it with a reason.",
+      },
+      {
+        type: "steps",
+        items: [
+          "For a team pool, open “Rules and agreement”.",
+          "Choose what goes into the pool, how it is split and who takes part.",
+          "Tap “Propose agreement”.",
+          "Ask each member to accept it in “My tips”, from their own account.",
+        ],
+      },
+      {
+        type: "warning",
+        text: "The agreement applies once everyone accepts. If someone rejects it or withdraws, it closes. Anyone who joins later does not take part until they accept a new version. What went into the pool stays with the version that pooled it, even if you end or replace it.",
+      },
+      {
+        type: "p",
+        text: "“Attribute by zone” helps when a table has no identified waiter and its zone has a single assigned waiter.",
+      },
+      { type: "link", href: "/admin/propinas", label: "Go to Tips" },
+    ],
+    keywords: [
+      "tips",
+      "tip agreement",
+      "team pool",
+      "tip sharing",
+      "percentages",
+      "attribute by zone",
+      "hand over tips",
+    ],
+    routes: ["/admin/propinas"],
+  },
 ];
 
 export default articles;

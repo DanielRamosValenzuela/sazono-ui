@@ -2,7 +2,8 @@ export type RoleGateAllow =
   | "platform"
   | "platformOwner"
   | "restaurantAdmin"
-  | "reports";
+  | "reports"
+  | "supervision";
 
 export type RoleGateOutcome = "allowed" | "redirectPlatform" | "denied";
 
@@ -11,6 +12,7 @@ type RoleGateSession = {
   isPlatformOwner: boolean;
   isRestaurantAdmin: boolean;
   canAccessReports: boolean;
+  canViewFullReports?: boolean;
 };
 
 export function resolveRoleGate(
@@ -24,7 +26,9 @@ export function resolveRoleGate(
         ? session.isPlatformOwner
         : allow === "reports"
           ? session.canAccessReports
-          : session.isRestaurantAdmin;
+          : allow === "supervision"
+            ? session.canViewFullReports === true
+            : session.isRestaurantAdmin;
 
   if (isAllowed) {
     return "allowed";

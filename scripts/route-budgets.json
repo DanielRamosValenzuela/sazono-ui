@@ -57,6 +57,10 @@
       "baselineKB": 292,
       "maxKB": 295
     },
+    "/[locale]/admin/propinas": {
+      "baselineKB": 293,
+      "maxKB": 296
+    },
     "/[locale]/admin/reports": {
       "baselineKB": 326,
       "maxKB": 329
@@ -148,6 +152,10 @@
     "/[locale]/staff/printing": {
       "baselineKB": 294,
       "maxKB": 297
+    },
+    "/[locale]/staff/propinas": {
+      "baselineKB": 295,
+      "maxKB": 298
     },
     "/[locale]/terminos": {
       "baselineKB": 254,

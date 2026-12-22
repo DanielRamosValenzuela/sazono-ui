@@ -483,8 +483,8 @@ const articles: HelpArticle[] = [
         text: "Las propinas cobradas con tarjeta u otro medio electrónico deben pagarse al mesero dentro del plazo que indica la pantalla (hoy, 7 días hábiles). «Plazo vencido» significa que ese plazo ya pasó.",
       },
       {
-        type: "warning",
-        text: "Sazono todavía no registra si una propina ya se pagó. «Plazo vencido» solo dice que pasó el plazo, no que la propina siga sin pagarse.",
+        type: "tip",
+        text: "Las entregas se registran en «Propinas». Lo que ya registraste como entregado deja de contar como pendiente o vencido.",
       },
       {
         type: "p",
@@ -635,6 +635,48 @@ const articles: HelpArticle[] = [
       "supervisor.daily-z",
     ],
     routes: ["/admin/reports", "/admin"],
+  },
+  {
+    id: "supervisor.tips-delivery",
+    audience: ["supervisor"],
+    category: "cash",
+    title: "Cómo registrar la entrega de propinas",
+    summary: "Mira lo que falta entregar a cada persona o al fondo del equipo, registra la entrega y anúlala si te equivocaste.",
+    body: [
+      {
+        type: "p",
+        text: "Las propinas son de quienes atienden y se entregan completas. En «Propinas», pestaña «Pendientes», ves lo que falta por persona y un fondo común por cada versión del acuerdo que tenga dinero pendiente, aunque ya haya terminado.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Toca «Registrar entrega» en la persona, o «Repartir fondo».",
+          "En el fondo, deja marcados solo a quienes trabajaron el periodo y revisa cuánto recibe cada uno. Si dejas fuera a algún integrante, escribe el motivo: es obligatorio.",
+          "Elige cómo se entrega: efectivo desde tu caja, efectivo fuera de la caja o transferencia.",
+          "Confirma con «Confirmar entrega de…» y entrega el dinero.",
+        ],
+      },
+      {
+        type: "p",
+        text: "«Efectivo de la caja» necesita tu caja abierta con efectivo suficiente. En «Historial» puedes anular una entrega con un motivo: no se borra y las propinas vuelven a estar pendientes.",
+      },
+      {
+        type: "warning",
+        text: "En Chile, las propinas que no se pagan en efectivo deben entregarse dentro de 7 días hábiles. Sazono muestra la fecha límite y avisa si venció.",
+      },
+      { type: "link", href: "/admin/propinas", label: "Ir a Propinas" },
+    ],
+    keywords: [
+      "propinas",
+      "entregar propinas",
+      "fondo común",
+      "pozo",
+      "reparto",
+      "anular entrega",
+      "pagar propinas",
+    ],
+    related: ["supervisor.tips-payout"],
+    routes: ["/admin/propinas"],
   },
 ];
 

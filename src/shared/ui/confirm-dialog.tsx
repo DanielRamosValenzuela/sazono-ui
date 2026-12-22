@@ -38,6 +38,7 @@ export type ConfirmDialogProps = {
   optionalReason?: boolean;
   maxReasonLength?: number;
   typedWord?: string;
+  confirmDisabled?: boolean;
   onConfirm: (reason?: string) => void | Promise<unknown>;
 };
 
@@ -55,6 +56,7 @@ export function ConfirmDialog({
   optionalReason = false,
   maxReasonLength = 500,
   typedWord,
+  confirmDisabled = false,
   onConfirm,
 }: ConfirmDialogProps) {
   const t = useTranslations("Confirm");
@@ -71,6 +73,7 @@ export function ConfirmDialog({
   }
 
   const valid =
+    !confirmDisabled &&
     (!requireReason || reason.trim().length >= 3) &&
     (!typedWord || typed.trim().toLowerCase() === typedWord.toLowerCase());
 

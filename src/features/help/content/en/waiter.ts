@@ -704,6 +704,49 @@ const articles: HelpArticle[] = [
     related: ["waiter.tablet-basics", "waiter.floor-map"],
     routes: ["/r/[slug]/login"],
   },
+  {
+    id: "waiter.my-tips",
+    audience: ["waiter", "cashier", "kitchen", "supervisor"],
+    category: "account",
+    title: "My tips",
+    summary: "Check what is still owed to you, confirm what you received and decide about the team pool.",
+    body: [
+      {
+        type: "p",
+        text: "In “My tips” you see only your own data: what is pending, with the detail of each payment (date, method, total, consumption and tip), and the deliveries recorded for you.",
+      },
+      {
+        type: "steps",
+        items: [
+          "Tap “Show detail” on a delivery to see which payments it covers and your share.",
+          "Once you have the money, tap “Confirm I received it” and tap again to confirm. Deliveries where you get no amount are not confirmed.",
+          "Tap “Show more” to see earlier deliveries.",
+        ],
+      },
+      {
+        type: "p",
+        text: "The team pool is the team's agreement, not a rule of the business. You only take part if you tap “I accept” from your account, and you can use “Withdraw from the agreement” whenever you want.",
+      },
+      {
+        type: "warning",
+        text: "When you withdraw, the agreement ends for everyone. What is already in the pool stays with that version and is shared among its members, you included, according to who worked the period.",
+      },
+      {
+        type: "p",
+        text: "If an administrator set your password, change it in “My profile” before accepting an agreement.",
+      },
+      { type: "link", href: "/staff/propinas", label: "Go to My tips" },
+    ],
+    keywords: [
+      "my tips",
+      "pending tips",
+      "confirm receipt",
+      "team pool",
+      "agreement",
+      "withdraw",
+    ],
+    routes: ["/staff/propinas"],
+  },
 ];
 
 export default articles;
