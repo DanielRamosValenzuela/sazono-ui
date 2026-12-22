@@ -72,11 +72,11 @@ export function BarChart({
         ))}
 
         <div className="absolute inset-y-0 right-0 left-14 flex items-end gap-1">
-          {data.map((datum) => {
+          {data.map((datum, index) => {
             const ratio = datum.value / scaleTop;
             return (
               <div
-                key={datum.label}
+                key={`${index}-${datum.label}`}
                 className="group relative flex h-full flex-1 items-end"
               >
                 <div
@@ -104,9 +104,9 @@ export function BarChart({
       </div>
 
       <div className="mt-2 flex gap-1 pl-14">
-        {data.map((datum) => (
+        {data.map((datum, index) => (
           <span
-            key={datum.label}
+            key={`${index}-${datum.label}`}
             className="flex-1 truncate text-center text-[10px] text-muted-foreground"
           >
             {datum.label}
@@ -149,8 +149,8 @@ export function BarList({
 
   return (
     <ul className={cn("space-y-3", className)}>
-      {data.map((datum) => (
-        <li key={datum.label} className="space-y-1.5">
+      {data.map((datum, index) => (
+        <li key={`${index}-${datum.label}`} className="space-y-1.5">
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="truncate font-medium text-foreground">
               {datum.label}
