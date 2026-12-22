@@ -186,26 +186,29 @@ export function useAdminSession() {
     return nextUser;
   };
 
-  const closeLocalSession = () => {
+  const unregisterDeviceToken = async () => {
     const fcmToken = getCurrentFcmToken();
 
-    if (Capacitor.isNativePlatform() && accessToken && fcmToken) {
-      void deviceTokensApi.unregister(accessToken, fcmToken).catch((error) => {
-        console.error("[push] device token unregister error:", error);
-      });
+    if (!Capacitor.isNativePlatform() || !accessToken || !fcmToken) {
+      return;
     }
 
-    clearActiveSession();
+    await deviceTokensApi.unregister(accessToken, fcmToken).catch((error) => {
+      console.warn("[push] device token unregister error:", error);
+    });
   };
 
   const logout = () => {
     const storedRefreshToken = useAdminSessionStore.getState().refreshToken;
+    const unregistered = unregisterDeviceToken();
 
     if (storedRefreshToken) {
-      void sessionApi.logout(storedRefreshToken).catch(() => undefined);
+      void unregistered
+        .then(() => sessionApi.logout(storedRefreshToken))
+        .catch(() => undefined);
     }
 
-    closeLocalSession();
+    clearActiveSession();
   };
 
   const logoutEverywhere = async () => {
@@ -221,7 +224,7 @@ export function useAdminSession() {
       }
     }
 
-    closeLocalSession();
+    clearActiveSession();
   };
 
   return {

@@ -15,6 +15,7 @@ export const deviceTokensApi = {
       method: "DELETE",
       token,
       body: { fcmToken },
+      timeoutMs: 5_000,
     });
   },
   getSound(token: string, fcmToken: string) {
