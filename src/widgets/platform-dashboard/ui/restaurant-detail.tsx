@@ -40,6 +40,7 @@ import { formatAppDateTime } from "@/shared/lib/format";
 import { Card } from "@/components/ui/card";
 import { restaurantAccessBlockers } from "../lib/access-blockers";
 import {
+  PlatformFeeField,
   RestaurantActivityCard,
   RestaurantAttentionCard,
   RestaurantFeeCard,
@@ -149,7 +150,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
 
   useEffect(() => {
     if (restaurant) {
-      reset({
+      const values = {
         name: restaurant.name,
         legalName: restaurant.legalName ?? "",
         country: restaurant.country,
@@ -165,7 +166,9 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
         defaultLanguage: restaurant.defaultLanguage,
         timezone: restaurant.timezone,
         currency: restaurant.currency,
-      });
+      };
+
+      reset(values, { keepDirtyValues: true });
     }
   }, [restaurant, reset]);
 
@@ -204,6 +207,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
       adminApi.updateRestaurant(session.accessToken!, restaurantId, payload),
     onMutate: () => setQuotaError(null),
     onSuccess: async () => {
+      form.reset(form.getValues());
       await invalidate();
       toast.success(t("updateSuccess"));
     },
@@ -589,18 +593,21 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
               )}
             </FieldGroup>
 
-            {typeof restaurant.platformFeeBps === "number" ? (
-              <FieldGroup>
-                <FieldLabel htmlFor="detail-platform-fee">
-                  {t("platformFee")}
-                </FieldLabel>
-                <TextInput
-                  id="detail-platform-fee"
-                  readOnly
-                  value={`${restaurant.platformFeeBps / 100}%`}
-                />
-                <FieldHint>{t("platformFeeHint")}</FieldHint>
-              </FieldGroup>
+            {typeof restaurant.platformFeeBps === "number" &&
+            restaurant.platformFeeNextMonth ? (
+              <PlatformFeeField
+                accessToken={session.accessToken ?? ""}
+                restaurantId={restaurantId}
+                feeBps={restaurant.platformFeeBps}
+                nextMonth={restaurant.platformFeeNextMonth}
+                scheduledBps={restaurant.platformFeeScheduledBps ?? null}
+                readOnly={isReadOnly}
+                onSaved={() =>
+                  void queryClient.invalidateQueries({
+                    queryKey: ["admin", "restaurants"],
+                  })
+                }
+              />
             ) : null}
 
             <FieldGroup>

@@ -20,6 +20,7 @@ import type {
   RestaurantAttention,
   RestaurantDetail,
   RestaurantFeeSummary,
+  RestaurantPlatformFee,
   RestaurantStatus,
   RestaurantSummary,
   UpdateRestaurantRequest,
@@ -95,6 +96,16 @@ export const adminApi = {
     return apiRequest<RestaurantFeeSummary>(
       `/restaurants/${encodeURIComponent(restaurantId)}/fee-summary`,
       { token }
+    );
+  },
+  setRestaurantPlatformFee(
+    token: string,
+    restaurantId: string,
+    payload: { feeBps: number; reason: string; effectiveMonth: string }
+  ) {
+    return apiRequest<RestaurantPlatformFee>(
+      `/restaurants/${encodeURIComponent(restaurantId)}/platform-fee`,
+      { method: "PUT", token, body: payload }
     );
   },
   updateRestaurant(

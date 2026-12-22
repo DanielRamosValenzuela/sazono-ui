@@ -89,7 +89,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "p",
-        text: "El detalle muestra la «URL de login exclusiva», que se copia con el botón «Copiar URL de login», el «Estado del restaurante», las «Sucursales» y el «Equipo del restaurante», con el rol de cada persona en cada sucursal. La «Comisión de plataforma» es de solo lectura.",
+        text: "El detalle muestra la «URL de login exclusiva», que se copia con el botón «Copiar URL de login», el «Estado del restaurante», las «Sucursales» y el «Equipo del restaurante», con el rol de cada persona en cada sucursal. El propietario puede cambiar la «Comisión de plataforma»: escribe el porcentaje, pulsa «Cambiar comisión» e indica el motivo. El nuevo porcentaje rige desde el mes siguiente.",
       },
       {
         type: "list",

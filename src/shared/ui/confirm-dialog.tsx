@@ -64,16 +64,18 @@ export function ConfirmDialog({
   const [typed, setTyped] = useState("");
   const [running, setRunning] = useState(false);
   const busy = isPending || running;
+
+  if (!open && (reason || typed)) {
+    setReason("");
+    setTyped("");
+  }
+
   const valid =
     (!requireReason || reason.trim().length >= 3) &&
     (!typedWord || typed.trim().toLowerCase() === typedWord.toLowerCase());
 
   const handleOpenChange = (next: boolean) => {
     if (busy && !next) {return;}
-    if (!next) {
-      setReason("");
-      setTyped("");
-    }
     onOpenChange(next);
   };
 

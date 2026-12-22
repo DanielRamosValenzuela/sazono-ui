@@ -44,6 +44,13 @@ export function RestaurantActivityCard({
       return raw === "ACTIVE" ? tDirectory("statusActive") : tDirectory("statusInactive");
     }
 
+    if (field === "platformFeeFrom") {
+      return formatAppDateTime(`${raw}-01T12:00:00Z`, locale, {
+        month: "long",
+        year: "numeric",
+      });
+    }
+
     return String(raw);
   };
 

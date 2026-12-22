@@ -2288,7 +2288,7 @@
     "branchQuotaFull": "Cupo completo: {used} de {quota} sucursales",
     "branchQuotaBelowBranches": "El cupo no puede ser menor a las sucursales actuales ({used}).",
     "platformFee": "Comisión de plataforma",
-    "platformFeeHint": "Porcentaje sobre ventas netas. Solo lectura.",
+    "platformFeeHint": "Porcentaje sobre ventas netas vigente este mes. Los cambios rigen desde el mes siguiente.",
     "refresh": "Actualizar",
     "refreshAria": "Actualizar los datos del equipo",
     "access": {
@@ -2411,7 +2411,10 @@
         "timezone": "Zona horaria",
         "currency": "Moneda",
         "status": "Estado",
-        "country": "País"
+        "country": "País",
+        "platformFee": "Comisión de plataforma",
+        "platformFeeFrom": "Rige desde",
+        "platformFeeReason": "Motivo"
       }
     },
     "fees": {
@@ -2430,7 +2433,14 @@
         "VOID": "Anulado"
       }
     },
-    "adminAccounts": "Cuenta de administrador"
+    "adminAccounts": "Cuenta de administrador",
+    "platformFeeScheduled": "Desde {month} será {rate}.",
+    "platformFeeChange": "Cambiar comisión",
+    "platformFeeConfirmTitle": "¿Cambiar la comisión de plataforma?",
+    "platformFeeImpact": "De {from} a {to} desde {month}. Lo vendido antes no cambia.",
+    "platformFeeSaved": "Comisión programada desde {month}.",
+    "platformFeeError": "No pudimos cambiar la comisión.",
+    "platformFeeInvalid": "Escribe un porcentaje de 0 a 100, con hasta 2 decimales."
   },
   "AppError": {
     "title": "Algo salió mal",

@@ -24,3 +24,9 @@ export const RestaurantFeeCard = dynamic(
     import("./restaurant-fee-card").then((module) => module.RestaurantFeeCard),
   { ssr: false, loading }
 );
+
+export const PlatformFeeField = dynamic(
+  () =>
+    import("./platform-fee-field").then((module) => module.PlatformFeeField),
+  { ssr: false, loading: () => <Skeleton className="h-20 w-full rounded-xl" /> }
+);

@@ -87,7 +87,7 @@ const articles: HelpArticle[] = [
       },
       {
         type: "p",
-        text: "The detail shows the “Exclusive login URL”, which you copy with the “Copy login URL” button, the “Restaurant status”, the “Branches” and the “Restaurant team”, with each person's role in each branch. The “Platform fee” is read only.",
+        text: "The detail shows the “Exclusive login URL”, which you copy with the “Copy login URL” button, the “Restaurant status”, the “Branches” and the “Restaurant team”, with each person's role in each branch. The owner can change the “Platform fee”: type the percentage, press “Change fee” and give the reason. The new percentage applies from the following month.",
       },
       {
         type: "list",

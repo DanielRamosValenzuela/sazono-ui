@@ -2288,7 +2288,7 @@
     "branchQuotaFull": "Quota full: {used} of {quota} branches",
     "branchQuotaBelowBranches": "The quota cannot be lower than the current branches ({used}).",
     "platformFee": "Platform fee",
-    "platformFeeHint": "Percentage of net sales. Read only.",
+    "platformFeeHint": "Percentage of net sales in force this month. Changes apply from the following month.",
     "refresh": "Refresh",
     "refreshAria": "Refresh the team data",
     "access": {
@@ -2411,7 +2411,10 @@
         "timezone": "Time zone",
         "currency": "Currency",
         "status": "Status",
-        "country": "Country"
+        "country": "Country",
+        "platformFee": "Platform fee",
+        "platformFeeFrom": "Applies from",
+        "platformFeeReason": "Reason"
       }
     },
     "fees": {
@@ -2430,7 +2433,14 @@
         "VOID": "Void"
       }
     },
-    "adminAccounts": "Administrator account"
+    "adminAccounts": "Administrator account",
+    "platformFeeScheduled": "From {month} it will be {rate}.",
+    "platformFeeChange": "Change fee",
+    "platformFeeConfirmTitle": "Change the platform fee?",
+    "platformFeeImpact": "From {from} to {to} starting {month}. Earlier sales do not change.",
+    "platformFeeSaved": "Fee scheduled from {month}.",
+    "platformFeeError": "We could not change the fee.",
+    "platformFeeInvalid": "Enter a percentage from 0 to 100, with up to 2 decimals."
   },
   "AppError": {
     "title": "Something went wrong",

@@ -59,6 +59,12 @@ export type RestaurantStaffMember = {
   pushDevices?: RestaurantStaffPushDevice[];
 };
 
+export type RestaurantPlatformFee = {
+  platformFeeBps: number;
+  platformFeeNextMonth: string;
+  platformFeeScheduledBps: number | null;
+};
+
 export type RestaurantDetail = {
   restaurantId: string;
   name: string;
@@ -73,6 +79,8 @@ export type RestaurantDetail = {
   slug: string;
   branchQuota: number;
   platformFeeBps?: number;
+  platformFeeNextMonth?: string;
+  platformFeeScheduledBps?: number | null;
   branchCount?: number;
   status: RestaurantStatus;
   country: string;
