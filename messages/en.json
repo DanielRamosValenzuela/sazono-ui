@@ -5430,7 +5430,7 @@
     "photoAdd": "Upload photo",
     "photoChange": "Change photo",
     "photoRemove": "Remove",
-    "photoHint": "JPG, PNG or WebP up to 5 MB. It is cropped to a square.",
+    "photoHint": "JPG, PNG or WebP. Large photos are shrunk before uploading. Cropped to a square.",
     "photoType": "Choose a JPG, PNG or WebP image.",
     "photoSize": "The image cannot exceed 5 MB.",
     "photoSaved": "Photo updated.",

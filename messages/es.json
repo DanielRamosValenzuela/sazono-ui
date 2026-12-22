@@ -5430,7 +5430,7 @@
     "photoAdd": "Subir foto",
     "photoChange": "Cambiar foto",
     "photoRemove": "Quitar",
-    "photoHint": "JPG, PNG o WebP de hasta 5 MB. Se recorta en cuadrado.",
+    "photoHint": "JPG, PNG o WebP. Si pesa mucho, la reducimos antes de subirla. Se recorta en cuadrado.",
     "photoType": "Elige una imagen JPG, PNG o WebP.",
     "photoSize": "La imagen no puede superar los 5 MB.",
     "photoSaved": "Foto actualizada.",

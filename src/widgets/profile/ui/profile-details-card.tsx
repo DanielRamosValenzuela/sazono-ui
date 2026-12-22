@@ -20,9 +20,12 @@ import {
 } from "@/shared/ui/form-controls";
 import { PhoneInput } from "@/shared/ui/masked-inputs";
 import { displayPhone } from "@/shared/lib/input-masks";
+import {
+  resizeImageForUpload,
+  UPLOAD_IMAGE_MAX_BYTES,
+} from "@/shared/lib/resize-image";
 import { UserAvatar } from "@/shared/ui/user-avatar";
 
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const PHONE_PATTERN = /^\+?[0-9 ()-]{6,32}$/;
 const NAME_MAX_LENGTH = 80;
@@ -93,11 +96,13 @@ export function ProfileDetailsCard({
       toast.error(t("photoType"));
       return;
     }
-    if (file.size > MAX_AVATAR_BYTES) {
-      toast.error(t("photoSize"));
-      return;
-    }
-    uploadMutation.mutate(file);
+    void resizeImageForUpload(file).then((prepared) => {
+      if (prepared.size > UPLOAD_IMAGE_MAX_BYTES) {
+        toast.error(t("photoSize"));
+        return;
+      }
+      uploadMutation.mutate(prepared);
+    });
   };
 
   const phoneInvalid = phone.trim() !== "" && !PHONE_PATTERN.test(phone.trim());
