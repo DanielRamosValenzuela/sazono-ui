@@ -98,7 +98,10 @@ export function QrReceiptView({ qrToken, billId }: QrReceiptViewProps) {
               </h1>
               {receipt.restaurantTaxId ? (
                 <p className="text-sm text-muted-foreground">
-                  {t("taxId", { taxId: receipt.restaurantTaxId })}
+                  {t("taxId", {
+                    label: receipt.restaurantTaxIdLabel ?? "RUT",
+                    taxId: receipt.restaurantTaxId,
+                  })}
                 </p>
               ) : null}
               {receipt.branchName ? (

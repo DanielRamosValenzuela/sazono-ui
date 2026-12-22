@@ -1744,7 +1744,13 @@
       "PEN": "Sol peruano",
       "ARS": "Peso argentino",
       "UYU": "Peso uruguayo"
-    }
+    },
+    "country": "País",
+    "countryHint": "Define el documento tributario, la moneda y la zona horaria. Las boletas electrónicas solo funcionan en Chile.",
+    "countryOther": "Otro país",
+    "taxId": "ID tributario",
+    "legalNameHint": "El nombre legal de la empresa, no su número tributario.",
+    "rutInvalid": "El RUT no es válido: revisa el número y el dígito verificador."
   },
   "AdminBranch": {
     "badge": "Primer paso del restaurante",
@@ -1841,7 +1847,12 @@
     "openingHoursEmpty": "Agrega al menos una franja o desactiva el horario.",
     "openingHoursIncomplete": "Completa la hora de apertura y de cierre de cada franja.",
     "quotaTipLabel": "Sobre el cupo de sucursales",
-    "quotaTip": "Tu plan define cuántas sucursales puedes crear. Si llegas al límite, contacta a soporte para ampliarlo."
+    "quotaTip": "Tu plan define cuántas sucursales puedes crear. Si llegas al límite, contacta a soporte para ampliarlo.",
+    "optionTipLabel": "Ayuda sobre: {option}",
+    "qrOrderingTip": "El cliente escanea el QR de su mesa y pide desde su teléfono. Ejemplo: la mesa 4 agrega dos bebidas sin llamar al mesero. Apagado, puede ver la carta pero no pedir.",
+    "splitBillTip": "Permite repartir una cuenta entre varias personas. Ejemplo: en una mesa de cuatro, cada uno paga su parte por separado.",
+    "partialDeliveryTip": "El mesero entrega lo que ya está listo sin esperar el pedido completo. Ejemplo: lleva las bebidas mientras la cocina termina los platos.",
+    "requireOpenCashSessionTip": "No se cobra en efectivo sin abrir caja antes. Ejemplo: al empezar el turno, el cajero abre la caja con el sencillo inicial y recién entonces cobra."
   },
   "AdminStaff": {
     "title": "Da de alta a tu equipo por sucursal",
@@ -2234,7 +2245,6 @@
     "loadError": "No pudimos cargar el restaurante. Recarga la página para intentarlo de nuevo.",
     "editTitle": "Editar restaurante",
     "editDescription": "Actualiza los datos del restaurante. Los cambios se aplican de inmediato.",
-    "taxId": "RUT",
     "contactPhoneHint": "Opcional. Solo lo ve el equipo de Sazono, no el restaurante. Si lo dejas vacío, se borra. Los números chilenos se guardan con +56.",
     "contact": {
       "title": "Teléfono de contacto",
@@ -2388,7 +2398,7 @@
       "fields": {
         "name": "Nombre",
         "legalName": "Razón social",
-        "taxId": "RUT",
+        "taxId": "ID tributario",
         "contactPhone": "Teléfono de contacto",
         "businessActivity": "Giro",
         "legalAddress": "Dirección legal",
@@ -2400,7 +2410,8 @@
         "defaultLanguage": "Idioma",
         "timezone": "Zona horaria",
         "currency": "Moneda",
-        "status": "Estado"
+        "status": "Estado",
+        "country": "País"
       }
     },
     "fees": {
@@ -2418,7 +2429,8 @@
         "WAIVED": "Condonado",
         "VOID": "Anulado"
       }
-    }
+    },
+    "adminAccounts": "Cuenta de administrador"
   },
   "AppError": {
     "title": "Algo salió mal",
@@ -3944,7 +3956,8 @@
         "slug": "Enlace (slug): {from} → {to}. El enlace de login cambiará.",
         "currency": "Moneda: {from} → {to}",
         "timezone": "Zona horaria: {from} → {to}",
-        "taxId": "RUT: {from} → {to}"
+        "taxId": "ID tributario: {from} → {to}",
+        "country": "País: {from} → {to}"
       },
       "payments-pause": {
         "title": "Pausar cuenta de cobro",
@@ -4478,7 +4491,7 @@
   "QrReceipt": {
     "title": "Comprobante de pago",
     "eyebrow": "Comprobante",
-    "taxId": "RUT {taxId}",
+    "taxId": "{label} {taxId}",
     "billNumber": "Cuenta N° {number}",
     "subtotal": "Consumo",
     "tip": "Propina",

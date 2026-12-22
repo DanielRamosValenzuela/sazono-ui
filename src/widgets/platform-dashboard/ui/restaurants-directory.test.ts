@@ -15,6 +15,7 @@ const restaurant: RestaurantSummary = {
   slug: "casa-sur-providencia",
   branchQuota: 3,
   status: "ACTIVE",
+  country: "CL",
   currency: "CLP",
   timezone: "America/Santiago",
   defaultLanguage: "es",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MapPin, Pencil, Sparkles, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -65,6 +65,31 @@ type BranchFormProps = {
   onSubmit: (values: CreateBranchRequest) => Promise<boolean>;
   variant?: "first" | "additional";
 };
+
+function OptionWithTip({
+  option,
+  className,
+  children,
+}: {
+  option:
+    | "qrOrdering"
+    | "splitBill"
+    | "partialDelivery"
+    | "requireOpenCashSession";
+  className?: string;
+  children: ReactNode;
+}) {
+  const t = useTranslations("AdminBranch");
+
+  return (
+    <div className={cn("flex items-center gap-2", className)}>
+      {children}
+      <LazyInfoTip label={t("optionTipLabel", { option: t(option) })}>
+        {t(`${option}Tip`)}
+      </LazyInfoTip>
+    </div>
+  );
+}
 
 function BranchForm({
   isPending,
@@ -148,41 +173,59 @@ function BranchForm({
         <FieldHint>{t("paymentHint")}</FieldHint>
 
         <div className="grid gap-3 md:grid-cols-2">
-          <CheckboxRow>
-            <input
-              type="checkbox"
-              className="cursor-pointer"
-              {...form.register("qrOrderingEnabled")}
-            />
-            <span>{t("qrOrdering")}</span>
-          </CheckboxRow>
+          <OptionWithTip
+            option="qrOrdering"
+          >
+            <CheckboxRow className="flex-1">
+              <input
+                type="checkbox"
+                className="cursor-pointer"
+                {...form.register("qrOrderingEnabled")}
+              />
+              <span>{t("qrOrdering")}</span>
+            </CheckboxRow>
+          </OptionWithTip>
 
-          <CheckboxRow>
-            <input
-              type="checkbox"
-              className="cursor-pointer"
-              {...form.register("splitBillEnabled")}
-            />
-            <span>{t("splitBill")}</span>
-          </CheckboxRow>
+          <OptionWithTip
+            option="splitBill"
+          >
+            <CheckboxRow className="flex-1">
+              <input
+                type="checkbox"
+                className="cursor-pointer"
+                {...form.register("splitBillEnabled")}
+              />
+              <span>{t("splitBill")}</span>
+            </CheckboxRow>
+          </OptionWithTip>
 
-          <CheckboxRow className="md:col-span-2">
-            <input
-              type="checkbox"
-              className="cursor-pointer"
-              {...form.register("partialDeliveryEnabled")}
-            />
-            <span>{t("partialDelivery")}</span>
-          </CheckboxRow>
+          <OptionWithTip
+            option="partialDelivery"
+            className="md:col-span-2"
+          >
+            <CheckboxRow className="flex-1">
+              <input
+                type="checkbox"
+                className="cursor-pointer"
+                {...form.register("partialDeliveryEnabled")}
+              />
+              <span>{t("partialDelivery")}</span>
+            </CheckboxRow>
+          </OptionWithTip>
 
-          <CheckboxRow className="md:col-span-2">
-            <input
-              type="checkbox"
-              className="cursor-pointer"
-              {...form.register("requireOpenCashSession")}
-            />
-            <span>{t("requireOpenCashSession")}</span>
-          </CheckboxRow>
+          <OptionWithTip
+            option="requireOpenCashSession"
+            className="md:col-span-2"
+          >
+            <CheckboxRow className="flex-1">
+              <input
+                type="checkbox"
+                className="cursor-pointer"
+                {...form.register("requireOpenCashSession")}
+              />
+              <span>{t("requireOpenCashSession")}</span>
+            </CheckboxRow>
+          </OptionWithTip>
           <FieldHint className="md:col-span-2">
             {t("requireOpenCashSessionHint")}
           </FieldHint>
@@ -894,24 +937,32 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
 
       <EditorSection title={t("sectionQr")}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <CheckboxRow>
-          <input
-            type="checkbox"
-            className="cursor-pointer"
-            checked={qrOrderingEnabled}
-            onChange={(event) => setQrOrderingEnabled(event.target.checked)}
-          />
-          <span>{t("qrOrdering")}</span>
-        </CheckboxRow>
-        <CheckboxRow>
-          <input
-            type="checkbox"
-            className="cursor-pointer"
-            checked={splitBillEnabled}
-            onChange={(event) => setSplitBillEnabled(event.target.checked)}
-          />
-          <span>{t("splitBill")}</span>
-        </CheckboxRow>
+        <OptionWithTip
+          option="qrOrdering"
+        >
+          <CheckboxRow className="flex-1">
+            <input
+              type="checkbox"
+              className="cursor-pointer"
+              checked={qrOrderingEnabled}
+              onChange={(event) => setQrOrderingEnabled(event.target.checked)}
+            />
+            <span>{t("qrOrdering")}</span>
+          </CheckboxRow>
+        </OptionWithTip>
+        <OptionWithTip
+          option="splitBill"
+        >
+          <CheckboxRow className="flex-1">
+            <input
+              type="checkbox"
+              className="cursor-pointer"
+              checked={splitBillEnabled}
+              onChange={(event) => setSplitBillEnabled(event.target.checked)}
+            />
+            <span>{t("splitBill")}</span>
+          </CheckboxRow>
+        </OptionWithTip>
       </div>
       {supportsOpeningHours ? (
         <OpeningHoursEditor
@@ -925,15 +976,20 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
 
       <EditorSection title={t("sectionService")}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <CheckboxRow className="sm:col-span-2">
-          <input
-            type="checkbox"
-            className="cursor-pointer"
-            checked={partialDeliveryEnabled}
-            onChange={(event) => setPartialDeliveryEnabled(event.target.checked)}
-          />
-          <span>{t("partialDelivery")}</span>
-        </CheckboxRow>
+        <OptionWithTip
+          option="partialDelivery"
+          className="sm:col-span-2"
+        >
+          <CheckboxRow className="flex-1">
+            <input
+              type="checkbox"
+              className="cursor-pointer"
+              checked={partialDeliveryEnabled}
+              onChange={(event) => setPartialDeliveryEnabled(event.target.checked)}
+            />
+            <span>{t("partialDelivery")}</span>
+          </CheckboxRow>
+        </OptionWithTip>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -986,15 +1042,20 @@ function BranchEditor({ branch, isSaving, onSave }: BranchEditorProps) {
 
       <EditorSection title={t("sectionCash")}>
       <div className="grid gap-3 sm:grid-cols-2">
-        <CheckboxRow className="sm:col-span-2">
-          <input
-            type="checkbox"
-            className="cursor-pointer"
-            checked={requireOpenCashSession}
-            onChange={(event) => setRequireOpenCashSession(event.target.checked)}
-          />
-          <span>{t("requireOpenCashSession")}</span>
-        </CheckboxRow>
+        <OptionWithTip
+          option="requireOpenCashSession"
+          className="sm:col-span-2"
+        >
+          <CheckboxRow className="flex-1">
+            <input
+              type="checkbox"
+              className="cursor-pointer"
+              checked={requireOpenCashSession}
+              onChange={(event) => setRequireOpenCashSession(event.target.checked)}
+            />
+            <span>{t("requireOpenCashSession")}</span>
+          </CheckboxRow>
+        </OptionWithTip>
         <FieldHint className="sm:col-span-2">{t("requireOpenCashSessionHint")}</FieldHint>
       </div>
 

@@ -8,6 +8,11 @@ import {
   CONTACT_PHONE_MAX_LENGTH,
   isValidContactPhone,
 } from "@/shared/lib/contact-phone";
+import { isValidRut } from "@/shared/lib/chilean-rut";
+import { countryConfig } from "@/shared/lib/countries";
+import { withDialCode } from "@/shared/lib/input-masks";
+import { CountrySelect } from "@/shared/ui/country-select";
+import { PhoneInput, TaxIdInput } from "@/shared/ui/masked-inputs";
 import {
   FieldGroup,
   FieldHint,
@@ -39,6 +44,8 @@ type RegisterRestaurantFormProps = {
 type RegisterFormValues = {
   restaurantName: string;
   legalName: string;
+  country: string;
+  taxId: string;
   contactPhone: string;
   branchQuota: number;
   defaultLanguage: string;
@@ -59,6 +66,8 @@ export function RegisterRestaurantForm({
     defaultValues: {
       restaurantName: "",
       legalName: "",
+      country: "CL",
+      taxId: "",
       contactPhone: "",
       branchQuota: 1,
       defaultLanguage: "es",
@@ -72,6 +81,19 @@ export function RegisterRestaurantForm({
   });
   const contactPhoneValue = useWatch({ control: form.control, name: "contactPhone" });
   const contactPhoneInvalid = !isValidContactPhone(contactPhoneValue);
+  const country = useWatch({ control: form.control, name: "country" });
+  const taxIdValue = useWatch({ control: form.control, name: "taxId" });
+  const taxIdInvalid =
+    country === "CL" && taxIdValue.trim() !== "" && !isValidRut(taxIdValue);
+
+  const applyCountry = (code: string) => {
+    form.setValue("taxId", "");
+
+    if (code !== "ZZ") {
+      form.setValue("currency", countryConfig(code).currency);
+      form.setValue("timezone", countryConfig(code).timezone);
+    }
+  };
 
   return (
     <form
@@ -80,7 +102,9 @@ export function RegisterRestaurantForm({
           restaurant: {
             name: values.restaurantName,
             legalName: values.legalName || undefined,
-            contactPhone: values.contactPhone.trim() || undefined,
+            country: values.country,
+            taxId: values.taxId.trim() || undefined,
+            contactPhone: withDialCode(values.contactPhone, values.country).trim() || undefined,
             branchQuota: Number(values.branchQuota),
             defaultLanguage: values.defaultLanguage,
             timezone: values.timezone,
@@ -116,22 +140,54 @@ export function RegisterRestaurantForm({
           </FieldGroup>
 
           <FieldGroup>
+            <FieldLabel htmlFor="restaurant-country">{t("country")}</FieldLabel>
+            <CountrySelect
+              id="restaurant-country"
+              {...form.register("country", {
+                onChange: (event) => applyCountry(event.target.value),
+              })}
+            />
+            <FieldHint>{t("countryHint")}</FieldHint>
+          </FieldGroup>
+
+          <FieldGroup>
             <FieldLabel htmlFor="restaurant-legal-name">
               {t("legalName")}
             </FieldLabel>
-            <TextInput id="restaurant-legal-name" {...form.register("legalName")} />
+            <TextInput
+              id="restaurant-legal-name"
+              maxLength={160}
+              {...form.register("legalName")}
+            />
+            <FieldHint>{t("legalNameHint")}</FieldHint>
+          </FieldGroup>
+
+          <FieldGroup>
+            <FieldLabel htmlFor="restaurant-tax-id">
+              {countryConfig(country).taxIdLabel ?? t("taxId")}
+            </FieldLabel>
+            <TaxIdInput
+              id="restaurant-tax-id"
+              country={country}
+              aria-invalid={taxIdInvalid}
+              {...form.register("taxId")}
+            />
+            {taxIdInvalid ? (
+              <p role="alert" className="text-xs text-destructive">
+                {t("rutInvalid")}
+              </p>
+            ) : null}
           </FieldGroup>
 
           <FieldGroup className="md:col-span-2">
             <FieldLabel htmlFor="restaurant-contact-phone">
               {t("contactPhone")}
             </FieldLabel>
-            <TextInput
+            <PhoneInput
               id="restaurant-contact-phone"
-              type="tel"
+              country={country}
               autoComplete="off"
               maxLength={CONTACT_PHONE_MAX_LENGTH}
-              placeholder="+56 9 1234 5678"
               aria-invalid={contactPhoneInvalid}
               {...form.register("contactPhone")}
             />
@@ -244,7 +300,7 @@ export function RegisterRestaurantForm({
         type="submit"
         size="lg"
         className="mt-8 w-full sm:w-auto"
-        disabled={isPending || contactPhoneInvalid}
+        disabled={isPending || contactPhoneInvalid || taxIdInvalid}
       >
         {isPending ? (
           <>

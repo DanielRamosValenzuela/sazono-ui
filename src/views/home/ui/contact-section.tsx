@@ -20,6 +20,7 @@ import {
   TextArea,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { PhoneInput } from "@/shared/ui/masked-inputs";
 
 type ContactFormValues = {
   name: string;
@@ -220,9 +221,9 @@ export function ContactSection() {
                   <FieldLabel htmlFor="contact-phone">
                     {t("formPhone")}
                   </FieldLabel>
-                  <TextInput
+                  <PhoneInput
                     id="contact-phone"
-                    type="tel"
+                    autoComplete="tel"
                     maxLength={30}
                     {...form.register("phone")}
                   />

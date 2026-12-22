@@ -21,6 +21,7 @@ export type QrReceipt = {
   billId: string;
   restaurantName?: string | null;
   restaurantTaxId?: string | null;
+  restaurantTaxIdLabel?: string;
   branchName?: string | null;
   billNumber?: string | number | null;
   paidAt?: string | null;

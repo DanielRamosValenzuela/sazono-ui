@@ -16,6 +16,10 @@ import {
   CONTACT_PHONE_MAX_LENGTH,
   isValidContactPhone,
 } from "@/shared/lib/contact-phone";
+import { countryConfig } from "@/shared/lib/countries";
+import { displayPhone, withDialCode } from "@/shared/lib/input-masks";
+import { CountrySelect } from "@/shared/ui/country-select";
+import { PhoneInput, TaxIdInput } from "@/shared/ui/masked-inputs";
 import { ApiError } from "@/shared/api/http-client";
 import type { UpdateRestaurantRequest } from "@/shared/types/analytics";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
@@ -59,6 +63,7 @@ const TIMEZONE_OPTIONS = [
 type EditFormValues = {
   name: string;
   legalName: string;
+  country: string;
   taxId: string;
   contactPhone: string;
   businessActivity: string;
@@ -107,6 +112,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
     defaultValues: {
       name: "",
       legalName: "",
+      country: "CL",
       taxId: "",
       contactPhone: "",
       businessActivity: "",
@@ -133,9 +139,12 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
     restaurant?.branchCount ?? restaurant?.branches.length ?? 0;
   const quotaBelowBranches =
     Number.isFinite(Number(quotaValue)) && Number(quotaValue) < branchesUsed;
+  const country = useWatch({ control: form.control, name: "country" });
   const rutInvalid =
+    country === "CL" &&
     taxIdValue.trim() !== "" &&
-    taxIdValue.trim() !== (restaurant?.taxId ?? "").trim() &&
+    (taxIdValue.trim() !== (restaurant?.taxId ?? "").trim() ||
+      country !== restaurant?.country) &&
     !isValidRut(taxIdValue);
 
   useEffect(() => {
@@ -143,8 +152,9 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
       reset({
         name: restaurant.name,
         legalName: restaurant.legalName ?? "",
+        country: restaurant.country,
         taxId: restaurant.taxId ?? "",
-        contactPhone: restaurant.contactPhone ?? "",
+        contactPhone: displayPhone(restaurant.contactPhone),
         businessActivity: restaurant.businessActivity ?? "",
         legalAddress: restaurant.legalAddress ?? "",
         legalCommune: restaurant.legalCommune ?? "",
@@ -158,6 +168,15 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
       });
     }
   }, [restaurant, reset]);
+
+  const adminEmails = (restaurant?.staff ?? [])
+    .filter(
+      (member) =>
+        member.isRestaurantOwner ||
+        member.branchRoles.length === 0 ||
+        member.branchRoles.some((entry) => entry.role === "ADMIN")
+    )
+    .flatMap((member) => (member.email ? [member.email] : []));
 
   const loginUrl =
     typeof window !== "undefined" && restaurant
@@ -229,6 +248,7 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
       }
     };
     check("slug", restaurant.slug, payload.slug);
+    check("country", restaurant.country, payload.country);
     check("currency", restaurant.currency, payload.currency);
     check("timezone", restaurant.timezone, payload.timezone);
     check("taxId", restaurant.taxId, payload.taxId);
@@ -384,8 +404,10 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
             handleSave({
               name: values.name,
               legalName: values.legalName || null,
+              country: values.country,
               taxId: values.taxId.trim() || null,
-              contactPhone: values.contactPhone.trim() || null,
+              contactPhone:
+                withDialCode(values.contactPhone, values.country).trim() || null,
               businessActivity: values.businessActivity.trim() || null,
               legalAddress: values.legalAddress.trim() || null,
               legalCommune: values.legalCommune.trim() || null,
@@ -423,16 +445,22 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
               <TextInput id="detail-legal-name" {...form.register("legalName")} />
             </FieldGroup>
 
-            <FieldGroup className="md:col-span-2">
+            <FieldGroup>
+              <FieldLabel htmlFor="detail-country">
+                {tBootstrap("country")}
+              </FieldLabel>
+              <CountrySelect id="detail-country" {...form.register("country")} />
+            </FieldGroup>
+
+            <FieldGroup>
               <FieldLabel htmlFor="detail-contact-phone">
                 {tBootstrap("contactPhone")}
               </FieldLabel>
-              <TextInput
+              <PhoneInput
                 id="detail-contact-phone"
-                type="tel"
+                country={country}
                 autoComplete="off"
                 maxLength={CONTACT_PHONE_MAX_LENGTH}
-                placeholder="+56 9 1234 5678"
                 aria-invalid={contactPhoneInvalid}
                 {...form.register("contactPhone")}
               />
@@ -446,10 +474,12 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
             </FieldGroup>
 
             <FieldGroup>
-              <FieldLabel htmlFor="detail-tax-id">{t("taxId")}</FieldLabel>
-              <TextInput
+              <FieldLabel htmlFor="detail-tax-id">
+                {countryConfig(country).taxIdLabel ?? tBootstrap("taxId")}
+              </FieldLabel>
+              <TaxIdInput
                 id="detail-tax-id"
-                placeholder="12.345.678-5"
+                country={country}
                 aria-invalid={rutInvalid}
                 {...form.register("taxId")}
               />
@@ -662,6 +692,16 @@ export function RestaurantDetail({ restaurantId }: RestaurantDetailProps) {
                 <Copy className="size-4" />
               </Button>
             </div>
+            {adminEmails.length > 0 ? (
+              <dl className="mt-4 text-sm">
+                <dt className="text-muted-foreground">{t("adminAccounts")}</dt>
+                {adminEmails.map((email) => (
+                  <dd key={email} className="font-medium break-all">
+                    {email}
+                  </dd>
+                ))}
+              </dl>
+            ) : null}
           </Card>
 
           <Card variant="plain" as="section" className="p-6">

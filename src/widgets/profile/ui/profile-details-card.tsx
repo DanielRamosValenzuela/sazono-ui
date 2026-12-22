@@ -18,6 +18,8 @@ import {
   FieldLabel,
   TextInput,
 } from "@/shared/ui/form-controls";
+import { PhoneInput } from "@/shared/ui/masked-inputs";
+import { displayPhone } from "@/shared/lib/input-masks";
 import { UserAvatar } from "@/shared/ui/user-avatar";
 
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
@@ -41,7 +43,7 @@ export function ProfileDetailsCard({
   const fileInput = useRef<HTMLInputElement>(null);
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setLastName] = useState(user.lastName);
-  const [phone, setPhone] = useState(user.phone ?? "");
+  const [phone, setPhone] = useState(() => displayPhone(user.phone));
 
   const applyProfile = (profile: AuthenticatedProfile) => {
     useAdminSessionStore.getState().syncUser(profile);
@@ -59,7 +61,7 @@ export function ProfileDetailsCard({
       applyProfile(profile);
       setFirstName(profile.firstName);
       setLastName(profile.lastName);
-      setPhone(profile.phone ?? "");
+      setPhone(displayPhone(profile.phone));
       toast.success(t("saved"));
     },
     onError: (error) => toast.error(apiErrorMessage(error, t("saveError"))),
@@ -103,7 +105,7 @@ export function ProfileDetailsCard({
   const dirty =
     firstName.trim() !== user.firstName ||
     lastName.trim() !== user.lastName ||
-    phone.trim() !== (user.phone ?? "");
+    phone.trim() !== displayPhone(user.phone);
   const canSave = dirty && namesValid && !phoneInvalid && !saveMutation.isPending;
   const photoBusy = uploadMutation.isPending || removeMutation.isPending;
 
@@ -117,7 +119,7 @@ export function ProfileDetailsCard({
   const discard = () => {
     setFirstName(user.firstName);
     setLastName(user.lastName);
-    setPhone(user.phone ?? "");
+    setPhone(displayPhone(user.phone));
   };
 
   return (
@@ -213,13 +215,10 @@ export function ProfileDetailsCard({
 
           <FieldGroup>
             <FieldLabel htmlFor="profile-phone">{t("phone")}</FieldLabel>
-            <TextInput
+            <PhoneInput
               id="profile-phone"
-              type="tel"
-              inputMode="tel"
               autoComplete="tel"
               maxLength={32}
-              placeholder="+56 9 1234 5678"
               aria-invalid={phoneInvalid}
               value={phone}
               onChange={(event) => setPhone(event.target.value)}

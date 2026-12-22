@@ -41,6 +41,7 @@ const detail: RestaurantDetailData = {
   slug: "casa-sur",
   branchQuota: 3,
   status: "ACTIVE",
+  country: "CL",
   currency: "CLP",
   timezone: "America/Santiago",
   defaultLanguage: "es",

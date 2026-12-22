@@ -7,6 +7,7 @@ export type RestaurantSummary = {
   slug: string;
   branchQuota: number;
   status: RestaurantStatus;
+  country: string;
   currency: string;
   timezone: string;
   defaultLanguage: string;
@@ -74,6 +75,7 @@ export type RestaurantDetail = {
   platformFeeBps?: number;
   branchCount?: number;
   status: RestaurantStatus;
+  country: string;
   currency: string;
   timezone: string;
   defaultLanguage: string;
@@ -85,6 +87,7 @@ export type RestaurantDetail = {
 export type UpdateRestaurantRequest = {
   name?: string;
   legalName?: string | null;
+  country?: string;
   taxId?: string | null;
   contactPhone?: string | null;
   businessActivity?: string | null;

@@ -1744,7 +1744,13 @@
       "PEN": "Peruvian sol",
       "ARS": "Argentine peso",
       "UYU": "Uruguayan peso"
-    }
+    },
+    "country": "Country",
+    "countryHint": "Sets the tax document, currency and time zone. Electronic receipts only work in Chile.",
+    "countryOther": "Other country",
+    "taxId": "Tax ID",
+    "legalNameHint": "The company's legal name, not its tax number.",
+    "rutInvalid": "The RUT is not valid: check the number and check digit."
   },
   "AdminBranch": {
     "badge": "Restaurant's first step",
@@ -1841,7 +1847,12 @@
     "openingHoursEmpty": "Add at least one time range or turn the schedule off.",
     "openingHoursIncomplete": "Fill in the opening and closing time of every range.",
     "quotaTipLabel": "About the branch quota",
-    "quotaTip": "Your plan sets how many branches you can create. If you reach the limit, contact support to raise it."
+    "quotaTip": "Your plan sets how many branches you can create. If you reach the limit, contact support to raise it.",
+    "optionTipLabel": "Help about: {option}",
+    "qrOrderingTip": "Guests scan the table QR and order from their phone. Example: table 4 adds two drinks without calling a waiter. When off, they can see the menu but not order.",
+    "splitBillTip": "Lets several people share one bill. Example: at a table of four, each person pays their own part.",
+    "partialDeliveryTip": "The waiter delivers what is ready without waiting for the whole order. Example: drinks go out while the kitchen finishes the dishes.",
+    "requireOpenCashSessionTip": "No cash is taken before a cash drawer is opened. Example: at the start of the shift the cashier opens the drawer with the initial float, and only then takes payments."
   },
   "AdminStaff": {
     "title": "Add your team per branch",
@@ -2234,7 +2245,6 @@
     "loadError": "We couldn't load the restaurant. Refresh the page to try again.",
     "editTitle": "Edit restaurant",
     "editDescription": "Update the restaurant's details. Changes take effect immediately.",
-    "taxId": "Tax ID (RUT)",
     "contactPhoneHint": "Optional. Only the Sazono team sees it, not the restaurant. If you leave it empty, it is deleted. Chilean numbers are saved with +56.",
     "contact": {
       "title": "Contact phone",
@@ -2400,7 +2410,8 @@
         "defaultLanguage": "Language",
         "timezone": "Time zone",
         "currency": "Currency",
-        "status": "Status"
+        "status": "Status",
+        "country": "Country"
       }
     },
     "fees": {
@@ -2418,7 +2429,8 @@
         "WAIVED": "Waived",
         "VOID": "Void"
       }
-    }
+    },
+    "adminAccounts": "Administrator account"
   },
   "AppError": {
     "title": "Something went wrong",
@@ -3944,7 +3956,8 @@
         "slug": "Link (slug): {from} → {to}. The login link will change.",
         "currency": "Currency: {from} → {to}",
         "timezone": "Time zone: {from} → {to}",
-        "taxId": "Tax ID: {from} → {to}"
+        "taxId": "Tax ID: {from} → {to}",
+        "country": "Country: {from} → {to}"
       },
       "payments-pause": {
         "title": "Pause payment account",
@@ -4478,7 +4491,7 @@
   "QrReceipt": {
     "title": "Payment receipt",
     "eyebrow": "Receipt",
-    "taxId": "Tax ID {taxId}",
+    "taxId": "{label} {taxId}",
     "billNumber": "Bill No. {number}",
     "subtotal": "Subtotal",
     "tip": "Tip",
